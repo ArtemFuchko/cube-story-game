@@ -26,6 +26,48 @@ const store = {
   set(k, v) { try { localStorage.setItem('csg_' + k, v); } catch (e) {} try { tg && tg.CloudStorage && tg.CloudStorage.setItem(k, String(v)); } catch (e) {} },
 };
 
+// ---------------- sound: synthesized chiptune sfx + optional music ----------------
+const SFX = {
+  ctx: null, on: store.get('sound') !== '0', music: null,
+  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  tone(f0, f1, dur, type = 'square', vol = 0.12, delay = 0) {
+    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  },
+  noise(dur, vol = 0.2, f = 1200, delay = 0) {
+    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; fl.type = 'lowpass'; fl.frequency.value = f; g.gain.value = vol;
+    s.connect(fl).connect(g).connect(c.destination); s.start(t);
+  },
+  play(k) {
+    switch (k) {
+      case 'jump': this.tone(300, 720, 0.16, 'square', 0.08); break;
+      case 'swing': this.noise(0.09, 0.12, 3000); break;
+      case 'hit': this.noise(0.12, 0.3, 900); this.tone(220, 90, 0.12, 'square', 0.08); break;
+      case 'kill': this.tone(400, 60, 0.3, 'sawtooth', 0.08); break;
+      case 'gem': this.tone(1320, 1320, 0.07, 'square', 0.07); this.tone(1980, 1980, 0.12, 'square', 0.07, 0.07); break;
+      case 'hurt': this.tone(500, 120, 0.3, 'sawtooth', 0.1); break;
+      case 'fall': this.tone(700, 80, 0.5, 'triangle', 0.14); break;
+      case 'check': [523, 659, 784].forEach((f, i) => this.tone(f, f, 0.12, 'square', 0.07, i * 0.09)); break;
+      case 'ready': this.tone(880, 1760, 0.2, 'triangle', 0.1); break;
+      case 'sava': this.noise(0.6, 0.5, 300); this.tone(120, 40, 0.5, 'sine', 0.35); break;
+      case 'ilya': this.noise(0.5, 0.45, 5000); this.tone(1800, 200, 0.35, 'sawtooth', 0.06); break;
+      case 'alisa': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.01, 0.22, 'triangle', 0.1, i * 0.07)); break;
+      case 'win': [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, f, 0.18, 'square', 0.08, i * 0.13)); break;
+      case 'click': this.tone(660, 660, 0.05, 'square', 0.06); break;
+    }
+  },
+  playMusic(scene, key) {
+    this.stopMusic(); if (!this.on || !scene.cache.audio.exists(key)) return;
+    try { this.music = scene.sound.add(key, { loop: true, volume: 0.35 }); this.music.play(); } catch (e) {}
+  },
+  stopMusic() { try { this.music && this.music.stop(); } catch (e) {} this.music = null; },
+  toggle() { this.on = !this.on; store.set('sound', this.on ? '1' : '0'); if (!this.on) this.stopMusic(); },
+};
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => SFX.unlock(), { passive: true }));
+
 // ---------------- level 1: Зомбі-село ----------------
 function buildLevel1() {
   const W = 130, G = 9; // ground surface row
@@ -57,6 +99,8 @@ class Boot extends Phaser.Scene {
     this.add.text(w / 2, H / 2 - 50, 'Кубічні історії', { fontFamily: FONT, fontSize: 36, color: '#ffd23f', fontStyle: '900' }).setOrigin(0.5);
     this.load.on('progress', p => bar.width = 300 * p);
     this.load.json('man', 'assets/manifest.json?v=' + VER);
+    this.load.on('loaderror', () => {});
+    for (const m of ['menu', 'level1']) this.load.audio('music_' + m, [`music/${m}.mp3?v=${VER}`]);
     this.load.once('filecomplete-json-man', () => {
       const man = this.cache.json.get('man');
       for (const k in man) {
@@ -92,7 +136,8 @@ function button(scene, x, y, label, cb, w = 240) {
   const c = scene.add.container(x, y), g = scene.add.graphics();
   g.fillStyle(0x1c1420, 1); g.fillRoundedRect(-w / 2 + 4, -28 + 6, w, 60, 18); g.fillStyle(0xffd23f, 1); g.fillRoundedRect(-w / 2, -30, w, 60, 18); g.lineStyle(5, 0x1c1420, 1); g.strokeRoundedRect(-w / 2, -30, w, 60, 18);
   const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: 28, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5);
-  c.add([g, t]); c.setSize(w, 60).setInteractive({ useHandCursor: true }).on('pointerdown', () => { c.setScale(0.94); scene.time.delayedCall(90, cb); });
+  const z = scene.add.zone(0, 0, w, 64).setInteractive({ useHandCursor: true }); c.add([g, t, z]);
+  z.on('pointerdown', () => { c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
   return c;
 }
 function bgLayers(scene) {
@@ -123,7 +168,7 @@ class Menu extends Phaser.Scene {
       txt(this, x, y - 172, h.superName, 17, '#ffffff', 5);
       const zone = this.add.zone(x, y - 100, 200, 260).setInteractive({ useHandCursor: true });
       zone.on('pointerover', () => spr.setScale(CS * 1.35)); zone.on('pointerout', () => spr.setScale(CS * 1.25));
-      zone.on('pointerdown', () => { store.set('hero', h.id); spr.play(h.id + '_attack'); ring.setFillStyle(0xffd23f, 0.8); this.time.delayedCall(320, () => this.scene.start('game', { hero: h.id })); });
+      zone.on('pointerdown', () => { SFX.unlock(); SFX.play('click'); store.set('hero', h.id); spr.play(h.id + '_attack'); ring.setFillStyle(0xffd23f, 0.8); this.time.delayedCall(320, () => this.scene.start('game', { hero: h.id })); });
     });
     this.input.keyboard && this.input.keyboard.on('keydown-ENTER', () => this.scene.start('game', { hero: last || 'sava' }));
   }
@@ -171,7 +216,7 @@ class Game extends Phaser.Scene {
     p.play(this.heroId + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0;
     this.physics.add.collider(p, this.solids);
     this.physics.add.collider(this.mobs, this.solids);
-    this.physics.add.overlap(p, this.dias, (pl, d) => { d.destroy(); this.gems++; this.hud(); this.sparkle(d.x, d.y); });
+    this.physics.add.overlap(p, this.dias, (pl, d) => { d.destroy(); this.gems++; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
     this.physics.add.overlap(p, this.hazards, () => this.fallOut(true));
     this.physics.add.overlap(p, this.mobs, (pl, m) => { if (m.alive) this.hurt(m.x < p.x ? 1 : -1); });
     // camera
@@ -185,6 +230,9 @@ class Game extends Phaser.Scene {
     this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => this.scale.off('resize', this.layoutUI, this));
     this.cameras.main.fadeIn(300);
     this.banner(L.name);
+    SFX.playMusic(this, 'music_level1');
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pauseGame());
+    this.game.events.on('hidden', this.autoPause, this); this.events.once('shutdown', () => this.game.events.off('hidden', this.autoPause, this));
   }
   spawnMob(type, x, y) {
     const M = MOBS[type], m = this.mobs.create(x, y - 4, M.tex).setOrigin(0.5, 1).setScale(CS).setDepth(8);
@@ -209,7 +257,7 @@ class Game extends Phaser.Scene {
     mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50);
     this.superRing = this.add.graphics(); this.ui.add(this.superRing);
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6).setInteractive({ useHandCursor: true }); this.ui.add(this.pauseBtn);
-    this.pauseBtn.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); this.toMenu(); });
+    this.pauseBtn.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); this.pauseGame(); });
     this.layoutUI(); this.hud();
   }
   layoutUI() {
@@ -259,7 +307,7 @@ class Game extends Phaser.Scene {
       const vx = (right ? 1 : 0) - (left ? 1 : 0);
       p.setVelocityX(vx * RUN * (p.attacking > 0 && onGround ? 0.35 : 1));
       if (vx) { p.facing = vx; p.setFlipX(vx < 0); }
-      if (jump && onGround && !this.jumpHeld) { p.setVelocityY(-JUMP); this.jumpHeld = true; this.puff(p.x, p.y); }
+      if (jump && onGround && !this.jumpHeld) { p.setVelocityY(-JUMP); this.jumpHeld = true; SFX.play('jump'); this.puff(p.x, p.y); }
       if (!jump) { this.jumpHeld = false; if (p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85); }
       if (attack && !this.attackHeld && p.attacking <= 0) this.swing();
       this.attackHeld = attack;
@@ -277,7 +325,7 @@ class Game extends Phaser.Scene {
     // falls
     if (p.y > WORLD_H + 60) this.fallOut(false);
     // checkpoints
-    for (const c of this.checks) if (!c.on && p.x > c.x - 10) { c.on = true; c.f.setFrame(1); this.spawn = { x: c.x, y: c.y }; this.banner('Збережено!', 18); this.hearts = Math.max(this.hearts, 3); this.hud(); }
+    for (const c of this.checks) if (!c.on && p.x > c.x - 10) { c.on = true; c.f.setFrame(1); SFX.play('check'); this.spawn = { x: c.x, y: c.y }; this.banner('Збережено!', 18); this.hearts = Math.max(this.hearts, 3); this.hud(); }
     if (this.endX && p.x > this.endX - 30 && !this.won) this.win();
     this.updateMobs(dt);
   }
@@ -297,7 +345,7 @@ class Game extends Phaser.Scene {
       m.setVelocityX(m.dir * m.speed); m.setFlipX(m.dir < 0);
     }
   }
-  swing() { const p = this.player; p.attacking = 260; p.hitSet = new Set(); p.play(this.heroId + '_attack', true); }
+  swing() { SFX.play('swing'); const p = this.player; p.attacking = 260; p.hitSet = new Set(); p.play(this.heroId + '_attack', true); }
   hitScan() {
     const p = this.player, reach = this.heroId === 'ilya' ? 120 : 100;
     const r = new Phaser.Geom.Rectangle(p.facing > 0 ? p.x - 10 : p.x - reach, p.y - 130, reach + 10, 130);
@@ -305,22 +353,24 @@ class Game extends Phaser.Scene {
       if (!m.alive || p.hitSet.has(m)) continue;
       const b = m.body; if (Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) {
         p.hitSet.add(m); this.damage(m, 1, p.facing); this.charge = Math.min(SUPER_MAX, this.charge + 1); this.hud();
-        if (this.charge === SUPER_MAX) this.tweens.add({ targets: this.btn.super, scale: 1.25, yoyo: true, duration: 160, repeat: 2 });
+        if (this.charge === SUPER_MAX) SFX.play('ready'), this.tweens.add({ targets: this.btn.super, scale: 1.25, yoyo: true, duration: 160, repeat: 2 });
       }
     }
   }
   damage(m, n, dir) {
+    SFX.play('hit');
     m.hp -= n; m.stun = 260; m.setVelocity(dir * 180, -220); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint());
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
     if (m.hp <= 0) this.kill(m, dir);
   }
   kill(m, dir) {
+    SFX.play('kill');
     m.alive = false; m.body.enable = false; m.anims.stop();
     this.tweens.add({ targets: m, angle: 90 * dir, alpha: 0, y: m.y - 30, duration: 450, onComplete: () => m.destroy() });
     if (Math.random() < 0.5 || m.type === 'mutant') { const d = this.dias.create(m.x, m.y - 40, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
   }
   doSuper() {
-    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud();
+    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' ? 120 : 250, () => SFX.play(id));
     p.superT = 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(id + '_super', true);
     const inView = () => this.mobs.getChildren().filter(m => m.alive && m.x > cam.scrollX - 20 && m.x < cam.scrollX + this.scale.width + 20);
     if (id === 'sava') {
@@ -370,12 +420,12 @@ class Game extends Phaser.Scene {
   }
   hurt(dir) {
     const p = this.player; if (p.inv > 0 || this.won) return;
-    this.hearts--; this.hud(); p.inv = 1300; p.hurtT = 350; p.attacking = 0; p.superT = 0;
+    SFX.play('hurt'); this.hearts--; this.hud(); p.inv = 1300; p.hurtT = 350; p.attacking = 0; p.superT = 0;
     p.setVelocity(dir * 260, -380); this.cameras.main.shake(150, 0.006);
     if (this.hearts <= 0) this.respawn(true);
   }
   fallOut(hazard) {
-    const p = this.player; if (this.respawning) return; this.respawning = true;
+    const p = this.player; if (this.respawning) return; this.respawning = true; SFX.play('fall');
     if (hazard) { p.setTintFill(0xff8a3a); p.setVelocity(0, -200); }
     this.hearts--; this.hud();
     this.time.delayedCall(hazard ? 350 : 50, () => this.respawn(this.hearts <= 0));
@@ -394,7 +444,7 @@ class Game extends Phaser.Scene {
     this.tweens.add({ targets: t, alpha: 1, y: 100, duration: 250, hold: 1100, yoyo: true, onComplete: () => t.destroy() });
   }
   win() {
-    this.won = true; const w = this.scale.width, p = this.player;
+    this.won = true; const w = this.scale.width, p = this.player; SFX.stopMusic(); SFX.play('win');
     p.play(this.heroId + '_idle');
     const best = +(store.get('best1') || 0); if (this.gems > best) store.set('best1', this.gems);
     this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 });
@@ -406,7 +456,30 @@ class Game extends Phaser.Scene {
     [ov, ...g, b1, b2].forEach(o => o.setScrollFactor(0).setDepth(121));
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
   }
-  toMenu() { this.scene.start('menu'); }
+  autoPause() { if (this.scene.isActive()) this.pauseGame(); }
+  pauseGame() {
+    if (this.won || this.scene.isPaused()) return; SFX.play('click');
+    try { this.music && this.music.pause(); SFX.music && SFX.music.pause(); } catch (e) {}
+    this.scene.pause(); this.scene.launch('pause', { from: 'game' });
+  }
+  toMenu() { SFX.stopMusic(); this.scene.stop('pause'); this.scene.start('menu'); }
+}
+
+// ---------------- pause ----------------
+class Pause extends Phaser.Scene {
+  constructor() { super('pause'); }
+  create() {
+    const w = this.scale.width;
+    this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive();
+    txt(this, w / 2, 110, 'ПАУЗА', 60, '#ffd23f', 12);
+    const resume = () => { SFX.play('click'); this.scene.stop(); this.scene.resume('game'); try { SFX.music && SFX.music.resume(); } catch (e) {} };
+    button(this, w / 2, 220, 'Продовжити', resume, 300);
+    const snd = button(this, w / 2, 300, SFX.on ? 'Звук: увімк' : 'Звук: вимк', () => {
+      SFX.toggle(); snd.list[1].setText(SFX.on ? 'Звук: увімк' : 'Звук: вимк'); snd.setScale(1);
+      if (SFX.on) SFX.playMusic(this.scene.get('game'), 'music_level1'); }, 300);
+    button(this, w / 2, 380, 'Меню', () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 300);
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', resume);
+  }
 }
 
 // ---------------- start ----------------
@@ -416,7 +489,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: gameWidth(), height: H },
   physics: { default: 'arcade', arcade: { debug: false } },
   input: { activePointers: 4 },
-  scene: [Boot, Menu, Game],
+  scene: [Boot, Menu, Game, Pause],
 });
 let lastW = 0;
 const refit = () => { const w = gameWidth(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
