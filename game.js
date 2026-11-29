@@ -26,6 +26,35 @@ const store = {
   set(k, v) { try { localStorage.setItem('csg_' + k, v); } catch (e) {} try { tg && tg.CloudStorage && tg.CloudStorage.setItem(k, String(v)); } catch (e) {} },
 };
 
+// ---------------- progress: unlocked levels, stars, diamond wallet ----------------
+const LEVELS = [
+  { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів' }, { id: 3, name: 'Печера' }, { id: 4, name: 'Незер' }, { id: 5, name: 'Замок' },
+];
+const PROG = { unlocked: 1, stars: {}, wallet: 0 };
+function mergeProg(o) {
+  if (!o || typeof o !== 'object') return;
+  PROG.unlocked = Math.max(PROG.unlocked, +o.unlocked || 1);
+  PROG.wallet = Math.max(PROG.wallet, +o.wallet || 0);
+  for (const k in (o.stars || {})) PROG.stars[k] = Math.max(PROG.stars[k] || 0, +o.stars[k] || 0);
+}
+function saveProg() { store.set('progress', JSON.stringify(PROG)); }
+function loadProg(cb) {
+  try { mergeProg(JSON.parse(store.get('progress') || 'null')); } catch (e) {}
+  let done = false; const fin = () => { if (!done) { done = true; cb(); } };
+  setTimeout(fin, 1500);
+  try {
+    if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
+      tg.CloudStorage.getItem('progress', (err, val) => { try { if (!err && val) mergeProg(JSON.parse(val)); } catch (e) {} fin(); });
+    } else fin();
+  } catch (e) { fin(); }
+}
+function shareGame(scene) {
+  const url = 'https://t.me/cube_story_game_bot/game', text = 'Я пройшов «Зомбі-село» в Кубічних історіях! Спробуй і ти';
+  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url }).catch(() => {}); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(text + ' ' + url); scene.banner && scene.banner('Посилання скопійовано!', 24); } catch (e) {}
+}
+
 // ---------------- sound: synthesized chiptune sfx + optional music ----------------
 const SFX = {
   ctx: null, on: store.get('sound') !== '0', music: null,
@@ -78,12 +107,12 @@ function buildLevel1() {
   const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
   const ent = (type, x, row = G) => ents.push({ type, x, row });
   ground(0, 15); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('zombie', 13);
-  ground(19, 35); plat(23, 26, 6); ent('d', 24, 5); ent('d', 25, 5); ent('spider', 30); ent('zombie', 34);
+  ground(19, 35); plat(23, 26, 6); ent('d', 24, 5); ent('chest', 25, 6); ent('spider', 30); ent('zombie', 34);
   pool(36, 38, 'L');
   ground(39, 56); ent('check', 41); plat(47, 48, 8, 'S'); plat(48, 48, 7, 'S'); ent('d', 48, 5); ent('skeleton', 45); ent('zombie', 53);
   pool(57, 61, 'W'); plat(58, 60, 7);  ent('d', 59, 6);
-  ground(62, 81); ent('check', 63); ent('spider', 67); ent('d', 70, 7); ent('d', 71, 7); ent('spider', 73); ent('mutant', 77);
-  ground(85, 104); plat(87, 89, 7); plat(91, 93, 5); ent('d', 92, 4); ent('d', 93, 4); ent('d', 88, 6); ent('zombie', 90); ent('skeleton', 99);
+  ground(62, 81); ent('check', 63); ent('spider', 67); ent('d', 70, 7); ent('d', 71, 7); ent('chest', 69); ent('spider', 73); ent('mutant', 77);
+  ground(85, 104); plat(87, 89, 7); plat(91, 93, 5); ent('d', 92, 4); ent('d', 93, 4); ent('d', 88, 6); ent('zombie', 90); ent('chest', 95); ent('skeleton', 99);
   pool(105, 107, 'L');
   ground(108, 129); ent('check', 109); ent('zombie', 114); ent('skeleton', 118); ent('mutant', 122); ent('end', 127);
   return { W, grid, ents, name: 'Зомбі-село' };
@@ -121,11 +150,26 @@ class Boot extends Phaser.Scene {
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' ? 12 : 8);
     A('lava', 'tile_lava', 6); A('water', 'tile_water', 6); A('bolt', 'bolt', 18); A('waves', 'waves', 12);
     A('chicken', 'chicken', 3);
-    const go = () => this.scene.start('menu');
+    makeChestTextures(this);
+    let n = 2; const go = () => { if (--n === 0) this.scene.start('menu'); };
+    loadProg(go);
     if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('900 20px Rubik'), new Promise(r => setTimeout(r, 1500))]).then(go, go); else go();
   }
 }
 
+function makeChestTextures(scene) {
+  for (const open of [0, 1]) {
+    const g = scene.make.graphics({ x: 0, y: 0, add: false }), W = 72, Hh = 72, ink = 0x1c1420;
+    const box = (x, y, w, h, c) => { g.fillStyle(c, 1); g.fillRect(x, y, w, h); g.lineStyle(4, ink, 1); g.strokeRect(x, y, w, h); };
+    if (open) { g.fillStyle(0xfff1a0, 0.9); g.fillTriangle(16, 34, 56, 34, 36, 0); g.fillStyle(0xffd23f, 1); g.fillRect(14, 30, 44, 8); }
+    box(6, 34, 60, 34, 0xa5683c);                     // body
+    g.fillStyle(0x8a522c, 1); g.fillRect(8, 50, 56, 3);
+    box(6, 34, 8, 34, 0xffd23f); box(58, 34, 8, 34, 0xffd23f); // gold corners
+    if (open) { box(4, 6, 64, 14, 0xb87644); box(4, 6, 8, 14, 0xffd23f); box(60, 6, 8, 14, 0xffd23f); }
+    else { box(4, 18, 64, 18, 0xb87644); box(4, 18, 8, 18, 0xffd23f); box(60, 18, 8, 18, 0xffd23f); box(30, 30, 12, 14, 0xffd23f); }
+    g.generateTexture('chest' + open, W, Hh); g.destroy();
+  }
+}
 function txt(scene, x, y, s, size, color = '#ffffff', stroke = 8) {
   return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
 }
@@ -168,9 +212,49 @@ class Menu extends Phaser.Scene {
       txt(this, x, y - 172, h.superName, 17, '#ffffff', 5);
       const zone = this.add.zone(x, y - 100, 200, 260).setInteractive({ useHandCursor: true });
       zone.on('pointerover', () => spr.setScale(CS * 1.35)); zone.on('pointerout', () => spr.setScale(CS * 1.25));
-      zone.on('pointerdown', () => { SFX.unlock(); SFX.play('click'); store.set('hero', h.id); spr.play(h.id + '_attack'); ring.setFillStyle(0xffd23f, 0.8); this.time.delayedCall(320, () => this.scene.start('game', { hero: h.id })); });
+      zone.on('pointerdown', () => { SFX.unlock(); SFX.play('click'); store.set('hero', h.id); spr.play(h.id + '_attack'); ring.setFillStyle(0xffd23f, 0.8); this.time.delayedCall(320, () => this.scene.start('map', { hero: h.id })); });
     });
-    this.input.keyboard && this.input.keyboard.on('keydown-ENTER', () => this.scene.start('game', { hero: last || 'sava' }));
+    this.input.keyboard && this.input.keyboard.on('keydown-ENTER', () => this.scene.start('map', { hero: last || 'sava' }));
+    const wl = txt(this, w - 20, 28 + top, '◆ ' + PROG.wallet, 24, '#9ff6ff', 6).setOrigin(1, 0.5);
+  }
+  update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
+}
+
+// ---------------- world map ----------------
+class WorldMap extends Phaser.Scene {
+  constructor() { super('map'); }
+  init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; }
+  create() {
+    const w = this.scale.width, top = Math.max(0, topInset() - 20);
+    this.bg = bgLayers(this);
+    for (let x = 0; x < w + TILE; x += TILE) { this.add.image(x, H - TILE * 0.5, 'tile_grass').setOrigin(0).setDisplaySize(TILE, TILE); }
+    txt(this, w / 2, 50 + top, 'КАРТА СВІТУ', 46, '#ffd23f', 11);
+    const back = txt(this, 30, 50 + top, '◀\uFE0E', 34, '#ffffff', 7).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
+    back.on('pointerdown', () => { SFX.play('click'); this.scene.start('menu'); });
+    this.add.image(w - 96, 50 + top, 'diamond').setScale(0.36);
+    txt(this, w - 76, 50 + top, String(PROG.wallet), 26, '#ffffff', 6).setOrigin(0, 0.5);
+    // path
+    const n = LEVELS.length, x0 = 110, x1 = w - 100, pts = LEVELS.map((L, i) => ({ x: x0 + (x1 - x0) * i / (n - 1), y: 300 + (i % 2 ? -70 : 40) }));
+    const g = this.add.graphics(); g.lineStyle(10, 0x1c1420, 0.5);
+    for (let i = 0; i < n - 1; i++) { const a = pts[i], b = pts[i + 1]; for (let k = 0; k < 10; k += 2) { const t0 = k / 10, t1 = (k + 1) / 10; g.lineBetween(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0, a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1); } }
+    LEVELS.forEach((L, i) => {
+      const p = pts[i], open = L.ready && L.id <= PROG.unlocked, st = PROG.stars[L.id] || 0;
+      const c = this.add.circle(p.x, p.y, 46, open ? 0xffd23f : 0x6a6280).setStrokeStyle(6, 0x1c1420);
+      txt(this, p.x, p.y, open ? String(L.id) : '🔒\uFE0E', open ? 40 : 30, open ? '#1c1420' : '#ffffff', open ? 0 : 5);
+      txt(this, p.x, p.y + 70, L.name, 22, open ? '#ffffff' : '#d0c8e0', 6);
+      if (!L.ready) txt(this, p.x, p.y + 98, 'Скоро', 17, '#ffd23f', 5);
+      else for (let k = 0; k < 3; k++) this.add.star(p.x - 30 + k * 30, p.y - 64, 5, 7, 15, k < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
+      if (open) {
+        c.setInteractive({ useHandCursor: true });
+        this.tweens.add({ targets: c, scale: 1.08, yoyo: true, repeat: -1, duration: 600, ease: 'Sine.inOut' });
+        c.on('pointerdown', () => { SFX.play('click'); this.cameras.main.fadeOut(200); this.time.delayedCall(220, () => this.scene.start('game', { hero: this.heroId, level: L.id })); });
+      }
+    });
+    const cur = pts[0];
+    this.add.sprite(cur.x + 70, cur.y + 46, this.heroId + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 0.8).play(this.heroId + '_idle');
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', () => this.scene.start('game', { hero: this.heroId, level: 1 }));
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
+    this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
   update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
 }
@@ -178,7 +262,7 @@ class Menu extends Phaser.Scene {
 // ---------------- the level ----------------
 class Game extends Phaser.Scene {
   constructor() { super('game'); }
-  init(d) { this.heroId = d.hero || 'sava'; }
+  init(d) { this.heroId = d.hero || 'sava'; this.levelId = d.level || 1; this.bannerN = 0; }
   create() {
     const L = this.L = buildLevel1();
     this.physics.world.gravity.y = GRAV;
@@ -199,7 +283,8 @@ class Game extends Phaser.Scene {
       }
     }
     // entities
-    this.mobs = this.physics.add.group(); this.dias = this.physics.add.staticGroup(); this.checks = [];
+    this.mobs = this.physics.add.group(); this.dias = this.physics.add.staticGroup(); this.checks = []; this.chests = this.physics.add.staticGroup();
+    this.totalGems = L.ents.filter(e => e.type === 'd').length;
     let start = { x: 3 * TILE, y: 9 * TILE };
     for (const e of L.ents) {
       const x = e.x * TILE + TILE / 2, y = e.row * TILE;
@@ -207,6 +292,7 @@ class Game extends Phaser.Scene {
       else if (e.type === 'd') { const d = this.dias.create(x, y + TILE / 2, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); this.tweens.add({ targets: d, y: d.y - 6, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' }); }
       else if (e.type === 'check') { const f = this.add.sprite(x, y, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2); this.checks.push({ x, y, f, on: false }); }
       else if (e.type === 'end') { this.endX = x; this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, 'Врятуй курочку!', 18, '#ffd23f', 5).setDepth(3); }
+      else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; }
       else if (MOBS[e.type]) this.spawnMob(e.type, x, y);
     }
     this.spawn = { ...start };
@@ -218,11 +304,13 @@ class Game extends Phaser.Scene {
     this.physics.add.collider(this.mobs, this.solids);
     this.physics.add.overlap(p, this.dias, (pl, d) => { d.destroy(); this.gems++; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
     this.physics.add.overlap(p, this.hazards, () => this.fallOut(true));
+    this.physics.add.overlap(p, this.chests, (pl, c) => this.openChest(c));
+    p.shieldT = 0; p.speedT = 0; this.shieldRing = this.add.circle(0, 0, 70, 0x7af6ff, 0.18).setStrokeStyle(5, 0x7af6ff, 0.9).setDepth(11).setVisible(false);
     this.physics.add.overlap(p, this.mobs, (pl, m) => { if (m.alive) this.hurt(m.x < p.x ? 1 : -1); });
     // camera
     const cam = this.cameras.main; cam.setBounds(0, 0, L.W * TILE, WORLD_H); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
-    this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false;
+    this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0;
     this.buildUI();
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X,C,Z') : null;
     this.q = {};
@@ -305,7 +393,8 @@ class Game extends Phaser.Scene {
     else if (p.superT > 0) { p.superT -= dt; p.setVelocityX(0); }
     else {
       const vx = (right ? 1 : 0) - (left ? 1 : 0);
-      p.setVelocityX(vx * RUN * (p.attacking > 0 && onGround ? 0.35 : 1));
+      p.setVelocityX(vx * RUN * (p.speedT > 0 ? 1.5 : 1) * (p.attacking > 0 && onGround ? 0.35 : 1));
+      if (p.speedT > 0 && vx && onGround && time - (this.lastDust || 0) > 110) { this.lastDust = time; const c = this.add.circle(p.x - vx * 20, p.y - 6, 7, 0xe8d8b0, 0.8).setDepth(9); this.tweens.add({ targets: c, x: c.x - vx * 30, alpha: 0, scale: 1.8, duration: 380, onComplete: () => c.destroy() }); }
       if (vx) { p.facing = vx; p.setFlipX(vx < 0); }
       if (jump && onGround && !this.jumpHeld) { p.setVelocityY(-JUMP); this.jumpHeld = true; SFX.play('jump'); this.puff(p.x, p.y); }
       if (!jump) { this.jumpHeld = false; if (p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85); }
@@ -314,6 +403,10 @@ class Game extends Phaser.Scene {
       if (sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper();
       this.superHeld = sup;
     }
+    // bonuses
+    if (p.speedT > 0) { p.speedT -= dt; if (p.speedT <= 0) this.banner('Швидкість скінчилась', 18); }
+    if (p.shieldT > 0) { p.shieldT -= dt; if (p.shieldT <= 0) this.shieldRing.setVisible(false); }
+    if (this.shieldRing.visible) { this.shieldRing.setPosition(p.x, p.y - 62).setAlpha(p.shieldT < 1500 && Math.floor(time / 120) % 2 ? 0.3 : 1); }
     // attack window
     if (p.attacking > 0) { p.attacking -= dt; const ph = 1 - p.attacking / 260; if (ph > 0.3 && ph < 0.85) this.hitScan(); }
     // animation
@@ -349,6 +442,7 @@ class Game extends Phaser.Scene {
   hitScan() {
     const p = this.player, reach = this.heroId === 'ilya' ? 120 : 100;
     const r = new Phaser.Geom.Rectangle(p.facing > 0 ? p.x - 10 : p.x - reach, p.y - 130, reach + 10, 130);
+    for (const c of this.chests.getChildren()) if (!c.opened && Phaser.Geom.Intersects.RectangleToRectangle(r, c.getBounds())) this.openChest(c);
     for (const m of this.mobs.getChildren()) {
       if (!m.alive || p.hitSet.has(m)) continue;
       const b = m.body; if (Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) {
@@ -413,6 +507,17 @@ class Game extends Phaser.Scene {
       });
     }
   }
+  openChest(c) {
+    if (c.opened) return; c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');
+    this.sparkle(c.x, c.y - 20); this.tweens.add({ targets: c, scale: 0.9, yoyo: true, duration: 140 });
+    const p = this.player, opts = ['shield', 'speed']; if (this.hearts < HEARTS) opts.push('heart', 'heart');
+    const k = Phaser.Utils.Array.GetRandom(opts);
+    const icon = { heart: ['heart', 0.6], shield: ['diamond', 0.5], speed: ['pebble', 1.2] }[k];
+    const fx = this.add.image(c.x, c.y - 30, icon[0], 0).setScale(icon[1]).setDepth(22); this.tweens.add({ targets: fx, y: c.y - 110, alpha: 0, duration: 900, onComplete: () => fx.destroy() });
+    if (k === 'heart') { this.hearts = Math.min(HEARTS, this.hearts + 1); this.hud(); this.banner('+1 сердечко!', 28); }
+    else if (k === 'shield') { p.shieldT = 8000; this.shieldRing.setVisible(true); this.banner('Щит!', 32); }
+    else { p.speedT = 8000; this.banner('Швидкість!', 32); }
+  }
   groundBelow(x, y) {
     const tx = Math.floor(x / TILE);
     for (let r = Math.max(0, Math.floor(y / TILE)); r < ROWS; r++) { const c = this.L.grid[r][tx]; if (c === '#' || c === '=' || c === 'S') return r * TILE; }
@@ -420,14 +525,15 @@ class Game extends Phaser.Scene {
   }
   hurt(dir) {
     const p = this.player; if (p.inv > 0 || this.won) return;
-    SFX.play('hurt'); this.hearts--; this.hud(); p.inv = 1300; p.hurtT = 350; p.attacking = 0; p.superT = 0;
+    if (p.shieldT > 0) { p.shieldT = 0; this.shieldRing.setVisible(false); p.inv = 900; SFX.play('check'); this.cameras.main.flash(150, 120, 240, 255); this.banner('Щит врятував!', 22); return; }
+    this.lost++; SFX.play('hurt'); this.hearts--; this.hud(); p.inv = 1300; p.hurtT = 350; p.attacking = 0; p.superT = 0;
     p.setVelocity(dir * 260, -380); this.cameras.main.shake(150, 0.006);
     if (this.hearts <= 0) this.respawn(true);
   }
   fallOut(hazard) {
     const p = this.player; if (this.respawning) return; this.respawning = true; SFX.play('fall');
     if (hazard) { p.setTintFill(0xff8a3a); p.setVelocity(0, -200); }
-    this.hearts--; this.hud();
+    this.hearts--; this.lost++; this.hud();
     this.time.delayedCall(hazard ? 350 : 50, () => this.respawn(this.hearts <= 0));
   }
   respawn(dead) {
@@ -440,20 +546,30 @@ class Game extends Phaser.Scene {
   puff(x, y) { for (let i = 0; i < 5; i++) { const c = this.add.circle(x + Phaser.Math.Between(-16, 16), y - 4, Phaser.Math.Between(5, 9), 0xffffff, 0.8).setDepth(9); this.tweens.add({ targets: c, y: c.y - 14, alpha: 0, scale: 1.6, duration: 320, onComplete: () => c.destroy() }); } }
   sparkle(x, y) { for (let i = 0; i < 6; i++) { const c = this.add.star(x, y, 4, 3, 9, 0x9ff6ff).setDepth(20); const a = i / 6 * Math.PI * 2; this.tweens.add({ targets: c, x: x + Math.cos(a) * 40, y: y + Math.sin(a) * 40, alpha: 0, angle: 180, duration: 400, onComplete: () => c.destroy() }); } }
   banner(s, size = 34) {
-    const t = txt(this, this.scale.width / 2, 120, s, size, '#ffd23f', 9).setScrollFactor(0).setDepth(110).setAlpha(0);
-    this.tweens.add({ targets: t, alpha: 1, y: 100, duration: 250, hold: 1100, yoyo: true, onComplete: () => t.destroy() });
+    this.bannerN = (this.bannerN || 0) + 1; const off = (this.bannerN - 1) * 46;
+    const t = txt(this, this.scale.width / 2, 120 + off, s, size, '#ffd23f', 9).setScrollFactor(0).setDepth(110).setAlpha(0);
+    this.tweens.add({ targets: t, alpha: 1, y: 100 + off, duration: 250, hold: 1100, yoyo: true, onComplete: () => { t.destroy(); this.bannerN = Math.max(0, this.bannerN - 1); } });
   }
   win() {
     this.won = true; const w = this.scale.width, p = this.player; SFX.stopMusic(); SFX.play('win');
     p.play(this.heroId + '_idle');
     const best = +(store.get('best1') || 0); if (this.gems > best) store.set('best1', this.gems);
+    const stars = 1 + (this.gems >= Math.ceil(this.totalGems * 0.7) ? 1 : 0) + (this.lost <= 2 ? 1 : 0);
+    PROG.stars[1] = Math.max(PROG.stars[1] || 0, stars); PROG.unlocked = Math.max(PROG.unlocked, 2); PROG.wallet += this.gems; saveProg();
     this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 });
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.55).setOrigin(0).setScrollFactor(0).setDepth(120);
-    const g = [txt(this, w / 2, 130, 'ПЕРЕМОГА!', 64, '#ffd23f', 14), txt(this, w / 2, 200, 'Курочку врятовано!', 30, '#ffffff', 8),
-      txt(this, w / 2, 250, `Діамантів: ${this.gems}   Рекорд: ${Math.max(best, this.gems)}`, 24, '#9ff6ff', 6)];
-    this.ui.setVisible(false);
-    const b1 = button(this, w / 2 - 140, 360, 'Ще раз', () => this.scene.restart({ hero: this.heroId })), b2 = button(this, w / 2 + 140, 360, 'Інший герой', () => this.toMenu());
-    [ov, ...g, b1, b2].forEach(o => o.setScrollFactor(0).setDepth(121));
+    const g = [txt(this, w / 2, 95, 'ПЕРЕМОГА!', 60, '#ffd23f', 14), txt(this, w / 2, 245, 'Курочку врятовано!', 28, '#ffffff', 8),
+      txt(this, w / 2, 290, `Діамантів: ${this.gems}   Рекорд: ${Math.max(best, this.gems)}   Усього: ${PROG.wallet}`, 22, '#9ff6ff', 6)];
+    this.ui.setVisible(false); this.shieldRing.setVisible(false);
+    for (let k = 0; k < 3; k++) {
+      const st = this.add.star(w / 2 + (k - 1) * 90, 172, 5, 18, 40, k < stars ? 0xffd23f : 0x3a3048).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(122).setScale(0);
+      this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => k < stars && SFX.play('gem') });
+    }
+    const bw = Math.min(230, (w - 60) / 3);
+    const b1 = button(this, w / 2 - bw - 12, 380, 'Ще раз', () => this.scene.restart({ hero: this.heroId }), bw),
+      b2 = button(this, w / 2, 380, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw),
+      b3 = button(this, w / 2 + bw + 12, 380, 'Поділитися', () => shareGame(this), bw);
+    [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
   }
   autoPause() { if (this.scene.isActive()) this.pauseGame(); }
@@ -489,7 +605,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: gameWidth(), height: H },
   physics: { default: 'arcade', arcade: { debug: false } },
   input: { activePointers: 4 },
-  scene: [Boot, Menu, Game, Pause],
+  scene: [Boot, Menu, WorldMap, Game, Pause],
 });
 let lastW = 0;
 const refit = () => { const w = gameWidth(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
