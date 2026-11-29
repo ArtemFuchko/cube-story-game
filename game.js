@@ -6,7 +6,7 @@ try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalS
 const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
 const FONT = 'Rubik, "Arial Black", Arial, sans-serif';
 const CS = 0.56;                       // character scale (baked texture -> world)
-const GRAV = 1500, JUMP = 660, RUN = 270;
+const GRAV = 1500, JUMP = 820, RUN = 270;
 const SUPER_MAX = 6, HEARTS = 5;
 const HEROES = [
   { id: 'sava', name: 'Сава', col: '#7fd0ff', superName: 'Удар по землі' },
@@ -205,7 +205,7 @@ class Game extends Phaser.Scene {
       const c = this.add.container(0, 0); const g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7);
       const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; c.label = t; this.ui.add(c); this.btn[id] = c; return c;
     };
-    mk('left', '◀', 46); mk('right', '▶', 46); mk('jump', '⬆', 50); mk('attack', '⚔', 50); mk('super', '★', 44, 0x3a2a50);
+    mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50);
     this.superRing = this.add.graphics(); this.ui.add(this.superRing);
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6).setInteractive({ useHandCursor: true }); this.ui.add(this.pauseBtn);
     this.pauseBtn.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); this.toMenu(); });
