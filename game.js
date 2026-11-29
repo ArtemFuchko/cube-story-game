@@ -99,7 +99,7 @@ const SFX = {
 
 // ---------------- level 1: Зомбі-село ----------------
 function buildLevel1() {
-  const W = 130, G = 9; // ground surface row
+  const W = 150, G = 9; // ground surface row
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents = [];
   const ground = (a, b, top = G) => { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) grid[y][x] = '#'; };
@@ -114,8 +114,9 @@ function buildLevel1() {
   ground(62, 81); ent('check', 63); ent('spider', 67); ent('d', 70, 7); ent('d', 71, 7); ent('chest', 69); ent('spider', 73); ent('mutant', 77);
   ground(85, 104); plat(87, 89, 7); plat(91, 93, 5); ent('d', 92, 4); ent('d', 93, 4); ent('d', 88, 6); ent('zombie', 90); ent('chest', 95); ent('skeleton', 99);
   pool(105, 107, 'L');
-  ground(108, 129); ent('check', 109); ent('zombie', 114); ent('skeleton', 118); ent('mutant', 122); ent('end', 127);
-  return { W, grid, ents, name: 'Зомбі-село' };
+  ground(108, 149); ent('check', 109); ent('zombie', 114); ent('skeleton', 118); ent('mutant', 121);
+  ent('check', 125); ent('king', 141); ent('end', 147);
+  return { W, grid, ents, name: 'Зомбі-село', arena: { x0: 127, x1: 145, trigger: 129 } };
 }
 
 // ---------------- boot ----------------
@@ -129,7 +130,7 @@ class Boot extends Phaser.Scene {
     this.load.on('progress', p => bar.width = 300 * p);
     this.load.json('man', 'assets/manifest.json?v=' + VER);
     this.load.on('loaderror', () => {});
-    for (const m of ['menu', 'level1']) this.load.audio('music_' + m, [`music/${m}.mp3?v=${VER}`]);
+    for (const m of ['menu', 'level1', 'boss']) this.load.audio('music_' + m, [`music/${m}.mp3?v=${VER}`]);
     this.load.once('filecomplete-json-man', () => {
       const man = this.cache.json.get('man');
       for (const k in man) {
@@ -150,6 +151,7 @@ class Boot extends Phaser.Scene {
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' ? 12 : 8);
     A('lava', 'tile_lava', 6); A('water', 'tile_water', 6); A('bolt', 'bolt', 18); A('waves', 'waves', 12);
     A('chicken', 'chicken', 3);
+    A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
     let n = 2; const go = () => { if (--n === 0) this.scene.start('menu'); };
     loadProg(go);
@@ -293,6 +295,7 @@ class Game extends Phaser.Scene {
       else if (e.type === 'check') { const f = this.add.sprite(x, y, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2); this.checks.push({ x, y, f, on: false }); }
       else if (e.type === 'end') { this.endX = x; this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, 'Врятуй курочку!', 18, '#ffd23f', 5).setDepth(3); }
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; }
+      else if (e.type === 'king') this.spawnKing(x, y);
       else if (MOBS[e.type]) this.spawnMob(e.type, x, y);
     }
     this.spawn = { ...start };
@@ -302,7 +305,7 @@ class Game extends Phaser.Scene {
     p.play(this.heroId + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0;
     this.physics.add.collider(p, this.solids);
     this.physics.add.collider(this.mobs, this.solids);
-    this.physics.add.overlap(p, this.dias, (pl, d) => { d.destroy(); this.gems++; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
+    this.physics.add.overlap(p, this.dias, (pl, d) => { d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
     this.physics.add.overlap(p, this.hazards, () => this.fallOut(true));
     this.physics.add.overlap(p, this.chests, (pl, c) => this.openChest(c));
     p.shieldT = 0; p.speedT = 0; this.shieldRing = this.add.circle(0, 0, 70, 0x7af6ff, 0.18).setStrokeStyle(5, 0x7af6ff, 0.9).setDepth(11).setVisible(false);
@@ -356,6 +359,7 @@ class Game extends Phaser.Scene {
     b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 190, H - 62); b.super.setPosition(w - 95, H - 190);
     this.gemIcon.setPosition(26 + HEARTS * 34 + 14, 28 + top); this.gemTxt.setPosition(26 + HEARTS * 34 + 32, 28 + top);
     this.pauseBtn.setPosition(w - 30, 28 + top);
+    if (this.bossOn && this.bossUI) this.bossBar(true);
     this.hud();
   }
   hud() {
@@ -421,11 +425,12 @@ class Game extends Phaser.Scene {
     for (const c of this.checks) if (!c.on && p.x > c.x - 10) { c.on = true; c.f.setFrame(1); SFX.play('check'); this.spawn = { x: c.x, y: c.y }; this.banner('Збережено!', 18); this.hearts = Math.max(this.hearts, 3); this.hud(); }
     if (this.endX && p.x > this.endX - 30 && !this.won) this.win();
     this.updateMobs(dt);
+    this.updateBoss(dt, time);
   }
   updateMobs(dt) {
     const cam = this.cameras.main, vx0 = cam.scrollX - 200, vx1 = cam.scrollX + this.scale.width + 200;
     for (const m of this.mobs.getChildren()) {
-      if (!m.alive) continue;
+      if (!m.alive || m.isBoss) continue;
       const active = m.x > vx0 && m.x < vx1; if (!active) { m.setVelocityX(0); continue; }
       if (m.stun > 0) { m.stun -= dt; continue; }
       // turn at walls and ledges
@@ -453,6 +458,7 @@ class Game extends Phaser.Scene {
   }
   damage(m, n, dir) {
     SFX.play('hit');
+    if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killKing(m); return; }
     m.hp -= n; m.stun = 260; m.setVelocity(dir * 180, -220); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint());
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
     if (m.hp <= 0) this.kill(m, dir);
@@ -518,6 +524,129 @@ class Game extends Phaser.Scene {
     else if (k === 'shield') { p.shieldT = 8000; this.shieldRing.setVisible(true); this.banner('Щит!', 32); }
     else { p.speedT = 8000; this.banner('Швидкість!', 32); }
   }
+  // ---------- boss: Зомбі-король ----------
+  spawnKing(x, y) {
+    const k = this.king = this.mobs.create(x, y - 4, 'zking_walk').setScale(CS).setDepth(8);
+    const fh = this.textures.get('zking_walk').get(0).height, B = [180, 90, 105, 368];
+    k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
+    k.type = 'king'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 24; k.stun = 0; k.state = 'sleep'; k.t = 0; k.slams = 0; k.dir = -1;
+    k.play('zking_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
+    this.shocks = []; this.summoned = [];
+  }
+  startBoss() {
+    const A = this.L.arena, k = this.king; if (!k || !k.alive || this.bossOn) return;
+    this.bossOn = true; k.state = 'intro'; k.t = 900; k.anims.resume();
+    const x0 = A.x0 * TILE, x1 = A.x1 * TILE;
+    this.arenaWalls = this.physics.add.staticGroup();
+    for (const wx of [x0 - 10, x1 + 10]) { const z = this.add.zone(wx, WORLD_H / 2, 20, WORLD_H * 2); this.physics.add.existing(z, true); this.arenaWalls.add(z); }
+    this.wallCol = [this.physics.add.collider(this.player, this.arenaWalls), this.physics.add.collider(this.mobs, this.arenaWalls)];
+    this.pillars = [];
+    for (const wx of [x0 - TILE / 2, x1 + TILE / 2]) for (let r = 0; r < 4; r++) {
+      const im = this.add.image(wx, 9 * TILE - TILE / 2 - r * TILE, 'tile_stone').setDisplaySize(TILE, TILE).setDepth(7).setAlpha(0);
+      this.tweens.add({ targets: im, alpha: 1, delay: r * 80, duration: 200 }); this.pillars.push(im);
+    }
+    const w = this.scale.width, bw = Math.max(w, x1 - x0), cx = (x0 + x1) / 2;
+    this.cameras.main.setBounds(cx - bw / 2, 0, bw, WORLD_H);
+    this.banner('Зомбі-король!', 40);
+    this.cameras.main.shake(300, 0.006); SFX.play('sava');
+    if (this.cache.audio.exists('music_boss')) SFX.playMusic(this, 'music_boss');
+    this.bossBar(true);
+  }
+  bossBar(create) {
+    const w = this.scale.width, k = this.king, top = topInset(), bw = Math.min(520, w * 0.5), x = w / 2 - bw / 2, y = 62 + top;
+    if (create || !this.bossUI) {
+      this.bossUI && this.bossUI.destroy();
+      this.bossUI = this.add.container(0, 0).setScrollFactor(0).setDepth(105);
+      this.bossG = this.add.graphics(); this.bossName = txt(this, w / 2, y - 18, 'ЗОМБІ-КОРОЛЬ', 22, '#ffffff', 6);
+      this.bossUI.add([this.bossG, this.bossName]);
+    }
+    const g = this.bossG, kk = Math.max(0, k.hp / k.maxHp); g.clear();
+    g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - 5, y - 5, bw + 10, 28, 10);
+    g.fillStyle(0x5a1e2a, 1); g.fillRoundedRect(x, y, bw, 18, 7);
+    if (kk > 0) { g.fillStyle(kk < 0.5 ? 0xff7a2a : 0xff3d5a, 1); g.fillRoundedRect(x, y, Math.max(14, bw * kk), 18, 7); }
+    this.bossName.setPosition(w / 2, y - 18);
+  }
+  updateBoss(dt, time) {
+    const k = this.king; if (!k) return;
+    const p = this.player, A = this.L.arena;
+    if (!this.bossOn && k.alive && p.x > A.trigger * TILE && !this.won) this.startBoss();
+    // shockwaves
+    for (const w of this.shocks) {
+      if (!w.active) continue;
+      w.x += w.vx * dt / 1000;
+      if (w.x < A.x0 * TILE + 10 || w.x > A.x1 * TILE - 10) { this.tweens.add({ targets: w, alpha: 0, duration: 150, onComplete: () => w.destroy() }); w.active = false; continue; }
+      if (time - (w.lastPuff || 0) > 90) { w.lastPuff = time; const c = this.add.image(w.x, w.y - 10, 'pebble', 1).setScale(0.5).setDepth(18); this.tweens.add({ targets: c, y: c.y - 40, x: c.x - Math.sign(w.vx) * 20, alpha: 0, duration: 400, onComplete: () => c.destroy() }); }
+      if (Math.abs(p.x - w.x) < 34 && p.body.bottom > w.y - 40) this.hurt(w.vx > 0 ? 1 : -1);
+    }
+    this.shocks = this.shocks.filter(w => w.active);
+    if (!this.bossOn || !k.alive) return;
+    const ph2 = k.hp <= k.maxHp / 2;
+    if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Король розлютився!', 26); }
+    k.t -= dt; const face = Math.sign(p.x - k.x) || k.dir;
+    if (k.state === 'intro') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = 2500; } }
+    else if (k.state === 'walk') {
+      k.dir = face; k.setFlipX(k.dir < 0);
+      k.setVelocityX(Math.abs(p.x - k.x) > 60 ? k.dir * (ph2 ? 105 : 70) : 0);
+      if (k.anims.currentAnim.key !== 'zking_walk') k.play('zking_walk');
+      if (k.t <= 0) { k.state = 'tell'; k.t = ph2 ? 600 : 800; k.setVelocityX(0); k.play('zking_raise'); SFX.play('ready'); }
+    } else if (k.state === 'tell') {
+      k.setVelocityX(0); k.setTint(Math.floor(time / 90) % 2 ? 0xff8080 : 0xffffff);
+      if (k.t <= 0) { k.clearTint(); k.state = 'slam'; k.t = 750; k.play('zking_slam'); this.time.delayedCall(120, () => this.kingSlam()); }
+    } else if (k.state === 'slam') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = ph2 ? 2000 : 2500; } }
+  }
+  kingSlam() {
+    const k = this.king; if (!k.alive || !this.bossOn) return;
+    k.slams++; this.cameras.main.shake(380, 0.012); SFX.play('sava');
+    const gy = k.body.bottom;
+    const b = this.add.image(k.x + (k.flipX ? -60 : 60), gy - 10, 'burst').setScale(0.4).setDepth(20); this.tweens.add({ targets: b, scale: 0.9, alpha: 0, duration: 350, onComplete: () => b.destroy() });
+    for (const d of [-1, 1]) {
+      const w = this.add.sprite(k.x + d * 70, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.75).setDepth(9).play('shockwave');
+      w.setFlipX(d < 0); w.vx = d * (k.ph2 ? 300 : 250); w.active = true; this.shocks.push(w);
+    }
+    if (k.slams % 2 === 0) {
+      this.summoned = this.summoned.filter(m => m.active && m.alive);
+      const A = this.L.arena;
+      for (const cx of [A.x0 + 1.5, A.x1 - 1.5]) {
+        if (this.summoned.length >= 3) break;
+        const x = cx * TILE, m = this.spawnMob('zombie', x, 9 * TILE); m.stun = 900; m.dir = Math.sign(this.player.x - x) || 1; m.summoned = true;
+        m.y += 70; m.body.enable = false; m.setAlpha(0.2);
+        this.tweens.add({ targets: m, y: m.y - 70, alpha: 1, duration: 700, ease: 'Quad.out', onComplete: () => { if (m.active) m.body.enable = true; } });
+        for (let i = 0; i < 8; i++) { const c = this.add.image(x + Phaser.Math.Between(-30, 30), 9 * TILE - 4, 'pebble', i % 2).setScale(0.6).setDepth(19); this.tweens.add({ targets: c, y: c.y - Phaser.Math.Between(40, 90), x: c.x + Phaser.Math.Between(-40, 40), alpha: 0, duration: 600, onComplete: () => c.destroy() }); }
+        this.summoned.push(m);
+      }
+    }
+  }
+  killKing(k) {
+    k.alive = false; k.state = 'dead'; k.body.enable = false; k.anims.stop(); k.setTexture('zking_dead'); SFX.play('kill'); SFX.play('win');
+    this.cameras.main.shake(500, 0.016); this.cameras.main.flash(300, 255, 240, 200);
+    for (let i = 0; i < 5; i++) this.time.delayedCall(i * 120, () => { const b = this.add.image(k.x + Phaser.Math.Between(-60, 60), k.y - Phaser.Math.Between(40, 200), 'burst').setScale(0.4).setDepth(20); this.tweens.add({ targets: b, scale: 1, alpha: 0, duration: 350, onComplete: () => b.destroy() }); });
+    const cr = this.add.image(k.x, k.y - 215, 'zcrown').setScale(0.7).setDepth(21);
+    this.tweens.add({ targets: cr, y: k.y - 330, angle: 200, duration: 450, ease: 'Quad.out', onComplete: () => this.tweens.add({ targets: cr, y: k.y - 14, x: cr.x + 60, angle: 360, duration: 700, ease: 'Bounce.out' }) });
+    this.tweens.add({ targets: k, alpha: 0, angle: k.flipX ? 12 : -12, delay: 500, duration: 900, onComplete: () => k.destroy() });
+    this.summoned.forEach(m => m.active && m.alive && this.kill(m, 1));
+    this.shocks.forEach(w => w.destroy()); this.shocks = [];
+    this.time.delayedCall(700, () => {
+      const d = this.dias.create(k.x, k.y - 60, 'diamond').setScale(0.85); d.value = 5; d.body.setCircle(26, 14, 14); d.refreshBody && d.refreshBody();
+      this.tweens.add({ targets: d, y: d.y - 10, yoyo: true, repeat: -1, duration: 600 });
+    });
+    this.endArena(); this.banner('Перемога над королем!', 34);
+    this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
+  }
+  endArena() {
+    this.bossOn = false;
+    if (this.wallCol) this.wallCol.forEach(c => this.physics.world.removeCollider(c)); this.wallCol = null;
+    if (this.arenaWalls) { this.arenaWalls.clear(true, true); this.arenaWalls = null; }
+    (this.pillars || []).forEach((im, i) => this.tweens.add({ targets: im, y: im.y + 30, alpha: 0, angle: Phaser.Math.Between(-30, 30), delay: i * 50, duration: 350, onComplete: () => im.destroy() })); this.pillars = [];
+    this.cameras.main.setBounds(0, 0, this.L.W * TILE, WORLD_H);
+    if (this.cache.audio.exists('music_boss')) SFX.playMusic(this, 'music_level1');
+  }
+  resetArena() {
+    const k = this.king; this.endArena();
+    this.summoned.forEach(m => m.active && m.destroy()); this.summoned = [];
+    this.shocks.forEach(w => w.destroy()); this.shocks = [];
+    this.bossUI && this.bossUI.setVisible(false); this.bossUI && this.bossUI.destroy(); this.bossUI = null;
+    if (k && k.alive) { k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play('zking_walk'); k.anims.pause(); k.setFlipX(true); }
+  }
   groundBelow(x, y) {
     const tx = Math.floor(x / TILE);
     for (let r = Math.max(0, Math.floor(y / TILE)); r < ROWS; r++) { const c = this.L.grid[r][tx]; if (c === '#' || c === '=' || c === 'S') return r * TILE; }
@@ -541,6 +670,7 @@ class Game extends Phaser.Scene {
     if (dead) { this.hearts = HEARTS; this.banner('Спробуй ще раз!', 26); }
     this.hud();
     this.cameras.main.flash(250, 255, 255, 255);
+    if (this.bossOn) this.resetArena();
     p.clearTint(); p.setPosition(this.spawn.x, this.spawn.y - 20); p.setVelocity(0, 0); p.inv = 1500; p.hurtT = 0;
   }
   puff(x, y) { for (let i = 0; i < 5; i++) { const c = this.add.circle(x + Phaser.Math.Between(-16, 16), y - 4, Phaser.Math.Between(5, 9), 0xffffff, 0.8).setDepth(9); this.tweens.add({ targets: c, y: c.y - 14, alpha: 0, scale: 1.6, duration: 320, onComplete: () => c.destroy() }); } }
