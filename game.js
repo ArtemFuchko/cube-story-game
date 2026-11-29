@@ -95,11 +95,28 @@ const SFX = {
       case 'click': this.tone(660, 660, 0.05, 'square', 0.06); break;
     }
   },
+  // music is streamed lazily after the game has started, so it never slows down the first load
+  failed: {}, loading: {}, wanted: null, cur: null,
   playMusic(scene, key) {
-    this.stopMusic(); if (!this.on || !scene.cache.audio.exists(key)) return;
-    try { this.music = scene.sound.add(key, { loop: true, volume: 0.35 }); this.music.play(); } catch (e) {}
+    this.wanted = key; if (!this.on) return;
+    if (this.cur === key && this.music && this.music.isPlaying) return;
+    const start = () => {
+      if (this.wanted !== key || !this.on) return;
+      try { if (this.music) { this.music.stop(); this.music.destroy(); } } catch (e) {}
+      try { this.music = scene.sound.add(key, { loop: true, volume: 0.32 }); this.music.play(); this.cur = key; } catch (e) {}
+    };
+    if (scene.cache.audio.exists(key)) return start();
+    if (this.failed[key]) return;
+    const owner = this.loading[key]; if (owner && owner !== scene && owner.sys && owner.sys.isActive()) return;
+    if (owner === scene) return;
+    this.loading[key] = scene;
+    const ld = scene.load, file = key.replace('music_', '');
+    ld.audio(key, [`music/${file}.mp3?v=${VER}`]);
+    ld.once('filecomplete-audio-' + key, () => { this.loading[key] = null; start(); });
+    ld.once('loaderror', f => { if (f && f.key === key) { this.failed[key] = true; this.loading[key] = null; } });
+    if (!ld.isLoading()) ld.start();
   },
-  stopMusic() { try { this.music && this.music.stop(); } catch (e) {} this.music = null; },
+  stopMusic() { try { this.music && this.music.stop(); } catch (e) {} this.music = null; this.cur = null; },
   toggle() { this.on = !this.on; store.set('sound', this.on ? '1' : '0'); if (!this.on) this.stopMusic(); },
 };
 ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => SFX.unlock(), { passive: true }));
@@ -171,7 +188,6 @@ class Boot extends Phaser.Scene {
     this.load.on('progress', p => bar.width = 300 * p);
     this.load.json('man', 'assets/manifest.json?v=' + VER);
     this.load.on('loaderror', () => {});
-    for (const m of ['menu', 'level1', 'level2', 'boss']) this.load.audio('music_' + m, [`music/${m}.mp3?v=${VER}`]);
     this.load.once('filecomplete-json-man', () => {
       const man = this.cache.json.get('man');
       for (const k in man) {
@@ -240,6 +256,7 @@ class Menu extends Phaser.Scene {
   constructor() { super('menu'); }
   create() {
     const w = this.scale.width;
+    SFX.playMusic(this, 'music_menu');
     this.bg = bgLayers(this);
     for (let x = 0; x < w + TILE; x += TILE) { this.add.image(x, H - TILE * 1.5, 'tile_grass').setOrigin(0).setDisplaySize(TILE, TILE); this.add.image(x, H - TILE * 0.5, 'tile_dirt').setOrigin(0).setDisplaySize(TILE, TILE); }
     const top = Math.max(0, topInset() - 20);
@@ -270,6 +287,7 @@ class WorldMap extends Phaser.Scene {
   init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
+    SFX.playMusic(this, 'music_menu');
     this.bg = bgLayers(this);
     for (let x = 0; x < w + TILE; x += TILE) { this.add.image(x, H - TILE * 0.5, 'tile_grass').setOrigin(0).setDisplaySize(TILE, TILE); }
     txt(this, w / 2, 50 + top, 'КАРТА СВІТУ', 46, '#ffd23f', 11);
@@ -698,7 +716,7 @@ class Game extends Phaser.Scene {
     this.cameras.main.setBounds(cx - bw / 2, 0, bw, WORLD_H);
     this.banner(k.kind === 'captain' ? 'Капітан-скелет!' : 'Зомбі-король!', 40);
     this.cameras.main.shake(300, 0.006); SFX.play('sava');
-    if (this.cache.audio.exists('music_boss')) SFX.playMusic(this, 'music_boss');
+    SFX.playMusic(this, 'music_boss');
     this.bossBar(true);
   }
   bossBar(create) {
@@ -788,7 +806,7 @@ class Game extends Phaser.Scene {
     if (this.arenaWalls) { this.arenaWalls.clear(true, true); this.arenaWalls = null; }
     (this.pillars || []).forEach((im, i) => this.tweens.add({ targets: im, y: im.y + 30, alpha: 0, angle: Phaser.Math.Between(-30, 30), delay: i * 50, duration: 350, onComplete: () => im.destroy() })); this.pillars = [];
     this.cameras.main.setBounds(0, 0, this.L.W * TILE, WORLD_H);
-    if (this.cache.audio.exists('music_boss')) SFX.playMusic(this, this.LV.music);
+    SFX.playMusic(this, this.LV.music);
   }
   resetArena() {
     const k = this.king; this.endArena();
