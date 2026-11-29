@@ -3,6 +3,7 @@
 const tg = window.Telegram && window.Telegram.WebApp;
 try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && /Android|iPhone|iPad/i.test(navigator.userAgent)) tg.requestFullscreen(); } catch (e) {}
 
+const VER = (document.currentScript && document.currentScript.src.split('v=')[1]) || Date.now();
 const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
 const FONT = 'Rubik, "Arial Black", Arial, sans-serif';
 const CS = 0.56;                       // character scale (baked texture -> world)
@@ -55,13 +56,13 @@ class Boot extends Phaser.Scene {
     this.add.rectangle(w / 2, H / 2, 304, 20).setStrokeStyle(3, 0xffd23f);
     this.add.text(w / 2, H / 2 - 50, 'Кубічні історії', { fontFamily: FONT, fontSize: 36, color: '#ffd23f', fontStyle: '900' }).setOrigin(0.5);
     this.load.on('progress', p => bar.width = 300 * p);
-    this.load.json('man', 'assets/manifest.json');
+    this.load.json('man', 'assets/manifest.json?v=' + VER);
     this.load.once('filecomplete-json-man', () => {
       const man = this.cache.json.get('man');
       for (const k in man) {
         const m = man[k];
-        if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, `assets/${k}.png`, { frameWidth: m.fw, frameHeight: m.fh });
-        else this.load.image(k, `assets/${k}.png`);
+        if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh });
+        else this.load.image(k, `assets/${k}.png?v=${VER}`);
       }
     });
   }
