@@ -448,5 +448,239 @@
   "ox": 0.5,
   "oy": 0.5,
   "disp": 0.5
+ },
+ "i2_sky": {
+  "key": "i2_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "i2_far": {
+  "key": "i2_far",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "i2_palms": {
+  "key": "i2_palms",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "i2_sandtop": {
+  "key": "i2_sandtop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "i2_sand": {
+  "key": "i2_sand",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "i2_pier": {
+  "key": "i2_pier",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "i2_rock": {
+  "key": "i2_rock",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "i2_water": {
+  "key": "i2_water",
+  "fw": 96,
+  "fh": 96,
+  "frames": 4,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "i2_hull": {
+  "key": "i2_hull",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "i2_crab_walk": {
+  "key": "i2_crab_walk",
+  "fw": 210,
+  "fh": 130,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9230769230769231,
+  "disp": 0.64
+ },
+ "i2_drowned_walk": {
+  "key": "i2_drowned_walk",
+  "fw": 310,
+  "fh": 350,
+  "frames": 6,
+  "ox": 0.5,
+  "oy": 0.9714285714285714,
+  "disp": 0.64
+ },
+ "i2_drowned_rise": {
+  "key": "i2_drowned_rise",
+  "fw": 310,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9714285714285714,
+  "disp": 0.64
+ },
+ "i2_gull_fly": {
+  "key": "i2_gull_fly",
+  "fw": 230,
+  "fh": 210,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.6666666666666666,
+  "disp": 0.64
+ },
+ "i2_gull_dive": {
+  "key": "i2_gull_dive",
+  "fw": 230,
+  "fh": 210,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.6666666666666666,
+  "disp": 0.64
+ },
+ "i2_pirate_walk": {
+  "key": "i2_pirate_walk",
+  "fw": 310,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9714285714285714,
+  "disp": 0.64
+ },
+ "i2_pirate_swing": {
+  "key": "i2_pirate_swing",
+  "fw": 310,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9714285714285714,
+  "disp": 0.64
+ },
+ "i2_cap_walk": {
+  "key": "i2_cap_walk",
+  "fw": 500,
+  "fh": 500,
+  "frames": 4,
+  "ox": 0.47,
+  "oy": 0.96,
+  "disp": 0.64
+ },
+ "i2_cap_tell": {
+  "key": "i2_cap_tell",
+  "fw": 500,
+  "fh": 500,
+  "frames": 2,
+  "ox": 0.47,
+  "oy": 0.96,
+  "disp": 0.64
+ },
+ "i2_cap_swing": {
+  "key": "i2_cap_swing",
+  "fw": 500,
+  "fh": 500,
+  "frames": 2,
+  "ox": 0.47,
+  "oy": 0.96,
+  "disp": 0.64
+ },
+ "i2_cap_dead": {
+  "key": "i2_cap_dead",
+  "fw": 500,
+  "fh": 500,
+  "frames": 1,
+  "ox": 0.47,
+  "oy": 0.96,
+  "disp": 0.64
+ },
+ "i2_cap_hat": {
+  "key": "i2_cap_hat",
+  "fw": 180,
+  "fh": 100,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.85,
+  "disp": 0.64
+ },
+ "i2_cannon": {
+  "key": "i2_cannon",
+  "fw": 180,
+  "fh": 130,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9076923076923077,
+  "disp": 0.64
+ },
+ "i2_ball": {
+  "key": "i2_ball",
+  "fw": 45,
+  "fh": 45,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.64
+ },
+ "i2_barrel": {
+  "key": "i2_barrel",
+  "fw": 70,
+  "fh": 85,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.64
+ },
+ "i2_mast": {
+  "key": "i2_mast",
+  "fw": 160,
+  "fh": 500,
+  "frames": 1,
+  "ox": 0.1875,
+  "oy": 0.99,
+  "disp": 0.5
+ },
+ "i2_raft": {
+  "key": "i2_raft",
+  "fw": 220,
+  "fh": 220,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9545454545454546,
+  "disp": 0.5
  }
 }

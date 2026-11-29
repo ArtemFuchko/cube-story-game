@@ -20,9 +20,13 @@ const MOBS = {
   skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 2, speed: 75 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
   mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45 },
-  zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55 },
+  zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'zriser_rise', riseAnim: 'zriser_rise' },
   jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 70 },
   archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0 },
+  crab: { tex: 'i2_crab_walk', body: [45, 45, 120, 75], hp: 1, speed: 170 },
+  drowned: { tex: 'i2_drowned_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'i2_drowned_rise', riseAnim: 'drowned_rise' },
+  gull: { tex: 'i2_gull_fly', body: [80, 90, 90, 55], hp: 1, speed: 0 },
+  pirate: { tex: 'i2_pirate_walk', body: [118, 165, 70, 175], hp: 2, speed: 65 },
 };
 const store = {
   get(k) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },
@@ -31,7 +35,7 @@ const store = {
 
 // ---------------- progress: unlocked levels, stars, diamond wallet ----------------
 const LEVELS = [
-  { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів' }, { id: 3, name: 'Печера' }, { id: 4, name: 'Незер' }, { id: 5, name: 'Замок' },
+  { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів', ready: true }, { id: 3, name: 'Печера' }, { id: 4, name: 'Незер' }, { id: 5, name: 'Замок' },
 ];
 const PROG = { unlocked: 1, stars: {}, wallet: 0 };
 function mergeProg(o) {
@@ -51,8 +55,8 @@ function loadProg(cb) {
     } else fin();
   } catch (e) { fin(); }
 }
-function shareGame(scene) {
-  const url = 'https://t.me/cube_story_game_bot/game', text = 'Я пройшов «Зомбі-село» в Кубічних історіях! Спробуй і ти';
+function shareGame(scene, lvlName = 'Зомбі-село') {
+  const url = 'https://t.me/cube_story_game_bot/game', text = `Я пройшов «${lvlName}» в Кубічних історіях! Спробуй і ти`;
   try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
   try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url }).catch(() => {}); return; } } catch (e) {}
   try { navigator.clipboard.writeText(text + ' ' + url); scene.banner && scene.banner('Посилання скопійовано!', 24); } catch (e) {}
@@ -123,6 +127,39 @@ function buildLevel1() {
   return { W, grid, ents, name: 'Зомбі-село', arena: { x0: 127, x1: 145, trigger: 129 } };
 }
 
+const isSolid = c => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H';
+
+// ---------------- level 2: Острів ----------------
+function buildLevel2() {
+  const W = 150, G = 9;
+  const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
+  const ents = [];
+  const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
+  const pool = (a, b) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'W'; };
+  const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
+  const ent = (type, x, row = G) => ents.push({ type, x, row });
+  ground(0, 14); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('crab', 11);
+  pool(15, 17);
+  ground(18, 34); plat(22, 25, 6); ent('chest', 24, 6); ent('d', 23, 5); ent('d', 25, 5); ent('gull', 28, 3); ent('pirate', 31);
+  pool(35, 44); plat(35, 37, G); plat(40, 44, G); ent('d', 41, 7); ent('drowned', 43);
+  ground(45, 62); ent('check', 46); ent('crab', 49); plat(52, 53, 8, 'S'); plat(53, 53, 7, 'S'); ent('d', 53, 5); ent('gull', 56, 3); ent('pirate', 59);
+  pool(63, 66);
+  ground(67, 88); ent('check', 68); ent('chest', 70); plat(72, 74, 7); plat(76, 78, 5); ent('d', 73, 6); ent('d', 77, 4); ent('gull', 80, 2); ent('drowned', 83); ent('pirate', 86);
+  pool(89, 100); plat(89, 91, G); plat(94, 96, G); plat(99, 100, G); ent('d', 95, 7); ent('drowned', 95);
+  ground(101, 121); ent('check', 102); ent('crab', 106); ent('gull', 109, 3); ent('chest', 111); ent('d', 113, 7); ent('d', 114, 7); ent('pirate', 116); ent('check', 119);
+  ground(122, 142, 'D'); for (let x = 122; x <= 142; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'H';
+  ent('mast', 126); ent('mast', 139); ent('captain', 134);
+  ground(143, 149); ent('end', 147);
+  return { W, grid, ents, name: 'Острів', arena: { x0: 122, x1: 142, trigger: 124 } };
+}
+// level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
+const LVL = {
+  1: { build: buildLevel1, bg: [['bg_sky', 0, 0.05], ['bg_hills', 0, 0.2], ['bg_village', -70, 0.45]], tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },
+    water: ['tile_water', 'water'], music: 'music_level1', goal: 'chicken', winText: 'Курочку врятовано!' },
+  2: { build: buildLevel2, bg: [['i2_sky', 0, 0.03], ['i2_far', 0, 0.12], ['i2_palms', -60, 0.4]], tiles: { '#': ['i2_sandtop', 'i2_sand'], '=': 'i2_pier', S: 'i2_rock', D: 'tile_plank', H: 'i2_hull' },
+    water: ['i2_water', 'water2'], music: 'music_level2', goal: 'raft', winText: 'Острів пройдено!' },
+};
+
 // ---------------- boot ----------------
 class Boot extends Phaser.Scene {
   constructor() { super('boot'); }
@@ -134,7 +171,7 @@ class Boot extends Phaser.Scene {
     this.load.on('progress', p => bar.width = 300 * p);
     this.load.json('man', 'assets/manifest.json?v=' + VER);
     this.load.on('loaderror', () => {});
-    for (const m of ['menu', 'level1', 'boss']) this.load.audio('music_' + m, [`music/${m}.mp3?v=${VER}`]);
+    for (const m of ['menu', 'level1', 'level2', 'boss']) this.load.audio('music_' + m, [`music/${m}.mp3?v=${VER}`]);
     this.load.once('filecomplete-json-man', () => {
       const man = this.cache.json.get('man');
       for (const k in man) {
@@ -157,6 +194,7 @@ class Boot extends Phaser.Scene {
     A('chicken', 'chicken', 3);
     this.anims.remove('archer_walk'); A('archer_walk', 'archer_shoot', 1, 0, [0]); A('archer_draw', 'archer_shoot', 5, 0, [1, 2]);
     A('zriser_rise', 'zriser_rise', 6, 0);
+    A('water2', 'i2_water', 6); A('drowned_rise', 'i2_drowned_rise', 6, 0); A('cap_walk', 'i2_cap_walk', 6); A('cap_tell', 'i2_cap_tell', 8); A('raft', 'i2_raft', 2);
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
     let n = 2; const go = () => { if (--n === 0) this.scene.start('menu'); };
@@ -192,11 +230,9 @@ function button(scene, x, y, label, cb, w = 240) {
   z.on('pointerdown', () => { c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
   return c;
 }
-function bgLayers(scene) {
+function bgLayers(scene, lvl = 1) {
   const w = scene.scale.width;
-  return [scene.add.tileSprite(0, 0, w, H, 'bg_sky').setOrigin(0).setScrollFactor(0),
-    scene.add.tileSprite(0, 0, w, H, 'bg_hills').setOrigin(0).setScrollFactor(0),
-    scene.add.tileSprite(0, -70, w, H, 'bg_village').setOrigin(0).setScrollFactor(0)];
+  return (LVL[lvl] || LVL[1]).bg.map(([k, y, par]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0).setScrollFactor(0); t.par = par; return t; });
 }
 
 // ---------------- menu: choose a hero ----------------
@@ -258,9 +294,9 @@ class WorldMap extends Phaser.Scene {
         c.on('pointerdown', () => { SFX.play('click'); this.cameras.main.fadeOut(200); this.time.delayedCall(220, () => this.scene.start('game', { hero: this.heroId, level: L.id })); });
       }
     });
-    const cur = pts[0];
+    const lastOpen = LEVELS.reduce((a, L, i) => (L.ready && L.id <= PROG.unlocked ? i : a), 0), cur = pts[lastOpen];
     this.add.sprite(cur.x + 70, cur.y + 46, this.heroId + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 0.8).play(this.heroId + '_idle');
-    if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', () => this.scene.start('game', { hero: this.heroId, level: 1 }));
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', () => this.scene.start('game', { hero: this.heroId, level: LEVELS[lastOpen].id }));
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
@@ -272,21 +308,21 @@ class Game extends Phaser.Scene {
   constructor() { super('game'); }
   init(d) { this.heroId = d.hero || 'sava'; this.levelId = d.level || 1; this.bannerN = 0; }
   create() {
-    const L = this.L = buildLevel1();
+    const LV = this.LV = LVL[this.levelId] || LVL[1]; const L = this.L = LV.build();
     this.physics.world.gravity.y = GRAV;
     this.physics.world.setBounds(0, 0, L.W * TILE, WORLD_H + 400);
-    this.bg = bgLayers(this);
+    this.bg = bgLayers(this, this.levelId);
     // tiles
     this.solids = this.physics.add.staticGroup();
     this.hazards = this.physics.add.staticGroup();
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < L.W; x++) {
       const c = L.grid[y][x], px = x * TILE, py = y * TILE;
-      if (c === '#') { const top = y === 0 || L.grid[y - 1][x] !== '#'; this.solids.create(px + TILE / 2, py + TILE / 2, top ? 'tile_grass' : 'tile_dirt').setDisplaySize(TILE, TILE).refreshBody(); }
-      else if (c === '=' || c === 'S') this.solids.create(px + TILE / 2, py + TILE / 2, c === '=' ? 'tile_plank' : 'tile_stone').setDisplaySize(TILE, TILE).refreshBody();
+      if (c === '#') { const top = y === 0 || L.grid[y - 1][x] !== '#'; this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles['#'][top ? 0 : 1]).setDisplaySize(TILE, TILE).refreshBody(); }
+      else if (c === '=' || c === 'S' || c === 'D' || c === 'H') this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody();
       else if (c === 'L' || c === 'W') {
         const top = L.grid[y - 1][x] !== c;
-        const s = this.add.sprite(px + TILE / 2, py + TILE / 2 + (top ? 10 : 0), c === 'L' ? 'tile_lava' : 'tile_water').setDisplaySize(TILE, TILE).setDepth(5);
-        if (top) s.play(c === 'L' ? 'lava' : 'water'); else s.setFrame(0);
+        const s = this.add.sprite(px + TILE / 2, py + TILE / 2 + (top ? 10 : 0), c === 'L' ? 'tile_lava' : LV.water[0]).setDisplaySize(TILE, TILE).setDepth(5);
+        if (top) s.play(c === 'L' ? 'lava' : LV.water[1]); else s.setFrame(0);
         if (top) { const hz = this.hazards.create(px + TILE / 2, py + TILE / 2 + 22, null).setVisible(false); hz.body.setSize(TILE, TILE); hz.kind = c; }
       }
     }
@@ -299,7 +335,13 @@ class Game extends Phaser.Scene {
       if (e.type === 'start') start = { x, y };
       else if (e.type === 'd') { const d = this.dias.create(x, y + TILE / 2, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); this.tweens.add({ targets: d, y: d.y - 6, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' }); }
       else if (e.type === 'check') { const f = this.add.sprite(x, y, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2); this.checks.push({ x, y, f, on: false }); }
-      else if (e.type === 'end') { this.endX = x; this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, 'Врятуй курочку!', 18, '#ffd23f', 5).setDepth(3); }
+      else if (e.type === 'end') {
+        this.endX = x;
+        if (LV.goal === 'raft') { this.goal = this.add.sprite(x, y + 4, 'raft').setOrigin(0.5, 400 / 440).setScale(0.75).play('raft').setDepth(3); txt(this, x, y - 190, 'Пливи додому!', 18, '#ffd23f', 5).setDepth(3); }
+        else { this.goal = this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, 'Врятуй курочку!', 18, '#ffd23f', 5).setDepth(3); }
+      }
+      else if (e.type === 'mast') this.add.image(x, y, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1);
+      else if (e.type === 'captain') this.spawnCaptain(x, y);
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; }
       else if (e.type === 'king') this.spawnKing(x, y);
       else if (MOBS[e.type]) this.spawnMob(e.type, x, y);
@@ -310,7 +352,7 @@ class Game extends Phaser.Scene {
     p.body.setSize(60, 195).setOffset(175, 140); p.setCollideWorldBounds(false);
     p.play(this.heroId + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0;
     this.physics.add.collider(p, this.solids);
-    this.physics.add.collider(this.mobs, this.solids);
+    this.physics.add.collider(this.mobs, this.solids, null, m => !m.noCollide);
     this.physics.add.overlap(p, this.dias, (pl, d) => { d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
     this.physics.add.overlap(p, this.hazards, () => this.fallOut(true));
     this.physics.add.overlap(p, this.chests, (pl, c) => this.openChest(c));
@@ -330,7 +372,7 @@ class Game extends Phaser.Scene {
     this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => this.scale.off('resize', this.layoutUI, this));
     this.cameras.main.fadeIn(300);
     this.banner(L.name);
-    SFX.playMusic(this, 'music_level1');
+    SFX.playMusic(this, LV.music);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pauseGame());
     this.game.events.on('hidden', this.autoPause, this); this.events.once('shutdown', () => this.game.events.off('hidden', this.autoPause, this));
   }
@@ -340,11 +382,15 @@ class Game extends Phaser.Scene {
     m.body.setSize(M.body[2], M.body[3]).setOffset(M.body[0], M.body[1]);
     m.type = type; m.hp = M.hp; m.dir = -1; m.alive = true; m.stun = 0; m.speed = M.speed; m.homeX = x;
     m.play(type + '_walk'); m.anims.setProgress(Math.random());
-    if (type === 'zriser') {
-      m.alive = false; m.hidden = true; m.body.enable = false; m.setTexture('zriser_rise', 0); m.anims.stop(); m.setVisible(false);
+    if (M.rise) {
+      m.alive = false; m.hidden = true; m.body.enable = false; m.setTexture(M.rise, 0); m.anims.stop(); m.setVisible(false);
       const gy = y; m.mound = this.add.graphics().setDepth(7);
-      for (let i = 0; i < 5; i++) { m.mound.fillStyle(i % 2 ? 0x8a522c : 0xa5683c, 1); m.mound.fillRect(x - 40 + i * 16, gy - 6 - (i % 3) * 3, 14, 8 + (i % 3) * 3); }
+      if (type === 'zriser') for (let i = 0; i < 5; i++) { m.mound.fillStyle(i % 2 ? 0x8a522c : 0xa5683c, 1); m.mound.fillRect(x - 40 + i * 16, gy - 6 - (i % 3) * 3, 14, 8 + (i % 3) * 3); }
+      else { m.mound.fillStyle(0x5ac0f0, 0.7); m.mound.fillEllipse(x, gy - 3, 70, 12); m.mound.lineStyle(3, 0xd8f4ff, 0.9); m.mound.strokeEllipse(x, gy - 3, 70, 12); this.tweens.add({ targets: m.mound, alpha: 0.4, yoyo: true, repeat: -1, duration: 600 }); }
     }
+    if (type === 'gull') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'fly'; m.gT = 1500; m.ph = Math.random() * 6; }
+    if (type === 'crab') { m.dashT = Math.random() * 500; m.dashOn = true; }
+    if (type === 'pirate') { m.atkT = 600; }
     if (type === 'jspider') { m.jstate = 'walk'; m.jT = 0; }
     if (type === 'archer') { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }
     return m;
@@ -397,7 +443,7 @@ class Game extends Phaser.Scene {
   // ---------- loop ----------
   update(time, dt) {
     const cam = this.cameras.main;
-    this.bg[0].tilePositionX = cam.scrollX * 0.05; this.bg[1].tilePositionX = cam.scrollX * 0.2; this.bg[2].tilePositionX = cam.scrollX * 0.45;
+    this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par);
     const p = this.player; if (!p.active) return;
     const T = this.readTouch(), K = this.keys;
     const kd = k => K && K[k] && K[k].isDown;
@@ -453,10 +499,13 @@ class Game extends Phaser.Scene {
       if (m.rising) { m.setVelocityX(0); continue; }
       if (m.type === 'archer') { this.updateArcher(m, dt); continue; }
       if (m.type === 'jspider' && this.updateJumper(m, dt)) continue;
+      if (m.type === 'gull') { this.updateGull(m, dt); continue; }
+      if (m.type === 'pirate' && this.updatePirate(m, dt)) continue;
+      if (m.type === 'crab') { m.dashT -= dt; if (m.dashT <= 0) { m.dashOn = !m.dashOn; m.dashT = m.dashOn ? 650 : 450; if (m.dashOn) m.anims.resume(); else m.anims.pause(); } m.speed = m.dashOn ? 170 : 0; }
       // turn at walls and ledges
       const ahead = m.x + m.dir * (m.body.width / 2 + 6), foot = m.body.bottom + 6;
       const tx = Math.floor(ahead / TILE), ty = Math.floor(foot / TILE);
-      const row = this.L.grid[ty], solidBelow = row && (row[tx] === '#' || row[tx] === '=' || row[tx] === 'S');
+      const row = this.L.grid[ty], solidBelow = row && isSolid(row[tx]);
       if ((m.body.blocked.left && m.dir < 0) || (m.body.blocked.right && m.dir > 0) || (m.body.blocked.down && !solidBelow)) m.dir *= -1;
       // chase a bit when hero is near
       const dx = this.player.x - m.x; if (Math.abs(dx) < 260 && Math.abs(this.player.y - m.y) < 120 && solidBelow) m.dir = Math.sign(dx) || m.dir;
@@ -465,14 +514,14 @@ class Game extends Phaser.Scene {
   }
   updateRiser(m) {
     const p = this.player; if (Math.abs(p.x - m.x) > 260 || Math.abs(p.y - m.y) > 140) return;
-    m.hidden = false; m.rising = true; m.setVisible(true); m.setFlipX(p.x < m.x); m.dir = p.x < m.x ? -1 : 1; m.play('zriser_rise');
+    m.hidden = false; m.rising = true; m.setVisible(true); m.setFlipX(p.x < m.x); m.dir = p.x < m.x ? -1 : 1; m.play(MOBS[m.type].riseAnim); const wet = m.type === 'drowned';
     if (m.mound) { this.tweens.add({ targets: m.mound, alpha: 0, duration: 500, onComplete: () => m.mound.destroy() }); }
     SFX.play('fall');
-    for (let i = 0; i < 12; i++) { const c = this.add.rectangle(m.x + Phaser.Math.Between(-30, 30), m.y - 8, Phaser.Math.Between(8, 14), Phaser.Math.Between(8, 14), i % 2 ? 0x8a522c : 0xa5683c).setStrokeStyle(2, 0x2a1e2a).setDepth(9);
+    for (let i = 0; i < 12; i++) { const c = wet ? this.add.circle(m.x + Phaser.Math.Between(-30, 30), m.y - 8, Phaser.Math.Between(4, 8), i % 2 ? 0xc8f0ff : 0x5ac0f0).setDepth(9) : this.add.rectangle(m.x + Phaser.Math.Between(-30, 30), m.y - 8, Phaser.Math.Between(8, 14), Phaser.Math.Between(8, 14), i % 2 ? 0x8a522c : 0xa5683c).setStrokeStyle(2, 0x2a1e2a).setDepth(9);
       this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-90, 90), y: c.y - Phaser.Math.Between(40, 120), angle: Phaser.Math.Between(-200, 200), duration: 380, ease: 'Quad.out',
         onComplete: () => this.tweens.add({ targets: c, y: m.y + 10, alpha: 0, duration: 300, ease: 'Quad.in', onComplete: () => c.destroy() }) }); }
     this.time.delayedCall(330, () => { if (!m.active) return; m.alive = true; m.body.enable = true; m.body.setVelocity(0, 0); });
-    m.once('animationcomplete', () => { if (!m.active || !m.alive) return; m.rising = false; m.play('zriser_walk'); });
+    m.once('animationcomplete', () => { if (!m.active || !m.alive) return; m.rising = false; m.play(m.type + '_walk'); });
   }
   updateJumper(m, dt) {
     const p = this.player, dx = p.x - m.x, onG = m.body.blocked.down;
@@ -489,6 +538,40 @@ class Game extends Phaser.Scene {
     if (m.jstate === 'crouch') { m.setVelocityX(0); if (m.jT <= 0) { m.jstate = 'air'; m.jT = 150; m.setScale(CS); m.setVelocity(m.jdir * 300, -560); m.setAngle(-18 * m.jdir); m.anims.resume(); SFX.play('jump'); } return true; }
     if (m.jstate === 'air') { if (m.jT <= 0 && onG) { m.jstate = 'rest'; m.jT = 1200; m.setAngle(0); m.setVelocityX(0); this.puff(m.x, m.y); } else m.setAngle(Phaser.Math.Clamp(m.body.velocity.y / 30, -25, 25) * m.jdir); if (m.y > WORLD_H + 100) { m.alive = false; m.destroy(); } return true; }
     if (m.jstate === 'rest') { m.setVelocityX(0); if (m.jT <= 0) m.jstate = 'walk'; return true; }
+    return false;
+  }
+  updateGull(m, dt) {
+    const p = this.player, t = this.time.now;
+    if (m.gstate !== 'fly') return;
+    const nx = m.homeX + Math.sin(t / 1100 + m.ph) * 140; m.setFlipX(nx < m.x); m.x = nx; m.y = m.homeY + Math.sin(t / 380 + m.ph) * 8; m.setVelocity(0, 0);
+    m.gT -= dt;
+    if (m.gT <= 0 && Math.abs(p.x - m.x) < 320 && p.y > m.y + 60) {
+      m.gstate = 'tell'; const tx = p.x, gy = this.groundBelow(tx, m.y + 40), dir = Math.sign(tx - m.x) || 1;
+      m.anims.timeScale = 2.5; m.setFlipX(dir < 0);
+      const sh = m.shadowG = this.add.ellipse(tx, gy - 2, 70, 14, 0x1c1420, 0.4).setDepth(6).setScale(0.3);
+      this.tweens.add({ targets: sh, scale: 1, duration: 800 }); SFX.play('ready');
+      this.time.delayedCall(800, () => {
+        if (!m.active || !m.alive) { sh.destroy(); return; }
+        m.gstate = 'dive'; m.anims.stop(); m.setTexture('i2_gull_dive'); SFX.play('swing');
+        this.tweens.add({ targets: m, x: tx, y: gy - 30, duration: 520, ease: 'Quad.in', onComplete: () => {
+          sh.destroy(); if (!m.active || !m.alive) return; m.anims.timeScale = 1; m.play('gull_walk');
+          this.tweens.add({ targets: m, x: tx + dir * 220, y: m.homeY, duration: 700, ease: 'Quad.out', onComplete: () => { if (!m.active || !m.alive) return; m.homeX = m.x - Math.sin(this.time.now / 1100 + m.ph) * 140; m.gstate = 'fly'; m.gT = 2200; } });
+        } });
+      });
+    }
+  }
+  updatePirate(m, dt) {
+    const p = this.player, dx = p.x - m.x; m.atkT -= dt;
+    if (m.swinging) { m.setVelocityX(0); return true; }
+    if (m.atkT <= 0 && Math.abs(dx) < 130 && Math.abs(p.y - m.y) < 90) {
+      m.swinging = true; m.setVelocityX(0); m.anims.stop(); m.setTexture('i2_pirate_swing', 0); m.dir = Math.sign(dx) || 1; m.setFlipX(m.dir < 0);
+      this.time.delayedCall(400, () => {
+        if (!m.active || !m.alive) return; m.setFrame(1); SFX.play('swing');
+        const d = this.player.x - m.x; if (Math.sign(d) === m.dir && Math.abs(d) < 140 && Math.abs(this.player.y - m.y) < 100) this.hurt(m.dir);
+        this.time.delayedCall(300, () => { if (!m.active || !m.alive) return; m.swinging = false; m.atkT = 1300; m.play('pirate_walk'); });
+      });
+      return true;
+    }
     return false;
   }
   updateArcher(m, dt) {
@@ -523,14 +606,14 @@ class Game extends Phaser.Scene {
   }
   damage(m, n, dir) {
     SFX.play('hit');
-    if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killKing(m); return; }
-    m.hp -= n; m.stun = 260; if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else m.setVelocity(dir * 180, -220);
+    if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
+    m.hp -= n; m.stun = 260; if (m.type === 'gull') { m.setVelocity(0, 0); m.x += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else m.setVelocity(dir * 180, -220);
     if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint());
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
     if (m.hp <= 0) this.kill(m, dir);
   }
   kill(m, dir) {
-    SFX.play('kill');
+    SFX.play('kill'); this.tweens.killTweensOf(m); if (m.shadowG) m.shadowG.destroy(); m.swinging = false;
     m.alive = false; m.body.enable = false; m.anims.stop();
     this.tweens.add({ targets: m, angle: 90 * dir, alpha: 0, y: m.y - 30, duration: 450, onComplete: () => m.destroy() });
     if (Math.random() < 0.5 || m.type === 'mutant') { const d = this.dias.create(m.x, m.y - 40, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
@@ -544,7 +627,7 @@ class Game extends Phaser.Scene {
         cam.shake(450, 0.014);
         const gy = this.groundBelow(p.x, p.y - 20), gfx = this.add.graphics().setDepth(6);
         gfx.lineStyle(4, 0x1c1420, 1);
-        const solidAt = x => { const r = this.L.grid[Math.floor(gy / TILE)]; const c = r && r[Math.floor(x / TILE)]; return c === '#' || c === '=' || c === 'S'; };
+        const solidAt = x => { const r = this.L.grid[Math.floor(gy / TILE)]; const c = r && r[Math.floor(x / TILE)]; return isSolid(c); };
         for (const dir of [-1, 1]) for (const off of [6, 18]) { let x = p.x, y = gy + off; gfx.beginPath(); gfx.moveTo(x, y); for (let i = 0; i < 22; i++) { x += dir * Phaser.Math.Between(22, 40); y = gy + off + Phaser.Math.Between(-8, 8); if (solidAt(x)) gfx.lineTo(x, y); else gfx.moveTo(x, y); } gfx.strokePath(); }
         this.tweens.add({ targets: gfx, alpha: 0, delay: 700, duration: 500, onComplete: () => gfx.destroy() });
         const b = this.add.image(p.x + p.facing * 30, gy, 'burst').setScale(0.3).setDepth(20); this.tweens.add({ targets: b, scale: 0.8, alpha: 0, duration: 380, onComplete: () => b.destroy() });
@@ -595,7 +678,7 @@ class Game extends Phaser.Scene {
     const k = this.king = this.mobs.create(x, y - 4, 'zking_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('zking_walk').get(0).height, B = [180, 90, 105, 368];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.type = 'king'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 24; k.stun = 0; k.state = 'sleep'; k.t = 0; k.slams = 0; k.dir = -1;
+    k.kind = 'king'; k.bossName = 'ЗОМБІ-КОРОЛЬ'; k.walkAnim = 'zking_walk'; k.type = 'king'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 24; k.stun = 0; k.state = 'sleep'; k.t = 0; k.slams = 0; k.dir = -1;
     k.play('zking_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
     this.shocks = []; this.summoned = [];
   }
@@ -613,7 +696,7 @@ class Game extends Phaser.Scene {
     }
     const w = this.scale.width, bw = Math.max(w, x1 - x0), cx = (x0 + x1) / 2;
     this.cameras.main.setBounds(cx - bw / 2, 0, bw, WORLD_H);
-    this.banner('Зомбі-король!', 40);
+    this.banner(k.kind === 'captain' ? 'Капітан-скелет!' : 'Зомбі-король!', 40);
     this.cameras.main.shake(300, 0.006); SFX.play('sava');
     if (this.cache.audio.exists('music_boss')) SFX.playMusic(this, 'music_boss');
     this.bossBar(true);
@@ -623,7 +706,7 @@ class Game extends Phaser.Scene {
     if (create || !this.bossUI) {
       this.bossUI && this.bossUI.destroy();
       this.bossUI = this.add.container(0, 0).setScrollFactor(0).setDepth(105);
-      this.bossG = this.add.graphics(); this.bossName = txt(this, w / 2, y - 18, 'ЗОМБІ-КОРОЛЬ', 22, '#ffffff', 6);
+      this.bossG = this.add.graphics(); this.bossName = txt(this, w / 2, y - 18, k.bossName || 'БОС', 22, '#ffffff', 6);
       this.bossUI.add([this.bossG, this.bossName]);
     }
     const g = this.bossG, kk = Math.max(0, k.hp / k.maxHp); g.clear();
@@ -646,6 +729,7 @@ class Game extends Phaser.Scene {
     }
     this.shocks = this.shocks.filter(w => w.active);
     if (!this.bossOn || !k.alive) return;
+    if (k.kind === 'captain') return this.updateCaptain(k, dt, time);
     const ph2 = k.hp <= k.maxHp / 2;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Король розлютився!', 26); }
     k.t -= dt; const face = Math.sign(p.x - k.x) || k.dir;
@@ -704,18 +788,125 @@ class Game extends Phaser.Scene {
     if (this.arenaWalls) { this.arenaWalls.clear(true, true); this.arenaWalls = null; }
     (this.pillars || []).forEach((im, i) => this.tweens.add({ targets: im, y: im.y + 30, alpha: 0, angle: Phaser.Math.Between(-30, 30), delay: i * 50, duration: 350, onComplete: () => im.destroy() })); this.pillars = [];
     this.cameras.main.setBounds(0, 0, this.L.W * TILE, WORLD_H);
-    if (this.cache.audio.exists('music_boss')) SFX.playMusic(this, 'music_level1');
+    if (this.cache.audio.exists('music_boss')) SFX.playMusic(this, this.LV.music);
   }
   resetArena() {
     const k = this.king; this.endArena();
     this.summoned.forEach(m => m.active && m.destroy()); this.summoned = [];
     this.shocks.forEach(w => w.destroy()); this.shocks = [];
     this.bossUI && this.bossUI.setVisible(false); this.bossUI && this.bossUI.destroy(); this.bossUI = null;
-    if (k && k.alive) { k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play('zking_walk'); k.anims.pause(); k.setFlipX(true); }
+    this.clearCaptainFx();
+    if (k && k.alive) { this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim); k.anims.pause(); k.setFlipX(true); }
+  }
+  killBoss(k) { if (k.kind === 'captain') this.killCaptain(k); else this.killKing(k); }
+  // ---------- boss: Капітан-скелет ----------
+  spawnCaptain(x, y) {
+    const k = this.king = this.mobs.create(x, y - 4, 'i2_cap_walk').setScale(CS).setDepth(8);
+    const fh = this.textures.get('i2_cap_walk').get(0).height, B = [205, 150, 110, 330];
+    k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
+    k.kind = 'captain'; k.bossName = 'КАПІТАН-СКЕЛЕТ'; k.walkAnim = 'cap_walk'; k.type = 'captain'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 26; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.dir = -1;
+    k.play('cap_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
+    const A = this.L.arena;
+    this.cannon = this.add.sprite((A.x1 - 1.3) * TILE, 9 * TILE, 'i2_cannon', 0).setOrigin(0.5, 236 / 260).setScale(0.8).setFlipX(true).setDepth(6);
+    this.shocks = []; this.summoned = []; this.balls = []; this.capFx = [];
+  }
+  clearCaptainFx() {
+    (this.balls || []).forEach(b => b.destroy()); this.balls = [];
+    (this.capFx || []).forEach(o => { this.tweens.killTweensOf(o); o.destroy(); }); this.capFx = [];
+    if (this.cannon) { this.tweens.killTweensOf(this.cannon); this.cannon.setFrame(0).setScale(0.8); }
+  }
+  updateCaptain(k, dt, time) {
+    const p = this.player, A = this.L.arena, deckY = 9 * TILE, ph2 = k.hp <= k.maxHp / 2;
+    if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Капітан розлютився!', 26); }
+    // cannon balls roll and bounce along the deck
+    for (const b of this.balls) {
+      if (!b.active) continue;
+      b.x += b.vx * dt / 1000; b.bt += dt; b.y = deckY - 16 - Math.abs(Math.sin(b.bt / 170)) * 26; b.angle += b.vx * dt / 1000 * 2.2;
+      if (b.x < A.x0 * TILE + 16) { this.puff(b.x, deckY); b.destroy(); continue; }
+      if (Math.abs(p.x - b.x) < 30 && p.body.bottom > b.y - 12) this.hurt(b.vx > 0 ? 1 : -1);
+    }
+    this.balls = this.balls.filter(b => b.active);
+    k.t -= dt; const face = Math.sign(p.x - k.x) || k.dir;
+    if (k.state === 'intro') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = 2000; } }
+    else if (k.state === 'walk') {
+      k.dir = face; k.setFlipX(k.dir < 0);
+      k.setVelocityX(Math.abs(p.x - k.x) > 90 ? k.dir * (ph2 ? 115 : 80) : 0);
+      if (!k.anims.isPlaying || k.anims.currentAnim.key !== 'cap_walk') k.play('cap_walk');
+      if (k.t <= 0) {
+        k.cycles++; k.setVelocityX(0);
+        if (k.cycles % 2 === 1) { k.state = 'cannon'; k.t = ph2 ? 600 : 800; k.anims.stop(); k.setTexture('i2_cap_walk', 0); this.cannon.setFrame(1); SFX.play('ready');
+          this.tweens.add({ targets: this.cannon, scale: 0.86, yoyo: true, repeat: -1, duration: 90 }); }
+        else { k.state = 'tell'; k.t = ph2 ? 420 : 560; k.play('cap_tell'); SFX.play('ready'); }
+      }
+    } else if (k.state === 'cannon') {
+      k.setVelocityX(0);
+      if (k.t <= 0) {
+        this.tweens.killTweensOf(this.cannon); this.cannon.setFrame(0).setScale(0.8);
+        const mx = this.cannon.x - 70, b = this.add.image(mx, deckY - 16, 'i2_ball').setScale(0.8).setDepth(12); b.vx = -(ph2 ? 400 : 320); b.bt = 0; this.balls.push(b);
+        for (let i = 0; i < 6; i++) { const c = this.add.circle(mx - 10, deckY - 40 + Phaser.Math.Between(-12, 12), Phaser.Math.Between(10, 18), 0xe8e8f0, 0.85).setDepth(13); this.tweens.add({ targets: c, x: c.x - Phaser.Math.Between(20, 60), y: c.y - Phaser.Math.Between(10, 40), alpha: 0, scale: 2, duration: 600, onComplete: () => c.destroy() }); }
+        this.cameras.main.shake(200, 0.008); SFX.play('sava');
+        k.state = 'walk'; k.t = ph2 ? 1500 : 1900;
+      }
+    } else if (k.state === 'tell') {
+      k.setVelocityX(0); k.setFlipX(face < 0); k.setTint(Math.floor(time / 90) % 2 ? 0xff9090 : 0xffffff);
+      if (k.t <= 0) {
+        k.clearTint(); k.state = 'air'; k.dir = face; k.anims.stop(); k.setTexture('i2_cap_swing', 0);
+        const tx = Phaser.Math.Clamp(p.x - k.dir * 70, (A.x0 + 1.5) * TILE, (A.x1 - 1.5) * TILE), y0 = k.y;
+        k.body.setAllowGravity(false); k.setVelocity(0, 0); SFX.play('jump');
+        this.tweens.add({ targets: k, x: tx, duration: 640, ease: 'Linear' });
+        this.tweens.add({ targets: k, y: y0 - 190, duration: 320, ease: 'Quad.out', yoyo: true, onComplete: () => { if (k.alive) this.captainLand(k); } });
+      }
+    } else if (k.state === 'recover') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = ph2 ? 1600 : 2100; } }
+  }
+  captainLand(k) {
+    const p = this.player, ph2 = k.hp <= k.maxHp / 2;
+    k.body.setAllowGravity(true); k.setVelocity(0, 0); this.cameras.main.shake(220, 0.01); this.puff(k.x, k.y);
+    k.setFrame(1); SFX.play('swing');
+    const d = p.x - k.x; if (Math.abs(d) < 160 && Math.abs(p.y - k.y) < 130) this.hurt(Math.sign(d) || k.dir);
+    k.state = 'recover'; k.t = ph2 ? 500 : 750;
+    this.time.delayedCall(250, () => { if (k.alive && this.bossOn) { k.play('cap_walk'); this.dropBarrels(); } });
+  }
+  dropBarrels() {
+    const p = this.player, A = this.L.arena, deckY = 9 * TILE;
+    this.capFx = this.capFx.filter(o => o.active);
+    const xs = [p.x - 170, p.x, p.x + 170].map(x => Phaser.Math.Clamp(x, (A.x0 + 0.8) * TILE, (A.x1 - 0.8) * TILE));
+    xs.forEach((x, i) => {
+      const sh = this.add.ellipse(x, deckY - 2, 80, 16, 0x1c1420, 0.45).setDepth(6).setScale(0.2); this.capFx.push(sh);
+      this.tweens.add({ targets: sh, scale: 1, duration: 800 });
+      this.time.delayedCall(800, () => {
+        if (!this.bossOn || !sh.active) return;
+        const b = this.add.image(x, this.cameras.main.scrollY - 60, 'i2_barrel').setScale(0.8).setDepth(12); this.capFx.push(b);
+        this.tweens.add({ targets: b, y: deckY - 34, angle: Phaser.Math.Between(-40, 40), duration: 320, ease: 'Quad.in', onComplete: () => {
+          if (!b.active) return; SFX.play('hit'); this.cameras.main.shake(100, 0.005);
+          const pl = this.player; if (Math.abs(pl.x - x) < 48 && pl.body.bottom > deckY - 100) this.hurt(pl.x < x ? -1 : 1);
+          for (let j = 0; j < 7; j++) { const c = this.add.rectangle(x + Phaser.Math.Between(-20, 20), deckY - 30, Phaser.Math.Between(8, 16), Phaser.Math.Between(6, 12), j % 2 ? 0xa5683c : 0x4a4a56).setDepth(13); this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-70, 70), y: c.y - Phaser.Math.Between(20, 70), angle: 200, alpha: 0, duration: 500, onComplete: () => c.destroy() }); }
+          b.destroy(); sh.destroy();
+        } });
+      });
+    });
+  }
+  killCaptain(k) {
+    k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.body.enable = false; k.anims.stop(); k.clearTint(); k.setTexture('i2_cap_dead'); SFX.play('kill'); SFX.play('win');
+    this.cameras.main.shake(500, 0.016); this.cameras.main.flash(300, 255, 240, 200);
+    this.clearCaptainFx();
+    for (let i = 0; i < 5; i++) this.time.delayedCall(i * 120, () => { const b = this.add.image(k.x + Phaser.Math.Between(-60, 60), k.y - Phaser.Math.Between(40, 180), 'burst').setScale(0.4).setDepth(20); this.tweens.add({ targets: b, scale: 1, alpha: 0, duration: 350, onComplete: () => b.destroy() }); });
+    const hat = this.add.image(k.x, k.y - 185, 'i2_cap_hat').setScale(0.6).setDepth(21);
+    this.tweens.add({ targets: hat, y: k.y - 320, angle: k.flipX ? -220 : 220, duration: 450, ease: 'Quad.out', onComplete: () => this.tweens.add({ targets: hat, y: k.y - 18, x: hat.x + (k.flipX ? -70 : 70), angle: k.flipX ? -360 : 360, duration: 700, ease: 'Bounce.out' }) });
+    this.time.delayedCall(450, () => {
+      for (let j = 0; j < 12; j++) { const c = this.add.rectangle(k.x + Phaser.Math.Between(-30, 30), k.y - Phaser.Math.Between(20, 160), Phaser.Math.Between(8, 12), Phaser.Math.Between(18, 34), 0xf4f0e2).setStrokeStyle(2, 0x1c1420).setDepth(19);
+        this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-90, 90), y: k.y - 6, angle: Phaser.Math.Between(-300, 300), duration: Phaser.Math.Between(500, 800), ease: 'Bounce.out', onComplete: () => this.tweens.add({ targets: c, alpha: 0, delay: 900, duration: 400, onComplete: () => c.destroy() }) }); }
+    });
+    this.tweens.add({ targets: k, alpha: 0, scaleY: CS * 0.3, delay: 450, duration: 500, onComplete: () => k.destroy() });
+    this.time.delayedCall(700, () => {
+      const d = this.dias.create(k.x, k.y - 60, 'diamond').setScale(0.85); d.value = 5; d.body.setCircle(26, 14, 14); d.refreshBody && d.refreshBody();
+      this.tweens.add({ targets: d, y: d.y - 10, yoyo: true, repeat: -1, duration: 600 });
+    });
+    this.endArena(); this.banner('Перемога над капітаном!', 32);
+    this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
   }
   groundBelow(x, y) {
     const tx = Math.floor(x / TILE);
-    for (let r = Math.max(0, Math.floor(y / TILE)); r < ROWS; r++) { const c = this.L.grid[r][tx]; if (c === '#' || c === '=' || c === 'S') return r * TILE; }
+    for (let r = Math.max(0, Math.floor(y / TILE)); r < ROWS; r++) { const c = this.L.grid[r][tx]; if (isSolid(c)) return r * TILE; }
     return y;
   }
   hurt(dir) {
@@ -749,12 +940,13 @@ class Game extends Phaser.Scene {
   win() {
     this.won = true; const w = this.scale.width, p = this.player; SFX.stopMusic(); SFX.play('win');
     p.play(this.heroId + '_idle');
-    const best = +(store.get('best1') || 0); if (this.gems > best) store.set('best1', this.gems);
+    const lid = this.levelId, bk = 'best' + lid, best = +(store.get(bk) || 0); if (this.gems > best) store.set(bk, this.gems);
     const stars = 1 + (this.gems >= Math.ceil(this.totalGems * 0.7) ? 1 : 0) + (this.lost <= 2 ? 1 : 0);
-    PROG.stars[1] = Math.max(PROG.stars[1] || 0, stars); PROG.unlocked = Math.max(PROG.unlocked, 2); PROG.wallet += this.gems; saveProg();
-    this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 });
+    PROG.stars[lid] = Math.max(PROG.stars[lid] || 0, stars); PROG.unlocked = Math.max(PROG.unlocked, lid + 1); PROG.wallet += this.gems; saveProg();
+    if (this.chicken) { this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 }); }
+    else if (this.goal) this.tweens.add({ targets: this.goal, y: this.goal.y - 12, angle: 4, yoyo: true, repeat: 5, duration: 260 });
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.55).setOrigin(0).setScrollFactor(0).setDepth(120);
-    const g = [txt(this, w / 2, 95, 'ПЕРЕМОГА!', 60, '#ffd23f', 14), txt(this, w / 2, 245, 'Курочку врятовано!', 28, '#ffffff', 8),
+    const g = [txt(this, w / 2, 95, 'ПЕРЕМОГА!', 60, '#ffd23f', 14), txt(this, w / 2, 245, this.LV.winText, 28, '#ffffff', 8),
       txt(this, w / 2, 290, `Діамантів: ${this.gems}   Рекорд: ${Math.max(best, this.gems)}   Усього: ${PROG.wallet}`, 22, '#9ff6ff', 6)];
     this.ui.setVisible(false); this.shieldRing.setVisible(false);
     for (let k = 0; k < 3; k++) {
@@ -764,7 +956,7 @@ class Game extends Phaser.Scene {
     const bw = Math.min(230, (w - 60) / 3);
     const b1 = button(this, w / 2 - bw - 12, 380, 'Ще раз', () => this.scene.restart({ hero: this.heroId }), bw),
       b2 = button(this, w / 2, 380, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw),
-      b3 = button(this, w / 2 + bw + 12, 380, 'Поділитися', () => shareGame(this), bw);
+      b3 = button(this, w / 2 + bw + 12, 380, 'Поділитися', () => shareGame(this, this.L.name), bw);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
   }
@@ -788,7 +980,7 @@ class Pause extends Phaser.Scene {
     button(this, w / 2, 220, 'Продовжити', resume, 300);
     const snd = button(this, w / 2, 300, SFX.on ? 'Звук: увімк' : 'Звук: вимк', () => {
       SFX.toggle(); snd.list[1].setText(SFX.on ? 'Звук: увімк' : 'Звук: вимк'); snd.setScale(1);
-      if (SFX.on) SFX.playMusic(this.scene.get('game'), 'music_level1'); }, 300);
+      if (SFX.on) { const gs = this.scene.get('game'); SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 300);
     button(this, w / 2, 380, 'Меню', () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 300);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', resume);
   }
