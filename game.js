@@ -244,6 +244,8 @@ function button(scene, x, y, label, cb, w = 240) {
   const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: 28, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5);
   const z = scene.add.zone(0, 0, w, 64).setInteractive({ useHandCursor: true }); c.add([g, t, z]);
   z.on('pointerdown', () => { c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
+  // input hit-testing uses each child's own scrollFactor, so keep the zone in sync with the container
+  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (x, y) => { sf(x, y); z.setScrollFactor(x, y); g.setScrollFactor(x, y); t.setScrollFactor(x, y); return c; };
   return c;
 }
 function bgLayers(scene, lvl = 1) {
