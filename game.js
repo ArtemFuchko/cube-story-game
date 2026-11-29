@@ -20,6 +20,9 @@ const MOBS = {
   skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 2, speed: 75 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
   mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45 },
+  zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55 },
+  jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 70 },
+  archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0 },
 };
 const store = {
   get(k) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },
@@ -107,14 +110,15 @@ function buildLevel1() {
   const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
   const ent = (type, x, row = G) => ents.push({ type, x, row });
   ground(0, 15); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('zombie', 13);
-  ground(19, 35); plat(23, 26, 6); ent('d', 24, 5); ent('chest', 25, 6); ent('spider', 30); ent('zombie', 34);
+  ground(19, 35); plat(23, 26, 6); ent('d', 24, 5); ent('chest', 25, 6); ent('jspider', 29); ent('zombie', 34);
   pool(36, 38, 'L');
-  ground(39, 56); ent('check', 41); plat(47, 48, 8, 'S'); plat(48, 48, 7, 'S'); ent('d', 48, 5); ent('skeleton', 45); ent('zombie', 53);
+  ground(39, 56); ent('check', 41); plat(47, 48, 8, 'S'); plat(48, 48, 7, 'S'); ent('d', 48, 5); ent('skeleton', 45); ent('zriser', 52);
   pool(57, 61, 'W'); plat(58, 60, 7);  ent('d', 59, 6);
-  ground(62, 81); ent('check', 63); ent('spider', 67); ent('d', 70, 7); ent('d', 71, 7); ent('chest', 69); ent('spider', 73); ent('mutant', 77);
-  ground(85, 104); plat(87, 89, 7); plat(91, 93, 5); ent('d', 92, 4); ent('d', 93, 4); ent('d', 88, 6); ent('zombie', 90); ent('chest', 95); ent('skeleton', 99);
+  const roof = (a, b) => { plat(a, b, 6); for (const c of [a, b]) { grid[7][c] = 'S'; grid[8][c] = 'S'; } };
+  ground(62, 81); ent('check', 63); ent('jspider', 66); ent('d', 70, 7); ent('d', 71, 7); ent('chest', 69); roof(73, 76); ent('archer', 75, 6); ent('mutant', 79);
+  ground(85, 104); plat(87, 89, 7); plat(91, 93, 5); ent('d', 92, 4); ent('d', 93, 4); ent('d', 88, 6); ent('zombie', 90); ent('chest', 95); ent('zriser', 99);
   pool(105, 107, 'L');
-  ground(108, 149); ent('check', 109); ent('zombie', 114); ent('skeleton', 118); ent('mutant', 121);
+  ground(108, 149); ent('check', 109); roof(112, 115); ent('archer', 114, 6); ent('skeleton', 118); ent('mutant', 121);
   ent('check', 125); ent('king', 141); ent('end', 147);
   return { W, grid, ents, name: 'Зомбі-село', arena: { x0: 127, x1: 145, trigger: 129 } };
 }
@@ -151,6 +155,8 @@ class Boot extends Phaser.Scene {
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' ? 12 : 8);
     A('lava', 'tile_lava', 6); A('water', 'tile_water', 6); A('bolt', 'bolt', 18); A('waves', 'waves', 12);
     A('chicken', 'chicken', 3);
+    this.anims.remove('archer_walk'); A('archer_walk', 'archer_shoot', 1, 0, [0]); A('archer_draw', 'archer_shoot', 5, 0, [1, 2]);
+    A('zriser_rise', 'zriser_rise', 6, 0);
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
     let n = 2; const go = () => { if (--n === 0) this.scene.start('menu'); };
@@ -310,6 +316,9 @@ class Game extends Phaser.Scene {
     this.physics.add.overlap(p, this.chests, (pl, c) => this.openChest(c));
     p.shieldT = 0; p.speedT = 0; this.shieldRing = this.add.circle(0, 0, 70, 0x7af6ff, 0.18).setStrokeStyle(5, 0x7af6ff, 0.9).setDepth(11).setVisible(false);
     this.physics.add.overlap(p, this.mobs, (pl, m) => { if (m.alive) this.hurt(m.x < p.x ? 1 : -1); });
+    this.arrows = this.physics.add.group({ allowGravity: false });
+    this.physics.add.overlap(p, this.arrows, (pl, a) => { if (!a.active) return; const d = a.body.velocity.x > 0 ? 1 : -1; a.destroy(); this.hurt(d); });
+    this.physics.add.collider(this.arrows, this.solids, a => this.breakArrow(a));
     // camera
     const cam = this.cameras.main; cam.setBounds(0, 0, L.W * TILE, WORLD_H); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
@@ -331,6 +340,13 @@ class Game extends Phaser.Scene {
     m.body.setSize(M.body[2], M.body[3]).setOffset(M.body[0], M.body[1]);
     m.type = type; m.hp = M.hp; m.dir = -1; m.alive = true; m.stun = 0; m.speed = M.speed; m.homeX = x;
     m.play(type + '_walk'); m.anims.setProgress(Math.random());
+    if (type === 'zriser') {
+      m.alive = false; m.hidden = true; m.body.enable = false; m.setTexture('zriser_rise', 0); m.anims.stop(); m.setVisible(false);
+      const gy = y; m.mound = this.add.graphics().setDepth(7);
+      for (let i = 0; i < 5; i++) { m.mound.fillStyle(i % 2 ? 0x8a522c : 0xa5683c, 1); m.mound.fillRect(x - 40 + i * 16, gy - 6 - (i % 3) * 3, 14, 8 + (i % 3) * 3); }
+    }
+    if (type === 'jspider') { m.jstate = 'walk'; m.jT = 0; }
+    if (type === 'archer') { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }
     return m;
   }
   // ---------- UI ----------
@@ -430,9 +446,13 @@ class Game extends Phaser.Scene {
   updateMobs(dt) {
     const cam = this.cameras.main, vx0 = cam.scrollX - 200, vx1 = cam.scrollX + this.scale.width + 200;
     for (const m of this.mobs.getChildren()) {
+      if (m.hidden) { this.updateRiser(m); continue; }
       if (!m.alive || m.isBoss) continue;
       const active = m.x > vx0 && m.x < vx1; if (!active) { m.setVelocityX(0); continue; }
       if (m.stun > 0) { m.stun -= dt; continue; }
+      if (m.rising) { m.setVelocityX(0); continue; }
+      if (m.type === 'archer') { this.updateArcher(m, dt); continue; }
+      if (m.type === 'jspider' && this.updateJumper(m, dt)) continue;
       // turn at walls and ledges
       const ahead = m.x + m.dir * (m.body.width / 2 + 6), foot = m.body.bottom + 6;
       const tx = Math.floor(ahead / TILE), ty = Math.floor(foot / TILE);
@@ -443,11 +463,56 @@ class Game extends Phaser.Scene {
       m.setVelocityX(m.dir * m.speed); m.setFlipX(m.dir < 0);
     }
   }
+  updateRiser(m) {
+    const p = this.player; if (Math.abs(p.x - m.x) > 260 || Math.abs(p.y - m.y) > 140) return;
+    m.hidden = false; m.rising = true; m.setVisible(true); m.setFlipX(p.x < m.x); m.dir = p.x < m.x ? -1 : 1; m.play('zriser_rise');
+    if (m.mound) { this.tweens.add({ targets: m.mound, alpha: 0, duration: 500, onComplete: () => m.mound.destroy() }); }
+    SFX.play('fall');
+    for (let i = 0; i < 12; i++) { const c = this.add.rectangle(m.x + Phaser.Math.Between(-30, 30), m.y - 8, Phaser.Math.Between(8, 14), Phaser.Math.Between(8, 14), i % 2 ? 0x8a522c : 0xa5683c).setStrokeStyle(2, 0x2a1e2a).setDepth(9);
+      this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-90, 90), y: c.y - Phaser.Math.Between(40, 120), angle: Phaser.Math.Between(-200, 200), duration: 380, ease: 'Quad.out',
+        onComplete: () => this.tweens.add({ targets: c, y: m.y + 10, alpha: 0, duration: 300, ease: 'Quad.in', onComplete: () => c.destroy() }) }); }
+    this.time.delayedCall(330, () => { if (!m.active) return; m.alive = true; m.body.enable = true; m.body.setVelocity(0, 0); });
+    m.once('animationcomplete', () => { if (!m.active || !m.alive) return; m.rising = false; m.play('zriser_walk'); });
+  }
+  updateJumper(m, dt) {
+    const p = this.player, dx = p.x - m.x, onG = m.body.blocked.down;
+    m.jT -= dt;
+    if (m.jstate === 'walk') {
+      if (onG && Math.abs(dx) < 320 && Math.abs(p.y - m.y) < 100) {
+        m.jstate = 'crouch'; m.jT = 400; m.jdir = Math.sign(dx) || 1; m.setVelocityX(0); m.setFlipX(m.jdir < 0); m.anims.pause();
+        this.tweens.add({ targets: m, scaleY: CS * 0.8, scaleX: CS * 1.12, duration: 120 });
+        m.shake = this.tweens.add({ targets: m, x: m.x + 3, yoyo: true, repeat: 4, duration: 40 });
+        return true;
+      }
+      return false;
+    }
+    if (m.jstate === 'crouch') { m.setVelocityX(0); if (m.jT <= 0) { m.jstate = 'air'; m.jT = 150; m.setScale(CS); m.setVelocity(m.jdir * 300, -560); m.setAngle(-18 * m.jdir); m.anims.resume(); SFX.play('jump'); } return true; }
+    if (m.jstate === 'air') { if (m.jT <= 0 && onG) { m.jstate = 'rest'; m.jT = 1200; m.setAngle(0); m.setVelocityX(0); this.puff(m.x, m.y); } else m.setAngle(Phaser.Math.Clamp(m.body.velocity.y / 30, -25, 25) * m.jdir); if (m.y > WORLD_H + 100) { m.alive = false; m.destroy(); } return true; }
+    if (m.jstate === 'rest') { m.setVelocityX(0); if (m.jT <= 0) m.jstate = 'walk'; return true; }
+    return false;
+  }
+  updateArcher(m, dt) {
+    const p = this.player, dx = p.x - m.x; m.setVelocityX(0); m.setFlipX(dx < 0);
+    if (m.drawing) return;
+    m.shootT -= dt;
+    if (m.shootT <= 0 && Math.abs(dx) < 600 && Math.abs(dx) > 40 && Math.abs(p.y - m.y) < 320) {
+      m.drawing = true; m.play('archer_draw');
+      this.time.delayedCall(500, () => {
+        m.drawing = false; m.shootT = 2200; if (!m.active || !m.alive) return; m.play('archer_walk');
+        const dir = p.x < m.x ? -1 : 1, sx = m.x + dir * 50, sy = m.y - 60, tx = p.x, ty = p.y - 60, an = Math.atan2(ty - sy, tx - sx);
+        const a = this.arrows.create(sx, sy, 'arrow').setScale(0.6).setDepth(12); a.body.setAllowGravity(false); a.body.setSize(60, 14);
+        a.setRotation(an); a.setVelocity(Math.cos(an) * 360, Math.sin(an) * 360); SFX.play('swing');
+        this.time.delayedCall(2600, () => a.active && a.destroy());
+      });
+    }
+  }
+  breakArrow(a) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
   swing() { SFX.play('swing'); const p = this.player; p.attacking = 260; p.hitSet = new Set(); p.play(this.heroId + '_attack', true); }
   hitScan() {
     const p = this.player, reach = this.heroId === 'ilya' ? 120 : 100;
     const r = new Phaser.Geom.Rectangle(p.facing > 0 ? p.x - 10 : p.x - reach, p.y - 130, reach + 10, 130);
     for (const c of this.chests.getChildren()) if (!c.opened && Phaser.Geom.Intersects.RectangleToRectangle(r, c.getBounds())) this.openChest(c);
+    for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Phaser.Geom.Intersects.RectangleToRectangle(r, a.getBounds())) { this.sparkle(a.x, a.y); SFX.play('hit'); this.breakArrow(a); }
     for (const m of this.mobs.getChildren()) {
       if (!m.alive || p.hitSet.has(m)) continue;
       const b = m.body; if (Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) {
@@ -459,7 +524,8 @@ class Game extends Phaser.Scene {
   damage(m, n, dir) {
     SFX.play('hit');
     if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killKing(m); return; }
-    m.hp -= n; m.stun = 260; m.setVelocity(dir * 180, -220); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint());
+    m.hp -= n; m.stun = 260; if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else m.setVelocity(dir * 180, -220);
+    if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint());
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
     if (m.hp <= 0) this.kill(m, dir);
   }

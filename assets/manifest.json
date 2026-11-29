@@ -412,5 +412,41 @@
   "ox": 0.5,
   "oy": 0.9583333333333334,
   "disp": 0.4
+ },
+ "zriser_rise": {
+  "key": "zriser_rise",
+  "fw": 310,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9714285714285714,
+  "disp": 0.64
+ },
+ "spider_jump": {
+  "key": "spider_jump",
+  "fw": 320,
+  "fh": 180,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9444444444444444,
+  "disp": 0.64
+ },
+ "archer_shoot": {
+  "key": "archer_shoot",
+  "fw": 310,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9714285714285714,
+  "disp": 0.64
+ },
+ "arrow": {
+  "key": "arrow",
+  "fw": 90,
+  "fh": 20,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
  }
 }
