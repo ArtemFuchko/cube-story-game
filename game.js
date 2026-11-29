@@ -84,6 +84,9 @@ class Boot extends Phaser.Scene {
 function txt(scene, x, y, s, size, color = '#ffffff', stroke = 8) {
   return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
 }
+function topInset() {
+  try { const k = H / Math.max(1, window.innerHeight); return Math.min(70, (((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0)) * k); } catch (e) { return 0; }
+}
 function button(scene, x, y, label, cb, w = 240) {
   const c = scene.add.container(x, y), g = scene.add.graphics();
   g.fillStyle(0x1c1420, 1); g.fillRoundedRect(-w / 2 + 4, -28 + 6, w, 60, 18); g.fillStyle(0xffd23f, 1); g.fillRoundedRect(-w / 2, -30, w, 60, 18); g.lineStyle(5, 0x1c1420, 1); g.strokeRoundedRect(-w / 2, -30, w, 60, 18);
@@ -105,8 +108,11 @@ class Menu extends Phaser.Scene {
     const w = this.scale.width;
     this.bg = bgLayers(this);
     for (let x = 0; x < w + TILE; x += TILE) { this.add.image(x, H - TILE * 1.5, 'tile_grass').setOrigin(0).setDisplaySize(TILE, TILE); this.add.image(x, H - TILE * 0.5, 'tile_dirt').setOrigin(0).setDisplaySize(TILE, TILE); }
-    txt(this, w / 2, 56, 'КУБІЧНІ ІСТОРІЇ', 54, '#ffd23f', 12);
-    txt(this, w / 2, 112, 'Обери героя', 30, '#ffffff', 8);
+    const top = Math.max(0, topInset() - 20);
+    txt(this, w / 2, 56 + top, 'КУБІЧНІ ІСТОРІЇ', 54, '#ffd23f', 12);
+    txt(this, w / 2, 112 + top, 'Обери героя', 30, '#ffffff', 8);
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
+    this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
     const last = store.get('hero');
     HEROES.forEach((h, i) => {
       const x = w / 2 + (i - 1) * Math.min(260, w / 3.3), y = H - TILE * 1.5;
@@ -207,8 +213,7 @@ class Game extends Phaser.Scene {
   }
   layoutUI() {
     const w = this.scale.width, b = this.btn;
-    let top = 0; try { const k = H / Math.max(1, window.innerHeight); top = ((tg.safeAreaInset && tg.safeAreaInset.top) || 0) * k + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0) * k; } catch (e) {}
-    top = Math.min(70, top); this.heartImgs.forEach(h => h.y = 28 + top);
+    const top = topInset(); this.heartImgs.forEach(h => h.y = 28 + top);
     this.bg.forEach(s => s.setSize(w, H));
     b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
     b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 190, H - 62); b.super.setPosition(w - 95, H - 190);
@@ -404,7 +409,7 @@ class Game extends Phaser.Scene {
 }
 
 // ---------------- start ----------------
-function gameWidth() { const a = window.innerWidth / Math.max(1, window.innerHeight); return Math.round(Math.min(1200, Math.max(720, H * a))); }
+function gameWidth() { const a = window.innerWidth / Math.max(1, window.innerHeight); return Math.round(Math.min(1400, Math.max(720, H * a))); }
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', backgroundColor: '#6fb8f4',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: gameWidth(), height: H },
@@ -412,4 +417,9 @@ const game = new Phaser.Game({
   input: { activePointers: 4 },
   scene: [Boot, Menu, Game],
 });
-window.addEventListener('resize', () => setTimeout(() => game.scale.setGameSize(gameWidth(), H), 120));
+let lastW = 0;
+const refit = () => { const w = gameWidth(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
+window.addEventListener('resize', () => setTimeout(refit, 150));
+window.addEventListener('orientationchange', () => setTimeout(refit, 400));
+try { tg && tg.onEvent && (tg.onEvent('viewportChanged', () => setTimeout(refit, 100)), tg.onEvent('fullscreenChanged', () => setTimeout(refit, 100)), tg.onEvent('contentSafeAreaChanged', () => setTimeout(refit, 100))); } catch (e) {}
+game.events.once('ready', () => { lastW = game.scale.width; });
