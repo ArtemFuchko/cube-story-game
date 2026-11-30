@@ -1,0 +1,28 @@
+services:
+  leaderboard:
+    build: .
+    restart: unless-stopped
+    env_file: .env            # BOT_TOKEN lives only here, on the server
+    environment:
+      ALLOWED_ORIGIN: https://artemfuchko.github.io
+    volumes:
+      - ./data:/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-api.example.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - leaderboard
+
+volumes:
+  caddy_data:
+  caddy_config:

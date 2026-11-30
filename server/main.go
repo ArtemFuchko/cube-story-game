@@ -1,0 +1,294 @@
+// Leaderboard server for the «Кубічні історії» Telegram Mini App.
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"sync"
+	"time"
+)
+
+const maxLevel = 5
+
+type Config struct {
+	BotToken      string
+	DBPath        string
+	AvatarDir     string
+	AllowedOrigin string
+	Addr          string
+	MaxAge        time.Duration
+}
+
+func configFromEnv() Config {
+	c := Config{
+		BotToken:      os.Getenv("BOT_TOKEN"),
+		DBPath:        envOr("DB_PATH", "/data/scores.json"),
+		AvatarDir:     envOr("AVATAR_DIR", "/data/avatars"),
+		AllowedOrigin: envOr("ALLOWED_ORIGIN", "https://artemfuchko.github.io"),
+		Addr:          envOr("ADDR", ":8080"),
+		MaxAge:        24 * time.Hour,
+	}
+	if h, err := strconv.Atoi(os.Getenv("INITDATA_MAX_AGE_HOURS")); err == nil && h > 0 {
+		c.MaxAge = time.Duration(h) * time.Hour
+	}
+	return c
+}
+
+func envOr(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}
+
+type Server struct {
+	cfg   Config
+	store *Store
+	now   func() time.Time
+	tgAPI string // https://api.telegram.org, overridable in tests
+	http  *http.Client
+	avMu  sync.Mutex
+}
+
+func NewServer(cfg Config, st *Store) *Server {
+	return &Server{cfg: cfg, store: st, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}}
+}
+
+func (s *Server) Routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]any{"ok": true}) })
+	mux.HandleFunc("POST /api/hello", s.handleHello)
+	mux.HandleFunc("POST /api/score", s.handleScore)
+	mux.HandleFunc("GET /api/leaderboard", s.handleLeaderboard)
+	mux.HandleFunc("GET /api/avatar/{id}", s.handleAvatar)
+	return s.cors(mux)
+}
+
+func (s *Server) cors(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if o := r.Header.Get("Origin"); o != "" && (o == s.cfg.AllowedOrigin || s.cfg.AllowedOrigin == "*") {
+			w.Header().Set("Access-Control-Allow-Origin", o)
+			w.Header().Set("Vary", "Origin")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Init-Data")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			w.Header().Set("Access-Control-Max-Age", "86400")
+		}
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		h.ServeHTTP(w, r)
+	})
+}
+
+func writeJSON(w http.ResponseWriter, code int, v any) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(code)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+// auth validates X-Init-Data and records the player (and invite friendship).
+func (s *Server) auth(w http.ResponseWriter, r *http.Request) (InitData, bool) {
+	d, err := ValidateInitData(r.Header.Get("X-Init-Data"), s.cfg.BotToken, s.cfg.MaxAge, s.now())
+	if err != nil {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": err.Error()})
+		return d, false
+	}
+	if err := s.store.Touch(d, s.now()); err != nil {
+		log.Printf("store touch: %v", err)
+	}
+	return d, true
+}
+
+func (s *Server) handleHello(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	writeJSON(w, 200, map[string]any{"id": d.User.ID, "name": displayName(d.User)})
+}
+
+type scoreReq struct {
+	Level    int   `json:"level"`
+	TimeMS   int64 `json:"time_ms"`
+	Diamonds int   `json:"diamonds"`
+	Stars    int   `json:"stars"`
+}
+
+// plausible rejects obviously forged results (a level cannot be finished in seconds).
+func (q scoreReq) plausible() error {
+	switch {
+	case q.Level < 1 || q.Level > maxLevel:
+		return errors.New("bad level")
+	case q.TimeMS < 20_000 || q.TimeMS > 2*60*60*1000:
+		return errors.New("bad time")
+	case q.Diamonds < 0 || q.Diamonds > 200:
+		return errors.New("bad diamonds")
+	case q.Stars < 0 || q.Stars > 3:
+		return errors.New("bad stars")
+	}
+	return nil
+}
+
+func (s *Server) handleScore(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	var q scoreReq
+	if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&q); err != nil {
+		writeJSON(w, 400, map[string]string{"error": "bad json"})
+		return
+	}
+	if err := q.plausible(); err != nil {
+		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		return
+	}
+	best, err := s.store.Submit(d.User.ID, q.Level, Score{TimeMS: q.TimeMS, Diamonds: q.Diamonds, Stars: q.Stars, At: s.now()})
+	if err != nil {
+		writeJSON(w, 500, map[string]string{"error": "store"})
+		return
+	}
+	writeJSON(w, 200, map[string]any{"best": best})
+}
+
+func (s *Server) handleLeaderboard(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	level, _ := strconv.Atoi(r.URL.Query().Get("level"))
+	if level < 1 || level > maxLevel {
+		writeJSON(w, 400, map[string]string{"error": "bad level"})
+		return
+	}
+	scope := r.URL.Query().Get("scope")
+	if scope != "all" {
+		scope = "friends"
+	}
+	list := s.store.Leaderboard(level, d.User.ID, scope, 20)
+	for i := range list {
+		list[i].Avatar = fmt.Sprintf("/api/avatar/%d", list[i].ID)
+	}
+	writeJSON(w, 200, map[string]any{"level": level, "scope": scope, "entries": list})
+}
+
+var idRe = regexp.MustCompile(`^[0-9]{1,20}$`)
+
+// handleAvatar proxies a user's profile photo through the Bot API (token never leaves the server)
+// and caches it on disk for a day. Only players known to the server are served.
+func (s *Server) handleAvatar(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if !idRe.MatchString(id) {
+		http.NotFound(w, r)
+		return
+	}
+	s.store.mu.Lock()
+	_, known := s.store.db.Players[id]
+	s.store.mu.Unlock()
+	if !known {
+		http.NotFound(w, r)
+		return
+	}
+	path := filepath.Join(s.cfg.AvatarDir, id+".jpg")
+	s.avMu.Lock()
+	defer s.avMu.Unlock()
+	if st, err := os.Stat(path); err == nil && s.now().Sub(st.ModTime()) < 24*time.Hour {
+		if st.Size() == 0 {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Cache-Control", "public, max-age=86400")
+		http.ServeFile(w, r, path)
+		return
+	}
+	b, err := s.fetchAvatar(id)
+	_ = os.MkdirAll(s.cfg.AvatarDir, 0o755)
+	if err != nil || len(b) == 0 {
+		_ = os.WriteFile(path, nil, 0o644) // negative cache
+		http.NotFound(w, r)
+		return
+	}
+	_ = os.WriteFile(path, b, 0o644)
+	w.Header().Set("Content-Type", "image/jpeg")
+	w.Header().Set("Cache-Control", "public, max-age=86400")
+	_, _ = w.Write(b)
+}
+
+func (s *Server) fetchAvatar(id string) ([]byte, error) {
+	var photos struct {
+		OK     bool `json:"ok"`
+		Result struct {
+			Photos [][]struct {
+				FileID string `json:"file_id"`
+				Width  int    `json:"width"`
+			} `json:"photos"`
+		} `json:"result"`
+	}
+	if err := s.tgGet("getUserProfilePhotos", url.Values{"user_id": {id}, "limit": {"1"}}, &photos); err != nil {
+		return nil, err
+	}
+	if !photos.OK || len(photos.Result.Photos) == 0 || len(photos.Result.Photos[0]) == 0 {
+		return nil, errors.New("no photo")
+	}
+	sizes := photos.Result.Photos[0]
+	pick := sizes[0]
+	for _, p := range sizes { // smallest size that is at least 160px wide
+		if p.Width >= 160 {
+			pick = p
+			break
+		}
+		pick = p
+	}
+	var file struct {
+		OK     bool `json:"ok"`
+		Result struct {
+			FilePath string `json:"file_path"`
+		} `json:"result"`
+	}
+	if err := s.tgGet("getFile", url.Values{"file_id": {pick.FileID}}, &file); err != nil || !file.OK {
+		return nil, errors.New("getFile failed")
+	}
+	resp, err := s.http.Get(s.tgAPI + "/file/bot" + s.cfg.BotToken + "/" + file.Result.FilePath)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return nil, fmt.Errorf("file status %d", resp.StatusCode)
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, 2<<20))
+}
+
+func (s *Server) tgGet(method string, q url.Values, out any) error {
+	resp, err := s.http.Get(s.tgAPI + "/bot" + s.cfg.BotToken + "/" + method + "?" + q.Encode())
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	return json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(out)
+}
+
+func main() {
+	cfg := configFromEnv()
+	if cfg.BotToken == "" {
+		log.Fatal("BOT_TOKEN is required")
+	}
+	st, err := OpenStore(cfg.DBPath)
+	if err != nil {
+		log.Fatalf("open store: %v", err)
+	}
+	srv := NewServer(cfg, st)
+	log.Printf("leaderboard listening on %s (origin %s)", cfg.Addr, cfg.AllowedOrigin)
+	hs := &http.Server{Addr: cfg.Addr, Handler: srv.Routes(), ReadHeaderTimeout: 10 * time.Second}
+	log.Fatal(hs.ListenAndServe())
+}

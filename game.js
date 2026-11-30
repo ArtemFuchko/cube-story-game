@@ -86,8 +86,39 @@ function loadProg(cb) {
     } else fin();
   } catch (e) { fin(); }
 }
+// ---------------- leaderboard server (see server/README.md) ----------------
+// Empty = no server yet: the leaderboard stays hidden and the map shows «Таблиця рекордів скоро».
+const API_SERVER = '';   // ← адреса сервера рекордів, напр. 'https://api.твій-домен.com'
+const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
+const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
+const GAME_LINK = 'https://t.me/cube_story_game_bot/game';
+const inviteLink = () => GAME_LINK + (ME && ME.id ? '?startapp=ref_' + ME.id : '');
+const medalTier = ms => !ms ? 0 : ms <= 120000 ? 1 : ms <= 180000 ? 2 : ms <= 240000 ? 3 : 0;   // gold / silver / bronze
+const MEDAL_TINT = [0, 0xffffff, 0xc8d2e0, 0xe0965a];
+const API = {
+  on: () => !!API_URL,
+  async call(path, opts = {}) {
+    const r = await fetch(API_URL + path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Init-Data': (tg && tg.initData) || '', ...(opts.headers || {}) } });
+    if (!r.ok) throw new Error('api ' + r.status);
+    return r.json();
+  },
+  hello() { if (this.on()) this.call('/api/hello', { method: 'POST', body: '{}' }).catch(() => {}); },
+  submit(level, timeMS, diamonds, stars) {
+    if (!this.on()) return Promise.resolve(null);
+    return this.call('/api/score', { method: 'POST', body: JSON.stringify({ level, time_ms: Math.round(timeMS), diamonds, stars }) }).catch(() => null);
+  },
+  board(level, scope) { return this.call(`/api/leaderboard?level=${level}&scope=${scope}`); },
+  abs(u) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
+};
+API.hello();
+function inviteFriend(scene) {
+  const text = 'Грай зі мною в «Кубічні історії»! Хто швидше пройде рівень?';
+  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(inviteLink()) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url: inviteLink() }).catch(() => {}); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(text + ' ' + inviteLink()); } catch (e) {}
+}
 function shareGame(scene, lvlName = 'Зомбі-село') {
-  const url = 'https://t.me/cube_story_game_bot/game', text = `Я пройшов «${lvlName}» в Кубічних історіях! Спробуй і ти`;
+  const url = inviteLink(), text = `Я пройшов «${lvlName}» в Кубічних історіях! Спробуй і ти`;
   try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
   try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url }).catch(() => {}); return; } } catch (e) {}
   try { navigator.clipboard.writeText(text + ' ' + url); scene.banner && scene.banner('Посилання скопійовано!', 24); } catch (e) {}
@@ -351,6 +382,8 @@ class WorldMap extends Phaser.Scene {
       }
     });
     const lastOpen = LEVELS.reduce((a, L, i) => (L.ready && L.id <= PROG.unlocked ? i : a), 0), cur = pts[lastOpen];
+    if (API.on()) button(this, w - 130, H - 52, '🏆\uFE0E Рекорди', () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[lastOpen].id, hero: this.heroId, from: 'map' }); }, 220);
+    else txt(this, w - 20, H - 40, 'Таблиця рекордів скоро', 18, '#ffe9a0', 5).setOrigin(1, 0.5);
     this.add.sprite(cur.x + 70, cur.y + 46, this.heroId + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 0.8).play(this.heroId + '_idle');
     if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', () => this.scene.start('game', { hero: this.heroId, level: LEVELS[lastOpen].id }));
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
@@ -1068,6 +1101,7 @@ class Game extends Phaser.Scene {
     if (newRec) PROG.times[lid] = tms;
     const medal = medalTier(tms, this.LV.medalTimes || MEDAL_TIMES); if (medal > (PROG.medals[lid] || 0)) PROG.medals[lid] = medal;
     PROG.stars[lid] = Math.max(PROG.stars[lid] || 0, stars); PROG.unlocked = Math.max(PROG.unlocked, lid + 1); PROG.wallet += this.gems; saveProg();
+    API.submit(lid, tms, this.gems, stars);
     if (this.chicken) { this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 }); }
     else if (this.goal) this.tweens.add({ targets: this.goal, y: this.goal.y - 12, angle: 4, yoyo: true, repeat: 5, duration: 260 });
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.55).setOrigin(0).setScrollFactor(0).setDepth(120);
@@ -1095,6 +1129,7 @@ class Game extends Phaser.Scene {
       b2 = button(this, w / 2, 395, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw),
       b3 = button(this, w / 2 + bw + 12, 395, 'Поділитися', () => shareGame(this, this.L.name), bw);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
+    if (API.on()) button(this, w / 2, 470, '🏆\uFE0E Рекорди друзів', () => { SFX.stopMusic(); this.scene.start('records', { level: lid, hero: this.heroId, from: 'game' }); }, 300).setScrollFactor(0).setDepth(121);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
   }
   autoPause() { if (this.scene.isActive()) this.pauseGame(); }
@@ -1104,6 +1139,85 @@ class Game extends Phaser.Scene {
     this.scene.pause(); this.scene.launch('pause', { from: 'game' });
   }
   toMenu() { SFX.stopMusic(); this.scene.stop('pause'); this.scene.start('menu'); }
+}
+
+// ---------------- leaderboard ----------------
+class Records extends Phaser.Scene {
+  constructor() { super('records'); }
+  init(d) { this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || store.get('lbScope') || 'friends'; }
+  create() {
+    const w = this.scale.width, top = Math.max(0, topInset() - 20);
+    SFX.playMusic(this, 'music_menu');
+    this.bg = bgLayers(this);
+    this.add.rectangle(0, 0, w, H, 0x1c1420, 0.45).setOrigin(0);
+    txt(this, w / 2, 40 + top, 'РЕКОРДИ', 42, '#ffd23f', 10);
+    const back = txt(this, 30, 40 + top, '◀\uFE0E', 34, '#ffffff', 7).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
+    back.on('pointerdown', () => { SFX.play('click'); this.scene.start('map', { hero: this.heroId }); });
+    // level tabs
+    const ready = LEVELS.filter(L => L.ready), tw = Math.min(190, (w - 140) / ready.length);
+    ready.forEach((L, i) => {
+      const x = w / 2 + (i - (ready.length - 1) / 2) * (tw + 8), on = L.id === this.level;
+      const r = this.add.rectangle(x, 92 + top, tw, 38, on ? 0xffd23f : 0x3a2a50, on ? 1 : 0.85).setStrokeStyle(3, 0x1c1420).setInteractive({ useHandCursor: true });
+      txt(this, x, 92 + top, L.name, 18, on ? '#1c1420' : '#ffffff', on ? 0 : 4);
+      r.on('pointerdown', () => { if (!on) { SFX.play('click'); this.scene.restart({ level: L.id, hero: this.heroId, scope: this.scope }); } });
+    });
+    // scope toggle
+    [['friends', 'Друзі'], ['all', 'Усі']].forEach(([k, label], i) => {
+      const x = w - 150 + i * 92, on = this.scope === k;
+      const r = this.add.rectangle(x, 40 + top, 86, 34, on ? 0x9ff6ff : 0x3a2a50, 1).setStrokeStyle(3, 0x1c1420).setInteractive({ useHandCursor: true });
+      txt(this, x, 40 + top, label, 17, on ? '#1c1420' : '#ffffff', on ? 0 : 4);
+      r.on('pointerdown', () => { if (!on) { SFX.play('click'); store.set('lbScope', k); this.scene.restart({ level: this.level, hero: this.heroId, scope: k }); } });
+    });
+    this.listTop = 126 + top;
+    this.status = txt(this, w / 2, H / 2, 'Завантаження…', 24, '#ffffff', 6);
+    button(this, w / 2, H - 40, 'Запросити друга', () => { SFX.play('click'); inviteFriend(this); }, 300);
+    makeMedalTexture(this);
+    API.board(this.level, this.scope).then(res => this.show((res && res.entries) || [])).catch(() => this.status.setText('Немає зв\u02BCязку з сервером рекордів'));
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ level: this.level, hero: this.heroId, scope: this.scope }));
+    this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
+  }
+  show(entries) {
+    if (!this.sys || !this.sys.isActive()) return;
+    const w = this.scale.width, rowH = 40, maxRows = Math.floor((H - 76 - this.listTop) / rowH);
+    if (!entries.length) {
+      this.status.setText(this.scope === 'friends' ? 'Тут поки порожньо.\nЗапроси друзів і пройдіть рівень!' : 'Ще ніхто не пройшов цей рівень');
+      return;
+    }
+    this.status.setVisible(false);
+    const rows = entries.slice(0, maxRows), cw = Math.min(760, w - 40), x0 = w / 2 - cw / 2, pal = [0xff7fd0, 0x7fd0ff, 0xffb02a, 0x8be36a, 0xc59bff, 0xff8a5a];
+    rows.forEach((e, i) => {
+      const y = this.listTop + i * rowH + rowH / 2;
+      const bg = this.add.rectangle(w / 2, y, cw, rowH - 4, e.me ? 0xffd23f : 0x1c1420, e.me ? 0.9 : 0.55).setStrokeStyle(2, e.me ? 0x1c1420 : 0x5a4a6e);
+      const ink = e.me ? '#1c1420' : '#ffffff', st = e.me ? 0 : 4;
+      txt(this, x0 + 26, y, String(e.rank), 20, ink, st);
+      const ax = x0 + 70, name = e.name || 'Гравець';
+      // initials circle first; replaced by the real avatar when it loads
+      const ini = this.add.circle(ax, y, 16, pal[Math.abs(e.id || 0) % pal.length]).setStrokeStyle(3, 0x1c1420);
+      const iniT = txt(this, ax, y, name.trim()[0] ? name.trim()[0].toUpperCase() : '?', 18, '#1c1420', 0);
+      this.loadAvatar(e, ax, y, [ini, iniT]);
+      txt(this, ax + 28, y, name.length > 18 ? name.slice(0, 17) + '…' : name, 20, ink, st).setOrigin(0, 0.5);
+      const tier = medalTier(e.time_ms);
+      txt(this, x0 + cw - 150, y, fmtTime(e.time_ms), 20, e.me ? '#1c1420' : '#ffe9a0', st);
+      if (tier) this.add.image(x0 + cw - 96, y, 'medal_clock').setScale(0.36).setTint(MEDAL_TINT[tier]);
+      for (let k = 0; k < 3; k++) this.add.star(x0 + cw - 62 + k * 20, y, 5, 4, 9, k < (e.stars || 0) ? 0xffd23f : 0x3a3048).setStrokeStyle(2, 0x1c1420);
+    });
+  }
+  loadAvatar(e, x, y, placeholder) {
+    const url = API.abs(e.avatar) || API.abs(e.photo); if (!url) return;
+    const key = 'av_' + e.id;
+    const place = () => {
+      if (!this.sys || !this.sys.isActive() || !this.textures.exists(key)) return;
+      const img = this.add.image(x, y, key); const s = 32 / Math.max(1, Math.min(img.width, img.height)); img.setScale(s);
+      const m = this.make.graphics({ add: false }); m.fillStyle(0xffffff); m.fillCircle(x, y, 16); img.setMask(m.createGeometryMask());
+      this.add.circle(x, y, 16).setStrokeStyle(3, 0x1c1420); placeholder.forEach(o => o.setVisible(false));
+    };
+    if (this.textures.exists(key)) return place();
+    this.load.setCORS('anonymous');
+    this.load.image(key, url);
+    this.load.once('filecomplete-image-' + key, place);
+    if (!this.load.isLoading()) this.load.start();
+  }
+  update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
 }
 
 // ---------------- pause ----------------
@@ -1134,7 +1248,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: gameWidth(), height: H },
   physics: { default: 'arcade', arcade: { debug: false } },
   input: { activePointers: 4 },
-  scene: [Boot, Menu, WorldMap, Game, Pause],
+  scene: [Boot, Menu, WorldMap, Game, Pause, Records],
 });
 let lastW = 0;
 const refit = () => { const w = gameWidth(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
