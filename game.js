@@ -93,8 +93,6 @@ const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
 const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
 const GAME_LINK = 'https://t.me/cube_story_game_bot/game';
 const inviteLink = () => GAME_LINK + (ME && ME.id ? '?startapp=ref_' + ME.id : '');
-const medalTier = ms => !ms ? 0 : ms <= 120000 ? 1 : ms <= 180000 ? 2 : ms <= 240000 ? 3 : 0;   // gold / silver / bronze
-const MEDAL_TINT = [0, 0xffffff, 0xc8d2e0, 0xe0965a];
 const API = {
   on: () => !!API_URL,
   async call(path, opts = {}) {
@@ -1196,9 +1194,9 @@ class Records extends Phaser.Scene {
       const iniT = txt(this, ax, y, name.trim()[0] ? name.trim()[0].toUpperCase() : '?', 18, '#1c1420', 0);
       this.loadAvatar(e, ax, y, [ini, iniT]);
       txt(this, ax + 28, y, name.length > 18 ? name.slice(0, 17) + '…' : name, 20, ink, st).setOrigin(0, 0.5);
-      const tier = medalTier(e.time_ms);
+      const LVr = LVL[this.level] || {}, tier = medalTier(e.time_ms || 0, LVr.medalTimes || MEDAL_TIMES);
       txt(this, x0 + cw - 150, y, fmtTime(e.time_ms), 20, e.me ? '#1c1420' : '#ffe9a0', st);
-      if (tier) this.add.image(x0 + cw - 96, y, 'medal_clock').setScale(0.36).setTint(MEDAL_TINT[tier]);
+      if (tier && MEDALS[tier] && this.textures.exists(MEDALS[tier].key)) this.add.image(x0 + cw - 96, y, MEDALS[tier].key).setScale(0.36);
       for (let k = 0; k < 3; k++) this.add.star(x0 + cw - 62 + k * 20, y, 5, 4, 9, k < (e.stars || 0) ? 0xffd23f : 0x3a3048).setStrokeStyle(2, 0x1c1420);
     });
   }
