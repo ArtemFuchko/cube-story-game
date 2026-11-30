@@ -50,7 +50,7 @@ const store = {
 const LEVELS = [
   { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів', ready: true }, { id: 3, name: 'Печера', ready: true }, { id: 4, name: 'Незер', ready: true }, { id: 5, name: 'Замок', ready: true },
 ];
-const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false };
+const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0 };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
 const MEDAL_TIMES = [120, 180, 240];
 const MEDALS = { 3: { key: 'medal_gold', name: 'Золотий годинник!' }, 2: { key: 'medal_silver', name: 'Срібний годинник!' }, 1: { key: 'medal_bronze', name: 'Бронзовий годинник!' } };
@@ -60,6 +60,7 @@ function mergeProg(o) {
   PROG.unlocked = Math.max(PROG.unlocked, +o.unlocked || 1);
   PROG.wallet = Math.max(PROG.wallet, +o.wallet || 0);
   PROG.secretSkins = PROG.secretSkins || !!o.secretSkins;
+  if (o.skins && typeof o.skins === 'object' && (+o.skinsT || 0) >= (PROG.skinsT || 0)) { PROG.skins = { ...o.skins }; PROG.skinsT = +o.skinsT || 0; }
   for (const k in (o.stars || {})) PROG.stars[k] = Math.max(PROG.stars[k] || 0, +o.stars[k] || 0);
   for (const k in (o.times || {})) { const v = +o.times[k] || 0; if (v > 0 && (!PROG.times[k] || v < PROG.times[k])) PROG.times[k] = v; }
   for (const k in (o.medals || {})) {
@@ -89,6 +90,72 @@ function makeMedal(scene, key, [dark, mid, face]) {
   g.generateTexture(key, S, S); g.destroy();
 }
 function saveProg() { store.set('progress', JSON.stringify(PROG)); }
+
+// ---------------- skins ----------------
+// each skin is a texture/anim prefix with exactly the same frames as the base hero (baked in 2d-video/tools/bake/defs.js)
+const SKINS = {
+  sava: [{ id: 'base', pre: 'sava', name: 'Звичайний' }, { id: 'gold', pre: 'sava_gold', name: 'Золотий лицар', secret: true }],
+  ilya: [{ id: 'base', pre: 'ilya', name: 'Звичайний' }, { id: 'light', pre: 'ilya_light', name: 'Світлий плащ', secret: true }],
+  alisa: [{ id: 'base', pre: 'alisa', name: 'Звичайний' }, { id: 'star', pre: 'alisa_star', name: 'Зоряна сцена', secret: true }],
+};
+const SKIN_PRE_RE = /^(sava_gold|ilya_light|alisa_star)_/;
+const SECRET_PRE = { sava: 'sava_gold', ilya: 'ilya_light', alisa: 'alisa_star' };
+const skinOpen = sk => !sk.secret || PROG.secretSkins;
+function skinPre(hero) { const sk = (SKINS[hero] || []).find(k => k.id === (PROG.skins[hero] || 'base')); return sk && skinOpen(sk) ? sk.pre : hero; }
+function setSkin(hero, id) { PROG.skins[hero] = id; PROG.skinsT = Date.now(); saveProg(); }
+const HERO_ANIMS = ['idle', 'run', 'jump', 'attack', 'hurt', 'super', 'slide', 'crawl'];
+function makeHeroAnims(scene, pre) {
+  const an = scene.anims, A = (key, tex, rate, rep = -1, frames) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
+  A(pre + '_idle', pre + '_idle', 5); A(pre + '_run', pre + '_run', 14);
+  A(pre + '_up', pre + '_jump', 1, 0, [0]); A(pre + '_down', pre + '_jump', 1, 0, [1]);
+  A(pre + '_attack', pre + '_attack', 18, 0); A(pre + '_hurt', pre + '_hurt', 1, 0);
+  A(pre + '_super', pre + '_super', 5, 0);
+  A(pre + '_slide', pre + '_slide', 10, 0); A(pre + '_crawl', pre + '_crawl', 7);
+}
+const skinReady = (scene, pre) => HERO_ANIMS.every(a => scene.textures.exists(pre + '_' + a));
+// lazily stream a skin's sheets after start (first load stays small); cb runs once the textures + anims exist
+const SKIN_WAIT = {};
+function ensureSkin(scene, pre, cb) {
+  if (skinReady(scene, pre)) { makeHeroAnims(scene, pre); cb && cb(pre); return true; }
+  (SKIN_WAIT[pre] = SKIN_WAIT[pre] || []).push(cb || (() => {}));
+  if (SKIN_WAIT[pre].loading) return false;
+  SKIN_WAIT[pre].loading = true;
+  const man = scene.cache.json.get('man') || {}, ld = scene.load;
+  for (const a of HERO_ANIMS) { const k = pre + '_' + a, m = man[k]; if (m && !scene.textures.exists(k)) ld.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh }); }
+  const done = () => { if (!skinReady(scene, pre)) return; ld.off('filecomplete', onFile); makeHeroAnims(scene, pre); const cbs = SKIN_WAIT[pre] || []; delete SKIN_WAIT[pre]; cbs.forEach(f => { try { f(pre); } catch (e) {} }); };
+  const onFile = () => done();
+  ld.on('filecomplete', onFile);
+  ld.once('complete', () => { if (SKIN_WAIT[pre]) { SKIN_WAIT[pre].loading = false; done(); } });
+  if (!ld.isLoading()) ld.start();
+  return false;
+}
+// a hero sprite that shows the base skin immediately and swaps to the wanted skin as soon as it is loaded
+function heroSprite(scene, x, y, hero, pre, scale, anim = '_idle') {
+  const s = scene.add.sprite(x, y, hero + '_idle').setOrigin(0.5, 335 / 350).setScale(scale).play(hero + anim);
+  s.heroPre = hero;
+  if (pre !== hero) ensureSkin(scene, pre, () => { if (s.active) { s.heroPre = pre; s.setTexture(pre + '_idle'); s.play(pre + anim); } });
+  return s;
+}
+function makeHangerTexture(scene) {
+  if (scene.textures.exists('hanger')) return;
+  const g = scene.make.graphics({ x: 0, y: 0, add: false }), S = 72;
+  // gold hook
+  g.fillStyle(0x1c1420, 1); g.fillRect(31, 4, 14, 8); g.fillRect(41, 8, 8, 14); g.fillRect(31, 18, 14, 14);
+  g.fillStyle(0xffd23f, 1); g.fillRect(34, 7, 9, 3); g.fillRect(43, 10, 3, 10); g.fillRect(34, 21, 8, 8);
+  // blocky triangle hanger body: dark outline then white
+  g.fillStyle(0x1c1420, 1); g.fillTriangle(36, 22, 2, 58, 70, 58); g.fillRect(2, 54, 68, 12);
+  g.fillStyle(0xffffff, 1); g.fillTriangle(36, 30, 12, 56, 60, 56); g.fillRect(8, 56, 56, 5);
+  g.fillStyle(0x1c1420, 1); g.fillTriangle(36, 40, 24, 53, 48, 53);
+  g.fillStyle(0xd8dde8, 1); g.fillRect(8, 59, 56, 2);
+  g.generateTexture('hanger', S, S); g.destroy();
+}
+function makeLockTexture(scene) {
+  if (scene.textures.exists('lock')) return;
+  const g = scene.make.graphics({ x: 0, y: 0, add: false });
+  g.fillStyle(0x1c1420, 1); g.fillRect(10, 2, 28, 26); g.fillStyle(0xc9c9d6, 1); g.fillRect(15, 7, 18, 18); g.fillStyle(0x1c1420, 1); g.fillRect(19, 11, 10, 16);
+  g.fillStyle(0x1c1420, 1); g.fillRect(4, 22, 40, 30); g.fillStyle(0xffd23f, 1); g.fillRect(8, 26, 32, 22); g.fillStyle(0x1c1420, 1); g.fillRect(21, 31, 6, 11);
+  g.generateTexture('lock', 48, 54); g.destroy();
+}
 function loadProg(cb) {
   try { mergeProg(JSON.parse(store.get('progress') || 'null')); } catch (e) {}
   let done = false; const fin = () => { if (!done) { done = true; cb(); } };
@@ -349,6 +416,7 @@ class Boot extends Phaser.Scene {
       const man = this.cache.json.get('man');
       for (const k in man) {
         const m = man[k];
+        if (SKIN_PRE_RE.test(k)) continue;   // secret skins are streamed lazily (ensureSkin)
         if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh });
         else this.load.image(k, `assets/${k}.png?v=${VER}`);
       }
@@ -356,13 +424,7 @@ class Boot extends Phaser.Scene {
   }
   create() {
     const A = (key, tex, rate, rep = -1, frames) => this.anims.create({ key, frames: this.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep });
-    for (const h of HEROES) {
-      A(h.id + '_idle', h.id + '_idle', 5); A(h.id + '_run', h.id + '_run', 14);
-      A(h.id + '_up', h.id + '_jump', 1, 0, [0]); A(h.id + '_down', h.id + '_jump', 1, 0, [1]);
-      A(h.id + '_attack', h.id + '_attack', 18, 0); A(h.id + '_hurt', h.id + '_hurt', 1, 0);
-      A(h.id + '_super', h.id + '_super', 5, 0);
-      if (this.textures.exists(h.id + '_slide')) { A(h.id + '_slide', h.id + '_slide', 10, 0); A(h.id + '_crawl', h.id + '_crawl', 7); }
-    }
+    for (const h of HEROES) makeHeroAnims(this, h.id);
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' || k === 'hspider' ? 12 : k === 'bat' ? 12 : 8);
     A('water3', 'c3_water', 6); A('queen_walk', 'c3_queen_walk', 7); A('queen_hang', 'c3_queen_hang', 1, 0, [0]); A('queen_tell', 'c3_queen_hang', 8, -1, [0, 1]); A('exit', 'c3_exit', 2);
     A('lava', 'tile_lava', 6); A('water', 'tile_water', 6); A('bolt', 'bolt', 18); A('waves', 'waves', 12);
@@ -431,16 +493,69 @@ class Menu extends Phaser.Scene {
     HEROES.forEach((h, i) => {
       const x = w / 2 + (i - 1) * Math.min(260, w / 3.3), y = H - TILE * 1.5;
       const ring = this.add.ellipse(x, y, 150, 30, 0xffffff, h.id === last ? 0.55 : 0.25);
-      const spr = this.add.sprite(x, y, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.25).play(h.id + '_idle');
-      txt(this, x, y - 205, h.name, 32, h.col, 8);
+      const spr = heroSprite(this, x, y, h.id, skinPre(h.id), CS * 1.25); this.heroSprites = this.heroSprites || {}; this.heroSprites[h.id] = spr;
+      const nm = txt(this, x, y - 205, h.name, 32, h.col, 8);
       txt(this, x, y - 172, h.superName, 17, '#ffffff', 5);
       const zone = this.add.zone(x, y - 100, 200, 260).setInteractive({ useHandCursor: true });
       zone.on('pointerover', () => spr.setScale(CS * 1.35)); zone.on('pointerout', () => spr.setScale(CS * 1.25));
-      zone.on('pointerdown', () => { SFX.unlock(); SFX.play('click'); store.set('hero', h.id); spr.play(h.id + '_attack'); ring.setFillStyle(0xffd23f, 0.8); this.time.delayedCall(320, () => this.scene.start('map', { hero: h.id })); });
+      zone.on('pointerdown', () => { if (this.wardrobe) return; SFX.unlock(); SFX.play('click'); store.set('hero', h.id); spr.play(spr.heroPre + '_attack'); ring.setFillStyle(0xffd23f, 0.8); this.time.delayedCall(320, () => this.scene.start('map', { hero: h.id })); });
     });
+    // wardrobe: a hanger next to each hero's name (created after the hero zones so it sits on top for input)
+    makeHangerTexture(this); makeLockTexture(this);
+    HEROES.forEach((h, i) => {
+      const x = w / 2 + (i - 1) * Math.min(260, w / 3.3), y = H - TILE * 1.5;
+      const nmW = this.add.text(0, 0, h.name, { fontFamily: FONT, fontSize: 32, fontStyle: '900' }).setVisible(false); const hx = x + nmW.width / 2 + 30; nmW.destroy();
+      const hg = this.add.image(hx, y - 207, 'hanger').setScale(0.72);
+      this.tweens.add({ targets: hg, angle: { from: -6, to: 6 }, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
+      const hz = this.add.zone(hx, y - 207, 64, 64).setInteractive({ useHandCursor: true });
+      hz.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.play('click'); this.openWardrobe(h); });
+    });
+    // warm up the selected skins in the background
+    for (const h of HEROES) { const pre = skinPre(h.id); if (pre !== h.id) ensureSkin(this, pre); }
     this.input.keyboard && this.input.keyboard.on('keydown-ENTER', () => this.scene.start('map', { hero: last || 'sava' }));
     const wl = txt(this, w - 20, 28 + top, '◆ ' + PROG.wallet, 24, '#9ff6ff', 6).setOrigin(1, 0.5);
   }
+  openWardrobe(h) {
+    this.closeWardrobe();
+    const w = this.scale.width, objs = this.wardrobe = [], skins = SKINS[h.id];
+    const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.72).setOrigin(0).setInteractive().setDepth(200);
+    ov.on('pointerdown', () => this.closeWardrobe()); objs.push(ov);
+    const cw = 210, ch = 300, gap = 30, tw = skins.length * cw + (skins.length - 1) * gap, py = 290;
+    const panel = this.add.graphics().setDepth(201);
+    panel.fillStyle(0x2c2238, 0.97); panel.fillRoundedRect(w / 2 - tw / 2 - 30, 60, tw + 60, 440, 22); panel.lineStyle(5, 0xffd23f, 1); panel.strokeRoundedRect(w / 2 - tw / 2 - 30, 60, tw + 60, 440, 22);
+    const pz = this.add.zone(w / 2, 280, tw + 60, 440).setInteractive().setDepth(201); pz.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
+    objs.push(panel, pz, txt(this, w / 2, 98, 'Скіни: ' + h.name, 32, h.col, 8).setDepth(202));
+    const cx0 = w / 2 - tw / 2 + cw / 2;
+    skins.forEach((sk, i) => {
+      const cx = cx0 + i * (cw + gap), open = skinOpen(sk), sel = skinPre(h.id) === sk.pre;
+      const g = this.add.graphics().setDepth(202);
+      g.fillStyle(sel ? 0x5a4520 : 0x3a2e4a, 1); g.fillRoundedRect(cx - cw / 2, py - ch / 2, cw, ch, 16);
+      g.lineStyle(sel ? 6 : 3, sel ? 0xffd23f : 0x8a7aa0, 1); g.strokeRoundedRect(cx - cw / 2, py - ch / 2, cw, ch, 16);
+      g.fillStyle(0xffffff, 0.12); g.fillEllipse(cx, py + 70, 140, 24);
+      objs.push(g);
+      const spr = this.add.sprite(cx, py + 72, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.05).setDepth(203).play(h.id + '_idle');
+      if (!open) spr.setTintFill(0x14101c);
+      if (sk.pre !== h.id) ensureSkin(this, sk.pre, () => { if (spr.active) { spr.setTexture(sk.pre + '_idle'); spr.play(sk.pre + '_idle'); if (!open) spr.setTintFill(0x14101c); } });
+      objs.push(spr, txt(this, cx, py + 100, sk.name, 22, open ? '#ffffff' : '#9a90aa', 6).setDepth(203));
+      if (!open) objs.push(this.add.image(cx, py - 20, 'lock').setDepth(204), txt(this, cx, py + 128, 'Переможи Темного лицаря', 15, '#ffd23f', 4).setDepth(203));
+      else if (sel) objs.push(txt(this, cx, py + 128, '✓ Обрано', 18, '#ffd23f', 5).setDepth(203));
+      const z = this.add.zone(cx, py, cw, ch).setInteractive({ useHandCursor: open }).setDepth(205);
+      z.on('pointerdown', (p, lx, ly, ev) => {
+        ev && ev.stopPropagation();
+        if (!open) { SFX.play('hurt'); this.tweens.add({ targets: spr, x: { from: cx - 6, to: cx + 6 }, duration: 60, yoyo: true, repeat: 2, onComplete: () => spr.setX(cx) }); return; }
+        SFX.play('click'); setSkin(h.id, sk.id);
+        const ms = this.heroSprites[h.id]; const swap = () => { if (ms.active) { ms.heroPre = sk.pre; ms.setTexture(sk.pre + '_idle'); ms.play(sk.pre + '_attack'); ms.once('animationcomplete', () => ms.play(sk.pre + '_idle')); } };
+        if (sk.pre === h.id) swap(); else ensureSkin(this, sk.pre, swap);
+        this.openWardrobe(h);
+      });
+      objs.push(z);
+    });
+    const xb = txt(this, w / 2 + tw / 2 + 8, 82, '✕', 34, '#ffffff', 7).setDepth(206);
+    const xz = this.add.zone(xb.x, xb.y, 70, 70).setInteractive({ useHandCursor: true }).setDepth(206);
+    xz.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.play('click'); this.closeWardrobe(); });
+    objs.push(xb, xz);
+  }
+  closeWardrobe() { if (this.wardrobe) { this.wardrobe.forEach(o => o.destroy()); this.wardrobe = null; } }
   update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
 }
 
@@ -487,7 +602,7 @@ class WorldMap extends Phaser.Scene {
     const lastOpen = LEVELS.reduce((a, L, i) => (L.ready && L.id <= PROG.unlocked ? i : a), 0), cur = pts[lastOpen];
     if (API.on()) button(this, w - 130, H - 52, '🏆\uFE0E Рекорди', () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[lastOpen].id, hero: this.heroId, from: 'map' }); }, 220);
     else txt(this, w - 20, H - 40, 'Таблиця рекордів скоро', 18, '#ffe9a0', 5).setOrigin(1, 0.5);
-    this.add.sprite(cur.x + 70, cur.y + 46, this.heroId + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 0.8).play(this.heroId + '_idle');
+    heroSprite(this, cur.x + 70, cur.y + 46, this.heroId, skinPre(this.heroId), CS * 0.8);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', () => this.scene.start('game', { hero: this.heroId, level: LEVELS[lastOpen].id }));
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
@@ -552,9 +667,10 @@ class Game extends Phaser.Scene {
     }
     this.spawn = { ...start };
     // hero
-    const p = this.player = this.physics.add.sprite(start.x, start.y - 10, this.heroId + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(10);
+    this.ak = this.heroId; { const pre = skinPre(this.heroId); if (pre !== this.heroId) ensureSkin(this, pre, () => { this.ak = pre; if (this.player && this.player.active) this.player.setTexture(pre + '_idle'); }); if (skinReady(this, pre)) this.ak = pre; }
+    const p = this.player = this.physics.add.sprite(start.x, start.y - 10, this.ak + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(10);
     p.body.setSize(60, 195).setOffset(175, 140); p.setCollideWorldBounds(false);
-    p.play(this.heroId + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0; p.low = null; p.slideT = 0; p.slideCd = 0;
+    p.play(this.ak + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0; p.low = null; p.slideT = 0; p.slideCd = 0;
     this.physics.add.collider(p, this.solids);
     this.physics.add.collider(this.mobs, this.solids, null, m => !m.noCollide);
     this.physics.add.overlap(p, this.dias, (pl, d) => { d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
@@ -711,7 +827,7 @@ class Game extends Phaser.Scene {
     // attack window
     if (p.attacking > 0) { p.attacking -= dt; const ph = 1 - p.attacking / 260; if (ph > 0.3 && ph < 0.85) this.hitScan(); }
     // animation
-    const id = this.heroId, cur = p.anims.currentAnim && p.anims.currentAnim.key;
+    const id = this.ak, cur = p.anims.currentAnim && p.anims.currentAnim.key;
     let want;
     if (p.superT > 0) want = id + '_super'; else if (p.low) want = id + (p.low === 'crawl' ? '_crawl' : '_slide'); else if (p.hurtT > 0) want = id + '_hurt'; else if (p.attacking > 0) want = id + '_attack';
     else if (!onGround) want = p.body.velocity.y < 0 ? id + '_up' : id + '_down'; else want = Math.abs(p.body.velocity.x) > 10 ? id + '_run' : id + '_idle';
@@ -884,7 +1000,7 @@ class Game extends Phaser.Scene {
     }
   }
   breakArrow(a) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
-  swing() { SFX.play('swing'); const p = this.player; p.attacking = 260; p.hitSet = new Set(); p.play(this.heroId + '_attack', true); }
+  swing() { SFX.play('swing'); const p = this.player; p.attacking = 260; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
   hitScan() {
     const p = this.player, reach = this.heroId === 'ilya' ? 120 : 100;
     const r = new Phaser.Geom.Rectangle(p.facing > 0 ? p.x - 10 : p.x - reach, p.y - 130, reach + 10, 130);
@@ -925,7 +1041,7 @@ class Game extends Phaser.Scene {
   }
   startSlide() {
     const p = this.player; this.setLowBody(true); p.low = 'slide'; p.slideT = SLIDE_MS; p.extX = null; p.hitSet = new Set();
-    p.play(this.heroId + '_slide', true); SFX.play('swing'); this.puff(p.x, p.y);
+    p.play(this.ak + '_slide', true); SFX.play('swing'); this.puff(p.x, p.y);
   }
   endLow() { const p = this.player, wasSlide = p.low === 'slide'; this.setLowBody(false); if (wasSlide) p.slideCd = 600; else p.slideCd = 250; }
   updateLow(dt, time, left, right, onGround, sup) {
@@ -979,7 +1095,7 @@ class Game extends Phaser.Scene {
   }
   doSuper() {
     const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' ? 120 : 250, () => SFX.play(id));
-    p.superT = 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(id + '_super', true);
+    p.superT = 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(this.ak + '_super', true);
     const inView = () => this.mobs.getChildren().filter(m => m.alive && m.x > cam.scrollX - 20 && m.x < cam.scrollX + this.scale.width + 20);
     if (id === 'sava') {
       this.time.delayedCall(260, () => {
@@ -1668,15 +1784,20 @@ class Game extends Phaser.Scene {
     objs.push(this.add.rectangle(0, 0, w, H, 0x1c1420, 0.7).setOrigin(0));
     objs.push(txt(this, w / 2, 90, 'Секретні скіни відкрито!', 38, '#ffd23f', 10));
     HEROES.forEach((h, i) => {
-      const x = w / 2 + (i - 1) * 190, y = 360;
-      objs.push(this.add.ellipse(x, y, 130, 26, 0xffd23f, 0.25));
-      objs.push(this.add.sprite(x, y, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.15).setTintFill(0x2a2438).play(h.id + '_idle'));
-      objs.push(txt(this, x, y - 80, '?', 46, '#ffd23f', 8));
-      objs.push(txt(this, x, y + 30, h.name, 22, h.col, 6));
+      const x = w / 2 + (i - 1) * 200, y = 350, sk = SKINS[h.id].find(k => k.secret);
+      objs.push(this.add.ellipse(x, y, 130, 26, 0xffd23f, 0.3));
+      const s = heroSprite(this, x, y, h.id, sk.pre, CS * 1.15, '_super');
+      if (!skinReady(this, sk.pre)) s.setTintFill(0x2a2438);
+      ensureSkin(this, sk.pre, () => s.active && s.clearTint());
+      objs.push(s);
+      objs.push(txt(this, x, y + 28, h.name, 22, h.col, 6), txt(this, x, y + 54, sk.name, 17, '#ffffff', 5));
     });
-    objs.push(txt(this, w / 2, 440, 'Скоро в магазині', 26, '#ffffff', 7));
+    let done = false;
+    const finish = equip => { if (done) return; done = true; if (equip) { for (const h of HEROES) setSkin(h.id, SKINS[h.id].find(k => k.secret).id); const pre = skinPre(this.heroId); ensureSkin(this, pre, () => { this.ak = pre; }); SFX.play('check'); }
+      objs.forEach(o => o.destroy()); c.glow && c.glow.destroy(); this.win(); };
+    const bw = Math.min(230, (w - 60) / 2);
+    objs.push(button(this, w / 2 - bw / 2 - 10, 460, 'Одягнути!', () => finish(true), bw), button(this, w / 2 + bw / 2 + 10, 460, 'Далі', () => finish(false), bw));
     objs.forEach((o, i) => { o.setScrollFactor(0).setDepth(130).setAlpha(0); this.tweens.add({ targets: o, alpha: o.type === 'Rectangle' ? 0.7 : 1, delay: 100 + i * 30, duration: 300 }); });
-    this.time.delayedCall(3000, () => { objs.forEach(o => o.destroy()); c.glow && c.glow.destroy(); this.win(); });
   }
   groundBelow(x, y) {
     const tx = Math.floor(x / TILE);
@@ -1713,7 +1834,7 @@ class Game extends Phaser.Scene {
   }
   win() {
     this.won = true; const w = this.scale.width, p = this.player; SFX.stopMusic(); SFX.play('win');
-    p.play(this.heroId + '_idle');
+    p.play(this.ak + '_idle');
     const lid = this.levelId, bk = 'best' + lid, best = +(store.get(bk) || 0); if (this.gems > best) store.set(bk, this.gems);
     const stars = 1 + (this.gems >= Math.ceil(this.totalGems * 0.7) ? 1 : 0) + (this.lost <= 2 ? 1 : 0);
     const tms = Math.round(this.elapsed), prevBest = PROG.times[lid] || 0, newRec = !prevBest || tms < prevBest;
@@ -1859,11 +1980,12 @@ class Finale extends Phaser.Scene {
     txt(this, w / 2, 150 + top, `◆ ${PROG.wallet}    ★ ${starsSum}/15    Годинники: ${med[3]} зол. · ${med[2]} срібн. · ${med[1]} бронз.`, 20, '#9ff6ff', 6);
     const gy = H - TILE * 1.5;
     this.heroes = HEROES.map((h, i) => {
-      const x = w / 2 + (i - 1) * Math.min(230, w / 3.6), s = this.add.sprite(x, gy, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.2).play(h.id + '_idle');
+      const x = w / 2 + (i - 1) * Math.min(230, w / 3.6), s = heroSprite(this, x, gy, h.id, PROG.secretSkins ? SECRET_PRE[h.id] : skinPre(h.id), CS * 1.2);
+      txt(this, x, gy + 30, PROG.secretSkins ? SKINS[h.id].find(k => k.secret).name : h.name, 18, h.col, 5);
       if (h.id === this.heroId) this.add.ellipse(x, gy, 140, 26, 0xffd23f, 0.45).setDepth(-1);
       s.baseY = gy; return s;
     });
-    this.time.addEvent({ delay: 900, loop: true, callback: () => { const s = Phaser.Utils.Array.GetRandom(this.heroes), id = HEROES[this.heroes.indexOf(s)].id; s.play(id + (Math.random() < 0.5 ? '_attack' : '_super')); s.once('animationcomplete', () => s.play(id + '_idle')); this.tweens.add({ targets: s, y: s.baseY - 46, yoyo: true, duration: 260, ease: 'Quad.out' }); } });
+    this.time.addEvent({ delay: 900, loop: true, callback: () => { const s = Phaser.Utils.Array.GetRandom(this.heroes), id = s.heroPre; s.play(id + (Math.random() < 0.5 ? '_attack' : '_super')); s.once('animationcomplete', () => s.play(id + '_idle')); this.tweens.add({ targets: s, y: s.baseY - 46, yoyo: true, duration: 260, ease: 'Quad.out' }); } });
     this.time.addEvent({ delay: 520, loop: true, callback: () => this.firework() }); this.firework(); this.time.delayedCall(250, () => this.firework());
     const bw = Math.min(240, (w - 60) / 2);
     button(this, w / 2 - bw / 2 - 10, 196 + top, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw).setDepth(50);
