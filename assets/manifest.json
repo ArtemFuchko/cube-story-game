@@ -1105,5 +1105,212 @@
   "ox": 0.5,
   "oy": 0.5,
   "disp": 0.5
+ },
+ "k5_sky": {
+  "key": "k5_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "k5_hall": {
+  "key": "k5_hall",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "k5_stonetop": {
+  "key": "k5_stonetop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "k5_stone": {
+  "key": "k5_stone",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "k5_balcony": {
+  "key": "k5_balcony",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "k5_spikes": {
+  "key": "k5_spikes",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "k5_carpet": {
+  "key": "k5_carpet",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "k5_guard_walk": {
+  "key": "k5_guard_walk",
+  "fw": 500,
+  "fh": 400,
+  "frames": 4,
+  "ox": 0.43,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_guard_thrust": {
+  "key": "k5_guard_thrust",
+  "fw": 500,
+  "fh": 400,
+  "frames": 2,
+  "ox": 0.43,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_sknight_walk": {
+  "key": "k5_sknight_walk",
+  "fw": 400,
+  "fh": 380,
+  "frames": 6,
+  "ox": 0.45,
+  "oy": 0.9605263157894737,
+  "disp": 0.64
+ },
+ "k5_sknight_swing": {
+  "key": "k5_sknight_swing",
+  "fw": 400,
+  "fh": 380,
+  "frames": 2,
+  "ox": 0.45,
+  "oy": 0.9605263157894737,
+  "disp": 0.64
+ },
+ "k5_ghost": {
+  "key": "k5_ghost",
+  "fw": 450,
+  "fh": 410,
+  "frames": 2,
+  "ox": 0.4666666666666667,
+  "oy": 0.926829268292683,
+  "disp": 0.64
+ },
+ "k5_ghost_tell": {
+  "key": "k5_ghost_tell",
+  "fw": 450,
+  "fh": 410,
+  "frames": 2,
+  "ox": 0.4666666666666667,
+  "oy": 0.926829268292683,
+  "disp": 0.64
+ },
+ "k5_armor_stand": {
+  "key": "k5_armor_stand",
+  "fw": 450,
+  "fh": 400,
+  "frames": 2,
+  "ox": 0.45555555555555555,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_armor_wake": {
+  "key": "k5_armor_wake",
+  "fw": 450,
+  "fh": 400,
+  "frames": 1,
+  "ox": 0.45555555555555555,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_armor_walk": {
+  "key": "k5_armor_walk",
+  "fw": 450,
+  "fh": 400,
+  "frames": 4,
+  "ox": 0.45555555555555555,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_armor_swing": {
+  "key": "k5_armor_swing",
+  "fw": 450,
+  "fh": 400,
+  "frames": 2,
+  "ox": 0.45555555555555555,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_dk_walk": {
+  "key": "k5_dk_walk",
+  "fw": 600,
+  "fh": 500,
+  "frames": 6,
+  "ox": 0.4666666666666667,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_dk_swing": {
+  "key": "k5_dk_swing",
+  "fw": 600,
+  "fh": 500,
+  "frames": 2,
+  "ox": 0.4666666666666667,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_dk_aura": {
+  "key": "k5_dk_aura",
+  "fw": 600,
+  "fh": 500,
+  "frames": 2,
+  "ox": 0.4666666666666667,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_dk_jump": {
+  "key": "k5_dk_jump",
+  "fw": 600,
+  "fh": 500,
+  "frames": 1,
+  "ox": 0.4666666666666667,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_dk_kneel": {
+  "key": "k5_dk_kneel",
+  "fw": 600,
+  "fh": 500,
+  "frames": 1,
+  "ox": 0.4666666666666667,
+  "oy": 0.95,
+  "disp": 0.64
+ },
+ "k5_wave": {
+  "key": "k5_wave",
+  "fw": 280,
+  "fh": 150,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9666666666666667,
+  "disp": 0.5
  }
 }

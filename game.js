@@ -36,6 +36,10 @@ const MOBS = {
   pigw: { tex: 'n4_pigw_walk', body: [135, 215, 70, 180], hp: 2, speed: 62 },
   brute: { tex: 'n4_brute_walk', body: [165, 270, 80, 215], hp: 5, speed: 34 },
   ifrit: { tex: 'n4_ifrit', body: [110, 130, 80, 140], hp: 2, speed: 0 },
+  guard: { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 3, speed: 40 },
+  sknight: { tex: 'k5_sknight_walk', body: [165, 180, 70, 185], hp: 3, speed: 60 },
+  ghost: { tex: 'k5_ghost', body: [170, 150, 100, 170], hp: 2, speed: 0 },
+  larmor: { tex: 'k5_armor_walk', body: [180, 175, 75, 205], hp: 3, speed: 55 },
 };
 const store = {
   get(k) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },
@@ -44,9 +48,9 @@ const store = {
 
 // ---------------- progress: unlocked levels, stars, diamond wallet ----------------
 const LEVELS = [
-  { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів', ready: true }, { id: 3, name: 'Печера', ready: true }, { id: 4, name: 'Незер', ready: true }, { id: 5, name: 'Замок' },
+  { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів', ready: true }, { id: 3, name: 'Печера', ready: true }, { id: 4, name: 'Незер', ready: true }, { id: 5, name: 'Замок', ready: true },
 ];
-const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {} };
+const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
 const MEDAL_TIMES = [120, 180, 240];
 const MEDALS = { 3: { key: 'medal_gold', name: 'Золотий годинник!' }, 2: { key: 'medal_silver', name: 'Срібний годинник!' }, 1: { key: 'medal_bronze', name: 'Бронзовий годинник!' } };
@@ -55,6 +59,7 @@ function mergeProg(o) {
   if (!o || typeof o !== 'object') return;
   PROG.unlocked = Math.max(PROG.unlocked, +o.unlocked || 1);
   PROG.wallet = Math.max(PROG.wallet, +o.wallet || 0);
+  PROG.secretSkins = PROG.secretSkins || !!o.secretSkins;
   for (const k in (o.stars || {})) PROG.stars[k] = Math.max(PROG.stars[k] || 0, +o.stars[k] || 0);
   for (const k in (o.times || {})) { const v = +o.times[k] || 0; if (v > 0 && (!PROG.times[k] || v < PROG.times[k])) PROG.times[k] = v; }
   for (const k in (o.medals || {})) {
@@ -212,7 +217,7 @@ function buildLevel1() {
   return { W, grid, ents, name: 'Зомбі-село', arena: { x0: 127, x1: 145, trigger: 129 } };
 }
 
-const isSolid = c => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C';
+const isSolid = c => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K';
 
 // ---------------- level 3: Печера ----------------
 function buildLevel3() {
@@ -288,6 +293,33 @@ function buildLevel4() {
   return { W, grid, ents, name: 'Незер', arena: { x0: 119, x1: 143, trigger: 121 } };
 }
 
+// ---------------- level 5: Замок ----------------
+function buildLevel5() {
+  const W = 155, G = 9;
+  const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
+  const ents = [];
+  const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
+  const spikes = (a, b) => { ground(a, b); for (let x = a; x <= b; x++) grid[G][x] = 'K'; };
+  const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
+  const ceil = (a, b, to) => { for (let x = a; x <= b; x++) for (let y = 0; y <= to; y++) grid[y][x] = 'C'; };
+  const ent = (type, x, row = G) => ents.push({ type, x, row });
+  ground(0, 14); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('guard', 12);
+  spikes(15, 17);
+  ground(18, 34); plat(21, 24, 6); ent('chest', 22, 6); ent('d', 23, 5); ent('d', 24, 5); ent('sknight', 28); ent('slime', 32);
+  ground(38, 56); ent('check', 39); ceil(44, 48, 6); ent('d', 45, 8); ent('d', 46, 8); ent('d', 47, 8); ent('larmor', 52); ent('ghost', 55, 6);
+  spikes(57, 59);
+  ground(60, 78); plat(63, 66, 6); ent('archer', 65, 6); ent('d', 63, 5); ent('guard', 70); ent('jspider', 74); ent('chest', 77);
+  plat(80, 81, 8);  ent('d', 80, 7); ent('d', 81, 7);
+  ground(83, 104); ent('check', 84); ceil(88, 104, 3); ent('ghost', 91, 6); ceil(94, 96, 6); ent('d', 94, 8); ent('d', 95, 8); ent('d', 96, 8); ent('larmor', 99); ent('sknight', 102);
+  spikes(105, 107);
+  ground(108, 125); ent('guard', 112); ent('ghost', 116, 6); ent('chest', 119); ent('d', 121, 7); ent('d', 122, 7); ent('check', 124);
+  ground(126, 148, 'D'); for (let x = 126; x <= 148; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'H';
+  plat(131, 133, 6); plat(141, 143, 6);
+  ent('dknight', 142);
+  ground(149, 154);
+  return { W, grid, ents, name: 'Замок', arena: { x0: 126, x1: 148, trigger: 128 } };
+}
+
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
 const LVL = {
   1: { build: buildLevel1, bg: [['bg_sky', 0, 0.05], ['bg_hills', 0, 0.2], ['bg_village', -70, 0.45]], tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },
@@ -298,6 +330,8 @@ const LVL = {
     water: ['c3_water', 'water3'], music: 'music_level3', goal: 'exit', winText: 'Печеру пройдено!' },
   4: { build: buildLevel4, bg: [['n4_sky', 0, 0.03], ['n4_far', 0, 0.12], ['n4_mid', 0, 0.35]], tiles: { '#': ['n4_racktop', 'n4_rack'], '=': 'n4_basalt', S: 'n4_brick', D: 'n4_racktop', H: 'n4_rack' },
     lava: ['n4_lava', 'lava4'], water: ['tile_water', 'water'], music: 'music_level4', goal: 'portal', winText: 'Портал додому відкрито!' },
+  5: { build: buildLevel5, bg: [['k5_sky', 0, 0.03], ['k5_hall', 0, 0.25]], tiles: { '#': ['k5_stonetop', 'k5_stone'], '=': 'k5_balcony', S: 'k5_stone', D: 'k5_carpet', H: 'k5_stone', C: 'k5_stone', K: 'k5_spikes' },
+    water: ['tile_water', 'water'], music: 'music_level5', goal: 'secret', winText: 'Замок звільнено!' },
 };
 
 // ---------------- boot ----------------
@@ -337,6 +371,7 @@ class Boot extends Phaser.Scene {
     A('zriser_rise', 'zriser_rise', 6, 0);
     A('water2', 'i2_water', 6); A('drowned_rise', 'i2_drowned_rise', 6, 0); A('cap_walk', 'i2_cap_walk', 6); A('cap_tell', 'i2_cap_tell', 8); A('raft', 'i2_raft', 2);
     if (this.textures.exists('n4_lava')) { A('lava4', 'n4_lava', 6); A('lgolem_walk', 'n4_golem_walk', 5); A('lgolem_angry', 'n4_golem_angry', 7); A('portal', 'n4_portal', 3); A('fireb', 'n4_fireball', 10); A('bubble', 'n4_bubble', 8); A('ifrit_tell', 'n4_ifrit_tell', 8); }
+    if (this.textures.exists('k5_dk_walk')) { A('dk_walk', 'k5_dk_walk', 8); A('dk_aura', 'k5_dk_aura', 8); A('k5wave', 'k5_wave', 10); }
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
     let n = 2; const go = () => { if (--n === 0) this.scene.start('menu'); };
@@ -444,6 +479,11 @@ class WorldMap extends Phaser.Scene {
         c.on('pointerdown', () => { SFX.play('click'); this.cameras.main.fadeOut(200); this.time.delayedCall(220, () => this.scene.start('game', { hero: this.heroId, level: L.id })); });
       }
     });
+    if (PROG.stars[5]) { // adventure finished: crown over the castle + replay the finale
+      const cp = pts[LEVELS.length - 1], cr = this.add.image(cp.x, cp.y - 118, 'zcrown').setScale(1.0);
+      this.tweens.add({ targets: cr, y: cr.y - 8, yoyo: true, repeat: -1, duration: 800, ease: 'Sine.inOut' });
+      const fz = this.add.zone(cp.x, cp.y - 112, 90, 70).setInteractive({ useHandCursor: true }); fz.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId }); });
+    }
     const lastOpen = LEVELS.reduce((a, L, i) => (L.ready && L.id <= PROG.unlocked ? i : a), 0), cur = pts[lastOpen];
     if (API.on()) button(this, w - 130, H - 52, '🏆\uFE0E Рекорди', () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[lastOpen].id, hero: this.heroId, from: 'map' }); }, 220);
     else txt(this, w - 20, H - 40, 'Таблиця рекордів скоро', 18, '#ffe9a0', 5).setOrigin(1, 0.5);
@@ -458,7 +498,12 @@ class WorldMap extends Phaser.Scene {
 // ---------------- the level ----------------
 class Game extends Phaser.Scene {
   constructor() { super('game'); }
-  init(d) { this.heroId = d.hero || 'sava'; this.levelId = d.level || 1; this.bannerN = 0; }
+  init(d) {
+    this.heroId = d.hero || 'sava'; this.levelId = d.level || 1; this.bannerN = 0;
+    // the scene object is reused between runs: clear per-run state so a quit mid-boss or a replay starts clean
+    this.bossOn = false; this.king = null; this.bossUI = null; this.arenaWalls = null; this.wallCol = null; this.pillars = [];
+    this.floorTiles = []; this.fireSpawners = []; this.miniShocks = []; this.shocks = []; this.summoned = []; this.respawning = false; this.endX = 0; this.goal = null; this.chicken = null;
+  }
   create() {
     const LV = this.LV = LVL[this.levelId] || LVL[1]; const L = this.L = LV.build();
     this.physics.world.gravity.y = GRAV;
@@ -470,7 +515,7 @@ class Game extends Phaser.Scene {
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < L.W; x++) {
       const c = L.grid[y][x], px = x * TILE, py = y * TILE;
       if (c === '#') { const top = y === 0 || L.grid[y - 1][x] !== '#'; this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles['#'][top ? 0 : 1]).setDisplaySize(TILE, TILE).refreshBody(); }
-      else if (c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C') { const t = this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody(); if (c === 'D') (this.floorTiles = this.floorTiles || []).push(t); }
+      else if (c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K') { const t = this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody(); if (c === 'D') (this.floorTiles = this.floorTiles || []).push(t); }
       else if (c === 'L' || c === 'W') {
         const top = L.grid[y - 1][x] !== c;
         const lv = LV.lava || ['tile_lava', 'lava'];
@@ -499,6 +544,7 @@ class Game extends Phaser.Scene {
       else if (e.type === 'captain') this.spawnCaptain(x, y);
       else if (e.type === 'queen') this.spawnQueen(x);
       else if (e.type === 'lavagolem') this.spawnGolem(x, y);
+      else if (e.type === 'dknight') this.spawnDK(x, y);
       else if (e.type === 'fireb') (this.fireSpawners = this.fireSpawners || []).push({ x, y: (e.row + 1) * TILE + 6, t: 1200 + Math.random() * 1200, state: 'idle' });
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; }
       else if (e.type === 'king') this.spawnKing(x, y);
@@ -564,6 +610,10 @@ class Game extends Phaser.Scene {
     if (type === 'brute') { m.atkT = 900; }
     if (type === 'ifrit') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.shootT = 1500 + Math.random() * 800; m.ph = Math.random() * 6; }
     if (type === 'jspider') { m.jstate = 'walk'; m.jT = 0; }
+    if (type === 'guard') { m.atkT = 900; }
+    if (type === 'sknight') { m.atkT = 600; m.swingTex = 'k5_sknight_swing'; m.walkKey = 'sknight_walk'; m.tellMs = 400; }
+    if (type === 'larmor') { m.atkT = 500; m.swingTex = 'k5_armor_swing'; m.walkKey = 'larmor_walk'; m.tellMs = 450; m.asleep = true; m.harmless = true; m.anims.stop(); m.setTexture('k5_armor_stand', 0); m.setFlipX(true); }
+    if (type === 'ghost') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'float'; m.gT = 1600 + Math.random() * 800; m.atkCd = 1200; m.ph = Math.random() * 6; m.setAlpha(0.85); }
     if (type === 'archer') { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }
     return m;
   }
@@ -669,6 +719,7 @@ class Game extends Phaser.Scene {
     if (p.low === 'crawl') { if (Math.abs(p.body.velocity.x) > 5) p.anims.resume(); else p.anims.pause(); }
     // falls
     if (p.y > WORLD_H + 60) this.fallOut(false);
+    if (onGround && p.inv <= 0 && !this.respawning) { const r = this.L.grid[Math.floor((p.body.bottom + 4) / TILE)], c0 = Math.floor((p.body.x + 6) / TILE), c1 = Math.floor((p.body.right - 6) / TILE); if (r && (r[c0] === 'K' || r[c1] === 'K')) { this.hurt(-(p.facing || 1)); p.setVelocityY(-640); this.puff(p.x, p.y); } }
     // checkpoints
     for (const c of this.checks) if (!c.on && p.x > c.x - 10) { c.on = true; c.f.setFrame(1); SFX.play('check'); this.spawn = { x: c.x, y: c.y }; this.banner('Збережено!', 18); this.hearts = Math.max(this.hearts, 3); this.hud(); }
     if (this.endX && p.x > this.endX - 30 && !this.won) this.win();
@@ -693,6 +744,10 @@ class Game extends Phaser.Scene {
       if ((m.type === 'pirate' || m.type === 'pigw') && this.updatePirate(m, dt)) continue;
       if (m.type === 'brute' && this.updateBrute(m, dt)) continue;
       if (m.type === 'ifrit') { this.updateIfrit(m, dt); continue; }
+      if (m.type === 'ghost') { this.updateGhost(m, dt); continue; }
+      if (m.type === 'larmor' && m.asleep) { this.updateArmorSleep(m); continue; }
+      if ((m.type === 'sknight' || m.type === 'larmor') && this.updatePirate(m, dt)) continue;
+      if (m.type === 'guard' && this.updateGuard(m, dt)) continue;
       if (m.type === 'crab') { m.dashT -= dt; if (m.dashT <= 0) { m.dashOn = !m.dashOn; m.dashT = m.dashOn ? 650 : 450; if (m.dashOn) m.anims.resume(); else m.anims.pause(); } m.speed = m.dashOn ? 170 : 0; }
       // turn at walls and ledges
       const ahead = m.x + m.dir * (m.body.width / 2 + 6), foot = m.body.bottom + 6;
@@ -842,7 +897,14 @@ class Game extends Phaser.Scene {
       }
     }
   }
-  hitMob(m, dir) {
+  hitMob(m, dir, via) {
+    const p = this.player;
+    if (m.type === 'ghost' && m.faded) { SFX.tone(300, 600, 0.12, 'sine', 0.06); return; }
+    if (m.type === 'guard' && via !== 'slide' && !m.recover) {
+      const side = Math.sign(p.x - m.x) || 1, fromAbove = p.body.bottom < m.body.y + 26;
+      if (side === (m.dir || 1) && !fromAbove) { this.guardBlock(m, side); return; }
+    }
+    if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
     this.damage(m, 1, dir); this.charge = Math.min(SUPER_MAX, this.charge + 1); this.hud();
     if (this.charge === SUPER_MAX) SFX.play('ready'), this.tweens.add({ targets: this.btn.super, scale: 1.25, yoyo: true, duration: 160, repeat: 2 });
   }
@@ -893,13 +955,15 @@ class Game extends Phaser.Scene {
     for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Phaser.Geom.Intersects.RectangleToRectangle(r, a.getBounds())) { this.sparkle(a.x, a.y); SFX.play('hit'); this.breakArrow(a); }
     for (const m of this.mobs.getChildren()) {
       if (!m.alive || m.hidden || p.hitSet.has(m)) continue;
-      const b = m.body; if (b && b.enable !== false && Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) { p.hitSet.add(m); this.hitMob(m, f); }
+      const b = m.body; if (b && b.enable !== false && Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) { p.hitSet.add(m); this.hitMob(m, f, 'slide'); }
     }
   }
   damage(m, n, dir) {
+    if (m.type === 'ghost' && m.faded) return;
+    if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
     SFX.play('hit');
     if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
-    m.hp -= n; m.stun = 260; if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem') m.setVelocity(dir * 60, -80); else m.setVelocity(dir * 180, -220);
+    m.hp -= n; m.stun = 260; if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
     if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint());
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
     if (m.type === 'brute' && m.raising) m.stun = 0;
@@ -958,7 +1022,7 @@ class Game extends Phaser.Scene {
     }
   }
   openChest(c) {
-    if (c.opened) return; c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');
+    if (c.opened) return; if (c.secret) return this.openSecret(c); c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');
     this.sparkle(c.x, c.y - 20); this.tweens.add({ targets: c, scale: 0.9, yoyo: true, duration: 140 });
     const p = this.player, opts = ['shield', 'speed']; if (this.hearts < HEARTS) opts.push('heart', 'heart');
     const k = Phaser.Utils.Array.GetRandom(opts);
@@ -1007,7 +1071,7 @@ class Game extends Phaser.Scene {
     const g = this.bossG, kk = Math.max(0, k.hp / k.maxHp); g.clear();
     g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - 5, y - 5, bw + 10, 28, 10);
     g.fillStyle(0x5a1e2a, 1); g.fillRoundedRect(x, y, bw, 18, 7);
-    if (kk > 0) { g.fillStyle(kk < 0.5 ? 0xff7a2a : 0xff3d5a, 1); g.fillRoundedRect(x, y, Math.max(14, bw * kk), 18, 7); }
+    if (kk > 0) { g.fillStyle(k.kind === 'dknight' ? (kk < 0.5 ? 0xd05aff : 0x9a3aff) : kk < 0.5 ? 0xff7a2a : 0xff3d5a, 1); g.fillRoundedRect(x, y, Math.max(14, bw * kk), 18, 7); }
     this.bossName.setPosition(w / 2, y - 18);
   }
   updateBoss(dt, time) {
@@ -1027,6 +1091,7 @@ class Game extends Phaser.Scene {
     if (k.kind === 'captain') return this.updateCaptain(k, dt, time);
     if (k.kind === 'queen') return this.updateQueen(k, dt, time);
     if (k.kind === 'lavagolem') return this.updateGolem(k, dt, time);
+    if (k.kind === 'dknight') return this.updateDK(k, dt, time);
     const ph2 = k.hp <= k.maxHp / 2;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Король розлютився!', 26); }
     k.t -= dt; const face = Math.sign(p.x - k.x) || k.dir;
@@ -1093,10 +1158,11 @@ class Game extends Phaser.Scene {
     this.shocks.forEach(w => w.destroy()); this.shocks = [];
     this.bossUI && this.bossUI.setVisible(false); this.bossUI && this.bossUI.destroy(); this.bossUI = null;
     this.clearCaptainFx(); this.clearGolemFx();
+    if (k && k.kind === 'dknight') { this.tweens.killTweensOf(k); k.setAngle(0); k.combo = 0; k.ph2 = k.hp <= k.maxHp / 2; }
     if (k && k.alive && k.kind === 'queen') this.resetQueen(k);
     else if (k && k.alive) { this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim); k.anims.pause(); k.setFlipX(true); }
   }
-  killBoss(k) { if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else this.killKing(k); }
+  killBoss(k) { if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else if (k.kind === 'dknight') this.killDK(k); else this.killKing(k); }
   // ---------- boss: Павучиха ----------
   queenHang(k, y) {
     k.hangMode = true; k.body.setAllowGravity(false); k.setVelocity(0, 0); k.setTexture('c3_queen_hang', 0); k.setOrigin(0.5, 15 / 380); k.play('queen_hang');
@@ -1464,6 +1530,154 @@ class Game extends Phaser.Scene {
     this.endArena(); this.banner('Перемога над големом!', 32);
     this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
   }
+  // ---------- level 5 foes ----------
+  guardBlock(m, side) {
+    const p = this.player; SFX.tone(1400, 900, 0.09, 'square', 0.08); SFX.noise(0.06, 0.15, 6000);
+    const sx = m.x + side * 34, sy = m.body.y + m.body.height * 0.45;
+    for (let i = 0; i < 7; i++) { const c = this.add.star(sx, sy, 4, 2, 7, 0xffffff).setDepth(20); const a = (side > 0 ? 0 : Math.PI) + Phaser.Math.FloatBetween(-0.9, 0.9); this.tweens.add({ targets: c, x: sx + Math.cos(a) * 46, y: sy + Math.sin(a) * 46, alpha: 0, duration: 260, onComplete: () => c.destroy() }); }
+    p.setVelocityX(side * 240); p.attacking = 0;
+    if (!m.blockTxt || !m.blockTxt.active) { m.blockTxt = txt(this, m.x, m.body.y - 18, 'Бий ззаду!', 16, '#bfe8ff', 5).setDepth(20); this.tweens.add({ targets: m.blockTxt, y: m.blockTxt.y - 26, alpha: 0, delay: 500, duration: 500, onComplete: () => m.blockTxt && m.blockTxt.destroy() }); }
+  }
+  updateGuard(m, dt) {
+    const p = this.player, dx = p.x - m.x; m.atkT -= dt;
+    if (m.busy) { m.setVelocityX(0); return true; }
+    if (Math.abs(dx) < 420 && Math.abs(p.y - m.y) < 140) { m.dir = Math.sign(dx) || m.dir; m.setFlipX(m.dir < 0); }
+    if (m.atkT <= 0 && Math.abs(dx) < 170 && Math.abs(p.y - m.y) < 100) {
+      m.busy = true; m.setVelocityX(0); m.anims.stop(); m.setTexture('k5_guard_thrust', 0); SFX.play('ready');
+      this.time.delayedCall(500, () => {
+        if (!m.active || !m.alive) return; m.setFrame(1); SFX.play('swing'); m.x += m.dir * 10;
+        const d = this.player.x - m.x; if (Math.sign(d) === m.dir && Math.abs(d) < 180 && Math.abs(this.player.y - m.y) < 100) this.hurt(m.dir);
+        m.recover = true; m.setTint(0xc8c0ff);
+        this.time.delayedCall(800, () => { if (!m.active || !m.alive) return; m.recover = false; m.clearTint(); m.busy = false; m.atkT = 1400; m.play('guard_walk'); });
+      });
+      return true;
+    }
+    if (Math.abs(dx) < 130) { m.setVelocityX(0); return true; }
+    return false;
+  }
+  updateGhost(m, dt) {
+    const p = this.player, t = this.time.now, dx = p.x - m.x; m.gT -= dt; m.atkCd -= dt;
+    if (m.gstate === 'tell' || m.gstate === 'dash') return;
+    if (m.gstate === 'back') { if (m.gT <= 0) m.gstate = 'float'; return; }
+    const tx = Math.abs(dx) < 600 ? Phaser.Math.Clamp(p.x - Math.sign(dx || 1) * 160, m.homeX - 320, m.homeX + 320) : m.homeX;
+    m.x += (tx - m.x) * Math.min(1, dt / 900); m.y = m.homeY + Math.sin(t / 500 + m.ph) * 14; m.setVelocity(0, 0); m.setFlipX(dx < 0);
+    if (m.gT <= 0) {
+      m.faded = !m.faded; m.harmless = m.faded; m.gT = m.faded ? 1300 : 2000;
+      this.tweens.add({ targets: m, alpha: m.faded ? 0.18 : 0.85, duration: 260 });
+    }
+    if (!m.faded && m.atkCd <= 0 && Math.abs(dx) < 380 && Math.abs(p.y - m.y) < 220) {
+      m.gstate = 'tell'; m.anims.stop(); m.setTexture('k5_ghost_tell', 0); SFX.play('ready');
+      this.tweens.add({ targets: m, alpha: 1, duration: 120 }); m.setTint(0xffffff);
+      this.time.delayedCall(500, () => {
+        if (!m.active || !m.alive) return; m.clearTint(); m.setFrame(1); m.gstate = 'dash'; SFX.play('swing');
+        const ex = this.player.x, ey = Math.min(this.player.y - 30, 9 * TILE - 20);
+        this.tweens.add({ targets: m, x: ex, y: ey, duration: 420, ease: 'Quad.in', onComplete: () => {
+          if (!m.active || !m.alive) return;
+          this.tweens.add({ targets: m, x: m.homeX + Phaser.Math.Between(-120, 120), y: m.homeY, duration: 700, ease: 'Sine.out', onComplete: () => { if (!m.active || !m.alive) return; m.gstate = 'float'; m.atkCd = 2200; m.gT = 900; m.play('ghost_walk'); } });
+        } });
+      });
+    }
+  }
+  updateArmorSleep(m) {
+    const p = this.player; m.setVelocityX(0);
+    if (Math.abs(p.x - m.x) < 200 && Math.abs(p.y - m.y) < 150) this.wakeArmor(m);
+  }
+  wakeArmor(m) {
+    if (!m.asleep) return; m.asleep = false; m.dir = Math.sign(this.player.x - m.x) || 1; m.setFlipX(m.dir < 0);
+    m.setTexture('k5_armor_wake', 0); SFX.play('ready'); m.stun = 600;
+    const ex = txt(this, m.x, m.body.y - 30, '!', 40, '#ff3a3a', 7).setDepth(20);
+    this.tweens.add({ targets: ex, scale: 1.4, yoyo: true, duration: 150, repeat: 1, onComplete: () => this.tweens.add({ targets: ex, alpha: 0, duration: 200, onComplete: () => ex.destroy() }) });
+    this.time.delayedCall(600, () => { if (!m.active || !m.alive) return; m.harmless = false; m.play('larmor_walk'); m.atkT = 300; });
+  }
+  // ---------- boss: Темний лицар ----------
+  spawnDK(x, y) {
+    const k = this.king = this.mobs.create(x, y - 4, 'k5_dk_walk').setScale(CS).setDepth(8);
+    const fh = this.textures.get('k5_dk_walk').get(0).height, B = [255, 160, 95, 315];
+    k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
+    k.kind = 'dknight'; k.bossName = 'ТЕМНИЙ ЛИЦАР'; k.introName = 'Темний лицар!'; k.walkAnim = 'dk_walk'; k.type = 'dknight'; k.isBoss = true; k.alive = true;
+    k.maxHp = k.hp = 34; k.stun = 0; k.state = 'sleep'; k.t = 0; k.dir = -1; k.combo = 0;
+    k.play('dk_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
+    this.shocks = []; this.summoned = [];
+  }
+  dkWave(k, dirs) {
+    const gy = k.body.bottom; this.cameras.main.shake(300, 0.01); SFX.play('ilya');
+    const b = this.add.image(k.x, gy - 30, 'burst').setScale(0.5).setDepth(20).setTint(0xb06aff); this.tweens.add({ targets: b, scale: 1.1, alpha: 0, duration: 380, onComplete: () => b.destroy() });
+    for (const d of dirs) {
+      const w = this.add.sprite(k.x + d * 60, gy + 2, 'k5_wave').setOrigin(0.5, 145 / 150).setScale(1.0, 1.3).setDepth(9).play('k5wave');
+      w.setFlipX(d < 0); w.vx = d * (k.ph2 ? 330 : 280); w.active = true; this.shocks.push(w);
+    }
+  }
+  updateDK(k, dt, time) {
+    const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2, dx = p.x - k.x;
+    if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Лицар розлютився!', 26); }
+    k.t -= dt; const face = Math.sign(dx) || k.dir;
+    const onG = k.body.blocked.down || k.body.touching.down;
+    if (k.state === 'intro') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = 1800; } }
+    else if (k.state === 'walk') {
+      k.dir = face; k.setFlipX(k.dir < 0);
+      k.setVelocityX(Math.abs(dx) > 110 ? k.dir * (ph2 ? 125 : 85) : 0);
+      if (!k.anims.isPlaying || k.anims.currentAnim.key !== 'dk_walk') k.play('dk_walk');
+      if (k.t <= 0 || (Math.abs(dx) < 140 && Math.abs(p.y - k.y) < 120 && k.t < 1200)) { k.combo = ph2 ? 4 : 3; k.cstep = 0; k.state = 'cTell'; k.t = ph2 ? 230 : 320; k.setVelocityX(0); k.anims.stop(); k.setTexture('k5_dk_swing', 0); SFX.play('ready'); }
+    } else if (k.state === 'cTell') {
+      k.setVelocityX(0); k.setTint(Math.floor(time / 70) % 2 ? 0xff7070 : 0xffffff);
+      if (k.t <= 0) {
+        k.clearTint(); k.setFrame(1); SFX.play('swing'); k.x += k.dir * 22;
+        const d = this.player.x - k.x; if (Math.sign(d) === k.dir && Math.abs(d) < 185 && Math.abs(this.player.y - k.y) < 130) this.hurt(k.dir);
+        k.state = 'cGap'; k.t = ph2 ? 230 : 300;
+      }
+    } else if (k.state === 'cGap') {
+      k.setVelocityX(0);
+      if (k.t <= 0) {
+        k.cstep++;
+        if (k.cstep < k.combo) { k.dir = face; k.setFlipX(k.dir < 0); k.setFrame(0); k.state = 'cTell'; k.t = ph2 ? 200 : 260; }
+        else { k.state = 'jump'; k.t = 450; k.setTexture('k5_dk_jump', 0); const away = -face, room = away > 0 ? A.x1 * TILE - 70 - k.x : k.x - A.x0 * TILE - 70; k.setVelocity(away * Math.min(360, Math.max(80, room * 1.4)), -560); SFX.play('jump'); }
+      }
+    } else if (k.state === 'jump') {
+      if (k.t <= 0 && onG) { k.setVelocityX(0); k.state = 'aura'; k.t = 1000; k.dir = face; k.setFlipX(k.dir < 0); k.play('dk_aura'); SFX.play('ready'); this.banner('СТРИБАЙ!', 34); }
+    } else if (k.state === 'aura') {
+      k.setVelocityX(0); k.setTint(Math.floor(time / 90) % 2 ? 0xd0a0ff : 0xffffff);
+      if (k.t <= 0) {
+        k.clearTint(); this.dkWave(k, [-1, 1]);
+        if (ph2) this.time.delayedCall(750, () => { if (k.alive && this.bossOn && k.state === 'waves') this.dkWave(k, [-1, 1]); });
+        k.state = 'waves'; k.t = ph2 ? 1300 : 800;
+      }
+    } else if (k.state === 'waves') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = ph2 ? 1400 : 1900; k.play('dk_walk'); } }
+  }
+  killDK(k) {
+    k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.anims.stop(); k.clearTint(); k.setVelocity(0, 0); k.setTexture('k5_dk_kneel'); SFX.play('kill');
+    k.body.setAllowGravity(false); k.body.enable = false;
+    this.shocks.forEach(w => w.destroy()); this.shocks = [];
+    this.cameras.main.shake(500, 0.014); this.cameras.main.flash(300, 200, 160, 255);
+    this.tweens.addCounter({ from: 255, to: 120, duration: 1400, onUpdate: tw => { const v = Math.round(tw.getValue()); if (k.active) k.setTint(Phaser.Display.Color.GetColor(v, v - 10, v + 20)); } });
+    this.endArena(); this.banner('Перемога над лицарем!', 32);
+    this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
+    const A = this.L.arena, cx = ((A.x0 + A.x1) / 2) * TILE;
+    this.time.delayedCall(1300, () => {
+      const glow = this.add.circle(cx, 9 * TILE - 40, 70, 0xffd23f, 0.35).setDepth(3);
+      this.tweens.add({ targets: glow, scale: 1.4, alpha: 0.15, yoyo: true, repeat: -1, duration: 700 });
+      const c = this.chests.create(cx, 9 * TILE - 400, 'chest0').setScale(1.05).setDepth(4); c.secret = true; c.opened = false; c.glow = glow;
+      this.tweens.add({ targets: c, y: 9 * TILE - 38, duration: 600, ease: 'Bounce.out', onUpdate: () => c.refreshBody() });
+      this.sparkle(cx, 9 * TILE - 60); SFX.play('check'); this.banner('Відкрий скриню!', 24);
+    });
+  }
+  openSecret(c) {
+    if (c.opened || this.won) return; c.opened = true; c.setTexture('chest1'); SFX.play('win'); this.cameras.main.flash(300, 255, 240, 160);
+    PROG.secretSkins = true; saveProg();
+    for (let i = 0; i < 3; i++) this.time.delayedCall(i * 160, () => this.sparkle(c.x + Phaser.Math.Between(-30, 30), c.y - 40));
+    const w = this.scale.width, objs = [];
+    objs.push(this.add.rectangle(0, 0, w, H, 0x1c1420, 0.7).setOrigin(0));
+    objs.push(txt(this, w / 2, 90, 'Секретні скіни відкрито!', 38, '#ffd23f', 10));
+    HEROES.forEach((h, i) => {
+      const x = w / 2 + (i - 1) * 190, y = 360;
+      objs.push(this.add.ellipse(x, y, 130, 26, 0xffd23f, 0.25));
+      objs.push(this.add.sprite(x, y, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.15).setTintFill(0x2a2438).play(h.id + '_idle'));
+      objs.push(txt(this, x, y - 80, '?', 46, '#ffd23f', 8));
+      objs.push(txt(this, x, y + 30, h.name, 22, h.col, 6));
+    });
+    objs.push(txt(this, w / 2, 440, 'Скоро в магазині', 26, '#ffffff', 7));
+    objs.forEach((o, i) => { o.setScrollFactor(0).setDepth(130).setAlpha(0); this.tweens.add({ targets: o, alpha: o.type === 'Rectangle' ? 0.7 : 1, delay: 100 + i * 30, duration: 300 }); });
+    this.time.delayedCall(3000, () => { objs.forEach(o => o.destroy()); c.glow && c.glow.destroy(); this.win(); });
+  }
   groundBelow(x, y) {
     const tx = Math.floor(x / TILE);
     for (let r = Math.max(0, Math.floor(y / TILE)); r < ROWS; r++) { const c = this.L.grid[r][tx]; if (isSolid(c)) return r * TILE; }
@@ -1531,7 +1745,8 @@ class Game extends Phaser.Scene {
     }
     const bw = Math.min(230, (w - 60) / 3);
     const b1 = button(this, w / 2 - bw - 12, 395, 'Ще раз', () => this.scene.restart({ hero: this.heroId }), bw),
-      b2 = button(this, w / 2, 395, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw),
+      b2 = lid === 5 ? button(this, w / 2, 395, 'Фінал ▶\uFE0E', () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId }); }, bw)
+        : button(this, w / 2, 395, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw),
       b3 = button(this, w / 2 + bw + 12, 395, 'Поділитися', () => shareGame(this, this.L.name), bw);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
     if (API.on()) button(this, w / 2, 470, '🏆\uFE0E Рекорди друзів', () => { SFX.stopMusic(); this.scene.start('records', { level: lid, hero: this.heroId, from: 'game' }); }, 300).setScrollFactor(0).setDepth(121);
@@ -1626,6 +1841,49 @@ class Records extends Phaser.Scene {
 }
 
 // ---------------- pause ----------------
+// ---------------- finale: КІНЕЦЬ ПРИГОДИ ----------------
+const FW_COLS = [0xff3d5a, 0xffd23f, 0x3fd27a, 0x4aa8f0, 0xb06aff, 0xff7fd0, 0xff8a2a, 0x7af6ff, 0xffffff, 0xc8f060];
+class Finale extends Phaser.Scene {
+  constructor() { super('finale'); }
+  init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; }
+  create() {
+    const w = this.scale.width, top = Math.max(0, topInset() - 20);
+    SFX.playMusic(this, 'music_level5');
+    this.bg = bgLayers(this, 5);
+    for (let x = 0; x < w + TILE; x += TILE) { this.add.image(x, H - TILE * 1.5, 'k5_carpet').setOrigin(0).setDisplaySize(TILE, TILE); this.add.image(x, H - TILE * 0.5, 'k5_stone').setOrigin(0).setDisplaySize(TILE, TILE); }
+    if (!this.textures.exists('spark')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 8, 8); g.generateTexture('spark', 8, 8); g.destroy(); }
+    const t1 = txt(this, w / 2, 58 + top, 'КІНЕЦЬ ПРИГОДИ', 54, '#ffd23f', 12).setScale(0);
+    this.tweens.add({ targets: t1, scale: 1, duration: 600, ease: 'Back.out' });
+    txt(this, w / 2, 112 + top, 'Сава, Ілюша та Аліса звільнили замок!', 24, '#ffffff', 7);
+    const starsSum = LEVELS.reduce((a, L) => a + (PROG.stars[L.id] || 0), 0), med = [0, 0, 0, 0]; for (const L of LEVELS) med[PROG.medals[L.id] || 0]++;
+    txt(this, w / 2, 150 + top, `◆ ${PROG.wallet}    ★ ${starsSum}/15    Годинники: ${med[3]} зол. · ${med[2]} срібн. · ${med[1]} бронз.`, 20, '#9ff6ff', 6);
+    const gy = H - TILE * 1.5;
+    this.heroes = HEROES.map((h, i) => {
+      const x = w / 2 + (i - 1) * Math.min(230, w / 3.6), s = this.add.sprite(x, gy, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.2).play(h.id + '_idle');
+      if (h.id === this.heroId) this.add.ellipse(x, gy, 140, 26, 0xffd23f, 0.45).setDepth(-1);
+      s.baseY = gy; return s;
+    });
+    this.time.addEvent({ delay: 900, loop: true, callback: () => { const s = Phaser.Utils.Array.GetRandom(this.heroes), id = HEROES[this.heroes.indexOf(s)].id; s.play(id + (Math.random() < 0.5 ? '_attack' : '_super')); s.once('animationcomplete', () => s.play(id + '_idle')); this.tweens.add({ targets: s, y: s.baseY - 46, yoyo: true, duration: 260, ease: 'Quad.out' }); } });
+    this.time.addEvent({ delay: 520, loop: true, callback: () => this.firework() }); this.firework(); this.time.delayedCall(250, () => this.firework());
+    const bw = Math.min(240, (w - 60) / 2);
+    button(this, w / 2 - bw / 2 - 10, 196 + top, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw).setDepth(50);
+    button(this, w / 2 + bw / 2 + 10, 196 + top, 'Поділитися', () => shareGame(this, 'Замок'), bw).setDepth(50);
+    try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
+    this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
+  }
+  firework() {
+    const w = this.scale.width, x = Phaser.Math.Between(80, w - 80), y = Phaser.Math.Between(150, 300), col = Phaser.Utils.Array.GetRandom(FW_COLS);
+    const rk = this.add.rectangle(x, H - 60, 6, 16, col).setDepth(5);
+    this.tweens.add({ targets: rk, y, duration: 520, ease: 'Quad.out', onComplete: () => {
+      rk.destroy(); SFX.tone(220 + Math.random() * 300, 60, 0.25, 'triangle', 0.05); SFX.noise(0.25, 0.12, 1800);
+      const em = this.add.particles(x, y, 'spark', { speed: { min: 90, max: 300 }, lifespan: { min: 700, max: 1100 }, scale: { start: 1.4, end: 0 }, gravityY: 180, tint: [col, 0xffffff], emitting: false }).setDepth(6);
+      em.explode(46); this.time.delayedCall(1400, () => em.destroy());
+    } });
+  }
+  update(t) { this.bg.forEach((b, i) => b.tilePositionX = t * (i ? 0.012 : 0.003)); }
+}
+
 class Pause extends Phaser.Scene {
   constructor() { super('pause'); }
   create() {
@@ -1653,7 +1911,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: gameWidth(), height: H },
   physics: { default: 'arcade', arcade: { debug: false } },
   input: { activePointers: 4 },
-  scene: [Boot, Menu, WorldMap, Game, Pause, Records],
+  scene: [Boot, Menu, WorldMap, Game, Pause, Records, Finale],
 });
 let lastW = 0;
 const refit = () => { const w = gameWidth(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
