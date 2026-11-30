@@ -8,6 +8,7 @@ const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
 const FONT = 'Rubik, "Arial Black", Arial, sans-serif';
 const CS = 0.56;                       // character scale (baked texture -> world)
 const GRAV = 1500, JUMP = 820, RUN = 270;
+const LOW_H = 105, SLIDE_MS = 450, SLIDE_V = 520, SLIDE_V2 = 260, CRAWL_V = 110;
 const SUPER_MAX = 6, HEARTS = 5;
 const HEROES = [
   { id: 'sava', name: 'Сава', col: '#7fd0ff', superName: 'Удар по землі' },
@@ -131,7 +132,7 @@ function buildLevel1() {
   const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
   const ent = (type, x, row = G) => ents.push({ type, x, row });
   ground(0, 15); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('zombie', 13);
-  ground(19, 35); plat(23, 26, 6); ent('d', 24, 5); ent('chest', 25, 6); ent('jspider', 29); ent('zombie', 34);
+  ground(19, 35); plat(23, 26, 6); ent('d', 24, 5); ent('d', 25, 8); ent('chest', 25, 6); ent('jspider', 29); ent('zombie', 34);
   pool(36, 38, 'L');
   ground(39, 56); ent('check', 41); plat(47, 48, 8, 'S'); plat(48, 48, 7, 'S'); ent('d', 48, 5); ent('skeleton', 45); ent('zriser', 52);
   pool(57, 61, 'W'); plat(58, 60, 7);  ent('d', 59, 6);
@@ -204,6 +205,7 @@ class Boot extends Phaser.Scene {
       A(h.id + '_up', h.id + '_jump', 1, 0, [0]); A(h.id + '_down', h.id + '_jump', 1, 0, [1]);
       A(h.id + '_attack', h.id + '_attack', 18, 0); A(h.id + '_hurt', h.id + '_hurt', 1, 0);
       A(h.id + '_super', h.id + '_super', 5, 0);
+      if (this.textures.exists(h.id + '_slide')) { A(h.id + '_slide', h.id + '_slide', 10, 0); A(h.id + '_crawl', h.id + '_crawl', 7); }
     }
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' ? 12 : 8);
     A('lava', 'tile_lava', 6); A('water', 'tile_water', 6); A('bolt', 'bolt', 18); A('waves', 'waves', 12);
@@ -370,7 +372,7 @@ class Game extends Phaser.Scene {
     // hero
     const p = this.player = this.physics.add.sprite(start.x, start.y - 10, this.heroId + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(10);
     p.body.setSize(60, 195).setOffset(175, 140); p.setCollideWorldBounds(false);
-    p.play(this.heroId + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0;
+    p.play(this.heroId + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0; p.low = null; p.slideT = 0; p.slideCd = 0;
     this.physics.add.collider(p, this.solids);
     this.physics.add.collider(this.mobs, this.solids, null, m => !m.noCollide);
     this.physics.add.overlap(p, this.dias, (pl, d) => { d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
@@ -388,7 +390,7 @@ class Game extends Phaser.Scene {
     this.buildUI();
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X,C,Z') : null;
     this.q = {};
-    if (this.input.keyboard) for (const [k, a] of [['J', 'attack'], ['X', 'attack'], ['Z', 'attack'], ['K', 'super'], ['C', 'super'], ['SPACE', 'jump'], ['UP', 'jump'], ['W', 'jump']]) this.input.keyboard.on('keydown-' + k, () => this.q[a] = true);
+    if (this.input.keyboard) for (const [k, a] of [['J', 'attack'], ['X', 'attack'], ['Z', 'attack'], ['K', 'super'], ['C', 'super'], ['SPACE', 'jump'], ['UP', 'jump'], ['W', 'jump'], ['S', 'down'], ['DOWN', 'down'], ['L', 'down']]) this.input.keyboard.on('keydown-' + k, () => this.q[a] = true);
     this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => this.scale.off('resize', this.layoutUI, this));
     this.cameras.main.fadeIn(300);
     this.banner(L.name);
@@ -427,7 +429,7 @@ class Game extends Phaser.Scene {
       const c = this.add.container(0, 0); const g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7);
       const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; c.label = t; this.ui.add(c); this.btn[id] = c; return c;
     };
-    mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50);
+    mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼\uFE0E', 40);
     this.superRing = this.add.graphics(); this.ui.add(this.superRing);
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6).setInteractive({ useHandCursor: true }); this.ui.add(this.pauseBtn);
     this.pauseBtn.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); this.pauseGame(); });
@@ -438,7 +440,7 @@ class Game extends Phaser.Scene {
     const top = topInset(); this.heartImgs.forEach(h => h.y = 28 + top);
     this.bg.forEach(s => s.setSize(w, H));
     b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
-    b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 190, H - 62); b.super.setPosition(w - 95, H - 190);
+    b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 190, H - 62); b.super.setPosition(w - 95, H - 190); b.down.setPosition(w - 205, H - 168);
     this.gemIcon.setPosition(26 + HEARTS * 34 + 14, 28 + top); this.gemTxt.setPosition(26 + HEARTS * 34 + 32, 28 + top);
     this.pauseBtn.setPosition(w - 30, 28 + top);
     if (this.bossOn && this.bossUI) this.bossBar(true);
@@ -452,10 +454,12 @@ class Game extends Phaser.Scene {
     s.bg.setFillStyle(k >= 1 ? 0xffb02a : 0x3a2a50, k >= 1 ? 0.85 : 0.38);
   }
   readTouch() {
-    const st = { left: false, right: false, jump: false, attack: false, super: false };
+    const st = { left: false, right: false, jump: false, attack: false, super: false, down: false };
     for (const ptr of this.input.manager.pointers) {
       if (!ptr.isDown) continue;
-      for (const id in this.btn) { const b = this.btn[id]; if (Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y) < b.r + 22) st[id] = true; }
+      let best = null, bd = 1e9;
+      for (const id in this.btn) { const b = this.btn[id], d = Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y); if (d < b.r + 22 && d - b.r < bd) { bd = d - b.r; best = id; } }
+      if (best) st[best] = true;
     }
     for (const id in this.btn) this.btn[id].setScale(st[id] ? 0.9 : 1);
     return st;
@@ -472,21 +476,26 @@ class Game extends Phaser.Scene {
     const jumpHeldKey = kd('UP') || kd('W') || kd('SPACE');
     const jump = T.jump || jumpHeldKey || q.jump, attack = T.attack || q.attack, sup = T.super || q.super;
     if (q.jump) this.jumpHeld = false; if (q.attack) this.attackHeld = false; if (q.super) this.superHeld = false;
+    const down = T.down || q.down; if (q.down) this.downHeld = false;
+    p.slideCd = Math.max(0, p.slideCd - dt);
     const onGround = p.body.blocked.down || p.body.touching.down;
     p.inv = Math.max(0, p.inv - dt); p.setAlpha(p.inv > 0 && Math.floor(time / 80) % 2 ? 0.45 : 1);
     if (this.won) { p.setVelocityX(0); return; }
     if (p.hurtT > 0) { p.hurtT -= dt; }
     else if (p.superT > 0) { p.superT -= dt; p.setVelocityX(0); }
+    else if (p.low) { this.updateLow(dt, time, left, right, onGround, sup); this.jumpHeld = jump; this.attackHeld = attack; this.superHeld = sup; this.downHeld = down; }
     else {
+      if (down && !this.downHeld && onGround && p.slideCd <= 0 && p.attacking <= 0) this.startSlide();
+      this.downHeld = down;
       const vx = (right ? 1 : 0) - (left ? 1 : 0);
-      p.setVelocityX(vx * RUN * (p.speedT > 0 ? 1.5 : 1) * (p.attacking > 0 && onGround ? 0.35 : 1));
+      if (!p.low) p.setVelocityX(vx * RUN * (p.speedT > 0 ? 1.5 : 1) * (p.attacking > 0 && onGround ? 0.35 : 1));
       if (p.speedT > 0 && vx && onGround && time - (this.lastDust || 0) > 110) { this.lastDust = time; const c = this.add.circle(p.x - vx * 20, p.y - 6, 7, 0xe8d8b0, 0.8).setDepth(9); this.tweens.add({ targets: c, x: c.x - vx * 30, alpha: 0, scale: 1.8, duration: 380, onComplete: () => c.destroy() }); }
-      if (vx) { p.facing = vx; p.setFlipX(vx < 0); }
-      if (jump && onGround && !this.jumpHeld) { p.setVelocityY(-JUMP); this.jumpHeld = true; SFX.play('jump'); this.puff(p.x, p.y); }
+      if (vx && !p.low) { p.facing = vx; p.setFlipX(vx < 0); }
+      if (!p.low && jump && onGround && !this.jumpHeld) { p.setVelocityY(-JUMP); this.jumpHeld = true; SFX.play('jump'); this.puff(p.x, p.y); }
       if (!jump) { this.jumpHeld = false; if (p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85); }
-      if (attack && !this.attackHeld && p.attacking <= 0) this.swing();
+      if (!p.low && attack && !this.attackHeld && p.attacking <= 0) this.swing();
       this.attackHeld = attack;
-      if (sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper();
+      if (!p.low && sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper();
       this.superHeld = sup;
     }
     // bonuses
@@ -498,9 +507,10 @@ class Game extends Phaser.Scene {
     // animation
     const id = this.heroId, cur = p.anims.currentAnim && p.anims.currentAnim.key;
     let want;
-    if (p.superT > 0) want = id + '_super'; else if (p.hurtT > 0) want = id + '_hurt'; else if (p.attacking > 0) want = id + '_attack';
+    if (p.superT > 0) want = id + '_super'; else if (p.low) want = id + (p.low === 'crawl' ? '_crawl' : '_slide'); else if (p.hurtT > 0) want = id + '_hurt'; else if (p.attacking > 0) want = id + '_attack';
     else if (!onGround) want = p.body.velocity.y < 0 ? id + '_up' : id + '_down'; else want = Math.abs(p.body.velocity.x) > 10 ? id + '_run' : id + '_idle';
     if (cur !== want) p.play(want);
+    if (p.low === 'crawl') { if (Math.abs(p.body.velocity.x) > 5) p.anims.resume(); else p.anims.pause(); }
     // falls
     if (p.y > WORLD_H + 60) this.fallOut(false);
     // checkpoints
@@ -619,9 +629,62 @@ class Game extends Phaser.Scene {
     for (const m of this.mobs.getChildren()) {
       if (!m.alive || p.hitSet.has(m)) continue;
       const b = m.body; if (Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) {
-        p.hitSet.add(m); this.damage(m, 1, p.facing); this.charge = Math.min(SUPER_MAX, this.charge + 1); this.hud();
-        if (this.charge === SUPER_MAX) SFX.play('ready'), this.tweens.add({ targets: this.btn.super, scale: 1.25, yoyo: true, duration: 160, repeat: 2 });
+        p.hitSet.add(m); this.hitMob(m, p.facing);
       }
+    }
+  }
+  hitMob(m, dir) {
+    this.damage(m, 1, dir); this.charge = Math.min(SUPER_MAX, this.charge + 1); this.hud();
+    if (this.charge === SUPER_MAX) SFX.play('ready'), this.tweens.add({ targets: this.btn.super, scale: 1.25, yoyo: true, duration: 160, repeat: 2 });
+  }
+  // ---------- slide (підкат) and crawl ----------
+  setLowBody(low) {
+    const p = this.player;
+    if (low) { p.body.setSize(60, LOW_H).setOffset(175, 335 - LOW_H); p.low = p.low || 'slide'; }
+    else { p.body.setSize(60, 195).setOffset(175, 140); p.low = null; }
+  }
+  headroomFree() {
+    const p = this.player, b = p.body, top = b.bottom - 195 * CS + 2, bot = b.bottom - 2;
+    const c0 = Math.floor((b.x + 2) / TILE), c1 = Math.floor((b.right - 2) / TILE);
+    for (let r = Math.floor(top / TILE); r <= Math.floor(bot / TILE); r++) {
+      if (r < 0 || r >= ROWS) continue; const row = this.L.grid[r];
+      for (let c = c0; c <= c1; c++) if (isSolid(row[c])) return false;
+    }
+    return true;
+  }
+  startSlide() {
+    const p = this.player; this.setLowBody(true); p.low = 'slide'; p.slideT = SLIDE_MS; p.extX = null; p.hitSet = new Set();
+    p.play(this.heroId + '_slide', true); SFX.play('swing'); this.puff(p.x, p.y);
+  }
+  endLow() { const p = this.player, wasSlide = p.low === 'slide'; this.setLowBody(false); if (wasSlide) p.slideCd = 600; else p.slideCd = 250; }
+  updateLow(dt, time, left, right, onGround, sup) {
+    const p = this.player, f = p.facing;
+    if (sup && !this.superHeld && this.charge >= SUPER_MAX && this.headroomFree()) { this.endLow(); this.doSuper(); return; }
+    if (p.low === 'slide') {
+      this.slideHit();
+      if (time - (this.lastDust || 0) > 70 && onGround) { this.lastDust = time; const c = this.add.circle(p.x - f * 30, p.y - 6, 8, 0xe8d8b0, 0.85).setDepth(9); this.tweens.add({ targets: c, x: c.x - f * 40, y: c.y - 10, alpha: 0, scale: 1.9, duration: 360, onComplete: () => c.destroy() }); }
+      if (p.slideT > 0) { p.slideT -= dt; p.setVelocityX(f * SLIDE_V); return; }
+      if (this.headroomFree()) { this.endLow(); return; }
+      // still under blocks: keep sliding slower, then crawl
+      if (p.extX == null) p.extX = p.x;
+      const blocked = (f > 0 && p.body.blocked.right) || (f < 0 && p.body.blocked.left);
+      if (blocked || Math.abs(p.x - p.extX) > TILE * 2.5) { p.low = 'crawl'; p.setVelocityX(0); return; }
+      p.setVelocityX(f * SLIDE_V2); return;
+    }
+    // crawl
+    if (this.headroomFree()) { this.endLow(); return; }
+    const vx = (right ? 1 : 0) - (left ? 1 : 0);
+    if (vx) { p.facing = vx; p.setFlipX(vx < 0); }
+    p.setVelocityX(vx * CRAWL_V);
+  }
+  slideHit() {
+    const p = this.player, f = p.facing;
+    const r = new Phaser.Geom.Rectangle(f > 0 ? p.x - 20 : p.x - 95, p.y - 75, 115, 75);
+    for (const c of this.chests.getChildren()) if (!c.opened && Phaser.Geom.Intersects.RectangleToRectangle(r, c.getBounds())) this.openChest(c);
+    for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Phaser.Geom.Intersects.RectangleToRectangle(r, a.getBounds())) { this.sparkle(a.x, a.y); SFX.play('hit'); this.breakArrow(a); }
+    for (const m of this.mobs.getChildren()) {
+      if (!m.alive || m.hidden || p.hitSet.has(m)) continue;
+      const b = m.body; if (b && b.enable !== false && Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) { p.hitSet.add(m); this.hitMob(m, f); }
     }
   }
   damage(m, n, dir) {
@@ -932,7 +995,7 @@ class Game extends Phaser.Scene {
   hurt(dir) {
     const p = this.player; if (p.inv > 0 || this.won) return;
     if (p.shieldT > 0) { p.shieldT = 0; this.shieldRing.setVisible(false); p.inv = 900; SFX.play('check'); this.cameras.main.flash(150, 120, 240, 255); this.banner('Щит врятував!', 22); return; }
-    this.lost++; SFX.play('hurt'); this.hearts--; this.hud(); p.inv = 1300; p.hurtT = 350; p.attacking = 0; p.superT = 0;
+    this.lost++; SFX.play('hurt'); this.hearts--; this.hud(); p.inv = 1300; p.hurtT = 350; p.attacking = 0; p.superT = 0; if (p.low) p.low = 'crawl';
     p.setVelocity(dir * 260, -380); this.cameras.main.shake(150, 0.006);
     if (this.hearts <= 0) this.respawn(true);
   }
@@ -948,7 +1011,7 @@ class Game extends Phaser.Scene {
     this.hud();
     this.cameras.main.flash(250, 255, 255, 255);
     if (this.bossOn) this.resetArena();
-    p.clearTint(); p.setPosition(this.spawn.x, this.spawn.y - 20); p.setVelocity(0, 0); p.inv = 1500; p.hurtT = 0;
+    p.clearTint(); if (p.low) this.setLowBody(false); p.setPosition(this.spawn.x, this.spawn.y - 20); p.setVelocity(0, 0); p.inv = 1500; p.hurtT = 0;
   }
   puff(x, y) { for (let i = 0; i < 5; i++) { const c = this.add.circle(x + Phaser.Math.Between(-16, 16), y - 4, Phaser.Math.Between(5, 9), 0xffffff, 0.8).setDepth(9); this.tweens.add({ targets: c, y: c.y - 14, alpha: 0, scale: 1.6, duration: 320, onComplete: () => c.destroy() }); } }
   sparkle(x, y) { for (let i = 0; i < 6; i++) { const c = this.add.star(x, y, 4, 3, 9, 0x9ff6ff).setDepth(20); const a = i / 6 * Math.PI * 2; this.tweens.add({ targets: c, x: x + Math.cos(a) * 40, y: y + Math.sin(a) * 40, alpha: 0, angle: 180, duration: 400, onComplete: () => c.destroy() }); } }
