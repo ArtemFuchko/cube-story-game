@@ -889,5 +889,221 @@
   "ox": 0.5,
   "oy": 0.984375,
   "disp": 0.5
+ },
+ "n4_sky": {
+  "key": "n4_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "n4_far": {
+  "key": "n4_far",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "n4_mid": {
+  "key": "n4_mid",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "n4_racktop": {
+  "key": "n4_racktop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "n4_rack": {
+  "key": "n4_rack",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "n4_basalt": {
+  "key": "n4_basalt",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "n4_brick": {
+  "key": "n4_brick",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "n4_lava": {
+  "key": "n4_lava",
+  "fw": 96,
+  "fh": 96,
+  "frames": 4,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "n4_pigw_walk": {
+  "key": "n4_pigw_walk",
+  "fw": 340,
+  "fh": 410,
+  "frames": 4,
+  "ox": 0.4411764705882353,
+  "oy": 0.9634146341463414,
+  "disp": 0.64
+ },
+ "n4_pigw_swing": {
+  "key": "n4_pigw_swing",
+  "fw": 340,
+  "fh": 410,
+  "frames": 2,
+  "ox": 0.4411764705882353,
+  "oy": 0.9634146341463414,
+  "disp": 0.64
+ },
+ "n4_brute_walk": {
+  "key": "n4_brute_walk",
+  "fw": 450,
+  "fh": 500,
+  "frames": 4,
+  "ox": 0.4444444444444444,
+  "oy": 0.97,
+  "disp": 0.64
+ },
+ "n4_brute_slam": {
+  "key": "n4_brute_slam",
+  "fw": 450,
+  "fh": 500,
+  "frames": 2,
+  "ox": 0.4444444444444444,
+  "oy": 0.97,
+  "disp": 0.64
+ },
+ "n4_ifrit": {
+  "key": "n4_ifrit",
+  "fw": 300,
+  "fh": 310,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.8387096774193549,
+  "disp": 0.64
+ },
+ "n4_ifrit_tell": {
+  "key": "n4_ifrit_tell",
+  "fw": 300,
+  "fh": 310,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.8387096774193549,
+  "disp": 0.64
+ },
+ "n4_fireball": {
+  "key": "n4_fireball",
+  "fw": 140,
+  "fh": 140,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "n4_sfire": {
+  "key": "n4_sfire",
+  "fw": 80,
+  "fh": 40,
+  "frames": 1,
+  "ox": 0.625,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "n4_bubble": {
+  "key": "n4_bubble",
+  "fw": 80,
+  "fh": 55,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.8181818181818182,
+  "disp": 0.5
+ },
+ "n4_portal": {
+  "key": "n4_portal",
+  "fw": 260,
+  "fh": 380,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9736842105263158,
+  "disp": 0.5
+ },
+ "n4_golem_walk": {
+  "key": "n4_golem_walk",
+  "fw": 630,
+  "fh": 660,
+  "frames": 4,
+  "ox": 0.47619047619047616,
+  "oy": 0.9696969696969697,
+  "disp": 0.64
+ },
+ "n4_golem_angry": {
+  "key": "n4_golem_angry",
+  "fw": 630,
+  "fh": 660,
+  "frames": 4,
+  "ox": 0.47619047619047616,
+  "oy": 0.9696969696969697,
+  "disp": 0.64
+ },
+ "n4_golem_throw": {
+  "key": "n4_golem_throw",
+  "fw": 630,
+  "fh": 660,
+  "frames": 2,
+  "ox": 0.47619047619047616,
+  "oy": 0.9696969696969697,
+  "disp": 0.64
+ },
+ "n4_golem_slam": {
+  "key": "n4_golem_slam",
+  "fw": 630,
+  "fh": 660,
+  "frames": 2,
+  "ox": 0.47619047619047616,
+  "oy": 0.9696969696969697,
+  "disp": 0.64
+ },
+ "n4_golem_crack": {
+  "key": "n4_golem_crack",
+  "fw": 630,
+  "fh": 660,
+  "frames": 1,
+  "ox": 0.47619047619047616,
+  "oy": 0.9696969696969697,
+  "disp": 0.64
+ },
+ "n4_rock": {
+  "key": "n4_rock",
+  "fw": 100,
+  "fh": 100,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
  }
 }

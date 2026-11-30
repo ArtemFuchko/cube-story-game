@@ -33,6 +33,9 @@ const MOBS = {
   golem: { tex: 'c3_golem', body: [60, 45, 100, 165], hp: 4, speed: 35 },
   hspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 100 },
   pirate: { tex: 'i2_pirate_walk', body: [118, 165, 70, 175], hp: 2, speed: 65 },
+  pigw: { tex: 'n4_pigw_walk', body: [135, 215, 70, 180], hp: 2, speed: 62 },
+  brute: { tex: 'n4_brute_walk', body: [165, 270, 80, 215], hp: 5, speed: 34 },
+  ifrit: { tex: 'n4_ifrit', body: [110, 130, 80, 140], hp: 2, speed: 0 },
 };
 const store = {
   get(k) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },
@@ -41,7 +44,7 @@ const store = {
 
 // ---------------- progress: unlocked levels, stars, diamond wallet ----------------
 const LEVELS = [
-  { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів', ready: true }, { id: 3, name: 'Печера', ready: true }, { id: 4, name: 'Незер' }, { id: 5, name: 'Замок' },
+  { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів', ready: true }, { id: 3, name: 'Печера', ready: true }, { id: 4, name: 'Незер', ready: true }, { id: 5, name: 'Замок' },
 ];
 const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {} };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
@@ -260,6 +263,31 @@ function buildLevel2() {
   ground(143, 149); ent('end', 147);
   return { W, grid, ents, name: 'Острів', arena: { x0: 122, x1: 142, trigger: 124 } };
 }
+// ---------------- level 4: Незер ----------------
+function buildLevel4() {
+  const W = 150, G = 9;
+  const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
+  const ents = [];
+  const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
+  const pool = (a, b) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'L'; };
+  const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
+  const ent = (type, x, row = G) => ents.push({ type, x, row });
+  ground(0, 14); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('pigw', 12);
+  pool(15, 18); plat(16, 17, 7); ent('d', 16, 6); ent('fireb', 18);
+  ground(19, 36); ent('chest', 22); ent('pigw', 26); plat(29, 33, 6, 'S'); ent('d', 30, 8); ent('d', 32, 8); ent('ifrit', 35, 5);
+  pool(37, 40); plat(38, 39, 7); ent('fireb', 37); ent('d', 39, 6);
+  ground(41, 58); ent('check', 42); ent('d', 46, 7); ent('d', 47, 7); ent('brute', 50); plat(53, 55, 6); ent('chest', 54, 6); ent('d', 55, 5);
+  pool(59, 70); plat(59, 63, 8, 'S'); plat(66, 70, 8, 'S'); ent('fireb', 64); ent('d', 61, 6); ent('pigw', 69, 8);
+  ground(71, 90); ent('check', 72); ent('ifrit', 76, 5); plat(79, 82, 6, 'S'); ent('d', 80, 8); ent('d', 81, 8); ent('brute', 85); ent('chest', 88);
+  pool(91, 94); plat(92, 93, 7); ent('fireb', 91); ent('d', 93, 6);
+  ground(95, 118); ent('pigw', 99); ent('d', 101, 7); ent('d', 102, 7); ent('ifrit', 105, 5); ent('pigw', 110); ent('brute', 113); ent('check', 116);
+  ground(119, 143, 'D'); for (let x = 119; x <= 143; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'H';
+  plat(123, 124, 7); plat(129, 131, 7); plat(137, 138, 7);
+  ent('lavagolem', 134);
+  ground(144, 149); ent('end', 147);
+  return { W, grid, ents, name: 'Незер', arena: { x0: 119, x1: 143, trigger: 121 } };
+}
+
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
 const LVL = {
   1: { build: buildLevel1, bg: [['bg_sky', 0, 0.05], ['bg_hills', 0, 0.2], ['bg_village', -70, 0.45]], tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },
@@ -268,6 +296,8 @@ const LVL = {
     water: ['i2_water', 'water2'], music: 'music_level2', goal: 'raft', winText: 'Острів пройдено!' },
   3: { build: buildLevel3, bg: [['c3_wall', 0, 0.05], ['c3_mid', 0, 0.3]], tiles: { '#': ['c3_stonetop', 'c3_stone'], '=': 'c3_scaffold', S: 'c3_ore', D: 'c3_scaffold', H: 'c3_stone', C: 'c3_ceil' },
     water: ['c3_water', 'water3'], music: 'music_level3', goal: 'exit', winText: 'Печеру пройдено!' },
+  4: { build: buildLevel4, bg: [['n4_sky', 0, 0.03], ['n4_far', 0, 0.12], ['n4_mid', 0, 0.35]], tiles: { '#': ['n4_racktop', 'n4_rack'], '=': 'n4_basalt', S: 'n4_brick', D: 'n4_racktop', H: 'n4_rack' },
+    lava: ['n4_lava', 'lava4'], water: ['tile_water', 'water'], music: 'music_level4', goal: 'portal', winText: 'Портал додому відкрито!' },
 };
 
 // ---------------- boot ----------------
@@ -306,6 +336,7 @@ class Boot extends Phaser.Scene {
     this.anims.remove('archer_walk'); A('archer_walk', 'archer_shoot', 1, 0, [0]); A('archer_draw', 'archer_shoot', 5, 0, [1, 2]);
     A('zriser_rise', 'zriser_rise', 6, 0);
     A('water2', 'i2_water', 6); A('drowned_rise', 'i2_drowned_rise', 6, 0); A('cap_walk', 'i2_cap_walk', 6); A('cap_tell', 'i2_cap_tell', 8); A('raft', 'i2_raft', 2);
+    if (this.textures.exists('n4_lava')) { A('lava4', 'n4_lava', 6); A('lgolem_walk', 'n4_golem_walk', 5); A('lgolem_angry', 'n4_golem_angry', 7); A('portal', 'n4_portal', 3); A('fireb', 'n4_fireball', 10); A('bubble', 'n4_bubble', 8); A('ifrit_tell', 'n4_ifrit_tell', 8); }
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
     let n = 2; const go = () => { if (--n === 0) this.scene.start('menu'); };
@@ -439,11 +470,12 @@ class Game extends Phaser.Scene {
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < L.W; x++) {
       const c = L.grid[y][x], px = x * TILE, py = y * TILE;
       if (c === '#') { const top = y === 0 || L.grid[y - 1][x] !== '#'; this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles['#'][top ? 0 : 1]).setDisplaySize(TILE, TILE).refreshBody(); }
-      else if (c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C') this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody();
+      else if (c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C') { const t = this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody(); if (c === 'D') (this.floorTiles = this.floorTiles || []).push(t); }
       else if (c === 'L' || c === 'W') {
         const top = L.grid[y - 1][x] !== c;
-        const s = this.add.sprite(px + TILE / 2, py + TILE / 2 + (top ? 10 : 0), c === 'L' ? 'tile_lava' : LV.water[0]).setDisplaySize(TILE, TILE).setDepth(5);
-        if (top) s.play(c === 'L' ? 'lava' : LV.water[1]); else s.setFrame(0);
+        const lv = LV.lava || ['tile_lava', 'lava'];
+        const s = this.add.sprite(px + TILE / 2, py + TILE / 2 + (top ? 10 : 0), c === 'L' ? lv[0] : LV.water[0]).setDisplaySize(TILE, TILE).setDepth(5);
+        if (top) s.play(c === 'L' ? lv[1] : LV.water[1]); else s.setFrame(0);
         if (top) { const hz = this.hazards.create(px + TILE / 2, py + TILE / 2 + 22, null).setVisible(false); hz.body.setSize(TILE, TILE); hz.kind = c; }
       }
     }
@@ -459,12 +491,15 @@ class Game extends Phaser.Scene {
       else if (e.type === 'end') {
         this.endX = x;
         if (LV.goal === 'exit') { this.goal = this.add.sprite(x, y + 4, 'c3_exit').setOrigin(0.5, 630 / 640).setScale(0.9).play('exit').setDepth(1); txt(this, x, y - 300, 'Вихід на поверхню!', 18, '#ffd23f', 5).setDepth(3); }
+        else if (LV.goal === 'portal') { this.goal = this.add.sprite(x, y + 4, 'n4_portal').setOrigin(0.5, 740 / 760).setScale(0.62).play('portal').setDepth(3); txt(this, x, y - 270, 'Портал додому!', 18, '#e0b8ff', 5).setDepth(3); }
         else if (LV.goal === 'raft') { this.goal = this.add.sprite(x, y + 4, 'raft').setOrigin(0.5, 400 / 440).setScale(0.75).play('raft').setDepth(3); txt(this, x, y - 190, 'Пливи додому!', 18, '#ffd23f', 5).setDepth(3); }
         else { this.goal = this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, 'Врятуй курочку!', 18, '#ffd23f', 5).setDepth(3); }
       }
       else if (e.type === 'mast') this.add.image(x, y, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1);
       else if (e.type === 'captain') this.spawnCaptain(x, y);
       else if (e.type === 'queen') this.spawnQueen(x);
+      else if (e.type === 'lavagolem') this.spawnGolem(x, y);
+      else if (e.type === 'fireb') (this.fireSpawners = this.fireSpawners || []).push({ x, y: (e.row + 1) * TILE + 6, t: 1200 + Math.random() * 1200, state: 'idle' });
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; }
       else if (e.type === 'king') this.spawnKing(x, y);
       else if (MOBS[e.type]) this.spawnMob(e.type, x, y);
@@ -524,7 +559,10 @@ class Game extends Phaser.Scene {
       const cy = this.ceilBelow(x); m.hanging = true; m.alive = false; m.body.enable = false; m.anims.stop(); m.setTexture('c3_hspider'); m.setOrigin(0.5, 10 / 210); m.setPosition(x, cy + 70);
       m.ceilY = cy; m.thread = this.add.graphics().setDepth(7); m.sway = Math.random() * 6;
     }
-    if (type === 'pirate') { m.atkT = 600; }
+    if (type === 'pirate') { m.atkT = 600; m.swingTex = 'i2_pirate_swing'; m.walkKey = 'pirate_walk'; m.tellMs = 400; }
+    if (type === 'pigw') { m.atkT = 600; m.swingTex = 'n4_pigw_swing'; m.walkKey = 'pigw_walk'; m.tellMs = 400; }
+    if (type === 'brute') { m.atkT = 900; }
+    if (type === 'ifrit') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.shootT = 1500 + Math.random() * 800; m.ph = Math.random() * 6; }
     if (type === 'jspider') { m.jstate = 'walk'; m.jT = 0; }
     if (type === 'archer') { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }
     return m;
@@ -635,6 +673,7 @@ class Game extends Phaser.Scene {
     for (const c of this.checks) if (!c.on && p.x > c.x - 10) { c.on = true; c.f.setFrame(1); SFX.play('check'); this.spawn = { x: c.x, y: c.y }; this.banner('Збережено!', 18); this.hearts = Math.max(this.hearts, 3); this.hud(); }
     if (this.endX && p.x > this.endX - 30 && !this.won) this.win();
     this.updateMobs(dt);
+    this.updateFire(dt, time);
     this.updateBoss(dt, time);
   }
   updateMobs(dt) {
@@ -651,7 +690,9 @@ class Game extends Phaser.Scene {
       if (m.type === 'gull') { this.updateGull(m, dt); continue; }
       if (m.type === 'bat') { this.updateBat(m, dt); continue; }
       if ((m.type === 'slime' || m.type === 'slimeS') && this.updateSlime(m, dt)) continue;
-      if (m.type === 'pirate' && this.updatePirate(m, dt)) continue;
+      if ((m.type === 'pirate' || m.type === 'pigw') && this.updatePirate(m, dt)) continue;
+      if (m.type === 'brute' && this.updateBrute(m, dt)) continue;
+      if (m.type === 'ifrit') { this.updateIfrit(m, dt); continue; }
       if (m.type === 'crab') { m.dashT -= dt; if (m.dashT <= 0) { m.dashOn = !m.dashOn; m.dashT = m.dashOn ? 650 : 450; if (m.dashOn) m.anims.resume(); else m.anims.pause(); } m.speed = m.dashOn ? 170 : 0; }
       // turn at walls and ledges
       const ahead = m.x + m.dir * (m.body.width / 2 + 6), foot = m.body.bottom + 6;
@@ -762,11 +803,11 @@ class Game extends Phaser.Scene {
     const p = this.player, dx = p.x - m.x; m.atkT -= dt;
     if (m.swinging) { m.setVelocityX(0); return true; }
     if (m.atkT <= 0 && Math.abs(dx) < 130 && Math.abs(p.y - m.y) < 90) {
-      m.swinging = true; m.setVelocityX(0); m.anims.stop(); m.setTexture('i2_pirate_swing', 0); m.dir = Math.sign(dx) || 1; m.setFlipX(m.dir < 0);
-      this.time.delayedCall(400, () => {
+      m.swinging = true; m.setVelocityX(0); m.anims.stop(); m.setTexture(m.swingTex, 0); m.dir = Math.sign(dx) || 1; m.setFlipX(m.dir < 0);
+      this.time.delayedCall(m.tellMs || 400, () => {
         if (!m.active || !m.alive) return; m.setFrame(1); SFX.play('swing');
         const d = this.player.x - m.x; if (Math.sign(d) === m.dir && Math.abs(d) < 140 && Math.abs(this.player.y - m.y) < 100) this.hurt(m.dir);
-        this.time.delayedCall(300, () => { if (!m.active || !m.alive) return; m.swinging = false; m.atkT = 1300; m.play('pirate_walk'); });
+        this.time.delayedCall(300, () => { if (!m.active || !m.alive) return; m.swinging = false; m.atkT = 1300; m.play(m.walkKey); });
       });
       return true;
     }
@@ -858,9 +899,10 @@ class Game extends Phaser.Scene {
   damage(m, n, dir) {
     SFX.play('hit');
     if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
-    m.hp -= n; m.stun = 260; if (m.type === 'gull') { m.setVelocity(0, 0); m.x += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem') m.setVelocity(dir * 60, -80); else m.setVelocity(dir * 180, -220);
+    m.hp -= n; m.stun = 260; if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem') m.setVelocity(dir * 60, -80); else m.setVelocity(dir * 180, -220);
     if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint());
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
+    if (m.type === 'brute' && m.raising) m.stun = 0;
     if (m.hp <= 0) this.kill(m, dir);
   }
   kill(m, dir) {
@@ -949,7 +991,7 @@ class Game extends Phaser.Scene {
     }
     const w = this.scale.width, bw = Math.max(w, x1 - x0), cx = (x0 + x1) / 2;
     this.cameras.main.setBounds(cx - bw / 2, 0, bw, WORLD_H);
-    this.banner(k.kind === 'captain' ? 'Капітан-скелет!' : k.kind === 'queen' ? 'Павучиха!' : 'Зомбі-король!', 40);
+    this.banner(k.introName || (k.kind === 'captain' ? 'Капітан-скелет!' : k.kind === 'queen' ? 'Павучиха!' : 'Зомбі-король!'), 40);
     this.cameras.main.shake(300, 0.006); SFX.play('sava');
     SFX.playMusic(this, 'music_boss');
     this.bossBar(true);
@@ -984,6 +1026,7 @@ class Game extends Phaser.Scene {
     if (!this.bossOn || !k.alive) return;
     if (k.kind === 'captain') return this.updateCaptain(k, dt, time);
     if (k.kind === 'queen') return this.updateQueen(k, dt, time);
+    if (k.kind === 'lavagolem') return this.updateGolem(k, dt, time);
     const ph2 = k.hp <= k.maxHp / 2;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Король розлютився!', 26); }
     k.t -= dt; const face = Math.sign(p.x - k.x) || k.dir;
@@ -1049,11 +1092,11 @@ class Game extends Phaser.Scene {
     this.summoned.forEach(m => m.active && m.destroy()); this.summoned = [];
     this.shocks.forEach(w => w.destroy()); this.shocks = [];
     this.bossUI && this.bossUI.setVisible(false); this.bossUI && this.bossUI.destroy(); this.bossUI = null;
-    this.clearCaptainFx();
+    this.clearCaptainFx(); this.clearGolemFx();
     if (k && k.alive && k.kind === 'queen') this.resetQueen(k);
     else if (k && k.alive) { this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim); k.anims.pause(); k.setFlipX(true); }
   }
-  killBoss(k) { if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else this.killKing(k); }
+  killBoss(k) { if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else this.killKing(k); }
   // ---------- boss: Павучиха ----------
   queenHang(k, y) {
     k.hangMode = true; k.body.setAllowGravity(false); k.setVelocity(0, 0); k.setTexture('c3_queen_hang', 0); k.setOrigin(0.5, 15 / 380); k.play('queen_hang');
@@ -1250,6 +1293,175 @@ class Game extends Phaser.Scene {
       this.tweens.add({ targets: d, y: d.y - 10, yoyo: true, repeat: -1, duration: 600 });
     });
     this.endArena(); this.banner('Перемога над капітаном!', 32);
+    this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
+  }
+  // ---------- level 4 foes: brute, ifrit, lava fireballs ----------
+  updateBrute(m, dt) {
+    const p = this.player, dx = p.x - m.x; m.atkT -= dt;
+    if (m.raising) { m.setVelocityX(0); return true; }
+    if (m.atkT <= 0 && Math.abs(dx) < 230 && Math.abs(p.y - m.y) < 100) {
+      m.raising = true; m.setVelocityX(0); m.anims.stop(); m.setTexture('n4_brute_slam', 0); m.dir = Math.sign(dx) || 1; m.setFlipX(m.dir < 0); SFX.play('ready');
+      this.tweens.add({ targets: m, x: m.x + 2, yoyo: true, repeat: 7, duration: 50 });
+      this.time.delayedCall(800, () => {
+        if (!m.active || !m.alive) return;
+        m.setFrame(1); SFX.play('sava'); this.cameras.main.shake(200, 0.007);
+        const gy = m.body.bottom; this.puff(m.x + m.dir * 70, gy);
+        for (const d of [-1, 1]) this.miniShock(m.x + d * 50, gy, d, 200);
+        const d2 = this.player.x - m.x; if (Math.sign(d2) === m.dir && Math.abs(d2) < 125 && Math.abs(this.player.y - m.y) < 100) this.hurt(m.dir);
+        this.time.delayedCall(450, () => { if (!m.active || !m.alive) return; m.raising = false; m.atkT = 1900; m.play('brute_walk'); });
+      });
+      return true;
+    }
+    return false;
+  }
+  miniShock(x, gy, dir, dist) {
+    const w = this.add.sprite(x, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.5).setDepth(9).setTint(0xffb070).play('shockwave');
+    w.setFlipX(dir < 0); w.vx = dir * 280; w.left = dist; (this.miniShocks = this.miniShocks || []).push(w);
+  }
+  updateIfrit(m, dt) {
+    const p = this.player, t = this.time.now, dx = p.x - m.x, near = Math.abs(dx) < 620;
+    const tx = near ? Phaser.Math.Clamp(p.x + (m.x < p.x ? -250 : 250), m.homeX - 280, m.homeX + 280) : m.homeX + Math.sin(t / 1300 + m.ph) * 120;
+    m.x += (tx - m.x) * Math.min(1, dt / 700); m.y = m.homeY + Math.sin(t / 420 + m.ph) * 12; m.setVelocity(0, 0); m.setFlipX(dx < 0);
+    if (m.telling) return;
+    m.shootT -= dt;
+    if (m.shootT <= 0 && near && Math.abs(dx) > 60) {
+      m.telling = true; m.play('ifrit_tell'); SFX.play('ready');
+      this.time.delayedCall(500, () => {
+        m.telling = false; m.shootT = 2400 + Math.random() * 600; if (!m.active || !m.alive) return; m.play('ifrit_walk');
+        const n = Math.random() < 0.5 ? 1 : 2;
+        for (let i = 0; i < n; i++) this.time.delayedCall(i * 260, () => {
+          if (!m.active || !m.alive) return;
+          const pl = this.player, sx = m.x + (pl.x < m.x ? -40 : 40), sy = m.y - 90, an = Math.atan2(pl.y - 60 - sy, pl.x - sx);
+          const a = this.arrows.create(sx, sy, 'n4_sfire').setScale(0.8).setDepth(12); a.body.setAllowGravity(false); a.body.setSize(40, 30);
+          a.setRotation(an); a.setVelocity(Math.cos(an) * 300, Math.sin(an) * 300); SFX.play('swing');
+          this.time.delayedCall(3000, () => a.active && a.destroy());
+        });
+      });
+    }
+  }
+  updateFire(dt, time) {
+    const p = this.player;
+    for (const w of (this.miniShocks || [])) {
+      if (!w.active) continue;
+      const step = w.vx * dt / 1000; w.x += step; w.left -= Math.abs(step);
+      if (time - (w.lastPuff || 0) > 90) { w.lastPuff = time; const c = this.add.image(w.x, w.y - 10, 'pebble', 1).setScale(0.45).setDepth(18); this.tweens.add({ targets: c, y: c.y - 36, alpha: 0, duration: 380, onComplete: () => c.destroy() }); }
+      if (Math.abs(p.x - w.x) < 30 && p.body.bottom > w.y - 34 && !p.low) this.hurt(w.vx > 0 ? 1 : -1);
+      const row = this.L.grid[Math.floor((w.y + 6) / TILE)];
+      if (w.left <= 0 || !row || !isSolid(row[Math.floor(w.x / TILE)])) { w.active = false; this.tweens.add({ targets: w, alpha: 0, duration: 150, onComplete: () => w.destroy() }); }
+    }
+    if (this.miniShocks) this.miniShocks = this.miniShocks.filter(w => w.active);
+    for (const a of this.arrows.getChildren()) if (a.fire && a.active && a.body.velocity.y > 0 && a.y > a.lavaY) { this.tweens.killTweensOf(a); a.destroy(); }
+    for (const sp of (this.fireSpawners || [])) {
+      if (Math.abs(p.x - sp.x) > 560) { if (sp.bubble) { sp.bubble.destroy(); sp.bubble = null; } sp.state = 'idle'; continue; }
+      sp.t -= dt;
+      if (sp.state === 'idle' && sp.t <= 0) { sp.state = 'tell'; sp.t = 800; sp.bubble = this.add.sprite(sp.x, sp.y - 2, 'n4_bubble').setOrigin(0.5, 90 / 110).setScale(0.9).setDepth(6).play('bubble'); this.tweens.add({ targets: sp.bubble, scale: 1.2, yoyo: true, repeat: 3, duration: 100 }); }
+      else if (sp.state === 'tell' && sp.t <= 0) {
+        sp.bubble && sp.bubble.destroy(); sp.bubble = null; sp.state = 'idle'; sp.t = 2300 + Math.random() * 900;
+        const a = this.arrows.create(sp.x, sp.y - 16, 'n4_fireball').setScale(0.5).setDepth(12).play('fireb'); a.body.setAllowGravity(true); a.body.setSize(70, 70);
+        a.fire = true; a.lavaY = sp.y + 10; a.setVelocity((Math.sign(p.x - sp.x) || 1) * 80, -820); SFX.play('swing');
+        for (let i = 0; i < 6; i++) { const c = this.add.circle(sp.x + Phaser.Math.Between(-20, 20), sp.y - 6, Phaser.Math.Between(4, 7), i % 2 ? 0xffd23f : 0xff7a1a).setDepth(9); this.tweens.add({ targets: c, y: c.y - Phaser.Math.Between(30, 70), x: c.x + Phaser.Math.Between(-30, 30), alpha: 0, duration: 400, onComplete: () => c.destroy() }); }
+      }
+    }
+  }
+  // ---------- boss: Лавовий голем ----------
+  spawnGolem(x, y) {
+    const k = this.king = this.mobs.create(x, y - 4, 'n4_golem_walk').setScale(CS * 1.3).setDepth(8);
+    const fh = this.textures.get('n4_golem_walk').get(0).height, B = [235, 260, 130, 380];
+    k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
+    k.kind = 'lavagolem'; k.bossName = 'ЛАВОВИЙ ГОЛЕМ'; k.introName = 'Лавовий голем!'; k.walkAnim = 'lgolem_walk'; k.type = 'lavagolem'; k.isBoss = true; k.alive = true;
+    k.maxHp = k.hp = 30; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.dir = -1;
+    k.play('lgolem_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
+    this.shocks = []; this.summoned = []; this.rocks = []; this.golemFx = []; this.lavaSprites = []; this.lavaOn = false;
+  }
+  clearGolemFx() {
+    (this.rocks || []).forEach(r => r.destroy()); this.rocks = [];
+    (this.golemFx || []).forEach(o => { this.tweens.killTweensOf(o); o.destroy(); }); this.golemFx = [];
+    (this.lavaSprites || []).forEach(o => o.destroy()); this.lavaSprites = []; this.lavaOn = false;
+    (this.floorTiles || []).forEach(t => t.clearTint());
+  }
+  floorTop() { return 9 * TILE; }
+  updateGolem(k, dt, time) {
+    const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2;
+    if (ph2 && !k.ph2) { k.ph2 = true; k.walkAnim = 'lgolem_angry'; this.banner('Голем розлютився!', 26); }
+    // rocks in flight
+    for (const r of this.rocks) {
+      if (!r.active) continue;
+      r.vy += 1300 * dt / 1000; r.x += r.vx * dt / 1000; r.y += r.vy * dt / 1000; r.angle += 0.4 * dt;
+      if (Math.abs(p.x - r.x) < 38 && Math.abs(p.y - 55 - r.y) < 62) { this.hurt(r.vx > 0 ? 1 : -1); this.rockSplash(r.x, this.groundBelow(r.x, r.y - 10)); r.destroy(); continue; }
+      const gy = this.groundBelow(r.x, r.y - 20); if (r.vy > 0 && r.y >= gy - 12) { this.rockSplash(r.x, gy); r.destroy(); }
+    }
+    this.rocks = this.rocks.filter(r => r.active);
+    for (const f of this.golemFx) if (f.splash && f.active && f.alpha > 0.35 && Math.abs(p.x - f.x) < 30 && p.body.bottom > f.y - 24 && p.body.bottom < f.y + 20) this.hurt(p.x < f.x ? -1 : 1);
+    // lava floor
+    if (this.lavaOn && p.body.bottom >= this.floorTop() - 3 && (p.body.blocked.down || p.body.touching.down) && p.x > A.x0 * TILE && p.x < A.x1 * TILE) this.hurt(p.x < k.x ? -1 : 1);
+    k.t -= dt; const face = Math.sign(p.x - k.x) || k.dir;
+    const flick = () => k.setTint(Math.floor(time / 90) % 2 ? 0xffa060 : 0xffffff);
+    if (k.state === 'intro') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = 2000; } }
+    else if (k.state === 'walk') {
+      k.dir = face; k.setFlipX(k.dir < 0);
+      k.setVelocityX(Math.abs(p.x - k.x) > 110 ? k.dir * (ph2 ? 85 : 55) : 0);
+      if (!k.anims.isPlaying || k.anims.currentAnim.key !== k.walkAnim) k.play(k.walkAnim);
+      if (k.t <= 0) {
+        k.cycles++; k.setVelocityX(0); k.anims.stop();
+        if (ph2 && k.cycles % 3 === 0) { k.state = 'lavaTell'; k.t = 1000; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); this.banner('Лава! Стрибай на острівці!', 24); }
+        else if (k.cycles % 2 === 1) { k.state = 'throwTell'; k.t = ph2 ? 650 : 800; k.setTexture('n4_golem_throw', 0); SFX.play('ready'); }
+        else { k.state = 'slamTell'; k.t = ph2 ? 600 : 800; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); }
+      }
+    } else if (k.state === 'throwTell') {
+      k.setVelocityX(0); k.setFlipX(face < 0); flick();
+      if (k.t <= 0) {
+        k.clearTint(); k.setFrame(1); SFX.play('swing');
+        this.throwRock(k, 0); if (ph2) this.time.delayedCall(320, () => k.alive && this.bossOn && this.throwRock(k, (Math.sign(this.player.body.velocity.x) || 0) * 90));
+        k.state = 'recover'; k.t = 700;
+      }
+    } else if (k.state === 'slamTell') {
+      k.setVelocityX(0); flick();
+      if (k.t <= 0) {
+        k.clearTint(); k.setFrame(1); this.cameras.main.shake(380, 0.012); SFX.play('sava');
+        const gy = k.body.bottom, b = this.add.image(k.x, gy - 10, 'burst').setScale(0.4).setDepth(20).setTint(0xffb070); this.tweens.add({ targets: b, scale: 1, alpha: 0, duration: 350, onComplete: () => b.destroy() });
+        for (const d of [-1, 1]) { const w = this.add.sprite(k.x + d * 80, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.75).setDepth(9).setTint(0xffb070).play('shockwave'); w.setFlipX(d < 0); w.vx = d * (ph2 ? 300 : 250); w.active = true; this.shocks.push(w); }
+        k.state = 'recover'; k.t = 750;
+      }
+    } else if (k.state === 'lavaTell') {
+      k.setVelocityX(0); flick();
+      const on = Math.floor(time / 110) % 2; (this.floorTiles || []).forEach(t => on ? t.setTint(0xff9040) : t.clearTint());
+      if (k.t <= 0) {
+        k.clearTint(); k.setFrame(1); this.cameras.main.shake(300, 0.01); SFX.play('sava');
+        (this.floorTiles || []).forEach(t => t.clearTint());
+        this.lavaOn = true; this.lavaSprites = [];
+        for (let x = A.x0; x <= A.x1; x++) { const s = this.add.sprite(x * TILE + TILE / 2, 9 * TILE + TILE / 2 - 6, 'n4_lava').setDisplaySize(TILE, TILE).setDepth(7).play('lava4').setAlpha(0); this.tweens.add({ targets: s, alpha: 1, duration: 200 }); this.lavaSprites.push(s); }
+        k.state = 'lavaHold'; k.t = 4000;
+      }
+    } else if (k.state === 'lavaHold') {
+      k.setVelocityX(0);
+      if (k.t <= 0) { this.lavaSprites.forEach(s => this.tweens.add({ targets: s, alpha: 0, duration: 300, onComplete: () => s.destroy() })); this.lavaSprites = []; this.lavaOn = false; k.state = 'recover'; k.t = 500; }
+    } else if (k.state === 'recover') { k.setVelocityX(0); if (k.t <= 0) { k.play(k.walkAnim); k.state = 'walk'; k.t = ph2 ? 1700 : 2200; } }
+  }
+  throwRock(k, lead) {
+    const p = this.player, x0 = k.x + (k.flipX ? -40 : 40), y0 = k.y - 290, T = 0.95;
+    const tx = p.x + lead, ty = p.y - 30;
+    const r = this.add.image(x0, y0, 'n4_rock').setScale(0.6).setDepth(12); r.vx = (tx - x0) / T; r.vy = (ty - y0 - 0.5 * 1300 * T * T) / T; this.rocks.push(r);
+  }
+  rockSplash(x, gy) {
+    SFX.play('hit'); this.cameras.main.shake(100, 0.005);
+    for (let i = 0; i < 7; i++) { const c = this.add.rectangle(x + Phaser.Math.Between(-16, 16), gy - 14, Phaser.Math.Between(8, 14), Phaser.Math.Between(8, 14), i % 2 ? 0xff8a2a : 0x4a4048).setDepth(13); this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-60, 60), y: c.y - Phaser.Math.Between(20, 60), angle: 180, alpha: 0, duration: 450, onComplete: () => c.destroy() }); }
+    const f = this.add.sprite(x, gy - 12, 'n4_fireball').setScale(0.38).setDepth(9).play('fireb'); f.splash = true; this.golemFx.push(f);
+    this.tweens.add({ targets: f, alpha: 0, scale: 0.2, duration: 1000, onComplete: () => f.destroy() });
+  }
+  killGolem(k) {
+    k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.body.enable = false; k.anims.stop(); k.clearTint(); k.setTexture('n4_golem_crack'); SFX.play('kill');
+    this.clearGolemFx(); this.shocks.forEach(w => w.destroy()); this.shocks = [];
+    this.cameras.main.shake(500, 0.016);
+    this.tweens.add({ targets: k, alpha: 0.6, yoyo: true, repeat: 3, duration: 90 });
+    this.time.delayedCall(650, () => {
+      SFX.play('win'); this.cameras.main.flash(300, 255, 200, 120); this.cameras.main.shake(400, 0.02);
+      for (let j = 0; j < 18; j++) { const sz = Phaser.Math.Between(16, 30), c = this.add.rectangle(k.x + Phaser.Math.Between(-50, 50), k.y - Phaser.Math.Between(30, 200), sz, sz, j % 3 ? 0x4a4048 : 0xff8a2a).setStrokeStyle(3, 0x1c1420).setDepth(19);
+        this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-120, 120), y: k.y - sz / 2, angle: Phaser.Math.Between(-300, 300), duration: Phaser.Math.Between(500, 850), ease: 'Bounce.out', onComplete: () => this.tweens.add({ targets: c, alpha: 0, delay: 900, duration: 400, onComplete: () => c.destroy() }) }); }
+      k.setAlpha(0); this.time.delayedCall(100, () => k.destroy());
+      const d = this.dias.create(k.x, k.y - 60, 'diamond').setScale(0.85); d.value = 5; d.body.setCircle(26, 14, 14); d.refreshBody && d.refreshBody();
+      this.tweens.add({ targets: d, y: d.y - 10, yoyo: true, repeat: -1, duration: 600 });
+    });
+    this.endArena(); this.banner('Перемога над големом!', 32);
     this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
   }
   groundBelow(x, y) {
