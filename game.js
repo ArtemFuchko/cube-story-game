@@ -38,12 +38,30 @@ const store = {
 const LEVELS = [
   { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів', ready: true }, { id: 3, name: 'Печера' }, { id: 4, name: 'Незер' }, { id: 5, name: 'Замок' },
 ];
-const PROG = { unlocked: 1, stars: {}, wallet: 0 };
+const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {} };
 function mergeProg(o) {
   if (!o || typeof o !== 'object') return;
   PROG.unlocked = Math.max(PROG.unlocked, +o.unlocked || 1);
   PROG.wallet = Math.max(PROG.wallet, +o.wallet || 0);
   for (const k in (o.stars || {})) PROG.stars[k] = Math.max(PROG.stars[k] || 0, +o.stars[k] || 0);
+  for (const k in (o.times || {})) { const v = +o.times[k] || 0; if (v > 0 && (!PROG.times[k] || v < PROG.times[k])) PROG.times[k] = v; }
+  for (const k in (o.medals || {})) if (o.medals[k]) PROG.medals[k] = 1;
+}
+const fmtTime = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function makeMedalTexture(scene) {
+  if (scene.textures.exists('medal_clock')) return;
+  const g = scene.make.graphics({ x: 0, y: 0, add: false }), S = 96, c = S / 2;
+  g.fillStyle(0x1c1420, 1); g.fillRect(c - 12, 2, 24, 12); g.fillRect(c - 30, 10, 14, 10); g.fillRect(c + 16, 10, 14, 10);
+  g.fillStyle(0xffd23f, 1); g.fillRect(c - 8, 5, 16, 7);
+  g.fillStyle(0x1c1420, 1); g.fillCircle(c, c + 6, 40);
+  g.fillStyle(0xd8960e, 1); g.fillCircle(c, c + 6, 35);
+  g.fillStyle(0xffd23f, 1); g.fillCircle(c, c + 6, 29);
+  g.fillStyle(0xfff3c0, 1); g.fillCircle(c, c + 6, 22);
+  g.fillStyle(0x1c1420, 1); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillRect(c + Math.cos(a) * 18 - 2, c + 6 + Math.sin(a) * 18 - 2, 4, 4); }
+  g.lineStyle(5, 0x1c1420, 1); g.lineBetween(c, c + 6, c, c - 9); g.lineBetween(c, c + 6, c + 11, c + 11);
+  g.fillStyle(0xe8403a, 1); g.fillCircle(c, c + 6, 4);
+  g.fillStyle(0xffffff, 0.8); g.fillRect(c - 24, c - 10, 6, 6);
+  g.generateTexture('medal_clock', S, S); g.destroy();
 }
 function saveProg() { store.set('progress', JSON.stringify(PROG)); }
 function loadProg(cb) {
@@ -173,9 +191,9 @@ function buildLevel2() {
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
 const LVL = {
   1: { build: buildLevel1, bg: [['bg_sky', 0, 0.05], ['bg_hills', 0, 0.2], ['bg_village', -70, 0.45]], tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },
-    water: ['tile_water', 'water'], music: 'music_level1', goal: 'chicken', winText: 'Курочку врятовано!' },
+    water: ['tile_water', 'water'], music: 'music_level1', goal: 'chicken', winText: 'Курочку врятовано!', target: 180 },
   2: { build: buildLevel2, bg: [['i2_sky', 0, 0.03], ['i2_far', 0, 0.12], ['i2_palms', -60, 0.4]], tiles: { '#': ['i2_sandtop', 'i2_sand'], '=': 'i2_pier', S: 'i2_rock', D: 'tile_plank', H: 'i2_hull' },
-    water: ['i2_water', 'water2'], music: 'music_level2', goal: 'raft', winText: 'Острів пройдено!' },
+    water: ['i2_water', 'water2'], music: 'music_level2', goal: 'raft', winText: 'Острів пройдено!', target: 200 },
 };
 
 // ---------------- boot ----------------
@@ -309,7 +327,11 @@ class WorldMap extends Phaser.Scene {
       txt(this, p.x, p.y, open ? String(L.id) : '🔒\uFE0E', open ? 40 : 30, open ? '#1c1420' : '#ffffff', open ? 0 : 5);
       txt(this, p.x, p.y + 70, L.name, 22, open ? '#ffffff' : '#d0c8e0', 6);
       if (!L.ready) txt(this, p.x, p.y + 98, 'Скоро', 17, '#ffd23f', 5);
-      else for (let k = 0; k < 3; k++) this.add.star(p.x - 30 + k * 30, p.y - 64, 5, 7, 15, k < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
+      else {
+        for (let k = 0; k < 3; k++) this.add.star(p.x - 30 + k * 30, p.y - 64, 5, 7, 15, k < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
+        if (PROG.times[L.id]) txt(this, p.x, p.y + 96, '⏱\uFE0E ' + fmtTime(PROG.times[L.id]), 18, '#ffe9a0', 5);
+        if (PROG.medals[L.id]) { makeMedalTexture(this); this.add.image(p.x + 54, p.y + 95, 'medal_clock').setScale(0.3); }
+      }
       if (open) {
         c.setInteractive({ useHandCursor: true });
         this.tweens.add({ targets: c, scale: 1.08, yoyo: true, repeat: -1, duration: 600, ease: 'Sine.inOut' });
@@ -386,7 +408,7 @@ class Game extends Phaser.Scene {
     // camera
     const cam = this.cameras.main; cam.setBounds(0, 0, L.W * TILE, WORLD_H); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
-    this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0;
+    this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0; this.elapsed = 0;
     this.buildUI();
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X,C,Z') : null;
     this.q = {};
@@ -423,6 +445,7 @@ class Game extends Phaser.Scene {
     this.heartImgs = []; for (let i = 0; i < HEARTS; i++) { const h = this.add.image(26 + i * 34, 28, 'heart', 0).setScale(0.5); this.heartImgs.push(h); this.ui.add(h); }
     this.gemIcon = this.add.image(0, 28, 'diamond').setScale(0.34); this.gemTxt = txt(this, 0, 28, '0', 24, '#ffffff', 6).setOrigin(0, 0.5);
     this.ui.add([this.gemIcon, this.gemTxt]);
+    this.clockTxt = txt(this, 0, 28, '⏱\uFE0E 0:00', 22, '#ffffff', 6).setOrigin(0, 0.5).setVisible(store.get('clock') !== '0'); this.clockSec = 0; this.ui.add(this.clockTxt);
     this.input.addPointer(3);
     this.btn = {};
     const mk = (id, label, r, col = 0x1c1420) => {
@@ -442,6 +465,7 @@ class Game extends Phaser.Scene {
     b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
     b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 190, H - 62); b.super.setPosition(w - 95, H - 190); b.down.setPosition(w - 205, H - 168);
     this.gemIcon.setPosition(26 + HEARTS * 34 + 14, 28 + top); this.gemTxt.setPosition(26 + HEARTS * 34 + 32, 28 + top);
+    this.clockTxt.setPosition(26 + HEARTS * 34 + 80, 28 + top);
     this.pauseBtn.setPosition(w - 30, 28 + top);
     if (this.bossOn && this.bossUI) this.bossBar(true);
     this.hud();
@@ -467,6 +491,7 @@ class Game extends Phaser.Scene {
   // ---------- loop ----------
   update(time, dt) {
     const cam = this.cameras.main;
+    if (!this.won && dt > 0) { this.elapsed += Math.min(dt, 250); if (this.clockTxt && Math.floor(this.elapsed / 1000) !== this.clockSec) { this.clockSec = Math.floor(this.elapsed / 1000); this.clockTxt.setText('⏱\uFE0E ' + fmtTime(this.elapsed)); } }
     this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par);
     const p = this.player; if (!p.active) return;
     const T = this.readTouch(), K = this.keys;
@@ -1025,21 +1050,33 @@ class Game extends Phaser.Scene {
     p.play(this.heroId + '_idle');
     const lid = this.levelId, bk = 'best' + lid, best = +(store.get(bk) || 0); if (this.gems > best) store.set(bk, this.gems);
     const stars = 1 + (this.gems >= Math.ceil(this.totalGems * 0.7) ? 1 : 0) + (this.lost <= 2 ? 1 : 0);
+    const tms = Math.round(this.elapsed), prevBest = PROG.times[lid] || 0, newRec = !prevBest || tms < prevBest;
+    if (newRec) PROG.times[lid] = tms;
+    const medal = tms <= (this.LV.target || 0) * 1000; if (medal) PROG.medals[lid] = 1;
     PROG.stars[lid] = Math.max(PROG.stars[lid] || 0, stars); PROG.unlocked = Math.max(PROG.unlocked, lid + 1); PROG.wallet += this.gems; saveProg();
     if (this.chicken) { this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 }); }
     else if (this.goal) this.tweens.add({ targets: this.goal, y: this.goal.y - 12, angle: 4, yoyo: true, repeat: 5, duration: 260 });
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.55).setOrigin(0).setScrollFactor(0).setDepth(120);
-    const g = [txt(this, w / 2, 95, 'ПЕРЕМОГА!', 60, '#ffd23f', 14), txt(this, w / 2, 245, this.LV.winText, 28, '#ffffff', 8),
-      txt(this, w / 2, 290, `Діамантів: ${this.gems}   Рекорд: ${Math.max(best, this.gems)}   Усього: ${PROG.wallet}`, 22, '#9ff6ff', 6)];
-    this.ui.setVisible(false); this.shieldRing.setVisible(false);
+    const g = [txt(this, w / 2, 85, 'ПЕРЕМОГА!', 58, '#ffd23f', 14), txt(this, w / 2, 232, this.LV.winText, 27, '#ffffff', 8),
+      txt(this, w / 2, 270, `Діамантів: ${this.gems}   Рекорд: ${Math.max(best, this.gems)}   Усього: ${PROG.wallet}`, 21, '#9ff6ff', 6),
+      txt(this, w / 2, 304, `Час: ${fmtTime(tms)}   Рекорд: ${fmtTime(PROG.times[lid])}`, 21, '#ffe9a0', 6)];
+    if (newRec && prevBest) {
+      const nr = txt(this, w / 2, 336, 'Новий рекорд!', 24, '#ff7fd0', 7).setScrollFactor(0).setDepth(122).setScale(0);
+      this.tweens.add({ targets: nr, scale: 1, delay: 1300, duration: 360, ease: 'Back.out', onStart: () => SFX.play('check') });
+    }
+    makeMedalTexture(this);
+    const md = this.add.image(w / 2 + 210, 160, 'medal_clock').setScrollFactor(0).setDepth(122).setScale(0);
+    if (medal) this.tweens.add({ targets: md, scale: 0.9, angle: 360, delay: 300 + 3 * 280, duration: 420, ease: 'Back.out', onStart: () => SFX.play('ready') });
+    else md.setVisible(false);
+    this.ui.setVisible(false); this.shieldRing.setVisible(false); this.bossUI && this.bossUI.setVisible(false);
     for (let k = 0; k < 3; k++) {
-      const st = this.add.star(w / 2 + (k - 1) * 90, 172, 5, 18, 40, k < stars ? 0xffd23f : 0x3a3048).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(122).setScale(0);
+      const st = this.add.star(w / 2 + (k - 1) * 90, 160, 5, 18, 40, k < stars ? 0xffd23f : 0x3a3048).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(122).setScale(0);
       this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => k < stars && SFX.play('gem') });
     }
     const bw = Math.min(230, (w - 60) / 3);
-    const b1 = button(this, w / 2 - bw - 12, 380, 'Ще раз', () => this.scene.restart({ hero: this.heroId }), bw),
-      b2 = button(this, w / 2, 380, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw),
-      b3 = button(this, w / 2 + bw + 12, 380, 'Поділитися', () => shareGame(this, this.L.name), bw);
+    const b1 = button(this, w / 2 - bw - 12, 395, 'Ще раз', () => this.scene.restart({ hero: this.heroId }), bw),
+      b2 = button(this, w / 2, 395, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw),
+      b3 = button(this, w / 2 + bw + 12, 395, 'Поділитися', () => shareGame(this, this.L.name), bw);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
   }
@@ -1058,13 +1095,17 @@ class Pause extends Phaser.Scene {
   create() {
     const w = this.scale.width;
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive();
-    txt(this, w / 2, 110, 'ПАУЗА', 60, '#ffd23f', 12);
+    txt(this, w / 2, 130, 'ПАУЗА', 60, '#ffd23f', 12);
     const resume = () => { SFX.play('click'); this.scene.stop(); this.scene.resume('game'); try { SFX.music && SFX.music.resume(); } catch (e) {} };
-    button(this, w / 2, 220, 'Продовжити', resume, 300);
+    button(this, w / 2, 230, 'Продовжити', resume, 300);
     const snd = button(this, w / 2, 300, SFX.on ? 'Звук: увімк' : 'Звук: вимк', () => {
       SFX.toggle(); snd.list[1].setText(SFX.on ? 'Звук: увімк' : 'Звук: вимк'); snd.setScale(1);
       if (SFX.on) { const gs = this.scene.get('game'); SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 300);
-    button(this, w / 2, 380, 'Меню', () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 300);
+    const clk = () => store.get('clock') !== '0';
+    const cb = button(this, w / 2, 370, clk() ? 'Годинник: увімк' : 'Годинник: вимк', () => {
+      store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? 'Годинник: увімк' : 'Годинник: вимк');
+      const gs = this.scene.get('game'); gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 300);
+    button(this, w / 2, 440, 'Меню', () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 300);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', resume);
   }
 }
