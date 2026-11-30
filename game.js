@@ -138,15 +138,20 @@ function heroSprite(scene, x, y, hero, pre, scale, anim = '_idle') {
 }
 function makeHangerTexture(scene) {
   if (scene.textures.exists('hanger')) return;
-  const g = scene.make.graphics({ x: 0, y: 0, add: false }), S = 72;
-  // gold hook
-  g.fillStyle(0x1c1420, 1); g.fillRect(31, 4, 14, 8); g.fillRect(41, 8, 8, 14); g.fillRect(31, 18, 14, 14);
-  g.fillStyle(0xffd23f, 1); g.fillRect(34, 7, 9, 3); g.fillRect(43, 10, 3, 10); g.fillRect(34, 21, 8, 8);
-  // blocky triangle hanger body: dark outline then white
-  g.fillStyle(0x1c1420, 1); g.fillTriangle(36, 22, 2, 58, 70, 58); g.fillRect(2, 54, 68, 12);
-  g.fillStyle(0xffffff, 1); g.fillTriangle(36, 30, 12, 56, 60, 56); g.fillRect(8, 56, 56, 5);
-  g.fillStyle(0x1c1420, 1); g.fillTriangle(36, 40, 24, 53, 48, 53);
-  g.fillStyle(0xd8dde8, 1); g.fillRect(8, 59, 56, 2);
+  // round badge with a soft hanger (approved variant 3), drawn at 2x for crisp phones
+  const S = 112, c = S / 2, g = scene.make.graphics({ x: 0, y: 0, add: false }), INK = 0x1c1420;
+  g.fillStyle(INK, 1); g.fillCircle(c, c, 54);
+  g.fillStyle(0xffefaa, 1); g.fillCircle(c, c, 47);
+  g.fillStyle(0xffd65a, 1); g.fillCircle(c, c + 2, 42);
+  const bez = (p0, p1, p2, n = 16) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push(new Phaser.Math.Vector2((1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])); } return o; };
+  const top = [c, c - 14];
+  const L = bez(top, [c - 18, c - 6], [c - 38, c + 12]), R = bez(top, [c + 18, c - 6], [c + 38, c + 12]), B = bez([c - 40, c + 15], [c, c + 22], [c + 40, c + 15]);
+  const hookPts = []; for (let i = 0; i <= 18; i++) { const a = Math.PI - i * Math.PI * 1.3 / 18; hookPts.push(new Phaser.Math.Vector2(c + 7 + 8 * Math.cos(a), c - 27 + 8 * Math.sin(a))); }
+  hookPts.unshift(new Phaser.Math.Vector2(c, c - 14), new Phaser.Math.Vector2(c - 1, c - 22));
+  const stroke = (pts, w, col) => { g.lineStyle(w, col, 1); g.strokePoints(pts, false); g.fillStyle(col, 1); g.fillCircle(pts[0].x, pts[0].y, w / 2); g.fillCircle(pts[pts.length - 1].x, pts[pts.length - 1].y, w / 2); for (const p of pts) g.fillCircle(p.x, p.y, w / 2 - 0.5); };
+  stroke(hookPts, 9, INK); stroke(hookPts, 4.5, 0xff8cd2);
+  for (const [w, col] of [[13, INK], [7, 0xffffff]]) { stroke(L, w, col); stroke(R, w, col); stroke(B, w, col); }
+  g.fillStyle(INK, 1); g.fillCircle(c, c - 14, 6); g.fillStyle(0xff8cd2, 1); g.fillCircle(c, c - 14, 4);
   g.generateTexture('hanger', S, S); g.destroy();
 }
 function makeLockTexture(scene) {
@@ -505,8 +510,8 @@ class Menu extends Phaser.Scene {
     HEROES.forEach((h, i) => {
       const x = w / 2 + (i - 1) * Math.min(260, w / 3.3), y = H - TILE * 1.5;
       const nmW = this.add.text(0, 0, h.name, { fontFamily: FONT, fontSize: 32, fontStyle: '900' }).setVisible(false); const hx = x + nmW.width / 2 + 30; nmW.destroy();
-      const hg = this.add.image(hx, y - 207, 'hanger').setScale(0.72);
-      this.tweens.add({ targets: hg, angle: { from: -6, to: 6 }, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
+      const hg = this.add.image(hx, y - 207, 'hanger').setScale(0.46);
+      this.tweens.add({ targets: hg, scale: 0.5, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
       const hz = this.add.zone(hx, y - 207, 64, 64).setInteractive({ useHandCursor: true });
       hz.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.play('click'); this.openWardrobe(h); });
     });
