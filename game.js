@@ -146,8 +146,8 @@ function makeHangerTexture(scene) {
   const bez = (p0, p1, p2, n = 16) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push(new Phaser.Math.Vector2((1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])); } return o; };
   const top = [c, c - 14];
   const L = bez(top, [c - 18, c - 6], [c - 38, c + 12]), R = bez(top, [c + 18, c - 6], [c + 38, c + 12]), B = bez([c - 40, c + 15], [c, c + 22], [c + 40, c + 15]);
-  const hookPts = []; for (let i = 0; i <= 18; i++) { const a = Math.PI - i * Math.PI * 1.3 / 18; hookPts.push(new Phaser.Math.Vector2(c + 7 + 8 * Math.cos(a), c - 27 + 8 * Math.sin(a))); }
-  hookPts.unshift(new Phaser.Math.Vector2(c, c - 14), new Phaser.Math.Vector2(c - 1, c - 22));
+  // hook: stem up into a curl that goes over the top to the right and down, opening facing left
+  const hookPts = [new Phaser.Math.Vector2(c, c - 14)]; for (let i = 0; i <= 20; i++) { const a = Math.PI / 2 - i * Math.PI * 1.55 / 20; hookPts.push(new Phaser.Math.Vector2(c + 9 * Math.cos(a), c - 31 + 9 * Math.sin(a))); }
   const stroke = (pts, w, col) => { g.lineStyle(w, col, 1); g.strokePoints(pts, false); g.fillStyle(col, 1); g.fillCircle(pts[0].x, pts[0].y, w / 2); g.fillCircle(pts[pts.length - 1].x, pts[pts.length - 1].y, w / 2); for (const p of pts) g.fillCircle(p.x, p.y, w / 2 - 0.5); };
   stroke(hookPts, 9, INK); stroke(hookPts, 4.5, 0xff8cd2);
   for (const [w, col] of [[13, INK], [7, 0xffffff]]) { stroke(L, w, col); stroke(R, w, col); stroke(B, w, col); }
