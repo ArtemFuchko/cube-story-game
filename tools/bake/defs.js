@@ -1,0 +1,393 @@
+// Game asset definitions: every asset is a strip of frames drawn with the clip rigs.
+// cell = logical size of one frame; ox, oy = anchor (feet) inside the cell; disp = scale to use in game.
+import { E, linGrad, radGrad, alpha } from '/engine/core.js';
+import * as T from '/engine/toon.js';
+import * as R from '/engine/royal.js';
+import * as R2 from '/engine/royal2.js';
+import * as M from '/engine/mobs.js';
+import * as A from '/engine/alisa.js';
+import * as SK from '/projects/game-sheets/scenes/skins_sheet.js';
+
+const P = T.POSE;
+const stand = P.stand;
+const FALL = { hB: -0.25, kB: -0.35, hF: 0.35, kF: -0.5, sB: -2.3, eB: 0.35, sF: 2.4, eF: 0.35, lean: 0, head: -0.05 };
+const HURT = { hB: -0.3, kB: -0.2, hF: 0.2, kF: -0.3, sB: -1.6, eB: 0.6, sF: -1.2, eF: 0.8, lean: -0.3, head: -0.2 };
+const blend = T.blendPose;
+const HERO_CELL = { w: 820, h: 700, ox: 410, oy: 660 };
+
+const heroes = {
+  sava: (g, o) => R.king(g, { noCrown: true, tool: 'sword', ...o }),
+  ilya: (g, o) => T.hero(g, { tool: 'trident', hood: true, colors: T.CLOAK, eyes: 1, bulk: 0.88, ...o }),
+  alisa: (g, o) => A.alisa(g, o),
+};
+const ATTACK = {
+  sava: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
+  alisa: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
+  ilya: [{ ...stand, sF: 1.1, eF: 1.7, lean: -0.05, hF: 0.25, hB: -0.2 }, { ...stand, sF: 1.35, eF: 0.9, lean: 0.1, hF: 0.4, hB: -0.3, kF: -0.2 },
+    { ...stand, sF: 1.6, eF: 0.05, lean: 0.25, hF: 0.55, hB: -0.4, kF: -0.3 }, { ...stand, sF: 1.55, eF: 0.2, lean: 0.15, hF: 0.45, hB: -0.35, kF: -0.2 }],
+};
+const IDLE_POSE = { sava: stand, ilya: { ...stand, sF: 0.5, eF: 0.9 }, alisa: A.IDLE };
+
+export const ASSETS = [];
+const add = (key, cell, frames, draw, disp = 0.64) => ASSETS.push({ key, ...cell, frames, draw, disp });
+
+function heroAnims(id, H, pre) {
+  const base = { x: HERO_CELL.ox, y: HERO_CELL.oy, s: 1, facing: 1, shadow: false };
+  const idleExpr = id === 'ilya' ? 'focus' : 'smile';
+  add(`${pre}_idle`, HERO_CELL, 4, (g, i) => H(g, { ...base, t: i * 0.25, expr: idleExpr, pose: { ...IDLE_POSE[id], head: Math.sin(i * Math.PI / 2) * 0.03 }, y: base.y - [0, 2, 4, 2][i] }));
+  add(`${pre}_run`, HERO_CELL, 8, (g, i) => { const ph = i / 8 * Math.PI * 2; H(g, { ...base, t: i * 0.06, expr: 'grin', pose: T.runPose(ph), y: base.y - Math.abs(Math.sin(ph)) * 14 }); });
+  add(`${pre}_jump`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, expr: 'wow', pose: i ? FALL : P.jump }));
+  add(`${pre}_attack`, HERO_CELL, 4, (g, i) => H(g, { ...base, t: 0.3 + i * 0.05, expr: 'focus', pose: ATTACK[id][i] }));
+  add(`${pre}_hurt`, HERO_CELL, 1, g => H(g, { ...base, t: 0.3, expr: 'wow', pose: HURT }));
+  // slide (підкат) + crawl, poses approved on pidkat.png; clipped at the ground line
+  {
+    const SLIDE_START = { hB: 0.35, kB: -1.75, hF: 1.15, kF: -0.45, sB: -1.35, eB: 0.45, sF: 1.05, eF: 0.15, lean: -0.5, head: 0.4 };
+    const SLIDE = { hB: 1.3, kB: -2.6, hF: 1.25, kF: 0.15, sB: -1.9, eB: 0.35, sF: 0.5, eF: 0.05, lean: -1.25, head: 0.95 };
+    const KNEE_START = { hB: 0.25, kB: -1.6, hF: 1.0, kF: -0.6, sB: -1.2, eB: 0.4, sF: 1.6, eF: 0.3, lean: -0.45, head: 0.3 };
+    const KNEE = { hB: 0.8, kB: -2.3, hF: 0.9, kF: -2.4, sB: -3.4, eB: 0.2, sF: 0.3, eF: 0.15, lean: -1.3, head: 0.9 };
+    const CRAWL = { hB: 0.05, kB: -1.57, hF: 0.25, kF: -1.75, sB: 1.15, eB: 0.35, sF: 1.65, eF: -0.25, lean: 1.35, head: -1.05 };
+    const CRAWL_A = { ...CRAWL, lean: 1.5, head: -1.25, kB: -1.75, kF: -1.9 };   // Alisa: lower so the ponytail fits
+    const clipG = (g, f) => { g.save(); g.beginPath(); g.rect(0, 0, HERO_CELL.w, HERO_CELL.oy + 4); g.clip(); f(); g.restore(); };
+    const sx = { ...base, autoGround: true, shadow: false };
+    const ex = id === 'ilya' ? { expr: 'focus', flap: 1.6 } : id === 'alisa' ? { expr: 'grin', tool: 'mic', backTool: 'ironSword' } : { expr: 'focus' };
+    const st = id === 'alisa' ? KNEE_START : SLIDE_START, sl = id === 'alisa' ? KNEE : id === 'ilya' ? { ...SLIDE, sF: 0.35, eF: 0 } : SLIDE;
+    add(`${pre}_slide`, HERO_CELL, 3, (g, i) => clipG(g, () => H(g, { ...sx, ...ex, t: 0.3 + i * 0.12, pose: i === 0 ? st : { ...sl, head: sl.head + (i === 2 ? 0.05 : 0), sB: sl.sB + (i === 2 ? 0.1 : 0) } })));
+    const cr = id === 'alisa' ? CRAWL_A : CRAWL;
+    add(`${pre}_crawl`, HERO_CELL, 4, (g, i) => { const ph = Math.sin(i / 4 * Math.PI * 2);
+      clipG(g, () => H(g, { ...sx, expr: id === 'ilya' ? 'focus' : 'grin', t: 0.3 + i * 0.1, toolRot: -1.85, pose: { ...cr, hB: cr.hB + 0.18 * ph, hF: cr.hF - 0.18 * ph, sB: cr.sB - 0.15 * ph, sF: cr.sF + 0.15 * ph } })); });
+  }
+  if (id === 'sava') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, expr: 'focus', pose: i ? { ...P.slashDown, sF: 0.35, eF: 0.1 } : P.swingUp }));
+  if (id === 'ilya') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, glow: 1, expr: 'focus', pose: { ...P.cheer, sB: -0.4, eB: 0.6, sF: 2.45 + i * 0.1, eF: 0.2 } }));
+  if (id === 'alisa') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3 + i * 0.2, sing: true, glow: 1, expr: 'wow' }));
+}
+
+for (const id of ['sava', 'ilya', 'alisa']) heroAnims(id, heroes[id], id);
+// ---------- secret skins (approved skins.png): same cells/anchors/frames as the base, key prefix sava_gold / ilya_light / alisa_star ----------
+{
+  const fixA = o => ({ ...o, ...(o.backTool === 'ironSword' ? { backTool: 'starSword' } : {}), ...(o.tool === 'ironSword' ? { tool: 'starSword' } : {}), ...(o.sing ? { backTool: 'starSword' } : {}) });
+  heroAnims('sava', (g, o) => heroes.sava(g, { ...SK.SAVA_GOLD_OPT, ...o }), 'sava_gold');
+  heroAnims('ilya', (g, o) => heroes.ilya(g, { ...SK.ILYA_LIGHT_OPT, ...o }), 'ilya_light');
+  heroAnims('alisa', (g, o) => heroes.alisa(g, fixA({ ...SK.ALISA_STAR_OPT, ...o })), 'alisa_star');
+}
+
+// ---------- mobs ----------
+const MOB_CELL = { w: 620, h: 700, ox: 310, oy: 680 };
+add('zombie_walk', MOB_CELL, 6, (g, i) => M.zombie(g, { x: MOB_CELL.ox, y: MOB_CELL.oy, s: 0.85, t: i / 6 * (Math.PI * 2 / 9), walk: true, facing: 1, shadow: false }));
+add('mutant_walk', { w: 760, h: 900, ox: 380, oy: 880 }, 6, (g, i) => R2.mutant(g, { x: 380, y: 880, s: 0.92, t: i / 6 * (Math.PI * 2 / 9), walk: true, facing: 1, shadow: false }));
+add('skeleton_walk', MOB_CELL, 6, (g, i) => R2.skelBlock(g, { x: MOB_CELL.ox, y: MOB_CELL.oy, s: 0.85, t: i / 6 * (Math.PI * 2 / 18), run: 1, facing: 1 }));
+add('spider_walk', { w: 640, h: 360, ox: 320, oy: 340 }, 4, (g, i) => M.spider(g, { x: 320, y: 340, s: 0.55, t: i / 4, facing: 1 }));
+
+// ---------- tiles (flat front faces, 192 logical = 48 world) ----------
+const TS = 192, TCELL = { w: TS, h: TS, ox: 0, oy: 0 }, lw = 8;
+const box = (g, x, y, w, h, fill) => { g.fillStyle = fill; g.fillRect(x, y, w, h); };
+add('tile_grass', TCELL, 1, g => {
+  box(g, 0, 0, TS, TS, '#a5683c'); for (const [x, y] of [[30, 90], [120, 120], [70, 150], [150, 70]]) box(g, x, y, 22, 22, '#8a522c');
+  g.fillStyle = '#7bd35e'; T.poly(g, [[0, 0], [TS, 0], [TS, 46], [160, 58], [128, 40], [96, 62], [62, 42], [30, 60], [0, 44]]); g.fill();
+  box(g, 0, 0, TS, 16, '#9be37e');
+  g.strokeStyle = '#2a1e2a'; g.lineWidth = lw; g.beginPath(); g.moveTo(0, lw / 2); g.lineTo(TS, lw / 2); g.stroke();
+}, 0.25);
+add('tile_dirt', TCELL, 1, g => { box(g, 0, 0, TS, TS, '#a5683c'); for (const [x, y] of [[30, 40], [120, 100], [60, 140], [150, 20]]) box(g, x, y, 22, 22, '#8a522c'); }, 0.25);
+add('tile_plank', TCELL, 1, g => { box(g, 0, 0, TS, TS, '#cf9350'); for (let k = 1; k < 4; k++) box(g, 0, k * TS / 4 - 3, TS, 6, '#8a5a2c'); box(g, 0, 0, TS, 14, '#e8b56e'); g.strokeStyle = '#2a1e2a'; g.lineWidth = lw; g.strokeRect(lw / 2, lw / 2, TS - lw, TS - lw); }, 0.25);
+add('tile_stone', TCELL, 1, g => { box(g, 0, 0, TS, TS, '#9399a8'); box(g, 0, 0, TS, 14, '#b9bfcc'); for (const [x, y, w] of [[20, 50, 60], [110, 90, 50], [40, 140, 70]]) box(g, x, y, w, 10, '#7a8090'); g.strokeStyle = '#2a1e2a'; g.lineWidth = lw; g.strokeRect(lw / 2, lw / 2, TS - lw, TS - lw); }, 0.25);
+for (const [key, c1, c2, c3] of [['lava', '#ff5a1a', '#ffb02a', '#fff0a0'], ['water', '#2a7ad8', '#4aa8f0', '#c8f0ff']]) {
+  add(`tile_${key}`, TCELL, 4, (g, i) => {
+    g.fillStyle = linGrad(g, 0, 0, 0, TS, [c2, c1]); g.fillRect(0, 0, TS, TS);
+    const ph = i / 4 * Math.PI * 2; g.fillStyle = c3; g.beginPath(); g.moveTo(0, 30);
+    for (let x = 0; x <= TS; x += 8) g.lineTo(x, 22 + Math.sin(x / TS * Math.PI * 2 + ph) * 10); g.lineTo(TS, 0); g.lineTo(0, 0); g.closePath(); g.globalAlpha = key === 'water' ? 0.9 : 1; g.fill(); g.globalAlpha = 1;
+    g.fillStyle = alpha(c3, 0.55); for (let k = 0; k < 3; k++) { const bx = ((k * 70 + i * 16) % TS), by = 80 + k * 36; g.beginPath(); g.arc(bx, by, key === 'lava' ? 10 : 7, 0, Math.PI * 2); g.fill(); }
+  }, 0.25);
+}
+
+// ---------- props & fx ----------
+add('diamond', { w: 160, h: 160, ox: 80, oy: 80 }, 1, g => R2.diamond(g, 80, 80, 1.1), 0.3);
+add('heart', { w: 120, h: 110, ox: 60, oy: 55 }, 2, (g, i) => {
+  g.beginPath(); g.moveTo(60, 98); g.bezierCurveTo(-10, 50, 10, -8, 60, 28); g.bezierCurveTo(110, -8, 130, 50, 60, 98); g.closePath(); T.ink(g, i ? '#5a4a5e' : '#ff3d5a', 8);
+  if (!i) { g.fillStyle = 'rgba(255,255,255,.6)'; T.ell(g, 36, 34, 12, 8, -0.6); g.fill(); }
+}, 0.3);
+add('pebble', { w: 60, h: 60, ox: 30, oy: 30 }, 2, (g, i) => { const z = 20; T.poly(g, [[30 - z, 30 - z * 0.6], [30 + z * 0.2, 30 - z], [30 + z, 30 - z * 0.2], [30 + z * 0.6, 30 + z * 0.8], [30 - z * 0.7, 30 + z * 0.6]]); T.ink(g, i ? '#7a726c' : '#9a9490', 5); }, 0.5);
+add('burst', { w: 260, h: 260, ox: 130, oy: 130 }, 1, (g) => T.impactBurst(g, 130, 130, 110, 0.2, '#fff3a0', 3), 0.32);
+add('bolt', { w: 300, h: 1100, ox: 150, oy: 1080 }, 3, (g, i) => T.bolt(g, 150 + (i - 1) * 30, 0, 150, 1060, i * 0.3, { seed: i + 2, w: 12 }), 0.5);
+add('waves', { w: 1000, h: 1000, ox: 500, oy: 500 }, 4, (g, i) => A.soundWaves(g, 500, 500, i * 0.12, 0.6, 480), 0.5);
+add('chicken', { w: 300, h: 300, ox: 150, oy: 280 }, 2, (g, i) => M.chicken(g, { x: 150, y: 280, s: 0.8, t: i * 0.3, facing: -1 }), 0.4);
+add('flag', { w: 300, h: 520, ox: 80, oy: 500 }, 2, (g, i) => {
+  box(g, 70, 40, 20, 460, '#6a4224'); g.strokeStyle = '#2a1e2a'; g.lineWidth = 6; g.strokeRect(70, 40, 20, 460);
+  g.beginPath(); g.moveTo(90, 50); g.quadraticCurveTo(170, 60 + i * 16, 260, 70); g.lineTo(250, 170); g.quadraticCurveTo(170, 160 - i * 16, 90, 170); g.closePath(); T.ink(g, i === 0 ? '#9a9aa8' : '#ffd23f', 6);
+}, 0.3);
+
+// ---------- backgrounds (960x540 world, baked at 0.5 so disp 1) ----------
+const BG = { w: 1920, h: 1080, ox: 0, oy: 0 };
+add('bg_sky', BG, 1, g => { g.fillStyle = linGrad(g, 0, 0, 0, 1080, ['#6fb8f4', '#a8d8fa', '#e6f2ee', '#fff1d6']); g.fillRect(0, 0, 1920, 1080); T.sunGlow(g, 1500, 200, 420); T.cumulus(g, 380, 260, 360, 2); T.cumulus(g, 1200, 180, 300, 5); T.cumulus(g, 1750, 330, 220, 7); }, 1);
+const periodicHill = (g, base, amp, cols, k, ph) => { g.beginPath(); g.moveTo(0, 1080); for (let x = 0; x <= 1920; x += 16) g.lineTo(x, base - amp * (0.5 + 0.3 * Math.sin(x / 1920 * Math.PI * 2 * k + ph) + 0.2 * Math.sin(x / 1920 * Math.PI * 2 * (k + 2) + ph * 2))); g.lineTo(1920, 1080); g.closePath(); g.fillStyle = linGrad(g, 0, base - amp, 0, 1080, cols); g.fill(); };
+add('bg_hills', BG, 1, g => { periodicHill(g, 720, 220, ['#a8dc8e', '#6fb85e'], 2, 0.5); }, 1);
+add('bg_village', BG, 1, g => {
+  periodicHill(g, 860, 90, ['#7fca68', '#4f9a45'], 3, 1.3);
+  const S = 46;
+  R2.villageHouse(g, 300, 840, S, { w: 5, rows: 3, roof: 'brick', wall: 'plank' });
+  T.ghibliTree(g, 640, 860, 0.8, 0, 3);
+  R2.villageHouse(g, 980, 850, S, { w: 4, rows: 3, roof: 'roofB', wall: 'cobble', chimney: false });
+  R2.villageHouse(g, 1500, 845, S, { w: 6, rows: 4, roof: 'dark', wall: 'plank' });
+  T.ghibliTree(g, 1820, 870, 0.7, 0, 5);
+}, 1);
+
+// ---------- boss 1: Зомбі-король (copied from the approved boss1 sheet) ----------
+const zkCrown = (g, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s);
+  T.poly(g, [[-80, 0], [-80, -60], [-50, -30], [-25, -80], [0, -35], [25, -80], [50, -30], [80, -60], [80, 0]]); T.ink(g, '#c9902e', 7);
+  g.fillStyle = '#8a5a1e'; for (const [cx, cy, r] of [[-50, -10, 10], [30, -14, 8], [60, -40, 6]]) { g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); }
+  for (const [cx, c] of [[-40, '#3fd27a'], [0, '#e8403a'], [40, '#3fd27a']]) { T.ell(g, cx, -16, 11, 11); T.ink(g, c, 5); }
+  g.restore(); };
+const zkCape = (g, x, y, s, f) => { g.save(); g.translate(x, y); g.scale(s * f, s); T.poly(g, [[-70, -330], [-10, -330], [10, -40], [-30, -60], [-50, -20], [-75, -55], [-110, -30]]); T.ink(g, '#7a1e2a', 7); g.restore(); };
+const zombieKing = (g, o) => { const s = o.s, f = 1; zkCape(g, o.x, o.y, s, f); M.zombie(g, { ...o, s, facing: f, shadow: false }); if (!o.noCrown) zkCrown(g, o.x - 8 * f * s, o.y - 532 * s, 0.62 * s); };
+const ZK = { w: 1000, h: 920, ox: 470, oy: 900 }, ZS = 1.35;
+const ZK_WALK = { sF: 1.5, eF: 0.05, sB: 1.42, eB: 0.05 }, ZK_UP = { sF: 3.0, eF: 0.15, sB: 2.9, eB: 0.15 }, ZK_MID = { sF: 1.9, eF: 0.4, sB: 1.8, eB: 0.4 }, ZK_SLAM = { sF: 0.55, eF: 0.1, sB: 0.45, eB: 0.1 };
+add('zking_walk', ZK, 6, (g, i) => zombieKing(g, { x: ZK.ox, y: ZK.oy, s: ZS, t: i / 6 * (Math.PI * 2 / 9), walk: true, pose: ZK_WALK }));
+add('zking_raise', ZK, 2, (g, i) => { T.sunGlow(g, ZK.ox, ZK.oy - 430, 330 + i * 40, '#ff4a4a', 0.55 + i * 0.25); zombieKing(g, { x: ZK.ox, y: ZK.oy, s: ZS, t: 0.3, pose: ZK_UP }); });
+add('zking_slam', ZK, 2, (g, i) => zombieKing(g, { x: ZK.ox, y: ZK.oy, s: ZS, t: 0.3, pose: i ? ZK_SLAM : ZK_MID }));
+add('zking_hurt', ZK, 1, g => zombieKing(g, { x: ZK.ox, y: ZK.oy, s: ZS, t: 0.3, pose: { sF: 2.2, eF: 0.6, sB: 2.0, eB: 0.6 }, rot: -0.06 }));
+add('zking_dead', ZK, 1, g => zombieKing(g, { x: ZK.ox, y: ZK.oy, s: ZS, t: 0.3, pose: ZK_WALK, noCrown: true }));
+add('zcrown', { w: 200, h: 120, ox: 100, oy: 100 }, 1, g => zkCrown(g, 100, 100, 1));
+add('shockwave', { w: 300, h: 240, ox: 150, oy: 230 }, 3, (g, i) => {
+  const k = [0.75, 1, 0.85][i];
+  g.save(); g.translate(150, 230); g.scale(1, k);
+  T.poly(g, [[-120, 0], [-70, -80], [-40, -40], [0, -150], [40, -60], [80, -110], [125, 0]]); T.ink(g, '#c9a27a', 7);
+  T.poly(g, [[-60, 0], [-30, -50], [0, -20], [30, -70], [60, 0]]); T.ink(g, '#a5683c', 6);
+  g.restore();
+  for (const [x, y, z] of [[60 + i * 10, 120 - i * 14, 16], [230 - i * 8, 140 - i * 10, 12], [150, 70 - i * 10, 10]]) { g.fillStyle = '#8a522c'; g.fillRect(x, y, z, z); }
+}, 0.4);
+
+// ---------- level 1 new foes (approved vorogy_sela) ----------
+const ZUP = { sF: 2.6, eF: 0.2, sB: 2.4, eB: 0.2 };
+const dirtMound = (g, cx, gy, k) => { for (let i = 0; i < 9; i++) { const w = 26 + (i % 3) * 6, x = cx - 130 + i * 30, h = (18 + ((i * 37) % 3) * 14) * k; g.fillStyle = i % 2 ? '#8a522c' : '#a5683c'; g.fillRect(x, gy - h, w, h + 4); g.strokeStyle = '#2a1e2a'; g.lineWidth = 5; g.strokeRect(x, gy - h, w, h + 4); } };
+add('zriser_rise', MOB_CELL, 4, (g, i) => {
+  const depth = [345, 240, 130, 0][i];
+  g.save(); g.beginPath(); g.rect(0, 0, MOB_CELL.w, MOB_CELL.oy + 2); g.clip();
+  M.zombie(g, { x: MOB_CELL.ox, y: MOB_CELL.oy + depth, s: 0.85, t: 0.3 + i * 0.1, facing: 1, pose: ZUP, shadow: false });
+  g.restore(); dirtMound(g, MOB_CELL.ox, MOB_CELL.oy, 1 - i * 0.2);
+});
+add('spider_jump', { w: 640, h: 360, ox: 320, oy: 340 }, 2, (g, i) => M.spider(g, { x: 320, y: 300, s: 0.55, t: 0.2, facing: 1, rot: i ? 0.25 : -0.3 }));
+add('archer_shoot', MOB_CELL, 3, (g, i) => {
+  const s = 0.85, ox = MOB_CELL.ox, oy = MOB_CELL.oy, P = (x, y) => [ox + x * s, oy + y * s];
+  R2.skelBlock(g, { x: ox, y: oy, s, t: 0.3, facing: 1, kind: 'archer' });
+  if (i > 0) {
+    const pull = i === 1 ? 40 : 70, nock = P(107 - pull, -249);
+    T.line(g, [P(105, -417), nock, P(105, -81)], 3, '#f4f0e2');
+    T.line(g, [nock, P(200, -249)], 6, '#6a4224');
+    T.poly(g, [P(200, -262), P(232, -249), P(200, -236)]); T.ink(g, '#b8bec8', 4);
+    T.poly(g, [P(107 - pull - 22, -262), P(107 - pull + 8, -249), P(107 - pull - 22, -236)]); T.ink(g, '#c8202e', 3);
+  }
+});
+add('arrow', { w: 180, h: 40, ox: 90, oy: 20 }, 1, g => {
+  T.line(g, [[20, 20], [140, 20]], 7, '#6a4224');
+  T.poly(g, [[140, 8], [172, 20], [140, 32]]); T.ink(g, '#b8bec8', 4);
+  T.poly(g, [[8, 8], [34, 20], [8, 32]]); T.ink(g, '#c8202e', 3);
+}, 0.5);
+
+// ---------- level 2: Острів (approved island templates + Капітан-скелет) ----------
+import * as I from '/engine/island.js';
+import * as BS from '/engine/bosses.js';
+add('i2_sky', BG, 1, g => I.skySea(g, 0, 700), 1);
+add('i2_far', BG, 1, g => { I.farIsland(g, 260, 700, 300, 70, '#5aa88a'); I.farIsland(g, 980, 700, 420, 110, '#4f9a7a'); I.farIsland(g, 1600, 700, 260, 60, '#6ab89a'); }, 1);
+add('i2_palms', BG, 1, g => {
+  I.sandStrip(g, 885, 1080, -10, 1930);
+  I.palm(g, 300, 895, 0.9, 1); I.bungalow(g, 640, 905, 0.72); I.palm(g, 1010, 895, 0.85, 2);
+  I.bungalow(g, 1340, 905, 0.66, '#c89040'); I.palm(g, 1580, 895, 0.85, 3);
+}, 1);
+const ITC = { w: 192, h: 192, ox: 0, oy: 0 };
+add('i2_sandtop', ITC, 1, g => I.tile(g, 'sandTop', 0, 0), 0.25);
+add('i2_sand', ITC, 1, g => I.tile(g, 'sand', 0, 0), 0.25);
+add('i2_pier', ITC, 1, g => I.tile(g, 'plank', 0, 0), 0.25);
+add('i2_rock', ITC, 1, g => I.tile(g, 'rock', 0, 0), 0.25);
+add('i2_water', ITC, 4, (g, i) => I.tile(g, 'water', 0, 0, i / 4 * Math.PI * 2), 0.25);
+add('i2_hull', ITC, 1, g => { g.fillStyle = '#6a4224'; g.fillRect(0, 0, 192, 192); g.fillStyle = '#5a3418'; for (let k = 0; k < 4; k++) g.fillRect(0, k * 48 + 40, 192, 8); g.fillStyle = '#8a5a34'; g.fillRect(0, 0, 192, 10); g.fillStyle = '#c9902e'; for (const x of [30, 150]) { g.fillRect(x, 20, 12, 12); g.fillRect(x, 150, 12, 12); } }, 0.25);
+// foes
+const CRAB = { w: 420, h: 260, ox: 210, oy: 240 };
+add('i2_crab_walk', CRAB, 4, (g, i) => I.crab(g, { x: CRAB.ox, y: CRAB.oy, s: 0.8, t: i / 4 * (Math.PI * 2 / 14), facing: 1, pinch: i % 2 }));
+add('i2_drowned_walk', MOB_CELL, 6, (g, i) => I.drowned(g, { x: MOB_CELL.ox, y: MOB_CELL.oy, s: 0.85, t: i / 6 * (Math.PI * 2 / 9), walk: true, facing: 1, shadow: false }));
+add('i2_drowned_rise', MOB_CELL, 4, (g, i) => {
+  const depth = [345, 240, 130, 0][i];
+  g.save(); g.beginPath(); g.rect(0, 0, MOB_CELL.w, MOB_CELL.oy + 2); g.clip();
+  I.drowned(g, { x: MOB_CELL.ox, y: MOB_CELL.oy + depth, s: 0.85, t: 0.3 + i * 0.1, facing: 1, pose: ZUP, shadow: false });
+  g.restore();
+  const k = 1 - i * 0.22; g.fillStyle = 'rgba(90,190,240,.85)'; T.ell(g, MOB_CELL.ox, MOB_CELL.oy - 6, 150 * k + 40, 22); g.fill();
+  g.strokeStyle = '#d8f4ff'; g.lineWidth = 6; T.ell(g, MOB_CELL.ox, MOB_CELL.oy - 8, 150 * k + 40, 22); g.stroke();
+  g.fillStyle = '#c8f0ff'; for (const [dx, dy, r] of [[-110, -60, 14], [100, -80, 12], [-40, -120, 10], [60, -40, 16], [130, -20, 10]]) { g.beginPath(); g.arc(MOB_CELL.ox + dx * (0.6 + k * 0.4), MOB_CELL.oy + dy * k, r, 0, 7); g.fill(); }
+});
+const GULL = { w: 460, h: 420, ox: 230, oy: 280 };
+add('i2_gull_fly', GULL, 4, (g, i) => I.gull(g, { x: GULL.ox, y: GULL.oy, s: 0.8, t: i / 4 * (Math.PI * 2 / 10), facing: 1 }));
+add('i2_gull_dive', GULL, 1, g => I.gull(g, { x: GULL.ox, y: GULL.oy - 40, s: 0.8, t: 0, facing: 1, dive: 1 }));
+const bobWalk = (fn, cell, s, extra = {}) => (g, i) => fn(g, { x: cell.ox, y: cell.oy - [0, 6, 0, 6][i % 4], s, t: i * 0.1, facing: 1, rot: [0.035, 0, -0.035, 0][i % 4], ...extra });
+add('i2_pirate_walk', MOB_CELL, 4, bobWalk(I.skelPirate, MOB_CELL, 0.85));
+add('i2_pirate_swing', MOB_CELL, 2, (g, i) => I.skelPirate(g, { x: MOB_CELL.ox, y: MOB_CELL.oy, s: 0.85, t: 0.3, facing: 1, swordRot: i ? 1.75 : -0.9, glow: i ? 0 : 1, rot: i ? 0.06 : -0.05 }));
+// captain boss
+const CAP = { w: 1000, h: 1000, ox: 470, oy: 960 }, CS2 = 1.3;
+add('i2_cap_walk', CAP, 4, bobWalk(BS.captainSide, CAP, CS2));
+add('i2_cap_tell', CAP, 2, (g, i) => { BS.captainSide(g, { x: CAP.ox, y: CAP.oy + 18, s: CS2, t: 0.3, facing: 1, swordRot: -1.0, glow: 0.6 + i * 0.4, rot: -0.06 }); });
+add('i2_cap_swing', CAP, 2, (g, i) => BS.captainSide(g, { x: CAP.ox, y: CAP.oy, s: CS2, t: 0.3, facing: 1, swordRot: i ? 1.8 : 0.7, rot: i ? 0.08 : 0.03 }));
+add('i2_cap_dead', CAP, 1, g => BS.captainSide(g, { x: CAP.ox, y: CAP.oy, s: CS2, t: 0.3, facing: 1, noHat: true, sword: false, rot: 0.04 }));
+add('i2_cap_hat', { w: 360, h: 200, ox: 180, oy: 170 }, 1, g => BS.tricorn(g, 180, 170, 1.1, false));
+add('i2_cannon', { w: 360, h: 260, ox: 180, oy: 236 }, 2, (g, i) => BS.cannon(g, 180, 220, 0.9, i ? 1 : 0, 0.3));
+add('i2_ball', { w: 90, h: 90, ox: 45, oy: 45 }, 1, g => { g.beginPath(); g.arc(45, 45, 36, 0, 7); T.ink(g, '#2a2a34', 6); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(28, 26, 14, 10); });
+add('i2_barrel', { w: 140, h: 170, ox: 70, oy: 85 }, 1, g => BS.barrel(g, 70, 85, 1));
+add('i2_mast', { w: 320, h: 1000, ox: 60, oy: 990 }, 1, g => {
+  I.box(g, 40, 40, 40, 950, '#8a5a34'); T.poly(g, [[80, 120], [300, 150], [280, 560], [80, 540]]); T.ink(g, '#efe6d0', 6);
+  I.box(g, 0, 70, 120, 40, '#6a4224'); T.line(g, [[60, 40], [300, 150]], 4, '#5a3a24');
+}, 0.5);
+add('i2_raft', { w: 440, h: 440, ox: 220, oy: 420 }, 2, (g, i) => {
+  for (let k = 0; k < 5; k++) I.box(g, 30 + k * 76, 360, 72, 56, k % 2 ? '#a8743e' : '#8a5a2c', 6);
+  T.line(g, [[30, 380], [410, 380]], 8, '#5a3a1e'); T.line(g, [[30, 400], [410, 400]], 8, '#5a3a1e');
+  I.box(g, 205, 60, 28, 300, '#7a4c26');
+  T.poly(g, [[233, 80], [380 + i * 10, 110], [370 + i * 14, 290], [233, 300]]); T.ink(g, '#f4ecd8', 6);
+  T.poly(g, [[205, 60], [150, 74 + i * 6], [205, 92]]); T.ink(g, '#3fa8e0', 4);
+}, 0.5);
+
+// ---------- level 3: Печера (approved cave templates + Павучиха) ----------
+import * as CL from '/engine/cavelevel.js';
+import * as CV from '/engine/cave.js';
+import { lit as LIT } from '/engine/verse2.js';
+add('c3_wall', BG, 1, g => {
+  g.fillStyle = linGrad(g, 0, 0, 0, 1080, ['#101820', '#18262e', '#1e3236']); g.fillRect(0, 0, 1920, 1080);
+  CL.rockBand(g, [[-10, 60], [1930, 60], [1930, 1090], [-10, 1090]], '#2c3640', 41);
+  for (const [x, y, k] of [[180, 330, 'diamond'], [250, 420, 'gold'], [690, 300, 'gold'], [1010, 470, 'diamond'], [1080, 380, 'diamond'], [1460, 320, 'gold'], [1530, 410, 'diamond'], [1790, 470, 'gold']]) CV.oreBlock(g, x, y, 64, k, 0.3);
+  g.fillStyle = 'rgba(10,16,24,.3)'; g.fillRect(0, 0, 1920, 1080);
+  LIT(g, 960, 420, 900, 'rgba(255,210,110,.08)');
+}, 1);
+add('c3_mid', BG, 1, g => {
+  const pts = [[-10, 0], [1930, 0], [1930, 110], [1640, 150], [1320, 100], [1000, 160], [700, 110], [380, 155], [120, 105], [-10, 110]];
+  CL.rockBand(g, pts, '#222a34', 43);
+  for (let i = 0; i < 12; i++) { const x = 80 + i * 160 + (i % 2) * 30, h = 70 + ((i * 37) % 9) * 10; CL.stalactite(g, x, 100 + (i % 3) * 12, 46 + (i % 4) * 6, h); }
+  for (let i = 0; i < 6; i++) { const x = 170 + i * 310 + (i % 2) * 40; CV.glowVine(g, x, 120 + (i % 3) * 16, 240 + (i % 3) * 70, 0.3, { seed: i + 3, s: 0.8, glow: 0.9 }); }
+  for (const [x, h] of [[90, 90], [560, 60], [1240, 80], [1700, 110]]) CL.stalagmite(g, x, 800, 56, h);
+}, 1);
+add('c3_stonetop', ITC, 1, g => CL.tile(g, 'stoneTop', 0, 0), 0.25);
+add('c3_stone', ITC, 1, g => CL.tile(g, 'stone', 0, 0), 0.25);
+add('c3_ceil', ITC, 1, g => { CL.tile(g, 'stone', 0, 0); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, 192, 192); }, 0.25);
+add('c3_scaffold', ITC, 1, g => CL.tile(g, 'deck', 0, 0), 0.25);
+add('c3_ore', ITC, 1, g => { CL.tile(g, 'stone', 0, 0); CV.oreBlock(g, 96, 150, 120, 'diamond', 0.3); }, 0.25);
+add('c3_water', ITC, 4, (g, i) => {
+  const S = 192, ph = i / 4 * Math.PI * 2;
+  g.fillStyle = linGrad(g, 0, 0, 0, S, ['#5af0f0', '#1a8aa8', '#145a7a']); g.fillRect(0, 0, S, S);
+  g.fillStyle = '#c8ffff'; g.beginPath(); g.moveTo(0, 26); for (let x = 0; x <= S; x += 8) g.lineTo(x, 22 + Math.sin(x / S * Math.PI * 2 + ph) * 9); g.lineTo(S, 0); g.lineTo(0, 0); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(200,255,255,.5)'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc((k * 70 + i * 16) % S, 80 + k * 36, 8, 0, 7); g.fill(); }
+}, 0.25);
+const BATC = { w: 520, h: 360, ox: 260, oy: 200 };
+add('c3_bat', BATC, 4, (g, i) => CL.bat(g, { x: BATC.ox, y: BATC.oy, s: 0.85, t: 0, facing: 1, flap: [0, 0.5, 1, 0.5][i] }));
+const SLC = { w: 420, h: 340, ox: 190, oy: 320 };
+add('c3_slime', SLC, 2, (g, i) => CL.slime(g, { x: SLC.ox, y: SLC.oy, s: 1, t: 0, facing: 1, squash: i ? 0.1 : -0.04 }));
+const GOC = { w: 420, h: 440, ox: 210, oy: 420 };
+add('c3_golem', GOC, 4, (g, i) => CL.miniGolem(g, { x: GOC.ox, y: GOC.oy - [0, 6, 0, 6][i], s: 1, t: 0, facing: 1, step: [1, 0, -1, 0][i] }));
+const HSC = { w: 640, h: 420, ox: 320, oy: 20 };
+add('c3_hspider', HSC, 1, g => {
+  LIT(g, 320, 170, 260, 'rgba(200,170,255,.55)');
+  g.save(); g.translate(320, 20); g.rotate(Math.PI);
+  T.tint(g, { tintCol: 'rgba(230,220,255,1)' }, gg => { for (const [dx, dy] of [[-6, 0], [6, 0], [0, -6], [0, 6]]) M.spider(gg, { x: dx, y: dy, s: 0.55, t: 0.2, facing: 1 }); });
+  M.spider(g, { x: 0, y: 0, s: 0.55, t: 0.2, facing: 1 });
+  g.restore();
+}, 0.5);
+// spider queen boss
+const QC = { w: 1200, h: 760, ox: 600, oy: 730 }, QS = 0.9;
+add('c3_queen_walk', QC, 4, (g, i) => BS.spiderQueen(g, { x: QC.ox, y: QC.oy - [0, 6, 0, 6][i], s: QS, t: i * 0.12, facing: 1 }));
+add('c3_queen_dazed', QC, 1, g => BS.spiderQueen(g, { x: QC.ox, y: QC.oy + 30, s: QS, t: 0.3, facing: 1 }));
+const QH = { w: 1200, h: 760, ox: 600, oy: 30 };
+add('c3_queen_hang', QH, 2, (g, i) => {
+  BS.spiderQueen(g, { x: QH.ox, y: QH.oy, s: QS, t: i * 0.25, facing: 1, hang: true });
+  if (i === 1) { BS.glow(g, QH.ox - 150 * QS, QH.oy + 150 * QS, 150, '#5aff6a', 0.95); }
+});
+add('c3_web', { w: 120, h: 120, ox: 60, oy: 60 }, 1, g => BS.webBall(g, 60, 60, 44), 0.5);
+add('c3_exit', { w: 560, h: 640, ox: 280, oy: 630 }, 2, (g, i) => {
+  LIT(g, 280, 330, 330, `rgba(255,240,170,${i ? 0.9 : 0.7})`);
+  g.fillStyle = linGrad(g, 0, 120, 0, 630, ['#fffbe0', '#ffe27a', '#ffb02a']); g.beginPath(); g.moveTo(130, 630); g.lineTo(130, 260); g.quadraticCurveTo(280, 80, 430, 260); g.lineTo(430, 630); g.closePath(); g.fill();
+  g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k - 2.5) * 0.28; g.fillStyle = 'rgba(255,240,180,.18)'; g.beginPath(); g.moveTo(280, 330); g.lineTo(280 + Math.cos(a - 0.06) * 330, 330 + Math.sin(a - 0.06) * 330); g.lineTo(280 + Math.cos(a + 0.06) * 330, 330 + Math.sin(a + 0.06) * 330); g.closePath(); g.fill(); } g.restore();
+  for (let r = 0; r < 7; r++) for (const sd of [0, 1]) { const x = sd ? 430 : 60, y = 630 - (r + 1) * 72; CL.tile(g, 'stone', x, y, 70 / 192); }
+  for (let k = 0; k < 6; k++) { const a = Math.PI + k * Math.PI / 5; CL.tile(g, 'stone', 245 + Math.cos(a) * 190, 250 + Math.sin(a) * 190, 70 / 192); }
+}, 0.5);
+
+// ---------- level 4: Незер (approved nether templates + Лавовий голем) — nether block, keep separate ----------
+import * as NL from '/engine/netherlevel.js';
+{
+  const BG4 = { w: 1920, h: 1080, ox: 0, oy: 0 };
+  add('n4_sky', BG4, 1, g => {
+    NL.skyCavern(g, 0.4);
+    // seamless ceiling (the template ceiling is random, which would show a seam when tiled)
+    g.fillStyle = linGrad(g, 0, 0, 0, 140, ['#1e070c', '#2a0a10']); g.fillRect(0, 0, 1920, 130);
+    g.fillStyle = '#2a0a10'; g.beginPath(); g.moveTo(0, 0);
+    for (let x = 0; x <= 1920; x += 40) g.lineTo(x, 70 + Math.round(Math.sin(x / 1920 * Math.PI * 8) * 22 + Math.sin(x / 1920 * Math.PI * 14) * 14));
+    g.lineTo(1920, 0); g.closePath(); g.fill();
+  }, 1);
+  add('n4_far', BG4, 1, g => NL.farLayer(g, 0.4, 790), 1);
+  add('n4_mid', BG4, 1, g => { for (const [x, h, w] of [[140, 360, 100], [520, 250, 80], [980, 420, 110], [1420, 300, 90], [1800, 380, 100]]) NL.basaltPillar(g, x, 840, h, w); }, 1);
+  const T4 = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('n4_racktop', T4, 1, g => NL.tile(g, 'rackTop', 0, 0, 2), 0.25);
+  add('n4_rack', T4, 1, g => NL.tile(g, 'rack', 0, 0, 2), 0.25);
+  add('n4_basalt', T4, 1, g => { NL.tile(g, 'basalt', 0, 0, 2); NL.box(g, 0, 96, 192, 96, '#3e3a46', 10); g.fillStyle = '#5e5a68'; g.fillRect(16, 110, 24, 70); g.fillRect(110, 110, 24, 70); }, 0.25);
+  add('n4_brick', T4, 1, g => NL.tile(g, 'brick', 0, 0, 2), 0.25);
+  add('n4_lava', T4, 4, (g, i) => NL.tile(g, 'lava', 0, 0, 2, i / 4 * Math.PI * 2 / 3), 0.25);
+  // foes
+  const PWC = { w: 680, h: 820, ox: 300, oy: 790 };
+  const pw = (o) => g => NL.pigmanSide(g, { x: PWC.ox, y: PWC.oy, s: 0.85, facing: 1, ...o });
+  add('n4_pigw_walk', PWC, 4, (g, i) => NL.pigmanSide(g, { x: PWC.ox, y: PWC.oy - [0, 6, 0, 6][i], s: 0.85, t: i / 4 * (Math.PI * 2 / 9), walk: 1, facing: 1 }));
+  add('n4_pigw_swing', PWC, 2, (g, i) => NL.pigmanSide(g, { x: PWC.ox, y: PWC.oy, s: 0.85, t: 0.3, facing: 1, swing: i ? -0.35 : 1, glow: i ? 0 : 1 }));
+  const PBC = { w: 900, h: 1000, ox: 400, oy: 970 };
+  add('n4_brute_walk', PBC, 4, (g, i) => NL.pigmanSide(g, { x: PBC.ox, y: PBC.oy - [0, 6, 0, 6][i], s: 0.95, t: i / 4 * (Math.PI * 2 / 9), walk: 1, facing: 1, brute: true }));
+  add('n4_brute_slam', PBC, 2, (g, i) => NL.pigmanSide(g, { x: PBC.ox, y: PBC.oy, s: 0.95, t: 0.3, facing: 1, brute: true, swing: i ? -0.55 : 1, glow: i ? 0 : 1 }));
+  const IFC = { w: 600, h: 620, ox: 300, oy: 520 };
+  add('n4_ifrit', IFC, 4, (g, i) => NL.ifrit(g, { x: IFC.ox, y: IFC.oy - [0, 8, 0, -8][i], s: 0.75, t: i * 0.4, facing: 1 }));
+  add('n4_ifrit_tell', IFC, 2, (g, i) => { NL.glow(g, IFC.ox, IFC.oy - 170, 260, '#ffd23f', 0.6 + i * 0.3); NL.ifrit(g, { x: IFC.ox, y: IFC.oy, s: 0.75, t: 0.3 + i * 0.3, facing: 1 }); });
+  add('n4_fireball', { w: 280, h: 280, ox: 140, oy: 140 }, 2, (g, i) => NL.fireball(g, 140, 140, 40, i * 0.4, true), 0.5);
+  add('n4_sfire', { w: 160, h: 80, ox: 100, oy: 40 }, 1, g => { g.save(); g.translate(160, 0); g.scale(-1, 1); NL.smallFireball(g, 60, 40, 16); g.restore(); }, 0.5);
+  add('n4_bubble', { w: 160, h: 110, ox: 80, oy: 90 }, 2, (g, i) => NL.lavaBubble(g, 80, 90, 26 + i * 8), 0.5);
+  add('n4_portal', { w: 520, h: 760, ox: 260, oy: 740 }, 2, (g, i) => {
+    const px = 260, py = 740;
+    NL.glow(g, px, py - 330, 300, '#b06aff', 0.45 + i * 0.15);
+    NL.box(g, px - 150, py - 600, 50, 600, '#2a1a3a', 8); NL.box(g, px + 100, py - 600, 50, 600, '#2a1a3a', 8); NL.box(g, px - 150, py - 650, 300, 50, '#2a1a3a', 8);
+    g.save(); g.globalAlpha = 0.9; g.fillStyle = linGrad(g, 0, py - 600, 0, py, ['#c18aff', '#7a2ae0', '#b06aff']); g.fillRect(px - 100, py - 600, 200, 600); g.restore();
+    g.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k < 7; k++) { const y = py - 560 + ((k * 90 + i * 45) % 560); g.fillRect(px - 70 + (k % 3) * 40, y, 14, 14); }
+  }, 0.5);
+  // boss: Лавовий голем
+  const GC = { w: 1260, h: 1320, ox: 600, oy: 1280 }, GS = 1.15;
+  add('n4_golem_walk', GC, 4, (g, i) => BS.golemSide(g, { x: GC.ox, y: GC.oy - [0, 8, 0, 8][i], s: GS, t: i * 0.1, facing: 1, angry: 0 }));
+  add('n4_golem_angry', GC, 4, (g, i) => BS.golemSide(g, { x: GC.ox, y: GC.oy - [0, 8, 0, 8][i], s: GS, t: i * 0.1, facing: 1, angry: 1 }));
+  add('n4_golem_throw', GC, 2, (g, i) => BS.golemSide(g, { x: GC.ox, y: GC.oy, s: GS, t: 0.3, facing: 1, throwK: i ? 1 : 0.8 }));
+  add('n4_golem_slam', GC, 2, (g, i) => BS.golemFront(g, { x: GC.ox, y: GC.oy, s: GS * 0.92, t: 0.3, angry: 1, armsUp: i ? 0 : 0.92 }));
+  add('n4_golem_crack', GC, 1, g => BS.golemSide(g, { x: GC.ox, y: GC.oy, s: GS, t: 0.3, facing: 1, angry: 2 }));
+  add('n4_rock', { w: 200, h: 200, ox: 100, oy: 100 }, 1, g => BS.lavaRock(g, 100, 100, 40, 0.3), 0.5);
+}
+// ---------- level 5: Замок (approved castle templates + Темний лицар) — castle block, keep separate ----------
+import * as KL from '/engine/castlelevel.js';
+{
+  const BG5 = { w: 1920, h: 1080, ox: 0, oy: 0 };
+  add('k5_sky', BG5, 1, g => { KL.nightSky(g, 0.4, 1080); KL.farCastle(g, 0.4, 760); }, 1);
+  add('k5_hall', BG5, 1, g => KL.hallLayer(g, 0.4, 800), 1);
+  const T5 = { w: 192, h: 192, ox: 0, oy: 0 }, tl = k => g => { g.save(); g.scale(2, 2); KL.tile(g, k, 0, 0, 0.4); g.restore(); };
+  add('k5_stonetop', T5, 1, tl('stoneTop'), 0.25);
+  add('k5_stone', T5, 1, tl('stone'), 0.25);
+  add('k5_balcony', T5, 1, tl('balcony'), 0.25);
+  add('k5_spikes', T5, 1, tl('spikes'), 0.25);
+  add('k5_carpet', T5, 1, tl('carpet'), 0.25);
+  const run = ph => T.runPose(ph), walkP = i => { const ph = i / 4 * Math.PI * 2, r = T.runPose(ph); return { ...r, hF: r.hF * 0.55, hB: r.hB * 0.55, kF: r.kF * 0.6, kB: r.kB * 0.6, lean: 0.05 }; };
+  // Темний вартовий
+  const GDC = { w: 1000, h: 800, ox: 430, oy: 760 };
+  const GP = { sF: 0.95, eF: 1.05, sB: 0.9, eB: 1.3 };
+  add('k5_guard_walk', GDC, 4, (g, i) => KL.guardSide(g, { x: GDC.ox, y: GDC.oy - [0, 4, 0, 4][i], s: 1, t: i * 0.1, facing: 1, pose: { ...walkP(i), ...GP } }));
+  add('k5_guard_thrust', GDC, 2, (g, i) => KL.guardSide(g, { x: GDC.ox, y: GDC.oy, s: 1, t: 0.3, facing: 1, thrust: i, glow: i ? 0 : 1, glint: i ? 0 : 0.8, pose: i ? undefined : { ...T.POSE.stand, sF: 0.6, eF: 1.5, sB: 0.9, eB: 1.3, lean: -0.08 } }));
+  // Скелет-лицар
+  const SKC = { w: 800, h: 760, ox: 360, oy: 730 };
+  add('k5_sknight_walk', SKC, 6, (g, i) => KL.skelKnightSide(g, { x: SKC.ox + 150, y: SKC.oy, s: 0.95, t: i / 6 * (Math.PI * 2 / 18), run: 1, facing: 1 }));
+  add('k5_sknight_swing', SKC, 2, (g, i) => { g.save(); if (i) { g.translate(SKC.ox, SKC.oy); g.rotate(0.12); g.translate(-SKC.ox, -SKC.oy); } KL.skelKnightSide(g, { x: SKC.ox + (i ? 30 : 0), y: SKC.oy, s: 0.95, t: 0.3, facing: 1, glint: i ? 0 : 1 }); g.restore(); });
+  // Привид-лицар
+  const GHC = { w: 900, h: 820, ox: 420, oy: 760 };
+  add('k5_ghost', GHC, 2, (g, i) => KL.ghostSide(g, { x: GHC.ox, y: GHC.oy - [0, 10][i], s: 0.95, t: i * 0.5, facing: 1, fade: 1 }));
+  add('k5_ghost_tell', GHC, 2, (g, i) => KL.ghostSide(g, { x: GHC.ox, y: GHC.oy, s: 0.95, t: 0.3, facing: 1, fade: 1, glow: 1, pose: i ? T.POSE.swingDown : T.POSE.swingUp }));
+  // Ожила броня
+  const ARC = { w: 900, h: 800, ox: 410, oy: 760 };
+  add('k5_armor_stand', ARC, 2, (g, i) => KL.armorSide(g, { x: ARC.ox, y: ARC.oy, s: 1, t: 0.3, facing: 1, awake: 0 }) || (i && (() => { g.save(); g.globalCompositeOperation = 'source-atop'; g.restore(); })()));
+  add('k5_armor_wake', ARC, 1, g => { KL.standBase(g, ARC.ox, ARC.oy, 1, true); KL.armorSide(g, { x: ARC.ox, y: ARC.oy - 8, s: 1, t: 0.3, facing: 1, awake: 1, pose: { ...T.POSE.stand, sF: 0.1, eF: 0.2, sB: -0.05, eB: 0.1 } }); });
+  add('k5_armor_walk', ARC, 4, (g, i) => KL.armorSide(g, { x: ARC.ox, y: ARC.oy - [0, 4, 0, 4][i], s: 1, t: i * 0.1, facing: 1, awake: 1, pose: { ...walkP(i), sF: 0.9, eF: 1.1, sB: -0.4, eB: 0.5 } }));
+  add('k5_armor_swing', ARC, 2, (g, i) => KL.armorSide(g, { x: ARC.ox, y: ARC.oy, s: 1, t: 0.3, facing: 1, awake: 1, pose: i ? T.POSE.swingDown : T.POSE.swingUp }));
+  // Темний лицар (boss)
+  const DKC = { w: 1200, h: 1000, ox: 560, oy: 950 }, DS = 1.3, kn = o => g => BS.knightSide(g, { x: DKC.ox, y: DKC.oy, s: DS, t: 0.3, facing: 1, ...o });
+  add('k5_dk_walk', DKC, 6, (g, i) => BS.knightSide(g, { x: DKC.ox, y: DKC.oy - Math.abs(Math.sin(i / 6 * Math.PI * 2)) * 10, s: DS, t: i * 0.06, facing: 1, pose: walkP(i % 4 + (i > 3 ? 0 : 0)) }));
+  add('k5_dk_swing', DKC, 2, (g, i) => BS.knightSide(g, { x: DKC.ox, y: DKC.oy, s: DS, t: 0.3, facing: 1, glow: i ? 0 : 1, pose: i ? T.POSE.slashDown : T.POSE.swingUp }));
+  add('k5_dk_aura', DKC, 2, (g, i) => BS.knightSide(g, { x: DKC.ox, y: DKC.oy, s: DS, t: 0.3 + i * 0.2, facing: 1, aura: 0.7 + i * 0.3, glow: 1, pose: { ...T.POSE.cheer, sB: -0.4, eB: 0.6, sF: 2.9, eF: 0.1 } }));
+  add('k5_dk_jump', DKC, 1, kn({ pose: T.POSE.jump }));
+  add('k5_dk_kneel', DKC, 1, g => { g.save(); BS.knightSide(g, { x: DKC.ox, y: DKC.oy, s: DS, t: 0.3, facing: 1, autoGround: true, pose: { hB: 1.45, kB: -2.6, hF: 0.15, kF: -1.55, sB: 0.2, eB: 0.4, sF: 0.6, eF: 0.4, lean: 0.35, head: 0.35 } }); g.restore(); });
+  add('k5_wave', { w: 560, h: 300, ox: 280, oy: 290 }, 2, (g, i) => BS.darkWave(g, 280, 290, 240 + i * 20, 1), 0.5);
+}
