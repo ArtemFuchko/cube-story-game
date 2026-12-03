@@ -173,7 +173,7 @@ function loadProg(cb) {
 }
 // ---------------- leaderboard server (see server/README.md) ----------------
 // Empty = no server yet: the leaderboard stays hidden and the map shows «Таблиця рекордів скоро».
-const API_SERVER = '';   // ← адреса сервера рекордів, напр. 'https://api.твій-домен.com'
+const API_SERVER = 'https://176-103-48-121.sslip.io';   // ← адреса сервера рекордів, напр. 'https://api.твій-домен.com'
 const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
 const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
 const GAME_LINK = 'https://t.me/cube_story_game_bot/game';
