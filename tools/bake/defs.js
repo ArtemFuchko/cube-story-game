@@ -6,6 +6,7 @@ import * as R from '/engine/royal.js';
 import * as R2 from '/engine/royal2.js';
 import * as M from '/engine/mobs.js';
 import * as A from '/engine/alisa.js';
+import * as SA from '/engine/sasha.js';
 import * as SK from '/projects/game-sheets/scenes/skins_sheet.js';
 
 const P = T.POSE;
@@ -19,14 +20,16 @@ const heroes = {
   sava: (g, o) => R.king(g, { noCrown: true, tool: 'sword', ...o }),
   ilya: (g, o) => T.hero(g, { tool: 'trident', hood: true, colors: T.CLOAK, eyes: 1, bulk: 0.88, ...o }),
   alisa: (g, o) => A.alisa(g, o),
+  sasha: (g, o) => SA.sasha(g, o),
 };
 const ATTACK = {
   sava: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
   alisa: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
+  sasha: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
   ilya: [{ ...stand, sF: 1.1, eF: 1.7, lean: -0.05, hF: 0.25, hB: -0.2 }, { ...stand, sF: 1.35, eF: 0.9, lean: 0.1, hF: 0.4, hB: -0.3, kF: -0.2 },
     { ...stand, sF: 1.6, eF: 0.05, lean: 0.25, hF: 0.55, hB: -0.4, kF: -0.3 }, { ...stand, sF: 1.55, eF: 0.2, lean: 0.15, hF: 0.45, hB: -0.35, kF: -0.2 }],
 };
-const IDLE_POSE = { sava: stand, ilya: { ...stand, sF: 0.5, eF: 0.9 }, alisa: A.IDLE };
+const IDLE_POSE = { sava: stand, ilya: { ...stand, sF: 0.5, eF: 0.9 }, alisa: A.IDLE, sasha: SA.STAND };
 
 export const ASSETS = [];
 const add = (key, cell, frames, draw, disp = 0.64) => ASSETS.push({ key, ...cell, frames, draw, disp });
@@ -58,10 +61,12 @@ function heroAnims(id, H, pre) {
   }
   if (id === 'sava') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, expr: 'focus', pose: i ? { ...P.slashDown, sF: 0.35, eF: 0.1 } : P.swingUp }));
   if (id === 'ilya') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, glow: 1, expr: 'focus', pose: { ...P.cheer, sB: -0.4, eB: 0.6, sF: 2.45 + i * 0.1, eF: 0.2 } }));
+  // Саша-Зоро: «Знак Зоро», sabre raised with a glow, then the downward cut of the Z
+  if (id === 'sasha') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, glow: 1, flap: 2, expr: 'focus', pose: i ? { ...P.slashDown, sF: 0.4, eF: 0.1 } : { ...P.swingUp, sF: 2.6, eF: 0.3 } }));
   if (id === 'alisa') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3 + i * 0.2, sing: true, glow: 1, expr: 'wow' }));
 }
 
-for (const id of ['sava', 'ilya', 'alisa']) heroAnims(id, heroes[id], id);
+for (const id of ['sava', 'ilya', 'alisa', 'sasha']) heroAnims(id, heroes[id], id);
 // ---------- secret skins (approved skins.png): same cells/anchors/frames as the base, key prefix sava_gold / ilya_light / alisa_star ----------
 {
   const fixA = o => ({ ...o, ...(o.backTool === 'ironSword' ? { backTool: 'starSword' } : {}), ...(o.tool === 'ironSword' ? { tool: 'starSword' } : {}), ...(o.sing ? { backTool: 'starSword' } : {}) });

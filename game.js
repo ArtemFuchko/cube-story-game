@@ -14,6 +14,7 @@ const HEROES = [
   { id: 'sava', name: 'Сава', col: '#7fd0ff', superName: 'Удар по землі' },
   { id: 'ilya', name: 'Ілюша', col: '#9fd8ff', superName: 'Блискавки' },
   { id: 'alisa', name: 'Аліса', col: '#ff7fd0', superName: 'Звукова хвиля' },
+  { id: 'sasha', name: 'Саша', col: '#ff6a5a', superName: 'Знак Зоро', tall: 44 },
 ];
 // texture-space bodies: [x, y, w, h] inside one frame
 const MOBS = {
@@ -108,7 +109,7 @@ function makeHeroAnims(scene, pre) {
   const an = scene.anims, A = (key, tex, rate, rep = -1, frames) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
   A(pre + '_idle', pre + '_idle', 5); A(pre + '_run', pre + '_run', 14);
   A(pre + '_up', pre + '_jump', 1, 0, [0]); A(pre + '_down', pre + '_jump', 1, 0, [1]);
-  A(pre + '_attack', pre + '_attack', 18, 0); A(pre + '_hurt', pre + '_hurt', 1, 0);
+  A(pre + '_attack', pre + '_attack', /^sasha/.test(pre) ? 22 : 18, 0); A(pre + '_hurt', pre + '_hurt', 1, 0);
   A(pre + '_super', pre + '_super', 5, 0);
   A(pre + '_slide', pre + '_slide', 10, 0); A(pre + '_crawl', pre + '_crawl', 7);
 }
@@ -262,6 +263,7 @@ const SFX = {
       case 'ready': this.tone(880, 1760, 0.2, 'triangle', 0.1); break;
       case 'sava': this.noise(0.6, 0.5, 300); this.tone(120, 40, 0.5, 'sine', 0.35); break;
       case 'ilya': this.noise(0.5, 0.45, 5000); this.tone(1800, 200, 0.35, 'sawtooth', 0.06); break;
+      case 'sasha': [0, 0.11, 0.22].forEach(d => { this.noise(0.12, 0.35, 4200, d); this.tone(1500, 2600, 0.1, 'sawtooth', 0.05, d); }); this.tone(1760, 2640, 0.3, 'triangle', 0.08, 0.32); break;
       case 'alisa': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.01, 0.22, 'triangle', 0.1, i * 0.07)); break;
       case 'win': [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, f, 0.18, 'square', 0.08, i * 0.13)); break;
       case 'click': this.tone(660, 660, 0.05, 'square', 0.06); break;
@@ -511,6 +513,7 @@ function bgLayers(scene, lvl = 1) {
 // ---------------- menu: choose a hero ----------------
 class Menu extends Phaser.Scene {
   constructor() { super('menu'); }
+  init(d) { this.keepIdx = d && d.idx != null ? d.idx : null; this.wardrobe = null; this.drag = null; this.snapTw = null; this.picked = false; }
   create() {
     const w = this.scale.width;
     SFX.playMusic(this, 'music_menu');
@@ -519,37 +522,115 @@ class Menu extends Phaser.Scene {
     const top = Math.max(0, topInset() - 20);
     txt(this, w / 2, 56 + top, 'КУБІЧНІ ІСТОРІЇ', 54, '#ffd23f', 12);
     txt(this, w / 2, 112 + top, 'Обери героя', 30, '#ffffff', 8);
-    const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ idx: this.idx }));
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
-    const last = store.get('hero');
-    HEROES.forEach((h, i) => {
-      const x = w / 2 + (i - 1) * Math.min(260, w / 3.3), y = H - TILE * 1.5;
-      const ring = this.add.ellipse(x, y, 150, 30, 0xffffff, h.id === last ? 0.55 : 0.25);
-      const spr = heroSprite(this, x, y, h.id, skinPre(h.id), CS * 1.25); this.heroSprites = this.heroSprites || {}; this.heroSprites[h.id] = spr;
-      const nm = txt(this, x, y - 205, h.name, 32, h.col, 8);
-      txt(this, x, y - 172, h.superName, 17, '#ffffff', 5);
-      const zone = this.add.zone(x, y - 100, 200, 260).setInteractive({ useHandCursor: true });
-      zone.on('pointerover', () => spr.setScale(CS * 1.35)); zone.on('pointerout', () => spr.setScale(CS * 1.25));
-      zone.on('pointerdown', () => { if (this.wardrobe) return; SFX.unlock(); SFX.play('click'); store.set('hero', h.id); spr.play(spr.heroPre + '_attack'); ring.setFillStyle(0xffd23f, 0.8); this.time.delayedCall(320, () => this.scene.start('map', { hero: h.id })); });
-    });
-    // wardrobe: a hanger next to each hero's name (created after the hero zones so it sits on top for input)
+    // hero carousel: drag/swipe or arrows, snaps to cards, opens on the last chosen hero
+    const last = store.get('hero'), y = H - TILE * 1.5, SP = this.sp = Phaser.Math.Clamp(w / 3.4, 210, 270);
+    const li = HEROES.findIndex(h => h.id === last), startIdx = this.keepIdx != null ? this.keepIdx : Math.max(0, li);
+    this.keepIdx = null; this.idx = Phaser.Math.Clamp(startIdx, 0, HEROES.length - 1); this.scrollX = this.idx * SP; this.picked = false;
     makeHangerTexture(this); makeLockTexture(this);
-    HEROES.forEach((h, i) => {
-      const x = w / 2 + (i - 1) * Math.min(260, w / 3.3), y = H - TILE * 1.5;
-      const nmW = this.add.text(0, 0, h.name, { fontFamily: FONT, fontSize: 32, fontStyle: '900' }).setVisible(false); const hx = x + nmW.width / 2 + 30; nmW.destroy();
-      const hg = this.add.image(hx, y - 207, 'hanger').setScale(0.46);
-      this.tweens.add({ targets: hg, scale: 0.5, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
-      const hz = this.add.zone(hx, y - 207, 64, 64).setInteractive({ useHandCursor: true });
-      hz.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.play('click'); this.openWardrobe(h); });
+    this.heroSprites = {};
+    this.cards = HEROES.map((h, i) => {
+      const ring = this.add.ellipse(0, y, 150, 30, 0xffffff, h.id === last ? 0.55 : 0.25);
+      const spr = heroSprite(this, 0, y, h.id, skinPre(h.id), CS * 1.25); this.heroSprites[h.id] = spr;
+      const nm = txt(this, 0, y - 205, h.name, 32, h.col, 8), sup = txt(this, 0, y - 172, h.superName, 17, '#ffffff', 5);
+      const card = { h, ring, spr, nm, sup };
+      // wardrobe: a hanger next to the name, only for heroes that have skins (on top of the carousel for input)
+      if (SKINS[h.id]) {
+        card.hg = this.add.image(0, y - 207, 'hanger').setScale(0.46);
+        this.tweens.add({ targets: card.hg, scale: 0.5, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
+        card.hz = this.add.zone(0, y - 207, 64, 64).setInteractive({ useHandCursor: true });
+        card.hz.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); if (this.picked) return; SFX.unlock(); SFX.play('click'); this.openWardrobe(h); });
+      }
+      return card;
     });
+    // arrows ‹ › and dots
+    const arrow = (dir) => {
+      const ax = dir < 0 ? 40 : w - 40, t = txt(this, ax, y - 110, dir < 0 ? '‹' : '›', 74, '#ffd23f', 10);
+      const z = this.add.zone(ax, y - 110, 80, 130).setInteractive({ useHandCursor: true });
+      z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (this.wardrobe || this.picked) return; SFX.unlock(); SFX.play('click'); this.snapTo(this.idx + dir); });
+      return { t, z };
+    };
+    this.arrows = [arrow(-1), arrow(1)];
+    this.dots = HEROES.map((h, i) => this.add.circle(w / 2 + (i - (HEROES.length - 1) / 2) * 26, H - 24, 8, 0xffffff, 1).setStrokeStyle(4, 0x1c1420));
+    // drag: only when the press is not on another interactive object (hanger, arrows, wardrobe overlay)
+    this.drag = null;
+    this.input.on('pointerdown', (ptr, over) => {
+      if (this.wardrobe || this.picked || (over && over.length)) return;
+      if (this.snapTw) { this.snapTw.stop(); this.snapTw = null; }
+      this.drag = { x0: ptr.x, y0: ptr.y, s0: this.scrollX, t0: ptr.downTime || this.time.now, moved: false, lx: ptr.x, lt: this.time.now, v: 0 };
+    });
+    this.input.on('pointermove', ptr => {
+      const d = this.drag; if (!d || !ptr.isDown) return;
+      const dx = ptr.x - d.x0; if (Math.abs(dx) > 10) d.moved = true;
+      const max = (HEROES.length - 1) * SP; let sx = d.s0 - dx;
+      if (sx < 0) sx *= 0.35; else if (sx > max) sx = max + (sx - max) * 0.35;   // rubber band at the ends
+      this.scrollX = sx; const now = this.time.now; if (now > d.lt) { d.v = (ptr.x - d.lx) / (now - d.lt); d.lx = ptr.x; d.lt = now; }
+    });
+    const up = ptr => {
+      const d = this.drag; if (!d) return; this.drag = null;
+      if (!d.moved) { this.tapAt(ptr.x, ptr.y); return; }
+      let i = Math.round(this.scrollX / SP);
+      const dx = ptr.x - d.x0, fast = Math.abs(d.v) > 0.5 || (Math.abs(dx) > 40 && this.time.now - d.t0 < 300);
+      if (fast && i === Math.round(d.s0 / SP)) i += dx < 0 ? 1 : -1;
+      this.snapTo(i);
+    };
+    this.input.on('pointerup', up); this.input.on('pointerupoutside', up);
+    if (this.input.keyboard) {
+      this.input.keyboard.on('keydown-LEFT', () => !this.wardrobe && this.snapTo(this.idx - 1));
+      this.input.keyboard.on('keydown-RIGHT', () => !this.wardrobe && this.snapTo(this.idx + 1));
+      this.input.keyboard.on('keydown-ENTER', () => !this.wardrobe && this.pick(this.idx));
+    }
+    this.layoutCards();
     // warm up the selected skins in the background
     for (const h of HEROES) { const pre = skinPre(h.id); if (pre !== h.id) ensureSkin(this, pre); }
-    this.input.keyboard && this.input.keyboard.on('keydown-ENTER', () => this.scene.start('map', { hero: last || 'sava' }));
     const wl = txt(this, w - 20, 28 + top, '◆ ' + PROG.wallet, 24, '#9ff6ff', 6).setOrigin(1, 0.5);
   }
+  // place every card by the current scroll: the centred one is full size, neighbours shrink and fade
+  layoutCards() {
+    const w = this.scale.width, SP = this.sp, n = HEROES.length;
+    this.cards.forEach((c, i) => {
+      const d = i * SP - this.scrollX, x = w / 2 + d, k = Math.min(1, Math.abs(d) / SP), sc = 1 - 0.22 * k, al = 1 - 0.4 * Math.min(1, Math.abs(d) / (SP * 1.6));
+      const near = Math.abs(d) < SP * 0.5;
+      c.ring.setPosition(x, c.ring.y).setScale(sc).setAlpha(al);
+      if (!c.picking) c.spr.setScale(CS * 1.25 * sc);
+      c.spr.setX(x).setAlpha(al);
+      const ty = c.spr.y - (c.h.tall || 0) * sc;   // taller heroes (hat) get their labels lifted
+      c.nm.setPosition(x, ty - 205 * sc).setScale(sc).setAlpha(al);
+      c.sup.setPosition(x, ty - 172 * sc).setScale(sc).setAlpha(al * (near ? 1 : 0.8));
+      if (c.hg) {
+        const hx = x + (c.nm.width / 2 - 4) * sc + 30 * sc, hy = ty - 207 * sc;
+        c.hg.setPosition(hx, hy).setAlpha(near ? 1 : 0).setVisible(near); c.hz.setPosition(hx, hy); if (c.hz.input) c.hz.input.enabled = near && !this.wardrobe;
+      }
+    });
+    const cur = Phaser.Math.Clamp(Math.round(this.scrollX / SP), 0, n - 1);
+    this.dots.forEach((dt, i) => dt.setFillStyle(i === cur ? 0xffd23f : 0xffffff, i === cur ? 1 : 0.6).setScale(i === cur ? 1.25 : 1));
+    this.arrows[0].t.setAlpha(this.scrollX > SP * 0.3 ? 1 : 0.25); this.arrows[1].t.setAlpha(this.scrollX < (n - 1.3) * SP ? 1 : 0.25);
+  }
+  snapTo(i) {
+    i = Phaser.Math.Clamp(i, 0, HEROES.length - 1); this.idx = i;
+    if (this.snapTw) this.snapTw.stop();
+    this.snapTw = this.tweens.add({ targets: this, scrollX: i * this.sp, duration: 260, ease: 'Cubic.out', onComplete: () => { this.snapTw = null; } });
+  }
+  tapAt(px, py) {
+    const w = this.scale.width, y = H - TILE * 1.5;
+    if (py < y - 260 || py > y + 30) return;
+    const i = Math.round((px - w / 2 + this.scrollX) / this.sp);
+    if (i < 0 || i >= HEROES.length || Math.abs(px - (w / 2 + i * this.sp - this.scrollX)) > this.sp * 0.45) return;
+    if (i === this.idx && Math.abs(this.scrollX - i * this.sp) < 12) this.pick(i);
+    else { SFX.unlock(); SFX.play('click'); this.snapTo(i); }
+  }
+  pick(i) {
+    if (this.picked || this.wardrobe) return; this.picked = true;
+    const c = this.cards[i], h = c.h; SFX.unlock(); SFX.play('click'); store.set('hero', h.id);
+    c.picking = true; c.spr.play(c.spr.heroPre + '_attack'); c.ring.setFillStyle(0xffd23f, 0.8);
+    this.time.delayedCall(320, () => this.scene.start('map', { hero: h.id }));
+  }
+  update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; if (this.cards) this.layoutCards(); }
   openWardrobe(h) {
     this.closeWardrobe();
-    const w = this.scale.width, objs = this.wardrobe = [], skins = SKINS[h.id];
+    const w = this.scale.width, skins = SKINS[h.id]; if (!skins) return;
+    const objs = this.wardrobe = [];
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.72).setOrigin(0).setInteractive().setDepth(200);
     ov.on('pointerdown', () => this.closeWardrobe()); objs.push(ov);
     const cw = 210, ch = 300, gap = 30, tw = skins.length * cw + (skins.length - 1) * gap, py = 290;
@@ -588,7 +669,6 @@ class Menu extends Phaser.Scene {
     objs.push(xb, xz);
   }
   closeWardrobe() { if (this.wardrobe) { this.wardrobe.forEach(o => o.destroy()); this.wardrobe = null; } }
-  update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
 }
 
 // ---------------- world map ----------------
@@ -858,7 +938,7 @@ class Game extends Phaser.Scene {
     if (p.shieldT > 0) { p.shieldT -= dt; if (p.shieldT <= 0) this.shieldRing.setVisible(false); }
     if (this.shieldRing.visible) { this.shieldRing.setPosition(p.x, p.y - 62).setAlpha(p.shieldT < 1500 && Math.floor(time / 120) % 2 ? 0.3 : 1); }
     // attack window
-    if (p.attacking > 0) { p.attacking -= dt; const ph = 1 - p.attacking / 260; if (ph > 0.3 && ph < 0.85) this.hitScan(); }
+    if (p.attacking > 0) { p.attacking -= dt; const ph = 1 - p.attacking / (p.atkDur || 260); if (ph > 0.3 && (ph < 0.85 || !p.scanned)) { p.scanned = true; this.hitScan(); } }   // scan at least once even on a slow frame
     // animation
     const id = this.ak, cur = p.anims.currentAnim && p.anims.currentAnim.key;
     let want;
@@ -1033,9 +1113,9 @@ class Game extends Phaser.Scene {
     }
   }
   breakArrow(a) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
-  swing() { SFX.play('swing'); const p = this.player; p.attacking = 260; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
+  swing() { SFX.play('swing'); const p = this.player; p.attacking = p.atkDur = this.heroId === 'sasha' ? 210 : 260; p.scanned = false; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
   hitScan() {
-    const p = this.player, reach = this.heroId === 'ilya' ? 120 : 100;
+    const p = this.player, reach = this.heroId === 'ilya' ? 120 : this.heroId === 'sasha' ? 105 : 100;
     const r = new Phaser.Geom.Rectangle(p.facing > 0 ? p.x - 10 : p.x - reach, p.y - 130, reach + 10, 130);
     for (const c of this.chests.getChildren()) if (!c.opened && Phaser.Geom.Intersects.RectangleToRectangle(r, c.getBounds())) this.openChest(c);
     for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Phaser.Geom.Intersects.RectangleToRectangle(r, a.getBounds())) { this.sparkle(a.x, a.y); SFX.play('hit'); this.breakArrow(a); }
@@ -1127,7 +1207,7 @@ class Game extends Phaser.Scene {
     if (Math.random() < 0.5 || m.type === 'mutant') { const d = this.dias.create(m.x, m.y - 40, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
   }
   doSuper() {
-    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' ? 120 : 250, () => SFX.play(id));
+    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' ? 120 : 250, () => SFX.play(id));
     p.superT = 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(this.ak + '_super', true);
     const inView = () => this.mobs.getChildren().filter(m => m.alive && m.x > cam.scrollX - 20 && m.x < cam.scrollX + this.scale.width + 20);
     if (id === 'sava') {
@@ -1160,6 +1240,8 @@ class Game extends Phaser.Scene {
           this.damage(m, 3, m.x > p.x ? 1 : -1);
         });
       });
+    } else if (id === 'sasha') {
+      this.zoroSlash(p);
     } else {
       this.time.delayedCall(150, () => {
         for (let k = 0; k < 3; k++) {
@@ -1169,6 +1251,41 @@ class Game extends Phaser.Scene {
         this.time.delayedCall(220, () => inView().forEach(m => this.damage(m, 3, m.x > p.x ? 1 : -1)));
       });
     }
+  }
+  // «Знак Зоро»: a big glowing Z cut into the air in front of Sasha; every enemy a stroke crosses takes 3 (bosses too, like the other supers)
+  zoroSlash(p) {
+    const f = p.facing, x0 = p.x + f * 30, x1 = p.x + f * 430, yT = p.y - 250, yB = p.y - 12;
+    const pts = [[x0, yT], [x1, yT], [x0, yB], [x1, yB]].map(([x, y]) => new Phaser.Math.Vector2(x, y));
+    const segs = [0, 1, 2].map(k => new Phaser.Geom.Line(pts[k].x, pts[k].y, pts[k + 1].x, pts[k + 1].y));
+    const glow = this.add.graphics().setDepth(21), core = this.add.graphics().setDepth(22), hit = new Set();
+    const st = { t: 0 }, SEG = 110, T0 = 140;
+    const draw = () => {
+      glow.clear(); core.clear();
+      const done = st.t / SEG;   // 0..3 strokes drawn
+      const path = [pts[0]];
+      for (let k = 0; k < 3; k++) { if (done <= k) break; const u = Math.min(1, done - k); path.push(new Phaser.Math.Vector2(Phaser.Math.Linear(pts[k].x, pts[k + 1].x, u), Phaser.Math.Linear(pts[k].y, pts[k + 1].y, u))); }
+      if (path.length < 2) return;
+      glow.lineStyle(36, 0xffc23a, 0.3); glow.strokePoints(path, false); glow.lineStyle(22, 0xb8640a, 0.85); glow.strokePoints(path, false);
+      glow.lineStyle(15, 0xffd23f, 1); glow.strokePoints(path, false);
+      core.lineStyle(6, 0xffffff, 1); core.strokePoints(path, false);
+      const tip = path[path.length - 1]; core.fillStyle(0xffffff, 1); core.fillCircle(tip.x, tip.y, 9);
+    };
+    const strike = k => {
+      const L = segs[k];
+      for (const m of this.mobs.getChildren()) {
+        if (!m.alive || m.hidden || hit.has(m) || !m.body || m.body.enable === false) continue;
+        const b = m.body, r = new Phaser.Geom.Rectangle(b.x - 14, b.y - 14, b.width + 28, b.height + 28);
+        if (Phaser.Geom.Intersects.LineToRectangle(L, r)) { hit.add(m); this.damage(m, 3, f); }
+      }
+      for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Phaser.Geom.Intersects.LineToRectangle(L, a.getBounds())) this.breakArrow(a);
+      for (const c of this.chests.getChildren()) if (!c.opened && !c.secret && Phaser.Geom.Intersects.LineToRectangle(L, c.getBounds())) this.openChest(c);
+    };
+    this.tweens.add({ targets: st, t: SEG * 3, delay: T0, duration: SEG * 3, onUpdate: draw,
+      onComplete: () => { draw(); this.cameras.main.shake(200, 0.008);
+        this.tweens.add({ targets: [glow, core], alpha: 0, delay: 220, duration: 380, onComplete: () => { glow.destroy(); core.destroy(); } }); } });
+    for (let k = 0; k < 3; k++) this.time.delayedCall(T0 + SEG * (k + 0.9), () => strike(k));
+    // a few sparks flying off the corners of the Z
+    this.time.delayedCall(T0 + SEG * 3, () => pts.forEach(v => this.sparkle(v.x, v.y)));
   }
   openChest(c) {
     if (c.opened) return; if (c.secret) return this.openSecret(c); c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');
@@ -1816,8 +1933,9 @@ class Game extends Phaser.Scene {
     const w = this.scale.width, objs = [];
     objs.push(this.add.rectangle(0, 0, w, H, 0x1c1420, 0.7).setOrigin(0));
     objs.push(txt(this, w / 2, 90, 'Секретні скіни відкрито!', 38, '#ffd23f', 10));
-    HEROES.forEach((h, i) => {
-      const x = w / 2 + (i - 1) * 200, y = 350, sk = SKINS[h.id].find(k => k.secret);
+    const withSecret = HEROES.filter(h => SECRET_PRE[h.id]);
+    withSecret.forEach((h, i) => {
+      const x = w / 2 + (i - (withSecret.length - 1) / 2) * 200, y = 350, sk = SKINS[h.id].find(k => k.secret);
       objs.push(this.add.ellipse(x, y, 130, 26, 0xffd23f, 0.3));
       const s = heroSprite(this, x, y, h.id, sk.pre, CS * 1.15, '_super');
       if (!skinReady(this, sk.pre)) s.setTintFill(0x2a2438);
@@ -1826,7 +1944,7 @@ class Game extends Phaser.Scene {
       objs.push(txt(this, x, y + 28, h.name, 22, h.col, 6), txt(this, x, y + 54, sk.name, 17, '#ffffff', 5));
     });
     let done = false;
-    const finish = equip => { if (done) return; done = true; if (equip) { for (const h of HEROES) setSkin(h.id, SKINS[h.id].find(k => k.secret).id); const pre = skinPre(this.heroId); ensureSkin(this, pre, () => { this.ak = pre; }); SFX.play('check'); }
+    const finish = equip => { if (done) return; done = true; if (equip) { for (const h of withSecret) setSkin(h.id, SKINS[h.id].find(k => k.secret).id); const pre = skinPre(this.heroId); ensureSkin(this, pre, () => { this.ak = pre; }); SFX.play('check'); }
       objs.forEach(o => o.destroy()); c.glow && c.glow.destroy(); this.win(); };
     const bw = Math.min(230, (w - 60) / 2);
     objs.push(button(this, w / 2 - bw / 2 - 10, 460, 'Одягнути!', () => finish(true), bw), button(this, w / 2 + bw / 2 + 10, 460, 'Далі', () => finish(false), bw));
@@ -2008,13 +2126,14 @@ class Finale extends Phaser.Scene {
     if (!this.textures.exists('spark')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 8, 8); g.generateTexture('spark', 8, 8); g.destroy(); }
     const t1 = txt(this, w / 2, 58 + top, 'КІНЕЦЬ ПРИГОДИ', 54, '#ffd23f', 12).setScale(0);
     this.tweens.add({ targets: t1, scale: 1, duration: 600, ease: 'Back.out' });
-    txt(this, w / 2, 112 + top, 'Сава, Ілюша та Аліса звільнили замок!', 24, '#ffffff', 7);
+    txt(this, w / 2, 112 + top, 'Сава, Ілюша, Аліса та Саша звільнили замок!', 24, '#ffffff', 7);
     const starsSum = LEVELS.reduce((a, L) => a + (PROG.stars[L.id] || 0), 0), med = [0, 0, 0, 0]; for (const L of LEVELS) med[PROG.medals[L.id] || 0]++;
     txt(this, w / 2, 150 + top, `◆ ${PROG.wallet}    ★ ${starsSum}/15    Годинники: ${med[3]} зол. · ${med[2]} срібн. · ${med[1]} бронз.`, 20, '#9ff6ff', 6);
     const gy = H - TILE * 1.5;
     this.heroes = HEROES.map((h, i) => {
-      const x = w / 2 + (i - 1) * Math.min(230, w / 3.6), s = heroSprite(this, x, gy, h.id, PROG.secretSkins ? SECRET_PRE[h.id] : skinPre(h.id), CS * 1.2);
-      txt(this, x, gy + 30, PROG.secretSkins ? SKINS[h.id].find(k => k.secret).name : h.name, 18, h.col, 5);
+      const sec = PROG.secretSkins && SECRET_PRE[h.id], x = w / 2 + (i - (HEROES.length - 1) / 2) * Math.min(210, w / (HEROES.length + 0.6));
+      const s = heroSprite(this, x, gy, h.id, sec || skinPre(h.id), CS * 1.2);
+      txt(this, x, gy + 30, sec ? SKINS[h.id].find(k => k.secret).name : h.name, 18, h.col, 5);
       if (h.id === this.heroId) this.add.ellipse(x, gy, 140, 26, 0xffd23f, 0.45).setDepth(-1);
       s.baseY = gy; return s;
     });
