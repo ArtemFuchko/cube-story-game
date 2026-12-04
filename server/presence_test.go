@@ -95,3 +95,33 @@ func TestJoinFriendLevel(t *testing.T) {
 		t.Fatalf("bad code %d", w.Code)
 	}
 }
+
+func TestFriendRequestFromOnlineList(t *testing.T) {
+	e := newShopEnv(t, 0)
+	a, b := TgUser{ID: 11, FirstName: "Артем", LastName: "Фучко"}, TgUser{ID: 22, FirstName: "Сава"}
+	e.api("POST", "/api/presence", a, `{"w":"menu"}`)
+	e.api("POST", "/api/presence", b, `{"w":"menu"}`)
+	w := e.api("GET", "/api/players", b, "")
+	if !strings.Contains(w.Body.String(), `"id":11`) || strings.Contains(w.Body.String(), "Фучко") {
+		t.Fatalf("players %s", w.Body.String())
+	}
+	// accepting without a request does nothing
+	if w := e.api("POST", "/api/friends/accept", a, `{"to":22}`); w.Code != 404 {
+		t.Fatalf("accept without request %d", w.Code)
+	}
+	if w := e.api("POST", "/api/friends/request", b, `{"to":11}`); w.Code != 200 {
+		t.Fatalf("request %d", w.Code)
+	}
+	if w := e.api("POST", "/api/presence", a, `{}`); !strings.Contains(w.Body.String(), `"type":"friend"`) {
+		t.Fatalf("request not delivered %s", w.Body.String())
+	}
+	if w := e.api("POST", "/api/friends/accept", a, `{"to":22}`); w.Code != 200 {
+		t.Fatalf("accept %d", w.Code)
+	}
+	if w := e.api("POST", "/api/presence", b, `{}`); !strings.Contains(w.Body.String(), `"type":"friendok"`) {
+		t.Fatalf("ok not delivered %s", w.Body.String())
+	}
+	if w := e.api("GET", "/api/players", b, ""); strings.Contains(w.Body.String(), `"id":11`) {
+		t.Fatalf("friend still listed as stranger %s", w.Body.String())
+	}
+}

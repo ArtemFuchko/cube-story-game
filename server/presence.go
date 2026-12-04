@@ -343,3 +343,125 @@ func (g *codeGuard) allow(id int64, now time.Time) bool {
 	g.t[id] = append(l, now)
 	return true
 }
+
+// ---------------- adding friends from the list of players online ----------------
+// A friend request shows the other kid «Сава хоче дружити: Так / Ні»; only an accepted request links them.
+
+func (p *Presence) OnlineIDs(now time.Time) []int64 {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	var out []int64
+	for id, t := range p.seen {
+		if now.Sub(t) < onlineFor {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+type friendReqs struct {
+	mu sync.Mutex
+	m  map[[2]int64]time.Time // {from, to} -> when
+}
+
+func (f *friendReqs) put(from, to int64, now time.Time) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.m == nil {
+		f.m = map[[2]int64]time.Time{}
+	}
+	f.m[[2]int64{from, to}] = now
+}
+
+// take: is there a fresh request from `from` to `to` (consumed)
+func (f *friendReqs) take(from, to int64, now time.Time) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	k := [2]int64{from, to}
+	t, ok := f.m[k]
+	delete(f.m, k)
+	return ok && now.Sub(t) < 5*time.Minute
+}
+
+// GET /api/players: players online now who are not my friends yet (first names only, max 30)
+func (s *Server) handlePlayersOnline(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	now := s.now()
+	ids := s.presence.OnlineIDs(now)
+	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	out := []friendOut{}
+	s.store.mu.Lock()
+	mine := s.store.db.Friends[key(d.User.ID)]
+	for _, id := range ids {
+		if id == d.User.ID || mine[key(id)] {
+			continue
+		}
+		name := "Гравець"
+		if p := s.store.db.Players[key(id)]; p != nil {
+			name = firstName(p.TgUser)
+		}
+		out = append(out, friendOut{ID: id, Name: name, Online: true})
+		if len(out) >= 30 {
+			break
+		}
+	}
+	s.store.mu.Unlock()
+	for i := range out {
+		st := s.presence.StatusOf(out[i].ID)
+		out[i].W, out[i].Lvl, out[i].Busy = st.W, st.Lvl, st.Busy
+	}
+	writeJSON(w, 200, map[string]any{"players": out})
+}
+
+type toReq struct {
+	To int64 `json:"to"`
+}
+
+// POST /api/friends/request {to}: «хоче з тобою дружити»
+func (s *Server) handleFriendRequest(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	var q toReq
+	if err := json.NewDecoder(io.LimitReader(r.Body, 256)).Decode(&q); err != nil || q.To == 0 || q.To == d.User.ID {
+		writeJSON(w, 400, map[string]string{"error": "bad request"})
+		return
+	}
+	now := s.now()
+	if !s.codeGuard.allow(d.User.ID, now) {
+		writeJSON(w, 429, map[string]string{"error": "slow down"})
+		return
+	}
+	if !s.presence.Online(q.To, now) {
+		writeJSON(w, 409, map[string]string{"error": "offline"})
+		return
+	}
+	s.friendReqs.put(d.User.ID, q.To, now)
+	s.presence.Add(q.To, Invite{From: d.User.ID, Name: firstName(d.User), Type: "friend", At: now.UnixMilli()})
+	writeJSON(w, 200, map[string]any{"ok": true})
+}
+
+// POST /api/friends/accept {to}: accept the request that `to` sent me
+func (s *Server) handleFriendAccept(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	var q toReq
+	if err := json.NewDecoder(io.LimitReader(r.Body, 256)).Decode(&q); err != nil || q.To == 0 {
+		writeJSON(w, 400, map[string]string{"error": "bad request"})
+		return
+	}
+	now := s.now()
+	if !s.friendReqs.take(q.To, d.User.ID, now) {
+		writeJSON(w, 404, map[string]string{"error": "no request"})
+		return
+	}
+	s.store.Link(d.User.ID, q.To)
+	s.presence.Add(q.To, Invite{From: d.User.ID, Name: firstName(d.User), Type: "friendok", At: now.UnixMilli()})
+	writeJSON(w, 200, map[string]any{"ok": true})
+}

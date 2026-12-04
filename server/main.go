@@ -63,18 +63,19 @@ func envOr(k, d string) string {
 }
 
 type Server struct {
-	cfg       Config
-	store     *Store
-	events    *EventLog
-	guard     *loginGuard
-	now       func() time.Time
-	tgAPI     string // https://api.telegram.org, overridable in tests
-	http      *http.Client
-	avMu      sync.Mutex
-	shop      *ShopStore
-	hub       *Hub      // arena rooms and quick match (arena_room.go)
-	presence  *Presence // online friends and in-game invites (presence.go)
-	codeGuard codeGuard
+	cfg        Config
+	store      *Store
+	events     *EventLog
+	guard      *loginGuard
+	now        func() time.Time
+	tgAPI      string // https://api.telegram.org, overridable in tests
+	http       *http.Client
+	avMu       sync.Mutex
+	shop       *ShopStore
+	hub        *Hub      // arena rooms and quick match (arena_room.go)
+	presence   *Presence // online friends and in-game invites (presence.go)
+	codeGuard  codeGuard
+	friendReqs friendReqs
 }
 
 func NewServer(cfg Config, st *Store) *Server {
@@ -101,6 +102,9 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/arena/invite", s.handleArenaInvite)
 	mux.HandleFunc("POST /api/join", s.handleJoin)
 	mux.HandleFunc("POST /api/friends/add", s.handleAddFriend)
+	mux.HandleFunc("GET /api/players", s.handlePlayersOnline)
+	mux.HandleFunc("POST /api/friends/request", s.handleFriendRequest)
+	mux.HandleFunc("POST /api/friends/accept", s.handleFriendAccept)
 	mux.HandleFunc("GET /api/arena/ws", s.handleArenaWS)
 	mux.HandleFunc("POST /tg/webhook", s.handleWebhook)
 	mux.HandleFunc("GET /privacy", s.handlePrivacy)

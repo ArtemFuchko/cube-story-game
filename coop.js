@@ -159,6 +159,15 @@ const JOIN = {
     const AN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
     if (iv.type === 'no') { if (this.pending && this.pending.to === iv.from) { this.pending = null; ARINV.el(`<div style="font-size:20px">${ARINV.esc(iv.name)} зараз не може грати разом</div>` + ARINV.btn('Добре', '#ffd23f', 'x')).querySelector('[data-b=x]').onclick = () => ARINV.close(); } return true; }
     if (iv.type === 'go') { if (this.pending && this.pending.to === iv.from) this.joinRoom(iv.room, iv.name); return true; }
+    if (iv.type === 'friendok') { const d = ARINV.el(`<div style="font-size:40px">🎉</div><div style="font-size:22px;color:#9ff09a">Тепер ви друзі з ${ARINV.esc(iv.name)}!</div>` + ARINV.btn('Ура!', '#ffd23f', 'x')); d.querySelector('[data-b=x]').onclick = () => ARINV.close(); try { SFX.play('check'); } catch (e) {} return true; }
+    if (iv.type === 'friend') {
+      if (ARINV.modal) return false;
+      const d = ARINV.el(`<div style="font-size:40px">👋</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 12px">${ARINV.esc(iv.name)} хоче з тобою дружити!</div>` + ARINV.btn('Так', '#ffd23f', 'yes') + ARINV.btn('Ні', '#c9c0dc', 'no'));
+      try { SFX.play('check'); } catch (e) {}
+      d.querySelector('[data-b=no]').onclick = () => ARINV.close();
+      d.querySelector('[data-b=yes]').onclick = async () => { ARINV.close(); try { await API.call('/api/friends/accept', { method: 'POST', body: JSON.stringify({ to: iv.from }) }); } catch (e) {} };
+      return true;
+    }
     const top = ARINV.topScene(), k = top && top.scene.key;
     if (/^arena/.test(k) || ARINV.modal) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return false; }
     if (iv.type === 'ask') {
@@ -228,10 +237,23 @@ const JOIN = {
 
 // ---------------- «Друзі»: who is online, join them, call them, add a friend by code ----------------
 const FRIENDS = {
+  async players(el) {
+    let pl; try { pl = (await API.call('/api/players')).players || []; } catch (e) { el.textContent = 'Немає звʼязку з сервером'; return; }
+    if (!pl.length) { el.textContent = 'Зараз нікого нового онлайн'; return; }
+    el.innerHTML = pl.map(f => `<div style="display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:#3fd27a;flex:none"></span>` +
+      `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}</span>` +
+      `<button data-fr="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#7ddc5a;color:#1c1420;cursor:pointer">Додати в друзі</button></div>`).join('');
+    el.querySelectorAll('button[data-fr]').forEach(b => b.onclick = async () => {
+      b.disabled = true; b.textContent = '…';
+      try { await API.call('/api/friends/request', { method: 'POST', body: JSON.stringify({ to: +b.dataset.fr }) }); b.textContent = 'Запит надіслано ✓'; } catch (e) { b.textContent = 'Не вдалося'; }
+    });
+  },
   async open(gs) {
     const LN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
     const d = ARINV.el('<div style="font-size:24px;color:#ffd23f;margin-bottom:6px">Друзі</div><div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div>' +
+      '<div style="font-size:20px;color:#ffd23f;margin:14px 0 4px">Гравці онлайн</div><div data-p style="font-size:15px;color:#c9c0dc">Завантаження…</div>' +
       '<div data-add style="margin-top:12px;font-size:15px;color:#c9c0dc"></div><div style="margin-top:8px">' + ARINV.btn('Закрити', '#c9c0dc', 'x') + '</div>');
+    this.players(d.querySelector('[data-p]'));
     d.querySelector('[data-b=x]').onclick = () => ARINV.close();
     const list = d.querySelector('[data-l]'), add = d.querySelector('[data-add]');
     let r; try { r = await API.call('/api/friends'); } catch (e) { list.textContent = 'Немає звʼязку з сервером'; return; }
