@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -55,20 +56,34 @@ func TestEventsAndStats(t *testing.T) {
 	if v.PlayerRows[0].Name == "" || v.PlayerRows[0].MaxWon != 1 {
 		t.Fatalf("player %+v", v.PlayerRows[0])
 	}
-	// page needs the password
+	// without the cookie the login form is shown
 	resp, _ := http.Get(ts.URL + "/stats")
-	if resp.StatusCode != 401 {
-		t.Fatalf("want 401, got %d", resp.StatusCode)
+	b, _ := io.ReadAll(resp.Body)
+	if !strings.Contains(string(b), `action="/stats/login"`) {
+		t.Fatalf("want login form, got %s", b)
 	}
-	req, _ := http.NewRequest("GET", ts.URL+"/stats", nil)
-	req.SetBasicAuth("someone", "pw")
-	if resp, _ := http.DefaultClient.Do(req); resp.StatusCode != 401 {
+	noRedirect := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, _ = noRedirect.PostForm(ts.URL+"/stats/login", url.Values{"user": {"someone"}, "pass": {"pw"}})
+	if resp.StatusCode != 401 {
 		t.Fatalf("wrong login must fail, got %d", resp.StatusCode)
 	}
-	req.SetBasicAuth("Artem", "pw")
+	resp, _ = noRedirect.PostForm(ts.URL+"/stats/login", url.Values{"user": {"Artem"}, "pass": {"pw"}})
+	if resp.StatusCode != 303 || len(resp.Cookies()) == 0 {
+		t.Fatalf("login failed: %d", resp.StatusCode)
+	}
+	req, _ := http.NewRequest("GET", ts.URL+"/stats", nil)
+	req.AddCookie(resp.Cookies()[0])
 	resp, _ = http.DefaultClient.Do(req)
-	b, _ := io.ReadAll(resp.Body)
+	b, _ = io.ReadAll(resp.Body)
 	if resp.StatusCode != 200 || !strings.Contains(string(b), "@sava") || !strings.Contains(string(b), "41%") {
 		t.Fatalf("page %d: %s", resp.StatusCode, b)
+	}
+	forged := &http.Cookie{Name: statsCookie, Value: "9999999999.deadbeef"}
+	req, _ = http.NewRequest("GET", ts.URL+"/stats", nil)
+	req.AddCookie(forged)
+	resp, _ = http.DefaultClient.Do(req)
+	b, _ = io.ReadAll(resp.Body)
+	if strings.Contains(string(b), "@sava") {
+		t.Fatal("forged cookie must not open stats")
 	}
 }

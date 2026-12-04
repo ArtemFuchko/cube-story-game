@@ -1,13 +1,18 @@
 package main
 
 import (
+	"crypto/hmac"
 	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"sort"
+	"strconv"
+	"strings"
+	"sync"
 	"time"
 	_ "time/tzdata" // the alpine image has no zoneinfo
 )
@@ -312,6 +317,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px;color:#ffd2
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}
 th,td{padding:6px 8px;border-bottom:1px solid #2e2838;text-align:left;white-space:nowrap}th{color:#aaa;font-weight:500}
 td.n{text-align:right}small{color:#999}</style></head><body>
+<form method="post" action="/stats/logout" style="float:right"><button style="background:#2e2838;color:#ccc;border:0;border-radius:8px;padding:6px 12px;cursor:pointer">Вийти</button></form>
 <h1>Статистика гри</h1><div class="muted">оновлено {{tm .Now .Loc}} · час за Європою/Римом</div>
 <div class="cards">
 <div class="card"><b>{{.Players}}</b>гравців усього</div>
@@ -338,20 +344,128 @@ td.n{text-align:right}small{color:#999}</style></head><body>
 {{range .Recent}}<tr><td>{{tm .Start $.Loc}}</td><td>{{name $.Names .User}}</td><td class="n">{{dur .MS}}</td><td>{{range .Tries}}<div>Рів. {{.Level}} · {{.Hero}} · {{res .Result}} · {{dur .MS}}{{if ne .Result "win"}} · {{.Progress}}%{{end}}{{if .Deaths}} · 💀{{.Deaths}}{{end}}</div>{{else}}<small>лише меню</small>{{end}}</td></tr>{{end}}</table></div>
 </body></html>`))
 
+// ---------- login (form + signed cookie) ----------
+
+const statsCookie = "csg_stats"
+
+var loginTmpl = template.Must(template.New("login").Parse(`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вхід · Кубічні історії</title><meta name="robots" content="noindex"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.4 system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 30% 20%,#2c2340,#16131c 70%);color:#eee;padding:16px}
+form{background:#231e2c;border-radius:18px;padding:28px 26px;width:100%;max-width:340px;box-shadow:0 12px 40px #0008}
+.logo{font-size:40px;text-align:center}h1{font-size:20px;text-align:center;margin:6px 0 2px}p.sub{text-align:center;color:#999;font-size:14px;margin:0 0 20px}
+label{display:block;font-size:13px;color:#aaa;margin:12px 0 5px}input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #3a3346;background:#17131d;color:#fff;font-size:16px}
+input:focus{outline:none;border-color:#ffd23f}button{margin-top:20px;width:100%;padding:12px;border:0;border-radius:10px;background:#ffd23f;color:#231e2c;font-weight:700;font-size:16px;cursor:pointer}
+.err{background:#4a1f26;color:#ffb3bd;border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:6px;text-align:center}</style></head><body>
+<form method="post" action="/stats/login"><div class="logo">🧊</div><h1>Кубічні історії</h1><p class="sub">Статистика гри</p>
+{{if .}}<div class="err">{{.}}</div>{{end}}
+<label for="u">Логін</label><input id="u" name="user" autocomplete="username" autocapitalize="off" required autofocus>
+<label for="p">Пароль</label><input id="p" name="pass" type="password" autocomplete="current-password" required>
+<button type="submit">Увійти</button></form></body></html>`))
+
+func (s *Server) statsKey() []byte {
+	k := sha256.Sum256([]byte("stats|" + s.cfg.BotToken + "|" + s.cfg.StatsUser + "|" + s.cfg.StatsPassword))
+	return k[:]
+}
+
+func (s *Server) statsToken(exp int64) string {
+	m := hmac.New(sha256.New, s.statsKey())
+	fmt.Fprintf(m, "%d", exp)
+	return fmt.Sprintf("%d.%s", exp, hex.EncodeToString(m.Sum(nil)))
+}
+
+func (s *Server) statsAuthed(r *http.Request) bool {
+	c, err := r.Cookie(statsCookie)
+	if err != nil {
+		return false
+	}
+	exp, _, found := strings.Cut(c.Value, ".")
+	n, err := strconv.ParseInt(exp, 10, 64)
+	if !found || err != nil || s.now().Unix() > n {
+		return false
+	}
+	return hmac.Equal([]byte(c.Value), []byte(s.statsToken(n)))
+}
+
+// failed logins per client IP (behind Caddy, the client is the first X-Forwarded-For hop)
+type loginGuard struct {
+	mu   sync.Mutex
+	fail map[string][]time.Time
+}
+
+func clientIP(r *http.Request) string {
+	if f := r.Header.Get("X-Forwarded-For"); f != "" {
+		ip, _, _ := strings.Cut(f, ",")
+		return strings.TrimSpace(ip)
+	}
+	ip, _, _ := strings.Cut(r.RemoteAddr, ":")
+	return ip
+}
+
+func (g *loginGuard) blocked(ip string, now time.Time) bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	var keep []time.Time
+	for _, t := range g.fail[ip] {
+		if now.Sub(t) < 15*time.Minute {
+			keep = append(keep, t)
+		}
+	}
+	g.fail[ip] = keep
+	return len(keep) >= 10
+}
+
+func (g *loginGuard) failed(ip string, now time.Time) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.fail[ip] = append(g.fail[ip], now)
+}
+
+func (s *Server) handleStatsLogin(w http.ResponseWriter, r *http.Request) {
+	if s.cfg.StatsPassword == "" {
+		http.NotFound(w, r)
+		return
+	}
+	ip, now := clientIP(r), s.now()
+	if s.guard.blocked(ip, now) {
+		w.WriteHeader(http.StatusTooManyRequests)
+		_ = loginTmpl.Execute(w, "Забагато спроб. Спробуй через 15 хвилин.")
+		return
+	}
+	_ = r.ParseForm()
+	same := func(x, y string) bool {
+		a, b := sha256.Sum256([]byte(x)), sha256.Sum256([]byte(y))
+		return subtle.ConstantTimeCompare(a[:], b[:]) == 1
+	}
+	userOK := s.cfg.StatsUser == "" || same(r.PostForm.Get("user"), s.cfg.StatsUser)
+	if !same(r.PostForm.Get("pass"), s.cfg.StatsPassword) || !userOK {
+		s.guard.failed(ip, now)
+		time.Sleep(700 * time.Millisecond)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusUnauthorized)
+		_ = loginTmpl.Execute(w, "Невірний логін або пароль")
+		return
+	}
+	exp := now.Add(30 * 24 * time.Hour).Unix()
+	http.SetCookie(w, &http.Cookie{Name: statsCookie, Value: s.statsToken(exp), Path: "/stats", MaxAge: 30 * 24 * 3600,
+		HttpOnly: true, Secure: r.Header.Get("X-Forwarded-Proto") == "https" || r.TLS != nil, SameSite: http.SameSiteStrictMode})
+	http.Redirect(w, r, "/stats", http.StatusSeeOther)
+}
+
+func (s *Server) handleStatsLogout(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{Name: statsCookie, Value: "", Path: "/stats", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteStrictMode})
+	http.Redirect(w, r, "/stats", http.StatusSeeOther)
+}
+
 func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 	if s.cfg.StatsPassword == "" {
 		http.NotFound(w, r)
 		return
 	}
-	user, pass, ok := r.BasicAuth()
-	same := func(x, y string) bool {
-		a, b := sha256.Sum256([]byte(x)), sha256.Sum256([]byte(y))
-		return subtle.ConstantTimeCompare(a[:], b[:]) == 1
-	}
-	userOK := s.cfg.StatsUser == "" || same(user, s.cfg.StatsUser)
-	if !ok || !same(pass, s.cfg.StatsPassword) || !userOK {
-		w.Header().Set("WWW-Authenticate", `Basic realm="stats", charset="UTF-8"`)
-		http.Error(w, "unauthorized", http.StatusUnauthorized)
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Robots-Tag", "noindex")
+	if !s.statsAuthed(r) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_ = loginTmpl.Execute(w, "")
 		return
 	}
 	evs, err := s.events.ReadAll()
@@ -373,8 +487,6 @@ func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 	}
 	v := BuildStats(evs, players, s.now(), loc)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("X-Robots-Tag", "noindex")
 	if err := statsTmpl.Execute(w, v); err != nil {
 		log.Printf("stats tmpl: %v", err)
 	}

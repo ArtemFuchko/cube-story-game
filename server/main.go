@@ -60,6 +60,7 @@ type Server struct {
 	cfg    Config
 	store  *Store
 	events *EventLog
+	guard  *loginGuard
 	now    func() time.Time
 	tgAPI  string // https://api.telegram.org, overridable in tests
 	http   *http.Client
@@ -67,7 +68,7 @@ type Server struct {
 }
 
 func NewServer(cfg Config, st *Store) *Server {
-	return &Server{cfg: cfg, store: st, events: &EventLog{path: cfg.EventsPath}, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}}
+	return &Server{cfg: cfg, store: st, events: &EventLog{path: cfg.EventsPath}, guard: &loginGuard{fail: map[string][]time.Time{}}, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}}
 }
 
 func (s *Server) Routes() http.Handler {
@@ -79,6 +80,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/avatar/{id}", s.handleAvatar)
 	mux.HandleFunc("POST /api/event", s.handleEvent)
 	mux.HandleFunc("GET /stats", s.handleStats)
+	mux.HandleFunc("POST /stats/login", s.handleStatsLogin)
+	mux.HandleFunc("POST /stats/logout", s.handleStatsLogout)
 	return s.cors(mux)
 }
 
