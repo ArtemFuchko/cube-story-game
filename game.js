@@ -567,6 +567,37 @@ function bgLayers(scene, lvl = 1) {
   const w = scene.scale.width;
   return (LVL[lvl] || LVL[1]).bg.map(([k, y, par]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0).setScrollFactor(0); t.par = par; return t; });
 }
+// One level's own backdrop (its parallax layers from LVL[].bg + optional rows of its ground tiles) in a container,
+// so menus can show and crossfade it. opts: { ground: rows of ground tiles at the bottom (0 = none), depth }.
+function drawLevelBackdrop(scene, lvl = 1, opts = {}) {
+  const w = scene.scale.width, L = LVL[lvl] || LVL[1], c = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100);
+  c.layers = L.bg.filter(([k]) => scene.textures.exists(k)).map(([k, y, par]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; c.add(t); return t; });
+  const rows = opts.ground || 0, T = L.tiles['#'];
+  for (let r = 0; r < rows; r++) for (let x = 0; x < w + TILE; x += TILE) c.add(scene.add.image(x, H - TILE * (rows - r), r === 0 ? T[0] : T[1]).setOrigin(0).setDisplaySize(TILE, TILE));
+  c.lvl = lvl; return c;
+}
+// A menu backdrop that follows the selected level: set(lvl) crossfades to that level's backdrop (~350 ms) and destroys
+// the old one after the fade, so at most two backdrops ever exist. update(t) gives the layers a slow parallax drift.
+function levelBackdrop(scene, lvl, opts = {}) {
+  const bd = { cur: drawLevelBackdrop(scene, lvl, opts), old: null, tw: null };
+  const shade = opts.shade == null ? 0.22 : opts.shade, d = (opts.depth != null ? opts.depth : -100) + 1, w = scene.scale.width;
+  if (shade > 0) { // readability: soft dark bands at the top (title) and bottom (cards/buttons) plus an overall tint
+    const g = scene.add.graphics().setDepth(d); g.fillStyle(0x1c1420, shade * 0.5); g.fillRect(0, 0, w, H);
+    for (let i = 0; i < 8; i++) { const a = shade * (1 - i / 8) * 0.55; g.fillStyle(0x1c1420, a); g.fillRect(0, i * 12, w, 12); g.fillRect(0, H - (i + 1) * 14, w, 14); }
+  }
+  bd.lvl = () => bd.cur.lvl;
+  bd.set = l => {
+    if (l === bd.cur.lvl) return;
+    if (bd.tw) { bd.tw.stop(); bd.tw = null; }
+    if (bd.old) { bd.old.destroy(); bd.old = null; }
+    bd.cur.setAlpha(1); bd.old = bd.cur;
+    const n = bd.cur = drawLevelBackdrop(scene, l, opts); n.setAlpha(0); bd.update(scene.time.now);
+    bd.tw = scene.tweens.add({ targets: n, alpha: 1, duration: 350, ease: 'Sine.inOut', onComplete: () => { bd.tw = null; if (bd.old) { bd.old.destroy(); bd.old = null; } } });
+  };
+  bd.update = t => { for (const c of [bd.old, bd.cur]) if (c) for (const s of c.layers) s.tilePositionX = t * (0.002 + s.par * 0.05); };
+  scene.events.once('shutdown', () => { if (bd.tw) bd.tw.stop(); if (bd.old) bd.old.destroy(); bd.old = null; });
+  return bd;
+}
 
 // ---------------- menu: choose a hero ----------------
 class Menu extends Phaser.Scene {
@@ -847,19 +878,24 @@ class WorldMap extends Phaser.Scene {
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');
-    this.bg = bgLayers(this);
-    for (let x = 0; x < w + TILE; x += TILE) { this.add.image(x, H - TILE * 0.5, 'tile_grass').setOrigin(0).setDisplaySize(TILE, TILE); }
+    // selection: the last picked open level (or the newest open one); the backdrop shows that level's world
+    const isOpen = L => L && L.ready && L.id <= PROG.unlocked;
+    const lastOpen = LEVELS.reduce((a, L, i) => (isOpen(L) ? i : a), 0), si = LEVELS.findIndex(L => L.id === +store.get('mapSel'));
+    this.selI = si >= 0 && isOpen(LEVELS[si]) ? si : lastOpen;
+    this.bd = levelBackdrop(this, LEVELS[this.selI].id, { ground: 1, shade: 0.2 });
     txt(this, w / 2, 50 + top, 'КАРТА СВІТУ', 46, '#ffd23f', 11);
     const back = txt(this, 30, 50 + top, '◀\uFE0E', 34, '#ffffff', 7).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
     back.on('pointerdown', () => { SFX.play('click'); this.scene.start('menu'); });
     this.add.image(w - 96, 50 + top, 'diamond').setScale(0.36);
     txt(this, w - 76, 50 + top, String(PROG.wallet), 26, '#ffffff', 6).setOrigin(0, 0.5);
     // path
-    const n = LEVELS.length, x0 = 110, x1 = w - 100, pts = LEVELS.map((L, i) => ({ x: x0 + (x1 - x0) * i / (n - 1), y: 300 + (i % 2 ? -70 : 40) }));
+    const n = LEVELS.length, x0 = 110, x1 = w - 100, pts = this.pts = LEVELS.map((L, i) => ({ x: x0 + (x1 - x0) * i / (n - 1), y: 300 + (i % 2 ? -70 : 40) }));
     const g = this.add.graphics(); g.lineStyle(10, 0x1c1420, 0.5);
     for (let i = 0; i < n - 1; i++) { const a = pts[i], b = pts[i + 1]; for (let k = 0; k < 10; k += 2) { const t0 = k / 10, t1 = (k + 1) / 10; g.lineBetween(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0, a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1); } }
+    this.selRing = this.add.circle(0, 0, 58, 0xffffff, 0.22).setStrokeStyle(5, 0xffffff, 0.9);
+    this.tweens.add({ targets: this.selRing, scale: 1.1, alpha: 0.7, yoyo: true, repeat: -1, duration: 520, ease: 'Sine.inOut' });
     LEVELS.forEach((L, i) => {
-      const p = pts[i], open = L.ready && L.id <= PROG.unlocked, st = PROG.stars[L.id] || 0;
+      const p = pts[i], open = isOpen(L), st = PROG.stars[L.id] || 0;
       const c = this.add.circle(p.x, p.y, 46, open ? 0xffd23f : 0x6a6280).setStrokeStyle(6, 0x1c1420);
       txt(this, p.x, p.y, open ? String(L.id) : '🔒\uFE0E', open ? 40 : 30, open ? '#1c1420' : '#ffffff', open ? 0 : 5);
       txt(this, p.x, p.y + 70, L.name, 22, open ? '#ffffff' : '#d0c8e0', 6);
@@ -872,7 +908,8 @@ class WorldMap extends Phaser.Scene {
       if (open) {
         c.setInteractive({ useHandCursor: true });
         this.tweens.add({ targets: c, scale: 1.08, yoyo: true, repeat: -1, duration: 600, ease: 'Sine.inOut' });
-        c.on('pointerdown', () => { SFX.play('click'); this.cameras.main.fadeOut(200); this.time.delayedCall(220, () => this.scene.start('game', { hero: this.heroId, level: L.id })); });
+        // first tap picks the level (hero walks there, the world behind changes), a tap on the picked one plays it
+        c.on('pointerdown', () => { SFX.play('click'); if (this.selI === i) this.play(); else this.select(i); });
       }
     });
     if (PROG.stars[5]) { // adventure finished: crown over the castle + replay the finale
@@ -880,15 +917,39 @@ class WorldMap extends Phaser.Scene {
       this.tweens.add({ targets: cr, y: cr.y - 8, yoyo: true, repeat: -1, duration: 800, ease: 'Sine.inOut' });
       const fz = this.add.zone(cp.x, cp.y - 112, 90, 70).setInteractive({ useHandCursor: true }); fz.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId }); });
     }
-    const lastOpen = LEVELS.reduce((a, L, i) => (L.ready && L.id <= PROG.unlocked ? i : a), 0), cur = pts[lastOpen];
-    if (API.on()) button(this, w - 130, H - 52, '🏆\uFE0E Рекорди', () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[lastOpen].id, hero: this.heroId, from: 'map' }); }, 220);
+    if (API.on()) button(this, w - 130, H - 52, '🏆\uFE0E Рекорди', () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[this.selI].id, hero: this.heroId, from: 'map' }); }, 220);
     else txt(this, w - 20, H - 40, 'Таблиця рекордів скоро', 18, '#ffe9a0', 5).setOrigin(1, 0.5);
-    heroSprite(this, cur.x + 70, cur.y + 46, this.heroId, skinPre(this.heroId), CS * 0.8);
-    if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', () => this.scene.start('game', { hero: this.heroId, level: LEVELS[lastOpen].id }));
+    this.playB = button(this, Math.min(w / 2, w - 390), H - 52, 'Грати ▶\uFE0E', () => { SFX.play('click'); this.play(); }, 200);
+    const cur = pts[this.selI];
+    this.hero = heroSprite(this, cur.x + 70, cur.y + 46, this.heroId, skinPre(this.heroId), CS * 0.8);
+    this.select(this.selI, true);
+    if (this.input.keyboard) {
+      this.input.keyboard.on('keydown-ENTER', () => this.play());
+      const step = dir => { for (let j = this.selI + dir; j >= 0 && j < LEVELS.length; j += dir) if (isOpen(LEVELS[j])) return this.select(j); };
+      this.input.keyboard.on('keydown-LEFT', () => step(-1)); this.input.keyboard.on('keydown-RIGHT', () => step(1));
+    }
+    this.going = false;
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
-  update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
+  select(i, instant) {
+    const p = this.pts[i], L = LEVELS[i]; this.selI = i; store.set('mapSel', L.id);
+    this.selRing.setPosition(p.x, p.y); this.bd.set(L.id);
+    if (instant) return;
+    if (this.heroTw) this.heroTw.stop();
+    const h = this.hero, tx = p.x + 70, ty = p.y + 46, x0 = h.x, y0 = h.y;
+    if (h.heroPre && this.anims.exists(h.heroPre + '_run')) h.play(h.heroPre + '_run');
+    h.setFlipX(tx < h.x);
+    this.heroTw = this.tweens.addCounter({ from: 0, to: 1, duration: 380, ease: 'Sine.inOut',
+      onUpdate: tw => { const k = tw.getValue(); h.x = x0 + (tx - x0) * k; h.y = y0 + (ty - y0) * k - Math.sin(k * Math.PI) * 40; },
+      onComplete: () => { h.setPosition(tx, ty).setFlipX(false); if (h.heroPre && this.anims.exists(h.heroPre + '_idle')) h.play(h.heroPre + '_idle'); } });
+  }
+  play() {
+    if (this.going) return; this.going = true;
+    const L = LEVELS[this.selI]; store.set('mapSel', L.id);
+    this.cameras.main.fadeOut(200); this.time.delayedCall(220, () => this.scene.start('game', { hero: this.heroId, level: L.id }));
+  }
+  update(t) { this.bd.update(t); }
 }
 
 // ---------------- the level ----------------

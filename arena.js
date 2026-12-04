@@ -995,16 +995,16 @@ class ArenaMenu extends Phaser.Scene {
     const w = this.scale.width, top = Math.max(0, topInset() - 20); makeLockTexture(this); makeTrophy(this);
     SFX.playMusic(this, 'music_menu');
     this.sel = Phaser.Math.Clamp(+(store.get('arenaLvl') || 1), 1, 5); this.hero = store.get('hero') || 'sava'; if (!HEROES.some(h => h.id === this.hero)) this.hero = 'sava';
-    this.bg = bgLayers(this, 1); arGround(this, 1, 1);
-    this.add.rectangle(0, 0, w, H, AR_INK, 0.18).setOrigin(0);
+    // the backdrop is the selected arena's own world, crossfading when another arena is picked
+    this.bd = levelBackdrop(this, this.sel, { ground: 1, shade: 0.3 });
     swordsIcon(this, w / 2 - 118, 44 + top, 0.62); txt(this, w / 2 + 14, 44 + top, 'АРЕНА', 48, '#ffd23f', 11);
     const back = txt(this, 30, 44 + top, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
     this.add.zone(44, 44 + top, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.scene.start('menu'); });
     this.add.image(w - 205, 44 + top, 'trophy').setScale(0.42); txt(this, w - 184, 44 + top, String(PROG.arenaWins || 0), 24, '#ffffff', 6).setOrigin(0, 0.5);
     this.add.image(w - 106, 44 + top, 'diamond').setScale(0.34); txt(this, w - 88, 44 + top, String(PROG.wallet), 24, '#ffffff', 6).setOrigin(0, 0.5);
     // arena cards: all open from the start
-    txt(this, w / 2, 94 + top, 'Обери арену', 22, '#ffffff', 6);
-    const gap = 16, cw = Math.min(166, (w - 40 - 4 * gap) / 5), chh = cw * 0.6, x0 = w / 2 - (5 * cw + 4 * gap) / 2, cy = 118 + top;
+    txt(this, w / 2, 88 + top, 'Обери арену', 22, '#ffffff', 6);
+    const gap = 16, cw = Math.min(166, (w - 40 - 4 * gap) / 5), chh = cw * 0.6, x0 = w / 2 - (5 * cw + 4 * gap) / 2, cy = 108 + top;
     this.cardG = [];
     ARENAS.forEach((a, i) => {
       const x = x0 + i * (cw + gap), g = this.add.graphics(), b = this.add.graphics();
@@ -1012,12 +1012,12 @@ class ArenaMenu extends Phaser.Scene {
       const nm = fitText(txt(this, x + cw / 2, cy + chh + 8, a.name, Math.min(19, cw / 8.5), '#ffffff', 5), cw - 10, { minSize: 10 }), bs = fitText(txt(this, x + cw / 2, cy + chh + 28, a.boss, 13, '#ffe9a0', 4), cw - 10, { minSize: 9 });
       const ck = this.add.circle(x + cw - 10, cy + 8, 15, AR_GOLD).setStrokeStyle(4, AR_INK), ct = txt(this, x + cw - 10, cy + 9, '✓', 18, '#1c1420', 0);
       g.setDepth(-1); const card = { a, x, g, b, nm, ck, ct };
-      this.add.zone(x + cw / 2, cy + (chh + 38) / 2, cw, chh + 38).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.sel = a.lvl; store.set('arenaLvl', a.lvl); this.drawCards(); });
+      this.add.zone(x + cw / 2, cy + (chh + 38) / 2, cw, chh + 38).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.sel = a.lvl; store.set('arenaLvl', a.lvl); this.drawCards(); this.bd.set(a.lvl); });
       this.cardG.push(card);
     });
     this.cardDims = { cw, chh, cy }; this.drawCards();
     // heroes (all four, with their chosen skins)
-    const panelW = Math.min(330, w * 0.36), avail = w - panelW - 40, sp = Math.min(128, (avail - 20) / 4), hx0 = 20 + sp / 2, gy = H - TILE + 4;
+    const panelW = Math.min(310, w * 0.32), avail = w - panelW - 40, sp = Math.min(128, (avail - 20) / Math.max(4, HEROES.length - 1)), hx0 = 20 + sp / 2, gy = H - TILE + 4;
     txt(this, hx0 + sp * 1.5, 292 + top * 0.5, 'Обери героя', 22, '#ffffff', 6);
     this.heroCards = HEROES.map((h, i) => {
       const x = hx0 + i * sp, ring = this.add.ellipse(x, gy, Math.min(112, sp - 8), 22, 0xffffff, 0.25);
@@ -1028,14 +1028,17 @@ class ArenaMenu extends Phaser.Scene {
     });
     this.drawHeroes();
     // actions
-    const bx = w - panelW / 2 - 15, bw = panelW - 40;
-    arPanel(this, bx - panelW / 2, 266, panelW, 262, AR_GOLD, AR_PANEL, 0.92, 22);
+    // the panel starts below the arena cards (so the 5th card's name and boss stay visible) and fills down to the
+    // bottom; buttons get as tall as fits, up to 64 (>= ~44 screen px on a 390 px tall phone)
+    const bx = w - panelW / 2 - 15, bw = panelW - 36, pTop = cy + chh + 38 + 12, pH = H - 6 - pTop;
+    const bh = Phaser.Math.Clamp(Math.floor((pH - 20 - 16 - 14 - 6) / 3), 46, 64), py = pTop + 10;
+    arPanel(this, bx - panelW / 2, pTop, panelW, pH, AR_GOLD, AR_PANEL, 0.92, 22);
     const plane = (sc, x, y) => { const g = sc.add.graphics(); g.fillStyle(AR_INK, 1); g.fillTriangle(x - 14, y + 2, x + 16, y - 12, x + 4, y + 14); g.fillStyle(0x4aa8f0, 1); g.fillTriangle(x - 9, y + 1, x + 12, y - 9, x + 3, y + 9); return g; };
     const online = API.on() && !!ME;
-    this.invB = arBtn(this, bx, 318, 'Запросити друга', () => this.invite(), { w: bw, h: 64, size: bw < 260 ? 21 : 25, icon: plane });
-    fitText(txt(this, bx, 362, 'Надішли посилання в Telegram', 14, '#ffe9a0', 4), panelW - 20);
-    this.quickB = arBtn(this, bx, 412, 'Швидка гра', () => this.quick(), { w: bw, h: 54, size: 24, fill: 0x7fd0ff });
-    arBtn(this, bx, 476, 'Тренування з ботом', () => this.vsBot(), { w: bw, h: 54, size: bw < 260 ? 19 : 22, fill: 0xc9c0dc });
+    this.invB = arBtn(this, bx, py + bh / 2, 'Запросити друга', () => this.invite(), { w: bw, h: bh, size: bw < 260 ? 21 : 25, icon: plane });
+    fitText(txt(this, bx, py + bh + 12, 'Надішли посилання в Telegram', 13, '#ffe9a0', 4), panelW - 20);
+    this.quickB = arBtn(this, bx, py + bh * 1.5 + 26, 'Швидка гра', () => this.quick(), { w: bw, h: bh, size: 24, fill: 0x7fd0ff });
+    arBtn(this, bx, py + bh * 2.5 + 34, 'Тренування з ботом', () => this.vsBot(), { w: bw, h: bh, size: bw < 260 ? 19 : 22, fill: 0xc9c0dc });
     if (!online) { this.invB.setEnabled(false); this.quickB.setEnabled(false); }
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
@@ -1072,7 +1075,7 @@ class ArenaMenu extends Phaser.Scene {
     }).catch(() => { this.busy = false; if (this.sys.isActive()) { this.invB.setLabel('Запросити друга'); arToast(this, 'Немає звʼязку з сервером', '#ff9a8a'); } });
   }
   quick() { this.scene.start('arenaLobby', { quick: true, lvl: this.sel, hero: this.hero }); }
-  update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
+  update(t) { this.bd.update(t); }
 }
 function arenaInvite(room) {
   const url = GAME_LINK + '?startapp=arena_' + room, text = 'Викликаю тебе на бій на Арені в «Кубічних історіях»! Натисни, щоб зайти в мою кімнату';
