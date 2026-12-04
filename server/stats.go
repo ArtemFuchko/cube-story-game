@@ -5,8 +5,9 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
-	"html/template"
+	"io"
 	"log"
 	"net/http"
 	"sort"
@@ -287,80 +288,11 @@ func BuildStats(evs []Event, players map[string]*Player, now time.Time, loc *tim
 	return v
 }
 
-// ---------- page ----------
+// ---------- login (JSON + signed cookie) ----------
 
-func fmtDur(ms int64) string {
-	s := ms / 1000
-	switch {
-	case s <= 0:
-		return "–"
-	case s < 3600:
-		return fmt.Sprintf("%d:%02d", s/60, s%60)
-	default:
-		return fmt.Sprintf("%d год %02d хв", s/3600, s/60%60)
-	}
-}
-
-var resultUA = map[string]string{"win": "✅ пройшов", "quit": "🚪 вийшов", "close": "📴 закрив"}
-
-var statsTmpl = template.Must(template.New("stats").Funcs(template.FuncMap{
-	"dur":  fmtDur,
-	"res":  func(r string) string { return resultUA[r] },
-	"tm":   func(t time.Time, loc *time.Location) string { return t.In(loc).Format("02.01 15:04") },
-	"name": func(m map[int64]string, id int64) string { return m[id] },
-}).Parse(`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Статистика · Кубічні історії</title><style>
-body{font:15px/1.45 system-ui,-apple-system,sans-serif;background:#16131c;color:#eee;margin:0;padding:16px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px;color:#ffd23f}
-.muted{color:#999;font-size:13px}.cards{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.card{background:#231e2c;border-radius:10px;padding:10px 14px;min-width:120px}.card b{display:block;font-size:22px}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}
-th,td{padding:6px 8px;border-bottom:1px solid #2e2838;text-align:left;white-space:nowrap}th{color:#aaa;font-weight:500}
-td.n{text-align:right}small{color:#999}</style></head><body>
-<form method="post" action="/stats/logout" style="float:right"><button style="background:#2e2838;color:#ccc;border:0;border-radius:8px;padding:6px 12px;cursor:pointer">Вийти</button></form>
-<h1>Статистика гри</h1><div class="muted">оновлено {{tm .Now .Loc}} · час за Європою/Римом</div>
-<div class="cards">
-<div class="card"><b>{{.Players}}</b>гравців усього</div>
-<div class="card"><b>{{.PlayersTd}}</b>сьогодні</div>
-<div class="card"><b>{{.Players7d}}</b>за 7 днів</div>
-<div class="card"><b>{{.Sessions}}</b>запусків</div>
-<div class="card"><b>{{dur .AvgSession}}</b>середній запуск</div>
-<div class="card"><b>{{dur .TotalMS}}</b>загалом у грі</div></div>
-
-<h2>Рівні</h2><div class="wrap"><table><tr><th>Рівень</th><th>Спроб</th><th>Гравців</th><th>Пройшли</th><th>% перемог</th><th>Вийшли</th><th>Закрили</th><th>Сер. час перемоги</th><th>Рекорд</th><th>Де кидають (сер. %)</th><th>Смертей на спробу</th></tr>
-{{range .Levels}}<tr><td>{{.Level}}</td><td class="n">{{.Attempts}}</td><td class="n">{{.Players}}</td><td class="n">{{.Winners}}</td><td class="n">{{.WinRate}}%</td><td class="n">{{.Quits}}</td><td class="n">{{.Closes}}</td><td class="n">{{dur .AvgWin}}</td><td class="n">{{dur .BestWin}}</td><td class="n">{{.AvgLeftProgress}}%</td><td class="n">{{.AvgDeaths}}</td></tr>{{end}}</table></div>
-<div class="muted">«Вийшли» = через меню паузи, «Закрили» = закрили Telegram посеред рівня. «Де кидають» = на скільки відсотків рівня в середньому дійшли ті, хто не пройшов.</div>
-
-<h2>Гравці</h2><div class="wrap"><table><tr><th>Гравець</th><th>Запусків</th><th>Час у грі</th><th>Спроб</th><th>Пройдено до рівня</th><th>Останній раз</th></tr>
-{{range .PlayerRows}}<tr><td>{{.Name}}{{if .Username}} <small>@{{.Username}}</small>{{end}}</td><td class="n">{{.Sessions}}</td><td class="n">{{dur .TotalMS}}</td><td class="n">{{.Attempts}}</td><td class="n">{{if .MaxWon}}{{.MaxWon}}{{else}}–{{end}}</td><td>{{tm .LastSeen $.Loc}}</td></tr>{{end}}</table></div>
-
-<h2>По днях</h2><div class="wrap"><table><tr><th>День</th><th>Гравців</th><th>Нових</th><th>Запусків</th><th>Час у грі</th></tr>
-{{range .Days}}<tr><td>{{.Day}}</td><td class="n">{{.Players}}</td><td class="n">{{.NewPlayers}}</td><td class="n">{{.Sessions}}</td><td class="n">{{dur .PlayMS}}</td></tr>{{end}}</table></div>
-
-<h2>Герої</h2><div class="wrap"><table><tr><th>Герой</th><th>Спроб</th><th>Перемог</th></tr>
-{{range .Heroes}}<tr><td>{{.Hero}}</td><td class="n">{{.Attempts}}</td><td class="n">{{.Wins}}</td></tr>{{end}}</table></div>
-
-<h2>Останні запуски</h2><div class="wrap"><table><tr><th>Коли</th><th>Гравець</th><th>Тривалість</th><th>Спроби рівнів</th></tr>
-{{range .Recent}}<tr><td>{{tm .Start $.Loc}}</td><td>{{name $.Names .User}}</td><td class="n">{{dur .MS}}</td><td>{{range .Tries}}<div>Рів. {{.Level}} · {{.Hero}} · {{res .Result}} · {{dur .MS}}{{if ne .Result "win"}} · {{.Progress}}%{{end}}{{if .Deaths}} · 💀{{.Deaths}}{{end}}</div>{{else}}<small>лише меню</small>{{end}}</td></tr>{{end}}</table></div>
-</body></html>`))
-
-// ---------- login (form + signed cookie) ----------
-
+// The cookie is scoped to "/" because the SPA under /stats reads its data from /api/stats.
+// It is HttpOnly + SameSite=Strict, and CORS never allows credentials, so other sites cannot use it.
 const statsCookie = "csg_stats"
-
-var loginTmpl = template.Must(template.New("login").Parse(`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Вхід · Кубічні історії</title><meta name="robots" content="noindex"><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.4 system-ui,-apple-system,sans-serif;background:radial-gradient(circle at 30% 20%,#2c2340,#16131c 70%);color:#eee;padding:16px}
-form{background:#231e2c;border-radius:18px;padding:28px 26px;width:100%;max-width:340px;box-shadow:0 12px 40px #0008}
-.logo{font-size:40px;text-align:center}h1{font-size:20px;text-align:center;margin:6px 0 2px}p.sub{text-align:center;color:#999;font-size:14px;margin:0 0 20px}
-label{display:block;font-size:13px;color:#aaa;margin:12px 0 5px}input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #3a3346;background:#17131d;color:#fff;font-size:16px}
-input:focus{outline:none;border-color:#ffd23f}button{margin-top:20px;width:100%;padding:12px;border:0;border-radius:10px;background:#ffd23f;color:#231e2c;font-weight:700;font-size:16px;cursor:pointer}
-.err{background:#4a1f26;color:#ffb3bd;border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:6px;text-align:center}</style></head><body>
-<form method="post" action="/stats/login"><div class="logo">🧊</div><h1>Кубічні історії</h1><p class="sub">Статистика гри</p>
-{{if .}}<div class="err">{{.}}</div>{{end}}
-<label for="u">Логін</label><input id="u" name="user" autocomplete="username" autocapitalize="off" required autofocus>
-<label for="p">Пароль</label><input id="p" name="pass" type="password" autocomplete="current-password" required>
-<button type="submit">Увійти</button></form></body></html>`))
 
 func (s *Server) statsKey() []byte {
 	k := sha256.Sum256([]byte("stats|" + s.cfg.BotToken + "|" + s.cfg.StatsUser + "|" + s.cfg.StatsPassword))
@@ -420,43 +352,65 @@ func (g *loginGuard) failed(ip string, now time.Time) {
 	g.fail[ip] = append(g.fail[ip], now)
 }
 
+type loginReq struct {
+	User string `json:"user"`
+	Pass string `json:"pass"`
+}
+
+func (s *Server) setStatsCookie(w http.ResponseWriter, r *http.Request, value string, maxAge int) {
+	secure := r.Header.Get("X-Forwarded-Proto") == "https" || r.TLS != nil
+	http.SetCookie(w, &http.Cookie{Name: statsCookie, Value: value, Path: "/", MaxAge: maxAge,
+		HttpOnly: true, Secure: secure, SameSite: http.SameSiteStrictMode})
+	// drop the cookie of the old server-rendered page (it was scoped to /stats)
+	http.SetCookie(w, &http.Cookie{Name: statsCookie, Value: "", Path: "/stats", MaxAge: -1, HttpOnly: true, Secure: secure, SameSite: http.SameSiteStrictMode})
+}
+
+// handleStatsLogin: POST /api/stats/login with JSON {"user","pass"}.
+// Only application/json is accepted, so a plain cross-site form cannot post here.
 func (s *Server) handleStatsLogin(w http.ResponseWriter, r *http.Request) {
 	if s.cfg.StatsPassword == "" {
 		http.NotFound(w, r)
 		return
 	}
-	ip, now := clientIP(r), s.now()
-	if s.guard.blocked(ip, now) {
-		w.WriteHeader(http.StatusTooManyRequests)
-		_ = loginTmpl.Execute(w, "Забагато спроб. Спробуй через 15 хвилин.")
+	w.Header().Set("Cache-Control", "no-store")
+	if !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") {
+		writeJSON(w, http.StatusUnsupportedMediaType, map[string]string{"error": "Потрібен JSON"})
 		return
 	}
-	_ = r.ParseForm()
+	ip, now := clientIP(r), s.now()
+	if s.guard.blocked(ip, now) {
+		writeJSON(w, http.StatusTooManyRequests, map[string]string{"error": "Забагато спроб. Спробуй через 15 хвилин."})
+		return
+	}
+	var q loginReq
+	if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&q); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Некоректний запит"})
+		return
+	}
 	same := func(x, y string) bool {
 		a, b := sha256.Sum256([]byte(x)), sha256.Sum256([]byte(y))
 		return subtle.ConstantTimeCompare(a[:], b[:]) == 1
 	}
-	userOK := s.cfg.StatsUser == "" || same(r.PostForm.Get("user"), s.cfg.StatsUser)
-	if !same(r.PostForm.Get("pass"), s.cfg.StatsPassword) || !userOK {
+	userOK := s.cfg.StatsUser == "" || same(q.User, s.cfg.StatsUser)
+	if !same(q.Pass, s.cfg.StatsPassword) || !userOK {
 		s.guard.failed(ip, now)
 		time.Sleep(700 * time.Millisecond)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusUnauthorized)
-		_ = loginTmpl.Execute(w, "Невірний логін або пароль")
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "Невірний логін або пароль"})
 		return
 	}
 	exp := now.Add(30 * 24 * time.Hour).Unix()
-	http.SetCookie(w, &http.Cookie{Name: statsCookie, Value: s.statsToken(exp), Path: "/stats", MaxAge: 30 * 24 * 3600,
-		HttpOnly: true, Secure: r.Header.Get("X-Forwarded-Proto") == "https" || r.TLS != nil, SameSite: http.SameSiteStrictMode})
-	http.Redirect(w, r, "/stats", http.StatusSeeOther)
+	s.setStatsCookie(w, r, s.statsToken(exp), 30*24*3600)
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 func (s *Server) handleStatsLogout(w http.ResponseWriter, r *http.Request) {
-	http.SetCookie(w, &http.Cookie{Name: statsCookie, Value: "", Path: "/stats", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteStrictMode})
-	http.Redirect(w, r, "/stats", http.StatusSeeOther)
+	w.Header().Set("Cache-Control", "no-store")
+	s.setStatsCookie(w, r, "", -1)
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
-func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
+// handleStatsAPI: GET /api/stats, the dashboard data as JSON (cookie auth).
+func (s *Server) handleStatsAPI(w http.ResponseWriter, r *http.Request) {
 	if s.cfg.StatsPassword == "" {
 		http.NotFound(w, r)
 		return
@@ -464,14 +418,13 @@ func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Robots-Tag", "noindex")
 	if !s.statsAuthed(r) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = loginTmpl.Execute(w, "")
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 		return
 	}
 	evs, err := s.events.ReadAll()
 	if err != nil {
 		log.Printf("events read: %v", err)
-		http.Error(w, "read error", 500)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "read error"})
 		return
 	}
 	s.store.mu.Lock()
@@ -486,8 +439,5 @@ func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 		loc = time.UTC
 	}
 	v := BuildStats(evs, players, s.now(), loc)
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := statsTmpl.Execute(w, v); err != nil {
-		log.Printf("stats tmpl: %v", err)
-	}
+	writeJSON(w, http.StatusOK, v.JSON())
 }

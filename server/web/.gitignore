@@ -1,0 +1,4 @@
+node_modules/
+# Vite output; only the placeholder index.html is committed (go:embed needs a file)
+dist/*
+!dist/index.html

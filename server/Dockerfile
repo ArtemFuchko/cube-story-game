@@ -1,7 +1,19 @@
+# 1) stats dashboard (React + Ant Design), built once into static files
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+# keep the build within a 1 vCPU / 2 GB VPS
+ENV NODE_OPTIONS=--max-old-space-size=1024
+RUN npm run build
+
+# 2) Go server with the dashboard embedded (go:embed web/dist)
 FROM golang:1.24-alpine AS build
 WORKDIR /src
 COPY go.mod ./
 COPY *.go ./
+COPY --from=web /web/dist ./web/dist
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /leaderboard .
 
 FROM alpine:3.20

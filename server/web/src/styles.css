@@ -1,0 +1,51 @@
+body {
+  background: radial-gradient(1200px 600px at 10% -10%, #2a2038 0%, #141118 60%) fixed, #141118;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page { max-width: 1280px; margin: 0 auto; padding: 20px 16px 40px; }
+.topbar { margin-bottom: 16px; }
+.kpis { margin-bottom: 16px; }
+.kpi { height: 100%; background: linear-gradient(160deg, #262032, #1f1a27); }
+.kpi .ant-statistic-title { margin-bottom: 2px; font-size: 13px; }
+.kpi .ant-statistic-content { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.section { margin-bottom: 16px; overflow: hidden; }
+.section .ant-card-head { min-height: 48px; }
+.section .ant-card-head-title { color: #ffd23f; }
+.hint { padding: 10px 16px 12px; font-size: 12px; color: rgba(255, 255, 255, 0.45); border-top: 1px solid #2d2638; }
+
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ant-table-cell { white-space: nowrap; }
+.ant-progress { margin: 0; min-width: 110px; }
+.ant-progress-text { font-variant-numeric: tabular-nums; }
+
+.bar { position: relative; height: 22px; border-radius: 6px; background: rgba(255, 255, 255, 0.04); min-width: 110px; overflow: hidden; }
+.bar-fill { position: absolute; inset: 0 auto 0 0; opacity: 0.35; border-radius: 6px; }
+.bar-label { position: relative; padding-left: 8px; line-height: 22px; font-variant-numeric: tabular-nums; }
+
+.hero { display: inline-flex; align-items: center; gap: 6px; }
+.hero-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.try-chip { margin-inline-end: 0; font-variant-numeric: tabular-nums; }
+.inner { margin: 4px 0; }
+.inner .ant-table { background: #18141e !important; }
+
+.login-bg {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: radial-gradient(circle at 30% 20%, #2c2340, #141118 70%);
+}
+.login-card { width: 100%; max-width: 360px; box-shadow: 0 12px 40px #0008; }
+.login-logo { font-size: 44px; text-align: center; line-height: 1.1; }
+
+@media (max-width: 575px) {
+  .page { padding: 14px 10px 32px; }
+  .kpi .ant-statistic-content { font-size: 20px !important; }
+  .section .ant-card-extra { display: none; }
+}
+
+.stack { display: flex; flex-direction: column; line-height: 1.35; }
+@media (max-width: 575px) {
+  .section .ant-table-cell { white-space: normal; }
+  .section .ant-table-cell .num, .section .ant-table-thead .ant-table-cell { white-space: nowrap; }
+}
+.stack .num { white-space: normal; }

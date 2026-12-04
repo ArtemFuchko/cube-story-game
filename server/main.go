@@ -79,9 +79,11 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/leaderboard", s.handleLeaderboard)
 	mux.HandleFunc("GET /api/avatar/{id}", s.handleAvatar)
 	mux.HandleFunc("POST /api/event", s.handleEvent)
-	mux.HandleFunc("GET /stats", s.handleStats)
-	mux.HandleFunc("POST /stats/login", s.handleStatsLogin)
-	mux.HandleFunc("POST /stats/logout", s.handleStatsLogout)
+	mux.HandleFunc("GET /api/stats", s.handleStatsAPI)
+	mux.HandleFunc("POST /api/stats/login", s.handleStatsLogin)
+	mux.HandleFunc("POST /api/stats/logout", s.handleStatsLogout)
+	mux.HandleFunc("GET /stats", s.handleStatsApp)
+	mux.HandleFunc("GET /stats/{path...}", s.handleStatsApp)
 	return s.cors(mux)
 }
 

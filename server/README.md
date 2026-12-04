@@ -56,4 +56,22 @@ BOT_TOKEN=123:abc DB_PATH=./data/scores.json AVATAR_DIR=./data/avatars ALLOWED_O
 
 Гра надсилає події на `POST /api/event` (запуск, старт рівня, перемога або вихід, знімок стану при згортанні чи закритті Telegram). Сервер дописує їх у `/data/events.jsonl` разом з перевіреним Telegram id.
 
-Сторінка `https://<домен>/stats` показує гравців, запуски, час у грі, воронку рівнів і де саме діти кидають рівень. Вона відкривається через форму входу з логіном `STATS_USER` і паролем `STATS_PASSWORD` з `.env` (сесія 30 днів, 10 невдалих спроб = блок на 15 хв); без пароля сторінка вимкнена.
+Сторінка `https://<домен>/stats` показує гравців, запуски, час у грі, воронку рівнів і де саме діти кидають рівень. Вхід за логіном `STATS_USER` і паролем `STATS_PASSWORD` з `.env` (сесія 30 днів у підписаному HttpOnly-cookie, 10 невдалих спроб = блок на 15 хв); без пароля статистика вимкнена.
+
+### Фронтенд статистики
+
+Сторінка статистики це невеликий застосунок на React + TypeScript + Ant Design (Vite), код у `server/web/`. Дані він бере з API:
+- `POST /api/stats/login`: вхід, JSON `{"user","pass"}`, ставить cookie;
+- `GET /api/stats`: уся статистика в JSON (час у форматі ISO, тривалості в мілісекундах), без cookie відповідає 401;
+- `POST /api/stats/logout`: вихід.
+
+Docker сам збирає фронтенд (етап `node:22-alpine`) і вбудовує його в Go-бінарник через `go:embed`, тож окремо нічого деплоїти не треба. У репозиторії лежить лише заглушка `web/dist/index.html`, щоб `go test` працював без Node.
+
+Локально:
+```bash
+cd server/web && npm ci
+npm run dev          # http://localhost:5173/stats/, API проксується на сервер з :8080
+npm run build        # або зібрати й запустити разом із Go-сервером (go run .)
+npm run typecheck
+```
+Зібраний `web/dist` не комітимо: після `npm run build` поверни заглушку командою `git checkout web/dist/index.html`.
