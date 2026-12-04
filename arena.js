@@ -789,7 +789,7 @@ class ArenaPause extends Phaser.Scene {
     const main = [...head, arBtn(this, w / 2, 270, this.net ? 'Грати далі' : 'Продовжити', resume, { w: 300 }),
       arBtn(this, w / 2, 350, 'Вийти', () => show(true), { w: 300, fill: 0xc9c0dc })];
     // «are you sure?» before leaving the fight
-    const cg = arPanel(this, w / 2 - 230, 200, 460, 200), ct = txt(this, w / 2, 250, 'Дійсно вийти з бою?', 34, '#ffd23f', 9);
+    const cg = arPanel(this, w / 2 - 230, 200, 460, 200), ct = txt(this, w / 2, 250, 'Вийти з бою?', 34, '#ffd23f', 9);
     const conf = [cg, ct, arBtn(this, w / 2 - 105, 340, 'Так', () => m().quit(), { w: 180, fill: 0xc9c0dc }), arBtn(this, w / 2 + 105, 340, 'Ні', () => show(false), { w: 180 })];
     const vis = (o, on) => { o.setVisible(on); if (o.z) o.z.input.enabled = on; };
     const show = on => { main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };

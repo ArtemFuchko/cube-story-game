@@ -2333,7 +2333,7 @@ class Pause extends Phaser.Scene {
       button(this, w / 2, 440, 'Меню', () => show(true), 300)];
     // «are you sure?» before leaving the level: «Ні» goes back to the pause menu, «Так» exits as before
     const pg = this.add.graphics(); pg.fillStyle(0x2c2238, 0.97); pg.fillRoundedRect(w / 2 - 240, 170, 480, 230, 22); pg.lineStyle(5, 0xffd23f, 1); pg.strokeRoundedRect(w / 2 - 240, 170, 480, 230, 22);
-    const conf = [pg, txt(this, w / 2, 235, 'Дійсно вийти?', 44, '#ffd23f', 10),
+    const conf = [pg, txt(this, w / 2, 235, 'Вийти?', 44, '#ffd23f', 10),
       button(this, w / 2 - 110, 330, 'Так', () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 190),
       button(this, w / 2 + 110, 330, 'Ні', () => show(false), 190)];
     const vis = (o, on) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
