@@ -125,7 +125,7 @@ function makeTrophy(scene) {
 // Top of a hero's head (on top of a hat or a hood) in a sprite's current frame. Read from the frame's pixels: the
 // highest solid row in a narrow column band over the head, so a thin feather, antenna or ponytail tie does not count.
 // All heroes face right in the textures with the head around x = 208 of the 410 px frame.
-const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76 }, HEAD_X = 208;
+const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76, marik: 106 }, HEAD_X = 208;
 function headTexY(scene, key, fname) {
   const ck = key + '#' + fname; if (ck in HEAD_CACHE) return HEAD_CACHE[ck];
   let y = null;
@@ -260,6 +260,7 @@ class ArenaRef {
     if (sp.h === 'sava') { if (el < 250) return null; const d = (el - 250) * 0.42; if (d > 520) return false; return tg.y >= AR.G - 12 && Math.abs(Math.abs(tg.x - sp.x) - d) < 40; }
     if (sp.h === 'ilya') { if (el < 450) return null; return Math.abs(tg.x - sp.tx) < 55; }
     if (sp.h === 'alisa') { if (el < 250) return null; return dx > -20 && dx < 360 && dy < 160; }
+    if (sp.h === 'marik') { if (el < 250) return null; const d = (el - 250) * 0.6; if (d > 600) return false; return tg.y >= AR.G - 12 && Math.abs(tg.x - (sp.x + sp.f * d)) < 40 ? true : null; }   // «Гол!»: a ball bouncing low along the ground, jump over it
     if (el < 240) return null; return dx > -30 && dx < 310 && dy < 100;   // sasha: dash-slash
   }
   damage(tgt, n, k, src) {
@@ -743,7 +744,7 @@ class ArenaMatch extends Phaser.Scene {
   superFx(m) {
     const F = this.F[m.s], h = m.h, gy = AR.G, objs = [], kill = () => objs.forEach(o => o.active && o.destroy());
     if (m.s !== this.slot && F instanceof Fighter && F.superT <= 0) F.startSuper();   // bot
-    this.time.delayedCall(h === 'alisa' || h === 'sasha' ? 120 : 250, () => SFX.play(h));
+    this.time.delayedCall(h === 'alisa' || h === 'sasha' || h === 'marik' ? 120 : 250, () => SFX.play(h));
     if (h === 'sava') {
       const f = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: dt => {
         f.t += dt; if (f.t < 0) return true;
@@ -778,6 +779,17 @@ class ArenaMatch extends Phaser.Scene {
         this.tweens.add({ targets: wv, x: m.x + m.f * 260, scale: 1.4, alpha: 0, delay: 120 + k * 120, duration: 600, onComplete: () => wv.destroy() });
       }
       this.fx.push({ zone: true, x: m.x + m.f * 170, r: 190, t: 0, kill, upd(dt) { this.t += dt; return this.t < 600; } });
+    } else if (h === 'marik') {   // «Гол!»: a blazing ball kicked forward, bouncing low along the ground (jump over it)
+      const ball = this.add.sprite(m.x + m.f * 40, gy - 24, 'football_fire').play('fball').setOrigin(400 / 520, 0.5).setScale(0.42 * m.f, 0.42).setDepth(21).setVisible(false); objs.push(ball);
+      const f = { ground: true, t: -250, x: m.x, dir: m.f, kill, upd: dt => {
+        f.t += dt; if (f.t < 0) return true;
+        const d = f.t * 0.6; f.x = m.x + m.f * d;
+        if (!ball.visible) { ball.setVisible(true); this.cameras.main.shake(120, 0.005); }
+        ball.setPosition(f.x, gy - 22 - Math.abs(Math.sin(d / 70)) * 34);
+        if (d > 600) { this.tweens.add({ targets: ball, alpha: 0, y: ball.y - 40, duration: 150, onComplete: kill }); return false; }
+        return true;
+      } };
+      this.fx.push(f);
     } else {   // sasha: dash-slash, a shining crescent along the dash
       const wave = this.add.graphics().setDepth(21).setBlendMode('ADD'); objs.push(wave);
       const arc = (r, w, col, a) => { wave.lineStyle(w, col, a); wave.beginPath(); wave.arc(0, 0, r, -1.15, 1.15, false); wave.strokePath(); };

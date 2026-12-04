@@ -164,6 +164,28 @@ func TestRefereeSupers(t *testing.T) {
 	if r3.hp[1] != arHP {
 		t.Fatalf("jumping over the wave must be safe, hp %v", r3.hp)
 	}
+	// Marik: a ball rolling forward; standing in its way = hit, jumping over = safe
+	r4, _ := fight(t, 6000, 6300)
+	r4.heroes[0] = "marik"
+	r4.sup[0] = arSuperMax
+	r4.Super(0, inMsg{X: 6000, Y: arG, F: 1})
+	for i := 0; i < 30; i++ {
+		r4.Tick(50)
+	}
+	if r4.hp[1] != arHP-arSup {
+		t.Fatalf("marik ball must hit a standing target, hp %v", r4.hp)
+	}
+	r5, _ := fight(t, 6000, 6300)
+	r5.heroes[0] = "marik"
+	r5.sup[0] = arSuperMax
+	r5.Super(0, inMsg{X: 6000, Y: arG, F: 1})
+	r5.State(1, inMsg{X: 6300, Y: arG - 150, F: -1})
+	for i := 0; i < 30; i++ {
+		r5.Tick(50)
+	}
+	if r5.hp[1] != arHP {
+		t.Fatalf("jumping over the ball must be safe, hp %v", r5.hp)
+	}
 }
 
 func TestRefereeTimeAndGold(t *testing.T) {

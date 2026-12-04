@@ -41,7 +41,7 @@ const (
 // arena columns (level boss arenas, see buildLevelN().arena in game.js)
 var arenaCols = map[int][2]int{1: {127, 145}, 2: {122, 142}, 3: {113, 133}, 4: {119, 143}, 5: {126, 148}}
 var arenaHazard = map[int]string{1: "hands", 2: "barrel", 3: "stal", 4: "fire", 5: "wave"}
-var heroIDs = map[string]bool{"sava": true, "ilya": true, "alisa": true, "sasha": true}
+var heroIDs = map[string]bool{"marik": true, "sava": true, "ilya": true, "alisa": true, "sasha": true}
 var skinRe = regexp.MustCompile(`^[a-z_]{2,24}$`)
 
 func validHero(h string) bool { return heroIDs[h] }
@@ -306,6 +306,18 @@ func (r *Referee) superHit(sp *arSuperT, el int64) *bool {
 			return nil
 		}
 		return b(dx > -20 && dx < 360 && dy < 160)
+	case "marik": // «Гол!»: a blazing ball bouncing low along the ground, forward at 0.6 px/ms up to 600 px: jump over it
+		if el < 250 {
+			return nil
+		}
+		d := float64(el-250) * 0.6
+		if d > 600 {
+			return &no
+		}
+		if t.Y >= arG-12 && math.Abs(t.X-(sp.x+sp.f*d)) < 40 {
+			return &yes
+		}
+		return nil
 	default: // sasha: dash-slash forward, jump over it
 		if el < 240 {
 			return nil

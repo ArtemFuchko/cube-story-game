@@ -11,6 +11,7 @@ const GRAV = 1500, JUMP = 820, RUN = 270;
 const LOW_H = 105, SLIDE_MS = 450, SLIDE_V = 520, SLIDE_V2 = 260, CRAWL_V = 110;
 const SUPER_MAX = 6, HEARTS = 5;
 const HEROES = [
+  { id: 'marik', name: 'Марік', col: '#ff9a3a', superName: 'Гол!' },
   { id: 'sava', name: 'Сава', col: '#7fd0ff', superName: 'Удар по землі' },
   { id: 'ilya', name: 'Ілюша', col: '#9fd8ff', superName: 'Блискавки' },
   { id: 'alisa', name: 'Аліса', col: '#ff7fd0', superName: 'Звукова хвиля' },
@@ -313,6 +314,8 @@ const SFX = {
       case 'ready': this.tone(880, 1760, 0.2, 'triangle', 0.1); break;
       case 'sava': this.noise(0.6, 0.5, 300); this.tone(120, 40, 0.5, 'sine', 0.35); break;
       case 'ilya': this.noise(0.5, 0.45, 5000); this.tone(1800, 200, 0.35, 'sawtooth', 0.06); break;
+      case 'punch': this.noise(0.08, 0.28, 700); this.tone(180, 70, 0.09, 'square', 0.07); break;
+      case 'marik': this.noise(0.1, 0.5, 500); this.tone(140, 50, 0.16, 'sine', 0.3); this.noise(0.45, 0.22, 2600, 0.08); [0.22, 0.42, 0.6].forEach((d, i) => this.tone(330 - i * 40, 160, 0.08, 'square', 0.06, d)); break;
       case 'sasha': [0, 0.11, 0.22].forEach(d => { this.noise(0.12, 0.35, 4200, d); this.tone(1500, 2600, 0.1, 'sawtooth', 0.05, d); }); this.tone(1760, 2640, 0.3, 'triangle', 0.08, 0.32); break;
       case 'alisa': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.01, 0.22, 'triangle', 0.1, i * 0.07)); break;
       case 'win': [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, f, 0.18, 'square', 0.08, i * 0.13)); break;
@@ -512,7 +515,7 @@ class Boot extends Phaser.Scene {
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' || k === 'hspider' ? 12 : k === 'bat' ? 12 : 8);
     A('water3', 'c3_water', 6); A('queen_walk', 'c3_queen_walk', 7); A('queen_hang', 'c3_queen_hang', 1, 0, [0]); A('queen_tell', 'c3_queen_hang', 8, -1, [0, 1]); A('exit', 'c3_exit', 2);
     A('lava', 'tile_lava', 6); A('water', 'tile_water', 6); A('bolt', 'bolt', 18); A('waves', 'waves', 12);
-    A('chicken', 'chicken', 3);
+    A('chicken', 'chicken', 3); if (this.textures.exists('football_fire')) A('fball', 'football_fire', 10);
     this.anims.remove('archer_walk'); A('archer_walk', 'archer_shoot', 1, 0, [0]); A('archer_draw', 'archer_shoot', 5, 0, [1, 2]);
     A('zriser_rise', 'zriser_rise', 6, 0);
     A('water2', 'i2_water', 6); A('drowned_rise', 'i2_drowned_rise', 6, 0); A('cap_walk', 'i2_cap_walk', 6); A('cap_tell', 'i2_cap_tell', 8); A('raft', 'i2_raft', 2);
@@ -1278,7 +1281,7 @@ class Game extends Phaser.Scene {
     }
   }
   breakArrow(a) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
-  swing() { SFX.play('swing'); const p = this.player; p.attacking = p.atkDur = 260; p.scanned = false; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
+  swing() { SFX.play(this.heroId === 'marik' ? 'punch' : 'swing'); const p = this.player; p.attacking = p.atkDur = 260; p.scanned = false; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
   hitScan() {
     const p = this.player, reach = 100;
     const r = new Phaser.Geom.Rectangle(p.facing > 0 ? p.x - 10 : p.x - reach, p.y - 130, reach + 10, 130);
@@ -1376,7 +1379,7 @@ class Game extends Phaser.Scene {
   graceMob(m, ms) { m.graceUntil = this.time.now + ms; m.setAlpha(0.45); this.tweens.add({ targets: m, alpha: 1, duration: 100, yoyo: true, repeat: Math.floor(ms / 200) - 1, onComplete: () => m.active && m.setAlpha(1) }); }
   graced(m) { return m.graceUntil > this.time.now; }
   doSuper() {
-    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' ? 120 : 250, () => SFX.play(id));
+    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' || id === 'marik' ? 120 : 250, () => SFX.play(id));
     p.superT = 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(this.ak + '_super', true);
     const inView = () => this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + this.scale.width + 20);
     if (id === 'sava') {
@@ -1411,6 +1414,8 @@ class Game extends Phaser.Scene {
       });
     } else if (id === 'sasha') {
       this.zoroSlash(p);
+    } else if (id === 'marik') {
+      this.golKick(p);
     } else {
       this.time.delayedCall(150, () => {
         for (let k = 0; k < 3; k++) {
@@ -1443,6 +1448,41 @@ class Game extends Phaser.Scene {
       },
       onComplete: () => { targets.forEach(strike); this.tweens.add({ targets: wave, alpha: 0, duration: 150, onComplete: () => wave.destroy() }); } });
     this.cameras.main.shake(180, 0.006);
+  }
+  // «Гол!»: a blazing football kicked forward bounces from head to head across the screen; like the other supers it hits every enemy in view for 3 (bosses too)
+  golKick(p) {
+    const f = p.facing || 1, cam = this.cameras.main, vw = this.scale.width, L = Phaser.Math.Linear;
+    const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
+    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); };
+    const ahead = targets.filter(m => (m.x - p.x) * f >= -10).sort((a, b) => (a.x - b.x) * f);
+    targets.filter(m => !ahead.includes(m)).forEach(m => this.time.delayedCall(200, () => strike(m)));   // enemies behind get the shockwave of the kick
+    const ball = this.add.sprite(p.x + f * 46, p.y - 22, 'football_fire').play('fball').setOrigin(400 / 520, 0.5).setScale(0.5).setDepth(21).setVisible(false);
+    const xEnd = f > 0 ? cam.scrollX + vw + 200 : cam.scrollX - 200;
+    let last = 0;
+    const side = () => {
+      for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Math.abs(a.x - ball.x) < 60 && Math.abs(a.y - ball.y) < 70) this.breakArrow(a);
+      for (const c of this.chests.getChildren()) if (!c.opened && !c.secret && Math.abs(c.x - ball.x) < 50 && Math.abs(c.y - ball.y) < 120) this.openChest(c);
+      for (const m of ahead) if (m.alive && Math.abs(m.x - ball.x) < 40 && m.body && ball.y > m.body.y - 30 && ball.y < m.body.bottom) strike(m);
+      const now = this.time.now; if (now - last > 50) { last = now; const sp = this.add.star(ball.x - Math.cos(ball.rotation) * 30, ball.y - Math.sin(ball.rotation) * 30, 4, 3, 9, Phaser.Math.RND.pick([0xffe14a, 0xff9a1e, 0xffffff])).setDepth(20).setBlendMode('ADD'); this.tweens.add({ targets: sp, alpha: 0, scale: 0.2, angle: 180, duration: 380, onComplete: () => sp.destroy() }); }
+    };
+    const hop = i => {
+      if (!ball.active) return;
+      const m = ahead[i]; if (m && (!m.alive || hit.has(m))) return hop(i + 1);
+      const a = { x: ball.x, y: ball.y }, b = m ? { x: m.x, y: (m.body ? m.body.y : m.y - 80) + 14 } : { x: xEnd, y: a.y - 150 };
+      const d = Math.hypot(b.x - a.x, b.y - a.y), peak = Math.min(a.y, b.y) - Math.min(150, 30 + d * 0.3), c = 2 * peak - (a.y + b.y) / 2;
+      this.tweens.addCounter({ from: 0, to: 1, duration: m ? 180 + d * 0.55 : 220 + d * 0.5, onUpdate: tw => {
+        if (!ball.active) return; const k = tw.getValue();
+        ball.x = L(a.x, b.x, k); ball.y = (1 - k) * (1 - k) * a.y + 2 * k * (1 - k) * c + k * k * b.y;
+        ball.rotation = Math.atan2(2 * (1 - k) * (c - a.y) + 2 * k * (b.y - c), b.x - a.x); side();
+      }, onComplete: () => {
+        if (!ball.active) return;
+        if (!m) { targets.forEach(strike); ball.destroy(); return; }
+        strike(m); const bu = this.add.image(ball.x, ball.y, 'burst').setScale(0.25).setDepth(22); this.tweens.add({ targets: bu, scale: 0.6, alpha: 0, duration: 300, onComplete: () => bu.destroy() });
+        SFX.play('hit'); this.cameras.main.shake(90, 0.004); hop(i + 1);
+      } });
+    };
+    this.time.delayedCall(200, () => { ball.setVisible(true).setPosition(p.x + f * 46, p.y - 22); this.cameras.main.shake(120, 0.005); hop(0); });
+    this.time.delayedCall(6000, () => { if (ball.active) { targets.forEach(strike); ball.destroy(); } });
   }
   openChest(c) {
     if (c.opened) return; if (c.secret) return this.openSecret(c); c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');
@@ -2283,7 +2323,7 @@ class Finale extends Phaser.Scene {
     if (!this.textures.exists('spark')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 8, 8); g.generateTexture('spark', 8, 8); g.destroy(); }
     const t1 = txt(this, w / 2, 58 + top, 'КІНЕЦЬ ПРИГОДИ', 54, '#ffd23f', 12).setScale(0);
     this.tweens.add({ targets: t1, scale: 1, duration: 600, ease: 'Back.out' });
-    txt(this, w / 2, 112 + top, 'Сава, Ілюша, Аліса та Саша звільнили замок!', 24, '#ffffff', 7);
+    { const ft = txt(this, w / 2, 112 + top, 'Марік, Сава, Ілюша, Аліса та Саша звільнили замок!', 24, '#ffffff', 7); if (ft.width > w - 30) ft.setScale((w - 30) / ft.width); }
     const starsSum = LEVELS.reduce((a, L) => a + (PROG.stars[L.id] || 0), 0), med = [0, 0, 0, 0]; for (const L of LEVELS) med[PROG.medals[L.id] || 0]++;
     txt(this, w / 2, 150 + top, `◆ ${PROG.wallet}    ★ ${starsSum}/15    Годинники: ${med[3]} зол. · ${med[2]} срібн. · ${med[1]} бронз.`, 20, '#9ff6ff', 6);
     const gy = H - TILE * 1.5;

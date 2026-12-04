@@ -7,6 +7,7 @@ import * as R2 from '/engine/royal2.js';
 import * as M from '/engine/mobs.js';
 import * as A from '/engine/alisa.js';
 import * as SA from '/engine/sasha.js';
+import * as MK from '/engine/marik.js';
 import * as SK from '/projects/game-sheets/scenes/skins_sheet.js';
 import * as S2 from '/engine/skins2.js';
 
@@ -22,15 +23,19 @@ const heroes = {
   ilya: (g, o) => T.hero(g, { tool: 'trident', hood: true, colors: T.CLOAK, eyes: 1, bulk: 0.88, ...o }),
   alisa: (g, o) => A.alisa(g, o),
   sasha: (g, o) => SA.sasha(g, o),
+  marik: (g, o) => MK.marik(g, { autoGround: false, ...o }),
 };
 const ATTACK = {
   sava: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
   alisa: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
   sasha: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
+  // Марік: a straight punch with the front fist (wind-up, extend, full reach, recoil)
+  marik: [{ ...MK.IDLE, sF: 0.25, eF: 2.0, lean: -0.05, head: -0.03 }, { ...MK.IDLE, sF: 1.1, eF: 0.9, lean: 0.06, hB: -0.2, hF: 0.25 },
+    { ...MK.PUNCH, hB: -0.3, kB: -0.05, hF: 0.35, kF: -0.25 }, { ...MK.PUNCH, hB: -0.28, kB: -0.05, hF: 0.32, kF: -0.22, sF: 1.45, eF: 0.4, lean: 0.1 }],
   ilya: [{ ...stand, sF: 1.1, eF: 1.7, lean: -0.05, hF: 0.25, hB: -0.2 }, { ...stand, sF: 1.35, eF: 0.9, lean: 0.1, hF: 0.4, hB: -0.3, kF: -0.2 },
     { ...stand, sF: 1.6, eF: 0.05, lean: 0.25, hF: 0.55, hB: -0.4, kF: -0.3 }, { ...stand, sF: 1.55, eF: 0.2, lean: 0.15, hF: 0.45, hB: -0.35, kF: -0.2 }],
 };
-const IDLE_POSE = { sava: stand, ilya: { ...stand, sF: 0.5, eF: 0.9 }, alisa: A.IDLE, sasha: SA.STAND };
+const IDLE_POSE = { sava: stand, ilya: { ...stand, sF: 0.5, eF: 0.9 }, alisa: A.IDLE, sasha: SA.STAND, marik: MK.IDLE };
 
 export const ASSETS = [];
 const add = (key, cell, frames, draw, disp = 0.64) => ASSETS.push({ key, ...cell, frames, draw, disp });
@@ -64,10 +69,12 @@ function heroAnims(id, H, pre) {
   if (id === 'ilya') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, glow: 1, expr: 'focus', pose: { ...P.cheer, sB: -0.4, eB: 0.6, sF: 2.45 + i * 0.1, eF: 0.2 } }));
   // Саша-Зоро: «Знак Зоро», sabre raised with a glow, then the downward cut of the Z
   if (id === 'sasha') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, glow: 1, flap: 2, expr: 'focus', pose: i ? { ...P.slashDown, sF: 0.4, eF: 0.1 } : { ...P.swingUp, sF: 2.6, eF: 0.3 } }));
+  // Марік: «Гол!», wind-up with the kicking leg back, then the big kick forward
+  if (id === 'marik') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, expr: 'focus', autoGround: true, pose: i ? MK.KICK : { hB: -0.05, kB: 0, hF: -0.7, kF: -1.3, sB: 1.0, eB: 0.5, sF: -0.4, eF: 0.6, lean: 0.06, head: 0.08 } }));
   if (id === 'alisa') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3 + i * 0.2, sing: true, glow: 1, expr: 'wow' }));
 }
 
-for (const id of ['sava', 'ilya', 'alisa', 'sasha']) heroAnims(id, heroes[id], id);
+for (const id of ['sava', 'ilya', 'alisa', 'sasha', 'marik']) heroAnims(id, heroes[id], id);
 // ---------- secret skins (approved skins.png): same cells/anchors/frames as the base, key prefix sava_gold / ilya_light / alisa_star ----------
 {
   const fixA = o => ({ ...o, ...(o.backTool === 'ironSword' ? { backTool: 'starSword' } : {}), ...(o.tool === 'ironSword' ? { tool: 'starSword' } : {}), ...(o.sing ? { backTool: 'starSword' } : {}) });
@@ -123,6 +130,8 @@ add('pebble', { w: 60, h: 60, ox: 30, oy: 30 }, 2, (g, i) => { const z = 20; T.p
 add('burst', { w: 260, h: 260, ox: 130, oy: 130 }, 1, (g) => T.impactBurst(g, 130, 130, 110, 0.2, '#fff3a0', 3), 0.32);
 add('bolt', { w: 300, h: 1100, ox: 150, oy: 1080 }, 3, (g, i) => T.bolt(g, 150 + (i - 1) * 30, 0, 150, 1060, i * 0.3, { seed: i + 2, w: 12 }), 0.5);
 add('waves', { w: 1000, h: 1000, ox: 500, oy: 500 }, 4, (g, i) => A.soundWaves(g, 500, 500, i * 0.12, 0.6, 480), 0.5);
+// Марік's super: the blazing football (ball at the anchor, fire trail toward -x)
+add('football_fire', { w: 520, h: 220, ox: 400, oy: 110 }, 2, (g, i) => MK.blazingBall(g, 400, 110, 46, 0.3 + i * 0.16, 1, 0), 0.5);
 add('chicken', { w: 300, h: 300, ox: 150, oy: 280 }, 2, (g, i) => M.chicken(g, { x: 150, y: 280, s: 0.8, t: i * 0.3, facing: -1 }), 0.4);
 add('flag', { w: 300, h: 520, ox: 80, oy: 500 }, 2, (g, i) => {
   box(g, 70, 40, 20, 460, '#6a4224'); g.strokeStyle = '#2a1e2a'; g.lineWidth = 6; g.strokeRect(70, 40, 20, 460);
