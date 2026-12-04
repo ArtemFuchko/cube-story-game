@@ -268,27 +268,39 @@ const FRIENDS = {
   },
   async open(gs) {
     const LN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
-    const d = ARINV.el('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><span style="width:110px"></span><span style="font-size:26px;color:#ffd23f">Друзі</span>' +
-      '<button data-plus style="font:900 18px Rubik,Arial,sans-serif;border:4px solid #1c1420;border-radius:14px;padding:8px 14px;background:#7ddc5a;color:#1c1420;cursor:pointer;width:110px">+ Друг</button></div>' +
+    const d = ARINV.el('<div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:3px solid #ffd23f"><span style="width:100px"></span><span style="font-size:26px;color:#ffd23f">Друзі</span>' +
+      '<button data-plus style="font:900 16px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 10px;background:#7ddc5a;color:#1c1420;cursor:pointer;width:100px">+ Друг</button></div>' +
       '<div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">' + ARINV.btn('Закрити', '#c9c0dc', 'x') + '</div>');
-    d.querySelector('[data-b=x]').onclick = () => ARINV.close();
-    d.querySelector('[data-plus]').onclick = () => this.addView(gs);
     const list = d.querySelector('[data-l]');
-    let r; try { r = await API.call('/api/friends'); } catch (e) { list.textContent = 'Немає звʼязку з сервером'; return; }
-    const fr = r.friends || [];
-    if (!fr.length) { list.innerHTML = 'Поки немає друзів. Натисни «+ Друг», щоб додати.'; return; }
-    list.innerHTML = fr.map(f => {
-      const st = !f.online ? 'не в грі' : f.busy ? 'вже грає з кимось' : f.w === 'level' ? 'проходить ' + LN(f.lvl) : f.w === 'arena' ? 'на Арені' : 'у меню';
-      const can = f.online && !f.busy && (gs ? !gs.coop : f.w === 'level');
+    let timer = 0, sig = '';
+    const stop = () => clearInterval(timer);
+    d.querySelector('[data-b=x]').onclick = () => { stop(); ARINV.close(); };
+    d.querySelector('[data-plus]').onclick = () => { stop(); this.addView(gs); };
+    const load = async () => {
+      if (!d.isConnected) return stop();
+      let r; try { r = await API.call('/api/friends'); } catch (e) { if (!sig) list.textContent = 'Немає звʼязку з сервером'; return; }
+      const fr = r.friends || [];
+      if (!fr.length) { list.innerHTML = 'Поки немає друзів. Натисни «+ Друг», щоб додати.'; return; }
+      // «Приєднатись» only for a friend who is online right now and playing a level (not busy with someone else)
+      const rows = fr.map(f => {
+        const st = !f.online ? 'не в грі' : f.busy ? 'вже грає з кимось' : f.w === 'level' ? 'проходить ' + LN(f.lvl) : f.w === 'arena' ? 'на Арені' : 'у меню';
+        const can = f.online && !f.busy && (gs ? !gs.coop : f.w === 'level');
+        return { f, st, can };
+      });
+      const s2 = JSON.stringify(rows.map(x => [x.f.id, x.st, x.can]));
+      if (s2 === sig) return;   // nothing changed: keep the buttons as they are
+      sig = s2;
       const label = gs ? 'Покликати' : 'Приєднатись';
-      return `<div style="display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
+      list.innerHTML = rows.map(({ f, st, can }) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
         `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${st}</span></span>` +
-        (can ? `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">${label}</button>` : '') + '</div>';
-    }).join('');
-    list.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
-      const f = fr.find(x => x.id === +b.dataset.id); b.disabled = true; b.textContent = '…';
-      if (gs) { try { await JOIN.call(f, gs); b.textContent = 'Покликано ✓'; } catch (e) { b.textContent = 'Не вдалося'; } }
-      else if (!(await JOIN.ask(f))) { b.textContent = 'Вже не в грі'; }
-    });
+        (can ? `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">${label}</button>` : '') + '</div>').join('');
+      list.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
+        const f = fr.find(x => x.id === +b.dataset.id); b.disabled = true; b.textContent = '…'; stop();
+        if (gs) { try { await JOIN.call(f, gs); b.textContent = 'Покликано ✓'; } catch (e) { b.textContent = 'Не вдалося'; } }
+        else if (!(await JOIN.ask(f))) { b.textContent = 'Вже не в грі'; }
+      });
+    };
+    await load();
+    timer = setInterval(load, 4000);
   },
 };

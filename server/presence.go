@@ -16,7 +16,7 @@ import (
 // (POST /api/arena/invite). A friend who is not in the game gets a bot message with the room link instead.
 
 const (
-	onlineFor = 20 * time.Second
+	onlineFor = 12 * time.Second
 	inviteTTL = 90 * time.Second
 )
 
