@@ -55,7 +55,8 @@ function heroAnims(id, H, pre) {
   add(`${pre}_idle`, HERO_CELL, 4, (g, i) => H(g, { ...base, t: i * 0.25, expr: idleExpr, pose: { ...IDLE_POSE[id], head: Math.sin(i * Math.PI / 2) * 0.03 }, y: base.y - [0, 2, 4, 2][i] }));
   add(`${pre}_run`, HERO_CELL, 8, (g, i) => { const ph = i / 8 * Math.PI * 2; H(g, { ...base, t: i * 0.06, expr: 'grin', pose: T.runPose(ph), y: base.y - Math.abs(Math.sin(ph)) * 14 }); });
   add(`${pre}_jump`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, expr: 'wow', pose: i ? FALL : P.jump }));
-  add(`${pre}_attack`, HERO_CELL, 4, (g, i) => H(g, { ...base, t: 0.3 + i * 0.05, expr: 'focus', pose: ATTACK[id][i] }));
+  if (id === 'sonya') add(`${pre}_attack`, HERO_CELL, 4, (g, i) => SO.cartwheel(g, i, HERO_CELL));   // Соня: колесо через руки
+  else add(`${pre}_attack`, HERO_CELL, 4, (g, i) => H(g, { ...base, t: 0.3 + i * 0.05, expr: 'focus', pose: ATTACK[id][i] }));
   add(`${pre}_hurt`, HERO_CELL, 1, g => H(g, { ...base, t: 0.3, expr: 'wow', pose: HURT }));
   // slide (підкат) + crawl, poses approved on pidkat.png; clipped at the ground line
   {
