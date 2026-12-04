@@ -446,7 +446,7 @@ func TestSetupBotRegistersWebhook(t *testing.T) {
 	if fmt.Sprint(p["allowed_updates"]) != "[message pre_checkout_query callback_query]" {
 		t.Fatalf("allowed_updates: %v", p["allowed_updates"])
 	}
-	if len(e.tg.find("setMyCommands")) != 1 {
+	if len(e.tg.find("setMyCommands")) != 3 { // uk default + en + it
 		t.Fatal("commands not published")
 	}
 	// without PUBLIC_URL nothing is called

@@ -1,0 +1,298 @@
+Marik|Marik
+Goal!|Gol!
+Sava|Sava
+Ground Slam|Colpo a terra
+Ilyusha|Ilyusha
+Lightning|Fulmini
+Alisa|Alisa
+Sound Wave|Onda sonora
+Sasha|Sasha
+Mark of Zorro|Segno di Zorro
+Sonya|Sonya
+Dance Battle|Sfida di ballo
+Ira|Ira
+Thousand Hearts|Mille cuori
+Zombie Village|Villaggio zombie
+Island|Isola
+Cave|Grotta
+Nether|Nether
+Castle|Castello
+Gold clock!|Orologio d'oro!
+Silver clock!|Orologio d'argento!
+Bronze clock!|Orologio di bronzo!
+Classic|Classico
+Golden Knight|Cavaliere d'oro
+Samurai Sava|Sava Samurai
+Cyber Sava|Cyber Sava
+Astronaut Sava|Sava Astronauta
+Cloak of Light|Mantello di luce
+Shinobi Ilyusha|Ilyusha Shinobi
+Cyber Ilyusha|Cyber Ilyusha
+Comet Ilyusha|Ilyusha Cometa
+Star Stage|Palco di stelle
+Sorceress Alisa|Alisa Maga
+Neon Alisa|Alisa Neon
+Astronaut Alisa|Alisa Astronauta
+Anime Zorro|Zorro Anime
+Cyber Zorro|Cyber Zorro
+Space Cowboy Sasha|Sasha Cowboy Spaziale
+Player|Giocatore
+Play «Cube Stories» with me! Who beats the level faster?|Gioca con me a «Storie di Cubi»! Chi finisce il livello prima?
+Cube Stories|Storie di Cubi
+I beat «{0}» in Cube Stories! Try it too|Ho finito «{0}» in Storie di Cubi! Provaci anche tu
+Link copied!|Link copiato!
+Chicken saved!|Gallina salvata!
+Island complete!|Isola completata!
+Cave complete!|Grotta completata!
+Portal home is open!|Il portale per casa è aperto!
+Castle freed!|Castello liberato!
+CUBE STORIES|STORIE DI CUBI
+Choose a hero|Scegli un eroe
+Friends|Amici
+Arena|Arena
+Skins: |Skin: 
+The first skin is free: beat the Dark Knight|La prima skin è gratis: sconfiggi il Cavaliere Oscuro
+Buy it in Telegram|Si compra su Telegram
+Beat the Dark Knight|Sconfiggi il Cavaliere Oscuro
+✓ Selected|✓ Scelta
+Buy|Compra
+Waiting...|Attendo...
+New skin: |Nuova skin: 
+Purchase cancelled|Acquisto annullato
+Paid! The skin will appear in a minute|Pagato! La skin arriverà tra un minuto
+Payment failed. Try again|Pagamento non riuscito. Riprova
+For diamonds|Con diamanti
+Need |Mancano 
+Buy for |Comprare per 
+   (you have |   (hai 
+Yes|Sì
+No|No
+WORLD MAP|MAPPA DEL MONDO
+Soon|Presto
+🏆︎ Records|🏆︎ Record
+Records table coming soon|Classifica in arrivo
+Play ▶︎|Gioca ▶︎
+🤝︎ Together|🤝︎ Insieme
+Way to the surface!|Uscita in superficie!
+Portal home!|Portale per casa!
+Sail home!|Naviga verso casa!
+Save the chicken!|Salva la gallina!
+Speed is over|Velocità finita
+Saved!|Salvato!
+Cobweb!|Ragnatela!
++1 heart!|+1 cuore!
+Shield!|Scudo!
+Speed!|Velocità!
+ZOMBIE KING|RE ZOMBIE
+Skeleton Captain!|Capitano Scheletro!
+Spider Queen!|Regina Ragno!
+Zombie King!|Re Zombie!
+BOSS|BOSS
+The King is angry!|Il Re è arrabbiato!
+You beat the King!|Hai sconfitto il Re!
+SPIDER QUEEN|REGINA RAGNO
+The Spider Queen is angry!|La Regina Ragno è arrabbiata!
+HIT!|COLPISCI!
+You beat the Spider Queen!|Hai sconfitto la Regina Ragno!
+SKELETON CAPTAIN|CAPITANO SCHELETRO
+The Captain is angry!|Il Capitano è arrabbiato!
+You beat the Captain!|Hai sconfitto il Capitano!
+LAVA GOLEM|GOLEM DI LAVA
+Lava Golem!|Golem di lava!
+The Golem is angry!|Il Golem è arrabbiato!
+Lava! Jump on the islands!|Lava! Salta sulle isolette!
+You beat the Golem!|Hai sconfitto il Golem!
+Hit from behind!|Colpisci da dietro!
+DARK KNIGHT|CAVALIERE OSCURO
+Dark Knight!|Cavaliere Oscuro!
+The Knight is angry!|Il Cavaliere è arrabbiato!
+JUMP!|SALTA!
+You beat the Knight!|Hai sconfitto il Cavaliere!
+Open the chest!|Apri il forziere!
+Secret skins unlocked!|Skin segrete sbloccate!
+Wear it!|Indossa!
+Next|Avanti
+The shield saved you!|Lo scudo ti ha salvato!
+Try again!|Riprova!
+VICTORY!|VITTORIA!
+Diamonds: {0}   Best: {1}   Total: {2}|Diamanti: {0}   Record: {1}   Totale: {2}
+Time: {0}   Best: {1}|Tempo: {0}   Record: {1}
+New record!|Nuovo record!
+Menu|Menu
+Again|Ancora
+Finale ▶︎|Finale ▶︎
+Map|Mappa
+Share|Condividi
+🏆︎ Friends' records|🏆︎ Record degli amici
+RECORDS|RECORD
+All|Tutti
+Loading…|Caricamento…
+Invite a friend|Invita un amico
+No connection to the records server|Nessuna connessione al server dei record
+Nothing here yet.\nInvite friends and beat the level!|Ancora vuoto.\nInvita gli amici e finite il livello!
+Nobody has beaten this level yet|Nessuno ha ancora finito questo livello
+THE END OF THE ADVENTURE|FINE DELL'AVVENTURA
+Marik, Sava, Ilyusha, Alisa, Sasha, Sonya and Ira freed the castle!|Marik, Sava, Ilyusha, Alisa, Sasha, Sonya e Ira hanno liberato il castello!
+◆ {0}    ★ {1}/15    Clocks: {2} gold · {3} silver · {4} bronze|◆ {0}    ★ {1}/15    Orologi: {2} oro · {3} argento · {4} bronzo
+PAUSE|PAUSA
+Sound: on|Suono: sì
+Sound: off|Suono: no
+Clock: on|Orologio: sì
+Clock: off|Orologio: no
+Continue|Continua
+Call a friend|Chiama un amico
+Quit?|Uscire?
+Zombie King|Re Zombie
+Skeleton Captain|Capitano Scheletro
+Spider Queen|Regina Ragno
+Lava Golem|Golem di lava
+Dark Knight|Cavaliere Oscuro
+You|Tu
+★ SUPER!|★ SUPER!
+ROUND 1/3|ROUND 1/3
+ ms| ms
+ROUND |ROUND 
+Round |Round 
+Fight!|Combatti!
+Golden hit!|Colpo d'oro!
+TIME'S UP!|TEMPO SCADUTO!
+GOLDEN HIT!|COLPO D'ORO!
+OPPONENT LEFT|L'AVVERSARIO È USCITO
+KNOCKOUT!|KO!
+You win round |Vinci il round 
+ wins round | vince il round 
+End of the fight!|Fine della sfida!
+ in | tra 
+Leave the fight?|Lasciare la sfida?
+Your opponent will win|La vittoria andrà all'avversario
+Keep playing|Continua a giocare
+Quit|Esci
+GOOD FIGHT!|BELLA SFIDA!
+Your opponent left the fight|L'avversario ha lasciato la sfida
+Rewards|Premi
+diamond|diamante
+diamonds|diamanti
+diamonds|diamanti
+No diamonds|Niente diamanti
+Daily limit reached|Limite di oggi raggiunto
+Arena wins|Vittorie in arena
+Rematch|Rivincita
+Waiting…|Attendiamo…
+Again?|Ancora?
+Opponent left|L'avversario è uscito
+I won in the Arena in «Cube Stories»! I challenge you|Ho vinto nell'Arena di «Storie di Cubi»! Ti sfido
+Let's play in the Arena in «Cube Stories»! I challenge you|Giochiamo nell'Arena di «Storie di Cubi»! Ti sfido
+ARENA|ARENA
+Choose an arena|Scegli un'arena
+Call a friend who is playing now|Chiama un amico che sta giocando ora
+Quick game|Partita rapida
+Practice with a bot|Allenamento con il bot
+Bot|Bot
+Creating…|Creo…
+No connection to the server|Nessuna connessione al server
+I challenge you in the Arena in «Cube Stories»! Tap to join my room|Ti sfido nell'Arena di «Storie di Cubi»! Tocca per entrare nella mia stanza
+Waiting for an opponent…|In attesa dell'avversario…
+Connection lost…|Connessione persa…
+ s| s
+QUICK GAME TOGETHER|PARTITA RAPIDA INSIEME
+PLAYING TOGETHER|GIOCHIAMO INSIEME
+QUICK GAME|PARTITA RAPIDA
+ARENA ROOM|STANZA DELL'ARENA
+Level: |Livello: 
+Arena: |Arena: 
+you play it together|lo giocate in due
+3 rounds · best of 2|3 round · vince chi arriva a 2
+TOGETHER|INSIEME
+Online Arena works only in Telegram|L'Arena online funziona solo su Telegram
+Connecting…|Connessione…
+Looking for a partner…|Cerco un compagno…
+Looking for an opponent…|Cerco un avversario…
+Looking for a partner… |Cerco un compagno… 
+Looking for an opponent… |Cerco un avversario… 
+No partner found|Nessun compagno trovato
+No opponent found|Nessun avversario trovato
+Play the level alone?|Giochi il livello da solo?
+Play with a bot?|Giochi con il bot?
+Play alone|Gioca da solo
+Wait more|Aspetta ancora
+With a bot|Con il bot
+Room |Stanza 
+Your friend left the room|L'amico è uscito dalla stanza
+Room not found. Ask for a new invite|Stanza non trovata. Chiedi un nuovo invito
+There are already two players in the room|Nella stanza ci sono già due giocatori
+Could not join|Impossibile entrare
+The server is busy, try later|Il server è occupato, riprova più tardi
+Searching…|Cerco…
+Waiting for your friend…|In attesa dell'amico…
+Opponent|Avversario
+Friend from Telegram|Amico da Telegram
+Ready!|Pronto!
+✓ Ready!|✓ Pronto!
+Offline|Non in linea
+Choosing a hero…|Sceglie l'eroe…
+The fight is about to start…|La sfida sta per iniziare…
+invites you to play a level together!|ti invita a giocare un livello insieme!
+invites you to the Arena!|ti invita nell'Arena!
+Level|Livello
+Play!|Gioca!
+Close|Chiudi
+No friends yet.|Ancora nessun amico.
+Add a friend by code in the «Friends» menu or play someone in a Quick game.|Aggiungi un amico con il codice nel menu «Amici» o gioca con qualcuno in una Partita rapida.
+not in the game|non in gioco
+already playing with someone|sta già giocando con qualcuno
+in the game now|in gioco ora
+Call|Chiama
+Sent ✓|Inviato ✓
+Not in the game anymore|Non è più in gioco
+Playing together|Giochiamo insieme
+Level: {0}. You play it together, each on your own phone.|Livello: {0}. Lo giocate in due, ognuno sul proprio telefono.
+Playing together works only in Telegram|Il gioco insieme funziona solo su Telegram
+Failed, try again|Non riuscito, riprova
+Friend|Amico
+Help! Tap ⚔|Aiuto! Tocca ⚔
+Playing together!|Giochiamo insieme!
+Waiting for help… |Aspetto aiuto… 
+Friend is back up!|Amico rialzato!
+ m| m
+Oops! Your friend can pick you up|Ops! Il tuo amico può rialzarti
+Your friend picked you up!|Il tuo amico ti ha rialzato!
+Your friend left, you play alone|L'amico è uscito, giochi da solo
+Connection lost, you play alone|Connessione persa, giochi da solo
+You're with your friend!|Sei con il tuo amico!
+Your friend calls you to the boss!|L'amico ti chiama dal boss!
+Your friend is stunned! Run up and tap ⚔|L'amico è stordito! Corri e tocca ⚔
+Your friend is at the finish!|L'amico è già al traguardo!
+{0} can't play together right now|{0} ora non può giocare insieme
+OK|Ok
+You and {0} are friends now!|Ora tu e {0} siete amici!
+Hooray!|Evviva!
+{0} wants to be your friend!|{0} vuole essere tuo amico!
+Add {0}?|Aggiungere {0}?
+Waiting for |Aspettiamo 
+Could not connect|Impossibile connettersi
+{0} invites you to play a level together!|{0} ti invita a giocare un livello insieme!
+Level: {1}|Livello: {1}
+Joining {0}…|Mi unisco a {0}…
+your friend|l'amico
+Cancel|Annulla
+Could not join|Impossibile unirsi
+Waiting for {0} to answer…|Aspettiamo la risposta di {0}…
+Nobody new online right now|Nessun nuovo giocatore online ora
+Add friend|Aggiungi agli amici
+Request sent ✓|Richiesta inviata ✓
+Failed|Non riuscito
+◀ Back|◀ Indietro
+New friend|Nuovo amico
+Players online|Giocatori online
+Or type a friend's code:|Oppure scrivi il codice dell'amico:
+Add|Aggiungi
+Your code:|Il tuo codice:
+You are friends now with|Ora sei amico di
+No such code|Questo codice non esiste
+No friends yet. Tap «+» to add one.|Ancora nessun amico. Tocca «+» per aggiungerne uno.
+playing |gioca a 
+in the Arena|nell'Arena
+in the menu|nel menu
+Join|Unisciti
+Called ✓|Chiamato ✓
+Turn your phone sideways|Gira il telefono in orizzontale

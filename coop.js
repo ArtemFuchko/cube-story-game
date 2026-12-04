@@ -11,19 +11,19 @@ const COOP = {
   // ---------- entry from the world map ----------
   menu(scene, lvl, hero) {
     const L = LEVELS.find(l => l.id === lvl) || LEVELS[0];
-    const d = ARINV.el(`<div style="font-size:40px">🤝</div><div style="font-size:24px;color:#ffd23f;margin:4px 0">Граємо разом</div>` +
-      `<div style="font-size:16px;color:#c9c0dc;margin-bottom:12px">Рівень: ${ARINV.esc(L.name)}. Ви проходите його вдвох, кожен на своєму телефоні.</div>` +
-      ARINV.btn('Покликати друга', '#ffd23f', 'inv') + ARINV.btn('Швидка гра', '#7fd0ff', 'quick') + '<br>' + ARINV.btn('Закрити', '#c9c0dc', 'x'));
+    const d = ARINV.el(tr('<div style="font-size:40px">🤝</div><div style="font-size:24px;color:#ffd23f;margin:4px 0">Граємо разом</div>') +
+      tr('<div style="font-size:16px;color:#c9c0dc;margin-bottom:12px">Рівень: {0}. Ви проходите його вдвох, кожен на своєму телефоні.</div>', ARINV.esc(L.name)) +
+      ARINV.btn(tr('Покликати друга'), '#ffd23f', 'inv') + ARINV.btn(tr('Швидка гра'), '#7fd0ff', 'quick') + '<br>' + ARINV.btn(tr('Закрити'), '#c9c0dc', 'x'));
     d.querySelector('[data-b=x]').onclick = () => ARINV.close();
-    if (!(tg && tg.initData)) { d.querySelector('[data-b=inv]').disabled = d.querySelector('[data-b=quick]').disabled = true; d.querySelector('div > div:nth-child(3)').textContent = 'Гра разом працює лише в Telegram'; return; }
+    if (!(tg && tg.initData)) { d.querySelector('[data-b=inv]').disabled = d.querySelector('[data-b=quick]').disabled = true; d.querySelector('div > div:nth-child(3)').textContent = tr('Гра разом працює лише в Telegram'); return; }
     d.querySelector('[data-b=quick]').onclick = () => { ARINV.close(); scene.scene.start('arenaLobby', { quick: true, coop: true, lvl, hero }); };
     d.querySelector('[data-b=inv]').onclick = async (e) => {
-      e.target.disabled = true; e.target.textContent = 'Створюю…';
+      e.target.disabled = true; e.target.textContent = tr('Створюю…');
       try {
         const r = await API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: lvl, hero, pre: skinPre(hero), mode: 'coop' }) });
         ARINV.close();
         scene.scene.start('arenaLobby', { room: r.room, lvl, hero, host: true, coop: true });
-      } catch (er) { e.target.textContent = 'Не вдалося, ще раз'; e.target.disabled = false; }
+      } catch (er) { e.target.textContent = tr('Не вдалося, ще раз'); e.target.disabled = false; }
     };
   },
 
@@ -39,10 +39,10 @@ const COOP = {
     // name plates over both heroes (the partner's in their colour, mine in gold)
     const plate = (name, col) => { const t = txt(sc, 0, 0, '', 17, col, 5).setDepth(30); fitText(t, 150, { full: name, ellipsis: true, minSize: 12 }); return t; };
     sc.myTag = plate(myName(), '#ffd23f');
-    sc.pTag = plate(c.partner.name || 'Друг', '#9ff6ff');
+    sc.pTag = plate(c.partner.name || tr('Друг'), '#9ff6ff');
     // knocked-out partner: a ring that says «натисни удар»
     sc.revRing = sc.add.circle(0, 0, 56).setStrokeStyle(5, 0x7ddc5a, 0.9).setDepth(8).setVisible(false);
-    sc.revTxt = txt(sc, 0, 0, 'Допоможи! Натисни ⚔', 16, '#9ff09a', 5).setDepth(30).setVisible(false);
+    sc.revTxt = txt(sc, 0, 0, tr('Допоможи! Натисни ⚔'), 16, '#9ff09a', 5).setDepth(30).setVisible(false);
     // off-screen arrow to the partner
     sc.pArrow = sc.add.container(0, 0).setScrollFactor(0).setDepth(115).setVisible(false);
     const ag = sc.add.graphics(); ag.fillStyle(0x1c1420, 1); ag.fillTriangle(-4, -22, -4, 22, 30, 0); ag.fillStyle(0x9ff6ff, 1); ag.fillTriangle(0, -16, 0, 16, 22, 0);
@@ -51,7 +51,7 @@ const COOP = {
     if (sc.king && !sc.king.coopHp) { sc.king.coopHp = true; sc.king.maxHp = Math.round(sc.king.maxHp * 1.6); sc.king.hp = sc.king.maxHp; }
     NET.handler = m => this.onNet(sc, m); NET.flushPending();
     sc.events.once('shutdown', () => { if (this.sc === sc) { this.sc = null; if (NET.handler) NET.handler = null; } });
-    sc.banner('Граємо разом!', 26);
+    sc.banner(tr('Граємо разом!'), 26);
   },
   update(sc, time, dt) {
     const c = sc.coop, p = sc.player; if (!c || !sc.partner) return;
@@ -76,7 +76,7 @@ const COOP = {
     if (sc.ko) {
       p.setVelocityX(0);
       sc.koT -= dt;
-      if (sc.koTxt) sc.koTxt.setPosition(p.x, p.y - 150).setText('Чекаю допомоги… ' + Math.max(0, Math.ceil(sc.koT / 1000)));
+      if (sc.koTxt) sc.koTxt.setPosition(p.x, p.y - 150).setText(tr('Чекаю допомоги… ') + Math.max(0, Math.ceil(sc.koT / 1000)));
       if (sc.koT <= 0 || c.gone) this.reviveMe(sc, false);
     }
     // the partner is knocked out: walk up and press attack
@@ -84,12 +84,12 @@ const COOP = {
     sc.revRing.setVisible(pko).setPosition(P.x, P.y - 30); sc.revTxt.setVisible(pko).setPosition(P.x, P.y - 160);
     if (pko) sc.revRing.setStrokeStyle(5, near ? 0xffd23f : 0x7ddc5a, 0.9).setScale(1 + 0.06 * Math.sin(time / 120));
     c.revCd = Math.max(0, c.revCd - dt);
-    if (near && p.attacking > 0 && !c.revCd) { c.revCd = 800; this.send({ k: 'rev' }); sc.sparkle(P.x, P.y - 60); SFX.play('check'); sc.banner('Друга піднято!', 22); }
+    if (near && p.attacking > 0 && !c.revCd) { c.revCd = 800; this.send({ k: 'rev' }); sc.sparkle(P.x, P.y - 60); SFX.play('check'); sc.banner(tr('Друга піднято!'), 22); }
     // off-screen arrow
     const cam = sc.cameras.main, w = sc.scale.width, sx = P.x - cam.scrollX;
     if (!c.gone && (sx < -20 || sx > w + 20)) {
       const right = sx > w; sc.pArrow.setVisible(true).setPosition(right ? w - 40 : 40, Phaser.Math.Clamp(P.y - cam.scrollY - 80, 120, H - 160)).setScale(right ? 1 : -1, 1);
-      sc.pArrowT.setText(Math.round(Math.abs(P.x - p.x) / TILE) + ' м').setScale(right ? 1 : -1, 1);
+      sc.pArrowT.setText(Math.round(Math.abs(P.x - p.x) / TILE) + tr(' м')).setScale(right ? 1 : -1, 1);
     } else sc.pArrow.setVisible(false);
     // my boss fight started: pull the partner in
     if (sc.bossOn && !c.bossSent) { c.bossSent = true; this.send({ k: 'boss' }); }
@@ -98,14 +98,14 @@ const COOP = {
     const p = sc.player; sc.ko = true; sc.koT = 15000;
     p.hurtT = 1e9; p.inv = 1e9; p.attacking = 0; p.superT = 0; p.setVelocity(0, 0); p.setAngle(-80); p.setTint(0x9a90ae);
     sc.koTxt = txt(sc, p.x, p.y - 150, '', 18, '#ffd23f', 5).setDepth(30);
-    sc.banner('Ой! Друг може тебе підняти', 22);
+    sc.banner(tr('Ой! Друг може тебе підняти'), 22);
     this.send({ k: 'ko' });
   },
   reviveMe(sc, byFriend) {
     if (!sc.ko) return; const p = sc.player; sc.ko = false;
     p.setAngle(0).clearTint(); p.hurtT = 0; p.inv = 1500;
     if (sc.koTxt) { sc.koTxt.destroy(); sc.koTxt = null; }
-    if (byFriend) { sc.hearts = 3; sc.hud(); sc.sparkle(p.x, p.y - 60); SFX.play('check'); sc.banner('Друг тебе підняв!', 24); }
+    if (byFriend) { sc.hearts = 3; sc.hud(); sc.sparkle(p.x, p.y - 60); SFX.play('check'); sc.banner(tr('Друг тебе підняв!'), 24); }
     else sc.respawn(true);
   },
   onNet(sc, m) {
@@ -113,9 +113,9 @@ const COOP = {
     const c = sc.coop;
     switch (m.t) {
       case 'c': this.handle(sc, m.d || {}); break;
-      case 'gone': if (!c.gone) { c.gone = true; sc.banner('Друг вийшов, граєш сам', 22); if (sc.ko) this.reviveMe(sc, false); } break;
-      case 'wait': sc.banner('Чекаємо друга…', 20); break;
-      case 'net': if (m.dead && !c.gone) { c.gone = true; sc.banner('Звʼязок втрачено, граєш сам', 20); } break;
+      case 'gone': if (!c.gone) { c.gone = true; sc.banner(tr('Друг вийшов, граєш сам'), 22); if (sc.ko) this.reviveMe(sc, false); } break;
+      case 'wait': sc.banner(tr('Чекаємо друга…'), 20); break;
+      case 'net': if (m.dead && !c.gone) { c.gone = true; sc.banner(tr('Звʼязок втрачено, граєш сам'), 20); } break;
     }
   },
   handle(sc, d) {
@@ -123,21 +123,21 @@ const COOP = {
     sc.remoteHit = true;
     try {
       switch (d.k) {
-        case 'st': c.tgt = d; if (!c.seen) { c.seen = true; sc.partner.setPosition(d.x, d.y); if (c.dropIn) { p.setPosition(d.x - 50, d.y - 20); p.setVelocity(0, 0); sc.spawn = { x: d.x - 50, y: d.y }; sc.banner('Ти з другом!', 24); } } break;
+        case 'st': c.tgt = d; if (!c.seen) { c.seen = true; sc.partner.setPosition(d.x, d.y); if (c.dropIn) { p.setPosition(d.x - 50, d.y - 20); p.setVelocity(0, 0); sc.spawn = { x: d.x - 50, y: d.y }; sc.banner(tr('Ти з другом!'), 24); } } break;
         case 'kill': { const m = sc.mobs.getChildren().find(x => x.cid === d.i && x.alive); if (m) sc.kill(m, d.d || 1); break; }
         case 'bd': { const k = sc.king; if (k && k.alive && sc.bossOn) sc.damage(k, d.n || 1, 1); break; }
         case 'g': { const dd = sc.dias.getChildren().find(x => x.eid === d.i); if (dd) { sc.sparkle(dd.x, dd.y); dd.destroy(); } break; }
         case 'ch': { const ch = sc.chests.getChildren().find(x => x.eid === d.i); if (ch && !ch.opened) sc.openChest(ch); break; }
         case 'boss': {
           const k = sc.king, A = sc.L.arena;
-          if (k && k.alive && !sc.bossOn && A && !sc.won) { p.setPosition((A.trigger + 2) * TILE, 8 * TILE); p.setVelocity(0, 0); sc.cameras.main.flash(200, 255, 255, 255); sc.banner('Друг кличе на боса!', 22); }
+          if (k && k.alive && !sc.bossOn && A && !sc.won) { p.setPosition((A.trigger + 2) * TILE, 8 * TILE); p.setVelocity(0, 0); sc.cameras.main.flash(200, 255, 255, 255); sc.banner(tr('Друг кличе на боса!'), 22); }
           break;
         }
-        case 'ko': SFX.play('hurt'); sc.banner('Друга оглушено! Підбіжи й натисни ⚔', 20); break;
+        case 'ko': SFX.play('hurt'); sc.banner(tr('Друга оглушено! Підбіжи й натисни ⚔'), 20); break;
         case 'rev': this.reviveMe(sc, true); break;
         case 'fin':
           if (!sc.won && !c.fin) {
-            c.fin = true; sc.banner('Друг уже на фініші!', 24);
+            c.fin = true; sc.banner(tr('Друг уже на фініші!'), 24);
             sc.time.delayedCall(2000, () => { if (sc.won || !sc.sys.isActive()) return; if (sc.ko) this.reviveMe(sc, true); p.setPosition(sc.endX - 20, p.y - 40); sc.remoteHit = true; try { sc.win(); } finally { sc.remoteHit = false; } });
           }
           break;
@@ -157,12 +157,12 @@ const JOIN = {
   async post(body) { return API.call('/api/join', { method: 'POST', body: JSON.stringify(body) }); },
   onInvite(iv) {
     const AN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
-    if (iv.type === 'no') { if (this.pending && this.pending.to === iv.from) { this.pending = null; ARINV.el(`<div style="font-size:20px">${ARINV.esc(iv.name)} зараз не може грати разом</div>` + ARINV.btn('Добре', '#ffd23f', 'x')).querySelector('[data-b=x]').onclick = () => ARINV.close(); } return true; }
+    if (iv.type === 'no') { if (this.pending && this.pending.to === iv.from) { this.pending = null; ARINV.el(tr('<div style="font-size:20px">{0} зараз не може грати разом</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Добре'), '#ffd23f', 'x')).querySelector('[data-b=x]').onclick = () => ARINV.close(); } return true; }
     if (iv.type === 'go') { if (this.pending && this.pending.to === iv.from) this.joinRoom(iv.room, iv.name); return true; }
-    if (iv.type === 'friendok') { const d = ARINV.el(`<div style="font-size:40px">🎉</div><div style="font-size:22px;color:#9ff09a">Тепер ви друзі з ${ARINV.esc(iv.name)}!</div>` + ARINV.btn('Ура!', '#ffd23f', 'x')); d.querySelector('[data-b=x]').onclick = () => ARINV.close(); try { SFX.play('check'); } catch (e) {} return true; }
+    if (iv.type === 'friendok') { const d = ARINV.el(tr('<div style="font-size:40px">🎉</div><div style="font-size:22px;color:#9ff09a">Тепер ви друзі з {0}!</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Ура!'), '#ffd23f', 'x')); d.querySelector('[data-b=x]').onclick = () => ARINV.close(); try { SFX.play('check'); } catch (e) {} return true; }
     if (iv.type === 'friend') {
       if (ARINV.modal) return false;
-      const d = ARINV.el(`<div style="font-size:40px">👋</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 12px">${ARINV.esc(iv.name)} хоче з тобою дружити!</div>` + ARINV.btn('Так', '#ffd23f', 'yes') + ARINV.btn('Ні', '#c9c0dc', 'no'));
+      const d = ARINV.el(tr('<div style="font-size:40px">👋</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 12px">{0} хоче з тобою дружити!</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Так'), '#ffd23f', 'yes') + ARINV.btn(tr('Ні'), '#c9c0dc', 'no'));
       try { SFX.play('check'); } catch (e) {}
       d.querySelector('[data-b=no]').onclick = () => ARINV.close();
       d.querySelector('[data-b=yes]').onclick = async () => { ARINV.close(); try { await API.call('/api/friends/accept', { method: 'POST', body: JSON.stringify({ to: iv.from }) }); } catch (e) {} };
@@ -173,17 +173,17 @@ const JOIN = {
     if (iv.type === 'ask') {
       const gs = this.gameScene();
       if (!gs || gs.coop || gs.won) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return true; }
-      const d = ARINV.el(`<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 12px">Додати ${ARINV.esc(iv.name)}?</div>` + ARINV.btn('Так', '#ffd23f', 'yes') + ARINV.btn('Ні', '#c9c0dc', 'no'));
+      const d = ARINV.el(tr('<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 12px">Додати {0}?</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Так'), '#ffd23f', 'yes') + ARINV.btn(tr('Ні'), '#c9c0dc', 'no'));
       try { SFX.play('check'); } catch (e) {}
       d.querySelector('[data-b=no]').onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
       d.querySelector('[data-b=yes]').onclick = async () => {
         ARINV.close();
-        try { const room = await this.hostRoom(gs); await this.post({ to: iv.from, type: 'go', room }); gs.banner('Чекаємо ' + iv.name + '…', 20); } catch (e) { gs.banner('Не вдалося зʼєднатись', 20); }
+        try { const room = await this.hostRoom(gs); await this.post({ to: iv.from, type: 'go', room }); gs.banner(tr('Чекаємо ') + iv.name + '…', 20); } catch (e) { gs.banner(tr('Не вдалося зʼєднатись'), 20); }
       };
       return true;
     }
     if (iv.type === 'call') {
-      const d = ARINV.el(`<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${ARINV.esc(iv.name)} кличе тебе пройти рівень разом!</div><div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">Рівень: ${ARINV.esc(AN(iv.lvl))}</div>` + ARINV.btn('Грати!', '#ffd23f', 'yes') + ARINV.btn('Ні', '#c9c0dc', 'no'));
+      const d = ARINV.el(tr('<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">{0} кличе тебе пройти рівень разом!</div><div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">Рівень: {1}</div>', ARINV.esc(iv.name), ARINV.esc(AN(iv.lvl))) + ARINV.btn(tr('Грати!'), '#ffd23f', 'yes') + ARINV.btn(tr('Ні'), '#c9c0dc', 'no'));
       try { SFX.play('check'); } catch (e) {}
       d.querySelector('[data-b=no]').onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
       d.querySelector('[data-b=yes]').onclick = () => this.joinRoom(iv.room, iv.name);
@@ -199,7 +199,7 @@ const JOIN = {
     NET.handler = m => {
       if (!gs.sys || gs.coop) return;
       if (m.t === 'room') { info = m; NET.send({ t: 'ready', on: true }); }
-      if (m.t === 'start' && m.coop && info) { gs.coop = { slot: m.you, room: r.room, partner: info.players[1 - m.you] || { name: 'Друг', hero: 'sava' } }; COOP.setup(gs); }
+      if (m.t === 'start' && m.coop && info) { gs.coop = { slot: m.you, room: r.room, partner: info.players[1 - m.you] || { name: tr('Друг'), hero: 'sava' } }; COOP.setup(gs); }
     };
     NET.connect({ room: r.room, hero: gs.heroId, pre: skinPre(gs.heroId) });
     gs.events.once('shutdown', () => { if (!gs.coop) NET.close(); gs.coopRoom = null; });
@@ -208,7 +208,7 @@ const JOIN = {
   // join a friend's room straight into their level
   joinRoom(room, name) {
     this.pending = null;
-    const hero = store.get('hero') || 'sava', d = ARINV.el(`<div style="font-size:22px;color:#ffd23f">Приєднуюсь до ${ARINV.esc(name || 'друга')}…</div>` + ARINV.btn('Скасувати', '#c9c0dc', 'x'));
+    const hero = store.get('hero') || 'sava', d = ARINV.el(tr('<div style="font-size:22px;color:#ffd23f">Приєднуюсь до {0}…</div>', ARINV.esc(name || tr('друга'))) + ARINV.btn(tr('Скасувати'), '#c9c0dc', 'x'));
     d.querySelector('[data-b=x]').onclick = () => { ARINV.close(); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); };
     let info = null;
     NET.handler = m => {
@@ -220,14 +220,14 @@ const JOIN = {
         NET.handler = null;
         game.scene.start('game', { hero: me.hero || hero, level: m.arena, coop: { slot: m.you, room, partner: info.players[1 - m.you] || { name: name, hero: 'sava' }, dropIn: true } });
       }
-      if (m.t === 'err' || m.t === 'gone') { const dd = ARINV.el('<div style="font-size:20px">Не вдалося приєднатись</div>' + ARINV.btn('Добре', '#ffd23f', 'x')); dd.querySelector('[data-b=x]').onclick = () => ARINV.close(); NET.close(); }
+      if (m.t === 'err' || m.t === 'gone') { const dd = ARINV.el(tr('<div style="font-size:20px">Не вдалося приєднатись</div>') + ARINV.btn(tr('Добре'), '#ffd23f', 'x')); dd.querySelector('[data-b=x]').onclick = () => ARINV.close(); NET.close(); }
     };
     NET.connect({ room, hero, pre: skinPre(hero) });
   },
   async ask(f) {
     try { await this.post({ to: f.id, type: 'ask' }); } catch (e) { return false; }
     this.pending = { to: f.id, t: Date.now() };
-    const d = ARINV.el(`<div style="font-size:20px;color:#ffd23f">Чекаємо, поки ${ARINV.esc(f.name)} відповість…</div>` + ARINV.btn('Скасувати', '#c9c0dc', 'x'));
+    const d = ARINV.el(tr('<div style="font-size:20px;color:#ffd23f">Чекаємо, поки {0} відповість…</div>', ARINV.esc(f.name)) + ARINV.btn(tr('Скасувати'), '#c9c0dc', 'x'));
     d.querySelector('[data-b=x]').onclick = () => { this.pending = null; ARINV.close(); };
     setTimeout(() => { if (this.pending && this.pending.to === f.id && Date.now() - this.pending.t > 59000) { this.pending = null; ARINV.close(); } }, 60000);
     return true;
@@ -238,39 +238,39 @@ const JOIN = {
 // ---------------- «Друзі»: who is online, join them, call them, add a friend by code ----------------
 const FRIENDS = {
   async players(el) {
-    let pl; try { pl = (await API.call('/api/players')).players || []; } catch (e) { el.textContent = 'Немає звʼязку з сервером'; return; }
-    if (!pl.length) { el.textContent = 'Зараз нікого нового онлайн'; return; }
+    let pl; try { pl = (await API.call('/api/players')).players || []; } catch (e) { el.textContent = tr('Немає звʼязку з сервером'); return; }
+    if (!pl.length) { el.textContent = tr('Зараз нікого нового онлайн'); return; }
     el.innerHTML = pl.map(f => `<div style="display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:#3fd27a;flex:none"></span>` +
       `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}</span>` +
-      `<button data-fr="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#7ddc5a;color:#1c1420;cursor:pointer">Додати в друзі</button></div>`).join('');
+      tr('<button data-fr="{0}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#7ddc5a;color:#1c1420;cursor:pointer">Додати в друзі</button></div>', f.id)).join('');
     el.querySelectorAll('button[data-fr]').forEach(b => b.onclick = async () => {
       b.disabled = true; b.textContent = '…';
-      try { await API.call('/api/friends/request', { method: 'POST', body: JSON.stringify({ to: +b.dataset.fr }) }); b.textContent = 'Запит надіслано ✓'; } catch (e) { b.textContent = 'Не вдалося'; }
+      try { await API.call('/api/friends/request', { method: 'POST', body: JSON.stringify({ to: +b.dataset.fr }) }); b.textContent = tr('Запит надіслано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); }
     });
   },
   // «+ Друг»: players online now + adding by code
   addView(gs) {
-    const d = ARINV.el('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' + ARINV.btn('◀ Назад', '#c9c0dc', 'back') + '<span style="font-size:24px;color:#ffd23f">Новий друг</span><span style="width:90px"></span></div>' +
-      '<div style="font-size:18px;color:#ffd23f;margin:6px 0 4px">Гравці онлайн</div><div data-p style="font-size:15px;color:#c9c0dc">Завантаження…</div>' +
+    const d = ARINV.el('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' + ARINV.btn(tr('◀ Назад'), '#c9c0dc', 'back') + tr('<span style="font-size:24px;color:#ffd23f">Новий друг</span><span style="width:90px"></span></div>') +
+      tr('<div style="font-size:18px;color:#ffd23f;margin:6px 0 4px">Гравці онлайн</div><div data-p style="font-size:15px;color:#c9c0dc">Завантаження…</div>') +
       '<div data-add style="margin-top:14px;font-size:15px;color:#c9c0dc"></div>');
     d.querySelector('[data-b=back]').onclick = () => this.open(gs);
     this.players(d.querySelector('[data-p]'));
     const add = d.querySelector('[data-add]');
-    add.innerHTML = `Або впиши код друга:<br><input data-code maxlength="6" style="font:900 18px Rubik,Arial,sans-serif;width:120px;text-transform:uppercase;text-align:center;border:3px solid #1c1420;border-radius:10px;padding:6px;margin:6px" placeholder="КОД">` +
-      `<button data-addb style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:7px 12px;background:#7ddc5a;color:#1c1420">Додати</button><div data-msg style="margin-top:4px"></div>` +
-      `<div style="margin-top:6px">Твій код: <b data-my style="color:#fff;font-size:20px;letter-spacing:2px">…</b></div>`;
+    add.innerHTML = tr('Або впиши код друга:<br><input data-code maxlength="6" style="font:900 18px Rubik,Arial,sans-serif;width:120px;text-transform:uppercase;text-align:center;border:3px solid #1c1420;border-radius:10px;padding:6px;margin:6px" placeholder="КОД">') +
+      tr('<button data-addb style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:7px 12px;background:#7ddc5a;color:#1c1420">Додати</button><div data-msg style="margin-top:4px"></div>') +
+      tr('<div style="margin-top:6px">Твій код: <b data-my style="color:#fff;font-size:20px;letter-spacing:2px">…</b></div>');
     API.call('/api/friends').then(r => { const m = add.querySelector('[data-my]'); if (m) m.textContent = r.code || ''; }).catch(() => {});
     add.querySelector('[data-addb]').onclick = async () => {
       const code = add.querySelector('[data-code]').value.trim(), msg = add.querySelector('[data-msg]');
-      try { const x = await API.call('/api/friends/add', { method: 'POST', body: JSON.stringify({ code }) }); msg.innerHTML = '<span style="color:#9ff09a">Тепер ви друзі з ' + ARINV.esc(x.name) + '!</span>'; setTimeout(() => this.open(gs), 1200); }
-      catch (e) { msg.innerHTML = '<span style="color:#ff9a8a">Такого коду немає</span>'; }
+      try { const x = await API.call('/api/friends/add', { method: 'POST', body: JSON.stringify({ code }) }); msg.innerHTML = tr('<span style="color:#9ff09a">Тепер ви друзі з ') + ARINV.esc(x.name) + '!</span>'; setTimeout(() => this.open(gs), 1200); }
+      catch (e) { msg.innerHTML = tr('<span style="color:#ff9a8a">Такого коду немає</span>'); }
     };
   },
   async open(gs) {
     const LN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
-    const d = ARINV.el('<div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:10px;border-bottom:3px solid #ffd23f"><span style="width:100px"></span><span style="font-size:26px;color:#ffd23f">Друзі</span>' +
-      '<button data-plus style="font:900 16px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 10px;background:#7ddc5a;color:#1c1420;cursor:pointer;width:100px">+ Друг</button></div>' +
-      '<div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">' + ARINV.btn('Закрити', '#c9c0dc', 'x') + '</div>');
+    const d = ARINV.el(tr('<div style="position:relative;text-align:center;padding-bottom:10px;margin-bottom:10px;border-bottom:3px solid #ffd23f"><span style="font-size:26px;color:#ffd23f;line-height:44px">Друзі</span>') +
+      '<button data-plus style="position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;font:900 28px/1 Rubik,Arial,sans-serif;border:3px solid #1c1420;background:#7ddc5a;color:#1c1420;cursor:pointer;padding:0">+</button></div>' +
+      tr('<div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">') + ARINV.btn(tr('Закрити'), '#c9c0dc', 'x') + '</div>');
     const list = d.querySelector('[data-l]');
     let timer = 0, sig = '';
     const stop = () => clearInterval(timer);
@@ -278,26 +278,26 @@ const FRIENDS = {
     d.querySelector('[data-plus]').onclick = () => { stop(); this.addView(gs); };
     const load = async () => {
       if (!d.isConnected) return stop();
-      let r; try { r = await API.call('/api/friends'); } catch (e) { if (!sig) list.textContent = 'Немає звʼязку з сервером'; return; }
+      let r; try { r = await API.call('/api/friends'); } catch (e) { if (!sig) list.textContent = tr('Немає звʼязку з сервером'); return; }
       const fr = r.friends || [];
-      if (!fr.length) { list.innerHTML = 'Поки немає друзів. Натисни «+ Друг», щоб додати.'; return; }
+      if (!fr.length) { list.innerHTML = tr('Поки немає друзів. Натисни «+», щоб додати.'); return; }
       // «Приєднатись» only for a friend who is online right now and playing a level (not busy with someone else)
       const rows = fr.map(f => {
-        const st = !f.online ? 'не в грі' : f.busy ? 'вже грає з кимось' : f.w === 'level' ? 'проходить ' + LN(f.lvl) : f.w === 'arena' ? 'на Арені' : 'у меню';
+        const st = !f.online ? tr('не в грі') : f.busy ? tr('вже грає з кимось') : f.w === 'level' ? tr('проходить ') + LN(f.lvl) : f.w === 'arena' ? tr('на Арені') : tr('у меню');
         const can = f.online && !f.busy && (gs ? !gs.coop : f.w === 'level');
         return { f, st, can };
       });
       const s2 = JSON.stringify(rows.map(x => [x.f.id, x.st, x.can]));
       if (s2 === sig) return;   // nothing changed: keep the buttons as they are
       sig = s2;
-      const label = gs ? 'Покликати' : 'Приєднатись';
+      const label = gs ? tr('Покликати') : tr('Приєднатись');
       list.innerHTML = rows.map(({ f, st, can }) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
         `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${st}</span></span>` +
         (can ? `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">${label}</button>` : '') + '</div>').join('');
       list.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
         const f = fr.find(x => x.id === +b.dataset.id); b.disabled = true; b.textContent = '…'; stop();
-        if (gs) { try { await JOIN.call(f, gs); b.textContent = 'Покликано ✓'; } catch (e) { b.textContent = 'Не вдалося'; } }
-        else if (!(await JOIN.ask(f))) { b.textContent = 'Вже не в грі'; }
+        if (gs) { try { await JOIN.call(f, gs); b.textContent = tr('Покликано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); } }
+        else if (!(await JOIN.ask(f))) { b.textContent = tr('Вже не в грі'); }
       });
     };
     await load();

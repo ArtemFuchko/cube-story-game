@@ -74,12 +74,28 @@ func (s *Server) setupBot() error {
 	}, nil); err != nil {
 		return err
 	}
-	return s.tgCall("setMyCommands", map[string]any{"commands": []map[string]string{
-		{"command": "start", "description": "Почати гру"},
-		{"command": "paysupport", "description": "Допомога з оплатою і повернення"},
-		{"command": "privacy", "description": "Політика конфіденційності"},
-		{"command": "terms", "description": "Умови покупок"},
-	}}, nil)
+	cmds := func(start, pay, priv, terms string) []map[string]string {
+		return []map[string]string{{"command": "start", "description": start}, {"command": "paysupport", "description": pay},
+			{"command": "privacy", "description": priv}, {"command": "terms", "description": terms}}
+	}
+	// default menu in Ukrainian, plus English and Italian for players with those Telegram languages
+	for _, c := range []struct {
+		lang string
+		list []map[string]string
+	}{
+		{"", cmds("Почати гру", "Допомога з оплатою і повернення", "Політика конфіденційності", "Умови покупок")},
+		{"en", cmds("Start the game", "Payment help and refunds", "Privacy policy", "Purchase terms")},
+		{"it", cmds("Inizia il gioco", "Aiuto con pagamenti e rimborsi", "Informativa sulla privacy", "Condizioni di acquisto")},
+	} {
+		p := map[string]any{"commands": c.list}
+		if c.lang != "" {
+			p["language_code"] = c.lang
+		}
+		if err := s.tgCall("setMyCommands", p, nil); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // ---------------- update types (only the fields we use) ----------------
@@ -162,7 +178,8 @@ func (s *Server) handleUpdate(u tgUpdate) error {
 
 // checkPreCheckout returns "" if the payment may go ahead, else a message for the buyer.
 func (s *Server) checkPreCheckout(q tgPreCheckout) string {
-	const generic = "Не вдалося оформити покупку. Відкрий гардероб у грі і спробуй ще раз."
+	lang := q.From.Lang
+	generic := L(lang, txGeneric)
 	p, err := s.parsePayload(q.InvoicePayload)
 	if err != nil {
 		return generic
@@ -173,15 +190,15 @@ func (s *Server) checkPreCheckout(q tgPreCheckout) string {
 	case !ok || !known || o.User != p.User || o.Item != p.Item:
 		return generic
 	case q.From.ID != p.User:
-		return "Цей рахунок створено для іншого гравця. Відкрий гардероб у своїй грі."
+		return L(lang, txOtherUser)
 	case o.Paid:
-		return "Цей рахунок уже оплачено."
+		return L(lang, txPaid)
 	case s.now().Sub(o.Created) > orderTTL:
-		return "Рахунок застарів. Відкрий гардероб у грі і натисни «Купити» ще раз."
+		return L(lang, txExpired)
 	case q.Currency != ShopCurrency || q.TotalAmount != it.Price || o.Amount != it.Price:
-		return "Ціна змінилась. Відкрий гардероб у грі ще раз."
+		return L(lang, txPrice)
 	case s.shop.Owns(p.User, p.Item):
-		return "Цей скін у тебе вже є, платити ще раз не треба."
+		return L(lang, txOwned)
 	}
 	return ""
 }
@@ -217,7 +234,7 @@ func (s *Server) onSuccessfulPayment(m tgMessage) error {
 	title := pur.Item
 	if it, ok := shopItem(pur.Item); ok {
 		title = it.Title
-		s.send(m.Chat.ID, fmt.Sprintf("Дякую за покупку! Скін «%s» уже чекає в гардеробі гри.", it.Title), gameButton())
+		s.send(m.Chat.ID, fmt.Sprintf(L(m.From.Lang, txThanks), it.Title), gameButton(m.From.Lang))
 	}
 	s.notifyAdmin(fmt.Sprintf("Нова покупка: %s, %d ⭐\nВід: %s (id %d)\nЧек: <code>%s</code>",
 		html.EscapeString(title), pur.Amount, html.EscapeString(pur.Name), pur.User, html.EscapeString(pur.ChargeID)))
@@ -231,8 +248,8 @@ func (s *Server) onRefundedPayment(m tgMessage) error {
 
 // ---------------- commands and support relay ----------------
 
-func gameButton() map[string]any {
-	return map[string]any{"inline_keyboard": [][]map[string]string{{{"text": "Грати", "url": gameLink}}}}
+func gameButton(lang string) map[string]any {
+	return map[string]any{"inline_keyboard": [][]map[string]string{{{"text": L(lang, txPlay), "url": gameLink}}}}
 }
 
 func (s *Server) send(chat int64, text string, markup map[string]any) {
@@ -264,6 +281,7 @@ func (s *Server) onMessage(m tgMessage) {
 	cmd, _, _ = strings.Cut(strings.ToLower(cmd), "@") // "/start@cube_story_game_bot"
 	arg = strings.TrimSpace(arg)
 	admin := s.cfg.AdminID != 0 && m.From.ID == s.cfg.AdminID
+	lang := m.From.Lang
 	who := fmt.Sprintf("%s (id %d)", html.EscapeString(displayName(*m.From)), m.From.ID)
 	if m.From.Username != "" {
 		who = fmt.Sprintf("%s @%s (id %d)", html.EscapeString(displayName(*m.From)), html.EscapeString(m.From.Username), m.From.ID)
@@ -271,14 +289,14 @@ func (s *Server) onMessage(m tgMessage) {
 
 	switch {
 	case cmd == "/start":
-		s.send(m.Chat.ID, "Привіт! Це бот гри «Кубічні історії»: пригоди Сави, Ілюші, Аліси і друзів у кубічному світі.\n\nНатисни «Грати», щоб почати. Якщо є питання чи проблема з оплатою, напиши /paysupport.", gameButton())
+		s.send(m.Chat.ID, L(lang, txStart), gameButton(lang))
 	case cmd == "/paysupport":
-		s.send(m.Chat.ID, "Допомога з оплатою.\n\nЯкщо скін не з'явився після оплати або ти купив його випадково, просто напиши тут, що сталося. Повідомлення отримає Артем, автор гри, і відповість у цьому чаті.\n\nЯкщо покупку зроблено випадково, ми повернемо зірки: вони прийдуть назад на твій рахунок у Telegram, а скін знову закриється.", nil)
+		s.send(m.Chat.ID, L(lang, txPaySupport), nil)
 		s.notifyAdmin("Запит /paysupport від " + who)
 	case cmd == "/privacy":
-		s.send(m.Chat.ID, "Політика конфіденційності гри: "+s.privacyURL(), nil)
+		s.send(m.Chat.ID, L(lang, txPrivacy)+s.privacyURL(), nil)
 	case cmd == "/terms":
-		s.send(m.Chat.ID, "Умови покупок.\n\nУ грі можна купити скіни героїв за Telegram Stars. Скін відкривається одразу після оплати і лишається назавжди. Ті самі скіни можна відкрити безкоштовно, якщо пройти гру до кінця. Оплату проводить Telegram, ми не бачимо даних картки. Повернення: /paysupport. Політика конфіденційності: "+s.privacyURL(), nil)
+		s.send(m.Chat.ID, L(lang, txTerms)+s.privacyURL(), nil)
 	case admin && cmd == "/stats":
 		s.send(m.Chat.ID, s.botStatsReport("day"), statsKeyboard("day"))
 	case admin && cmd == "/sales":
@@ -293,12 +311,12 @@ func (s *Server) onMessage(m tgMessage) {
 	case admin:
 		s.send(m.Chat.ID, "Команди адміна:\n/stats: статистика за день, тиждень або місяць\n/sales: покупки\n/refund &lt;чек&gt;: повернути зірки і забрати скін\n/reply &lt;id&gt; &lt;текст&gt;: відповісти гравцю (або просто відповідай на переслане повідомлення)", nil)
 	case text == "" || strings.HasPrefix(text, "/"):
-		s.send(m.Chat.ID, "Команди: /start, /paysupport, /privacy, /terms", nil)
+		s.send(m.Chat.ID, L(lang, txCommands), nil)
 	case s.cfg.AdminID != 0:
 		s.notifyAdmin("Повідомлення від " + who + ":\n" + html.EscapeString(text) + "\n\n<i>Відповідь на це повідомлення піде гравцю.</i>")
-		s.send(m.Chat.ID, "Дякую! Передав Артему, він відповість тут.", nil)
+		s.send(m.Chat.ID, L(lang, txRelayed), nil)
 	default:
-		s.send(m.Chat.ID, "Натисни «Грати», щоб почати гру.", gameButton())
+		s.send(m.Chat.ID, L(lang, txPressPlay), gameButton(lang))
 	}
 }
 

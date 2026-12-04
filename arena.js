@@ -4,11 +4,11 @@
 const AR = { HP: 100, HIT: 8, SLIDE: 6, SUP: 25, HZ: 10, INV: 600, ROUND_MS: 60000, WINS: 2, HZ_FROM: 20000, GO_MS: 1600, REND_MS: 3300, G: 9 * TILE, SPAWN: 200,
   BOT_WIN: 2, BOT_LOSS: 1, BOT_CAP: 20 };
 const ARENAS = [
-  { lvl: 1, name: 'Зомбі-село', boss: 'Зомбі-король', hz: 'hands' },
-  { lvl: 2, name: 'Острів', boss: 'Капітан-скелет', hz: 'barrel' },
-  { lvl: 3, name: 'Печера', boss: 'Павучиха', hz: 'stal' },
-  { lvl: 4, name: 'Незер', boss: 'Лавовий голем', hz: 'fire' },
-  { lvl: 5, name: 'Замок', boss: 'Темний лицар', hz: 'wave' },
+  { lvl: 1, name: tr('Зомбі-село'), boss: tr('Зомбі-король'), hz: 'hands' },
+  { lvl: 2, name: tr('Острів'), boss: tr('Капітан-скелет'), hz: 'barrel' },
+  { lvl: 3, name: tr('Печера'), boss: tr('Павучиха'), hz: 'stal' },
+  { lvl: 4, name: tr('Незер'), boss: tr('Лавовий голем'), hz: 'fire' },
+  { lvl: 5, name: tr('Замок'), boss: tr('Темний лицар'), hz: 'wave' },
 ];
 const AR_INK = 0x1c1420, AR_GOLD = 0xffd23f, AR_PANEL = 0x2c2238, AR_CARD = 0x3a2e4a;
 const AR_PAL = [0x4aa8f0, 0xff8a2a, 0x3fd27a, 0xb06aff, 0xff7fd0, 0xff5a5a];
@@ -21,7 +21,7 @@ function arenaGeo(lvl) {
   const L = (LVL[lvl] || LVL[1]).build(), A = L.arena;
   return (AR_GEO[lvl] = { L, c0: A.x0, c1: A.x1, X0: A.x0 * TILE, X1: A.x1 * TILE, M: (A.x0 + A.x1) * TILE });
 }
-const myName = () => (ME && (ME.first_name || ME.username)) || 'Ти';
+const myName = () => (ME && (ME.first_name || ME.username)) || tr('Ти');
 const palOf = id => AR_PAL[Math.abs(+id || 0) % AR_PAL.length];
 
 // ---------------- small UI kit in the game's style ----------------
@@ -532,13 +532,13 @@ class ArenaMatch extends Phaser.Scene {
     this.hudSide = P.map((pl, i) => {
       const o = { pl, left: i === 0 };
       o.nm = txt(this, 0, 0, pl.name, 19, '#ffffff', 5);
-      o.supT = txt(this, 0, 0, '★ СУПЕР!', 15, '#ffb02a', 5).setVisible(false);
+      o.supT = txt(this, 0, 0, tr('★ СУПЕР!'), 15, '#ffb02a', 5).setVisible(false);
       o.stars = [0, 1].map(() => arStar(this, 0, 0, false, 0.72)); ui.add([o.nm, o.supT, ...o.stars]);
       o.av = this.add.container(0, 0); ui.add(o.av); arAvatar(this, 0, 0, 27, pl, o.av);
       return o;
     });
     this.timerG = this.add.graphics(); ui.add(this.timerG);
-    this.timerT = txt(this, 0, 0, '1:00', 30, '#ffffff', 6); this.roundT = txt(this, 0, 0, 'РАУНД 1/3', 12, '#ffd23f', 0); ui.add([this.timerT, this.roundT]);
+    this.timerT = txt(this, 0, 0, '1:00', 30, '#ffffff', 6); this.roundT = txt(this, 0, 0, tr('РАУНД 1/3'), 12, '#ffd23f', 0); ui.add([this.timerT, this.roundT]);
     this.pingG = this.add.graphics(); this.pingT = txt(this, 0, 0, '', 11, '#c9ffd8', 3).setOrigin(0, 0.5); ui.add([this.pingG, this.pingT]);
     this.pingG.setVisible(this.mode === 'net'); this.pingT.setVisible(this.mode === 'net');
     // touch controls, same layout as the campaign
@@ -581,7 +581,7 @@ class ArenaMatch extends Phaser.Scene {
   drawPing() {
     const g = this.pingG, [x, y] = this.pingPos || [0, 0], ms = this.pingMs; g.clear();
     g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 7); g.fillStyle(!ms ? 0x8a90a0 : ms < 120 ? 0x3fd27a : ms < 250 ? 0xffd23f : 0xff5a5a, 1); g.fillCircle(x, y, 5);
-    this.pingT.setText(ms ? ms + ' мс' : '…');
+    this.pingT.setText(ms ? ms + tr(' мс') : '…');
   }
   hud() {
     const g = this.hudG, bw = this.bw; g.clear();
@@ -604,7 +604,7 @@ class ArenaMatch extends Phaser.Scene {
     const sb = this.btn.super, r = this.superRing, k = this.sup[this.slot] / SUPER_MAX; r.clear();
     r.lineStyle(8, AR_GOLD, 1); r.beginPath(); r.arc(sb.x, sb.y, sb.r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); r.strokePath();
     sb.bg.setFillStyle(k >= 1 ? 0xffb02a : 0x3a2a50, k >= 1 ? 0.85 : 0.38);
-    this.roundT.setText('РАУНД ' + Math.max(1, this.round) + '/3');
+    this.roundT.setText(tr('РАУНД ') + Math.max(1, this.round) + '/3');
     this.showTimer();
   }
   showTimer() {
@@ -681,16 +681,16 @@ class ArenaMatch extends Phaser.Scene {
         this.clearFx(); this.closeOverlay(); this.invUntil = [0, 0];
         this.me.reset(this.spawnL, 1); this.opp.reset(this.spawnR, -1);
         this.cameras.main.scrollX = this.keepMe(this.geo.M / 2 - this.scale.width / 2);
-        this.menuB.setVisible(true); this.hud(); this.banner('Раунд ' + m.n, 54, '#ffffff', 700); SFX.play('ready');
+        this.menuB.setVisible(true); this.hud(); this.banner(tr('Раунд ') + m.n, 54, '#ffffff', 700); SFX.play('ready');
         break;
       }
-      case 'go': this.phase = 'fight'; if (m.left) this.left = m.left; this.banner('Бій!', 64); SFX.play('check'); break;
+      case 'go': this.phase = 'fight'; if (m.left) this.left = m.left; this.banner(tr('Бій!'), 64); SFX.play('check'); break;
       case 'tm': this.left = m.left; this.showTimer(); break;
-      case 'gold': this.gold = true; this.showTimer(); this.banner('Золотий удар!', 46); SFX.play('ready'); break;
+      case 'gold': this.gold = true; this.showTimer(); this.banner(tr('Золотий удар!'), 46); SFX.play('ready'); break;
       case 'hp': this.onHp(m); break;
       case 'sup': this.sup = m.sup || this.sup; this.hud(); this.superFx(m); break;
       case 'hz': this.hazardFx(m); break;
-      case 'slow': { const F = this.F[m.tgt]; if (F) { F.slowT = 2000; this.pop(F, 'Павутиння!', '#ffffff'); } break; }
+      case 'slow': { const F = this.F[m.tgt]; if (F) { F.slowT = 2000; this.pop(F, tr('Павутиння!'), '#ffffff'); } break; }
       case 'rend': this.roundEnd(m); break;
       case 'end': this.matchEnd(m); break;
       default: if (this.netMsg) this.netMsg(m);
@@ -858,19 +858,19 @@ class ArenaMatch extends Phaser.Scene {
     const add = o => { o.setScrollFactor(0).setDepth(120); ov.push(o); return o; };
     add(this.add.rectangle(0, 90, w, H - 90, AR_INK, 0.35).setOrigin(0));
     add(this.add.image(w / 2, 128, 'burst').setScale(1.05).setAlpha(0.9));
-    const title = add(fitText(txt(this, w / 2, 126, m.why === 'time' ? 'ЧАС ВИЙШОВ!' : m.why === 'gold' ? 'ЗОЛОТИЙ УДАР!' : m.why === 'left' ? 'СУПЕРНИК ВИЙШОВ' : 'НОКАУТ!', m.why === 'ko' ? 76 : 56, '#ffd23f', 16), w - 60).setAngle(-4));
+    const title = add(fitText(txt(this, w / 2, 126, m.why === 'time' ? tr('ЧАС ВИЙШОВ!') : m.why === 'gold' ? tr('ЗОЛОТИЙ УДАР!') : m.why === 'left' ? tr('СУПЕРНИК ВИЙШОВ') : tr('НОКАУТ!'), m.why === 'ko' ? 76 : 56, '#ffd23f', 16), w - 60).setAngle(-4));
     const ts = title.scaleX; title.setScale(ts * 0.3); this.tweens.add({ targets: title, scale: ts, duration: 300, ease: 'Back.out' });
     const g = add(this.add.graphics()), pw = Math.min(460, w - 40), py = 176; g.fillStyle(AR_INK, 0.85); g.fillRoundedRect(w / 2 - pw / 2, py, pw, 82, 18); g.lineStyle(4, AR_GOLD, 1); g.strokeRoundedRect(w / 2 - pw / 2, py, pw, 82, 18);
     const rt = add(txt(this, w / 2, py + 22, '', 22, '#ffffff', 6));
-    if (meWon) fitText(rt, pw - 28, { full: 'Ти перемагаєш у раунді ' + m.n });
-    else fitText(rt, pw - 28, { full: winName, ellipsis: true, minSize: 18, fmt: s => s + ' перемагає в раунді ' + m.n });
+    if (meWon) fitText(rt, pw - 28, { full: tr('Ти перемагаєш у раунді ') + m.n });
+    else fitText(rt, pw - 28, { full: winName, ellipsis: true, minSize: 18, fmt: s => s + tr(' перемагає в раунді ') + m.n });
     const a = m.wins[this.slot], b = m.wins[this.op];
     add(arStar(this, w / 2 - 92, py + 56, a >= 1, 1)); add(arStar(this, w / 2 - 56, py + 56, a >= 2, 1));
     add(txt(this, w / 2, py + 57, a + ' : ' + b, 28, '#ffd23f', 6));
     add(arStar(this, w / 2 + 56, py + 56, b >= 1, 1)); add(arStar(this, w / 2 + 92, py + 56, b >= 2, 1));
     const cd = add(txt(this, w / 2, H - 48, '', 24, '#ffffff', 7));
-    if (m.over) cd.setText('Кінець бою!');
-    else { let n = 3; const tick = () => { if (!cd.active) return; cd.setText('Раунд ' + (m.n + 1) + ' через ' + n + '…'); if (--n > 0) this.time.delayedCall(1000, tick); }; tick(); }
+    if (m.over) cd.setText(tr('Кінець бою!'));
+    else { let n = 3; const tick = () => { if (!cd.active) return; cd.setText(tr('Раунд ') + (m.n + 1) + tr(' через ') + n + '…'); if (--n > 0) this.time.delayedCall(1000, tick); }; tick(); }
   }
   matchEnd(m) {
     if (this.ended) return; this.ended = true; this.phase = 'end';
@@ -934,15 +934,15 @@ class ArenaPause extends Phaser.Scene {
   create() {
     const w = this.scale.width, m = () => this.scene.get('arenaMatch');
     this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive();
-    const head = [txt(this, w / 2, 140, this.net ? 'Вийти з бою?' : 'ПАУЗА', this.net ? 46 : 60, '#ffd23f', 12)];
-    if (this.net) head.push(txt(this, w / 2, 196, 'Перемога дістанеться суперникові', 20, '#ffffff', 6));
+    const head = [txt(this, w / 2, 140, this.net ? tr('Вийти з бою?') : tr('ПАУЗА'), this.net ? 46 : 60, '#ffd23f', 12)];
+    if (this.net) head.push(txt(this, w / 2, 196, tr('Перемога дістанеться суперникові'), 20, '#ffffff', 6));
     head.forEach(t => fitText(t, w - 40));
     const resume = () => { this.scene.stop(); if (!this.net) this.scene.resume('arenaMatch'); };
-    const main = [...head, arBtn(this, w / 2, 270, this.net ? 'Грати далі' : 'Продовжити', resume, { w: 300 }),
-      arBtn(this, w / 2, 350, 'Вийти', () => this.net ? m().quit() : show(true), { w: 300, fill: 0xc9c0dc })];   // online this screen already is the «leave?» question: one confirmation only
+    const main = [...head, arBtn(this, w / 2, 270, this.net ? tr('Грати далі') : tr('Продовжити'), resume, { w: 300 }),
+      arBtn(this, w / 2, 350, tr('Вийти'), () => this.net ? m().quit() : show(true), { w: 300, fill: 0xc9c0dc })];   // online this screen already is the «leave?» question: one confirmation only
     // «are you sure?» before leaving the fight
-    const cg = arPanel(this, w / 2 - 230, 200, 460, 200), ct = txt(this, w / 2, 250, 'Вийти з бою?', 34, '#ffd23f', 9);
-    const conf = [cg, ct, arBtn(this, w / 2 - 105, 340, 'Так', () => m().quit(), { w: 180, fill: 0xc9c0dc }), arBtn(this, w / 2 + 105, 340, 'Ні', () => show(false), { w: 180 })];
+    const cg = arPanel(this, w / 2 - 230, 200, 460, 200), ct = txt(this, w / 2, 250, tr('Вийти з бою?'), 34, '#ffd23f', 9);
+    const conf = [cg, ct, arBtn(this, w / 2 - 105, 340, tr('Так'), () => m().quit(), { w: 180, fill: 0xc9c0dc }), arBtn(this, w / 2 + 105, 340, tr('Ні'), () => show(false), { w: 180 })];
     const vis = (o, on) => { o.setVisible(on); if (o.z) o.z.input.enabled = on; };
     const show = on => { main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };
     show(false);
@@ -965,13 +965,13 @@ class ArenaResult extends Phaser.Scene {
       for (let i = 0; i < 70; i++) { const c = this.add.rectangle(Phaser.Math.Between(0, w), Phaser.Math.Between(-300, 0), 8, 12, cols[i % cols.length]).setAngle(Phaser.Math.Between(0, 90)).setAlpha(0.9); this.tweens.add({ targets: c, y: H + 20, angle: c.angle + Phaser.Math.Between(180, 720), duration: Phaser.Math.Between(2600, 5200), delay: Phaser.Math.Between(0, 2500), repeat: -1 }); }
     }
     const me = d.me, op = d.opp, a = d.wins[d.slot || 0], b = d.wins[1 - (d.slot || 0)];
-    const t1 = fitText(txt(this, w / 2, 52 + top, win ? 'ПЕРЕМОГА!' : 'ДОБРИЙ БІЙ!', 66, win ? '#ffd23f' : '#ffffff', 14), w - 80), t1s = t1.scaleX;
+    const t1 = fitText(txt(this, w / 2, 52 + top, win ? tr('ПЕРЕМОГА!') : tr('ДОБРИЙ БІЙ!'), 66, win ? '#ffd23f' : '#ffffff', 14), w - 80), t1s = t1.scaleX;
     t1.setScale(0); this.tweens.add({ targets: t1, scale: t1s, duration: 500, ease: 'Back.out' });
     // score line: «name  a : b  name», the score stays in the middle at full size, long names give way with «…»
     { const sy = 106 + top, sc = txt(this, w / 2, sy, `${a} : ${b}`, 30, '#ffd23f', 7), half = sc.width / 2 + 16, nw = Math.min(380, w / 2 - half - 24);
       fitText(txt(this, w / 2 - half, sy, '', 26, '#ffffff', 7).setOrigin(1, 0.5), nw, { full: me.name, ellipsis: true, minSize: 20 });
       fitText(txt(this, w / 2 + half, sy, '', 26, '#ffffff', 7).setOrigin(0, 0.5), nw, { full: op.name, ellipsis: true, minSize: 20 }); }
-    if (d.left) txt(this, w / 2, 136 + top, 'Суперник вийшов з бою', 18, '#ffe9a0', 5);
+    if (d.left) txt(this, w / 2, 136 + top, tr('Суперник вийшов з бою'), 18, '#ffe9a0', 5);
     // winner on the podium with the crown on the head, the other hero next to it
     const W = win ? me : op, Lp = win ? op : me, gy = H - TILE * 2, narrow = w < 880, cxm = (298 + w - 270) / 2, wx = narrow ? cxm + 20 : Math.min(w / 2 - 50, cxm), lx = narrow ? wx - 150 : wx + 170;
     const pod = this.add.graphics(); pod.fillStyle(AR_INK, 1); pod.fillRoundedRect(wx - 92, gy - 40, 184, 48, 10); pod.fillStyle(AR_GOLD, 1); pod.fillRoundedRect(wx - 87, gy - 36, 174, 40, 8);
@@ -987,19 +987,19 @@ class ArenaResult extends Phaser.Scene {
     // rewards: diamonds into the common wallet + a simple win counter
     const rx = 28, ry = 150 + top, rw = 270, rh = 176, rew = d.reward || { dia: 0 };
     arPanel(this, rx, ry, rw, rh, AR_GOLD, AR_PANEL, 0.95, 20);
-    txt(this, rx + rw / 2, ry + 26, 'Нагороди', 24, '#ffd23f', 6);
+    txt(this, rx + rw / 2, ry + 26, tr('Нагороди'), 24, '#ffd23f', 6);
     this.add.image(rx + 40, ry + 72, 'diamond').setScale(0.4);
-    fitText(txt(this, rx + 70, ry + 72, rew.dia > 0 ? `+${rew.dia} ${rew.dia === 1 ? 'діамант' : rew.dia < 5 ? 'діаманти' : 'діамантів'}` : 'Без діамантів', 20, '#9ff6ff', 5).setOrigin(0, 0.5), rw - 80);
-    if (rew.capped) fitText(txt(this, rx + 70, ry + 96, 'Ліміт на сьогодні вичерпано', 13, '#ffe9a0', 4).setOrigin(0, 0.5), rw - 80);
+    fitText(txt(this, rx + 70, ry + 72, rew.dia > 0 ? `+${rew.dia} ${rew.dia === 1 ? tr('діамант') : rew.dia < 5 ? tr('діаманти') : tr('діамантів')}` : tr('Без діамантів'), 20, '#9ff6ff', 5).setOrigin(0, 0.5), rw - 80);
+    if (rew.capped) fitText(txt(this, rx + 70, ry + 96, tr('Ліміт на сьогодні вичерпано'), 13, '#ffe9a0', 4).setOrigin(0, 0.5), rw - 80);
     this.add.image(rx + 40, ry + 134, 'trophy').setScale(0.42);
-    txt(this, rx + 70, ry + 124, 'Перемог на арені', 15, '#c9c0dc', 4).setOrigin(0, 0.5);
+    txt(this, rx + 70, ry + 124, tr('Перемог на арені'), 15, '#c9c0dc', 4).setOrigin(0, 0.5);
     txt(this, rx + 70, ry + 146, String(PROG.arenaWins || 0), 22, '#ffffff', 5).setOrigin(0, 0.5);
     // buttons
     const bx = w - 150, net = d.mode === 'net';
-    this.rem = arBtn(this, bx, 214 + top, 'Реванш', () => this.rematch(), { w: 240, h: 66, size: 30 });
+    this.rem = arBtn(this, bx, 214 + top, tr('Реванш'), () => this.rematch(), { w: 240, h: 66, size: 30 });
     if (net && d.left) this.rem.setEnabled(false);
-    arBtn(this, bx, 296 + top, 'Поділитися', () => arenaShare(this, win), { w: 240, h: 54, size: 24, fill: 0x7fd0ff });
-    arBtn(this, bx, 368 + top, 'Вийти', () => { if (net) { NET.send({ t: 'leave' }); NET.close(); } this.scene.start('arenaMenu'); }, { w: 240, h: 54, size: 24, fill: 0xc9c0dc });
+    arBtn(this, bx, 296 + top, tr('Поділитися'), () => arenaShare(this, win), { w: 240, h: 54, size: 24, fill: 0x7fd0ff });
+    arBtn(this, bx, 368 + top, tr('Вийти'), () => { if (net) { NET.send({ t: 'leave' }); NET.close(); } this.scene.start('arenaMenu'); }, { w: 240, h: 54, size: 24, fill: 0xc9c0dc });
     this.badgeY = 170 + top; this.bx = bx;
     if (net) { NET.handler = m => this.netMsg(m); NET.flushPending(); }
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(win ? 'success' : 'warning'); } catch (e) {}
@@ -1010,18 +1010,18 @@ class ArenaResult extends Phaser.Scene {
     const d = this.d;
     if (d.mode !== 'net') { this.scene.start('arenaMatch', { ...d, opp: { ...d.opp, hero: botHero(d.me.hero) } }); return; }
     if (this.meRematch) return; this.meRematch = true; NET.send({ t: 'rematch' });
-    this.rem.setLabel('Чекаємо…'); this.rem.setEnabled(false); this.rem.setAlpha(1);
+    this.rem.setLabel(tr('Чекаємо…')); this.rem.setEnabled(false); this.rem.setAlpha(1);
   }
   netMsg(m) {
     if (m.t === 'rematch' && m.s !== this.d.slot && !this.oppRematch) {   // the other player wants a rematch: canned bubble, no free text
       this.oppRematch = true; const hd = heroHead(this, this.bubbleSpr), x = Phaser.Math.Clamp(hd.x, 90, this.scale.width - 80), y = Math.max(60, hd.y - this.bubbleUp);
       const bub = this.add.graphics(); bub.fillStyle(0xffffff, 1); bub.lineStyle(4, AR_INK, 1); bub.fillRoundedRect(x - 80, y - 20, 150, 40, 14); bub.strokeRoundedRect(x - 80, y - 20, 150, 40, 14); bub.fillTriangle(x - 10, y + 18, x + 10, y + 18, x - 2, y + 34);
-      bub.setDepth(5); fitText(txt(this, x - 5, y, 'Ще раз?', 20, '#1c1420', 0), 136).setDepth(5);
+      bub.setDepth(5); fitText(txt(this, x - 5, y, tr('Ще раз?'), 20, '#1c1420', 0), 136).setDepth(5);
       const bd = this.add.graphics(), bx = this.bx; bd.fillStyle(0x3fd27a, 1); bd.fillRoundedRect(bx + 4, this.badgeY - 12, 114, 24, 10); bd.lineStyle(3, AR_INK, 1); bd.strokeRoundedRect(bx + 4, this.badgeY - 12, 114, 24, 10);
       fitText(txt(this, bx + 61, this.badgeY, '', 13, '#1c1420', 0), 104, { full: this.d.opp.name, ellipsis: true, minSize: 11, fmt: s => s + ' ✓' });
       SFX.play('ready');
     } else if (m.t === 'gone') {
-      this.rem.setLabel('Реванш'); this.rem.setEnabled(false); arToast(this, 'Суперник вийшов', '#ffe9a0', 470);
+      this.rem.setLabel(tr('Реванш')); this.rem.setEnabled(false); arToast(this, tr('Суперник вийшов'), '#ffe9a0', 470);
     } else if (m.t === 'room' && m.state === 'countdown') {
       NET.handler = null; this.scene.start('arenaLobby', { room: m.id, lvl: this.d.lvl, hero: this.d.me.hero, connected: true, first: m });
     }
@@ -1030,10 +1030,10 @@ class ArenaResult extends Phaser.Scene {
 }
 function botHero(not) { const o = HEROES.filter(h => h.id !== not); return o[Math.floor(Math.random() * o.length)].id; }
 function arenaShare(scene, win) {
-  const url = inviteLink(), text = win ? 'Я переміг на Арені в «Кубічних історіях»! Викликаю тебе на бій' : 'Зіграймо на Арені в «Кубічних історіях»! Викликаю тебе на бій';
+  const url = inviteLink(), text = win ? tr('Я переміг на Арені в «Кубічних історіях»! Викликаю тебе на бій') : tr('Зіграймо на Арені в «Кубічних історіях»! Викликаю тебе на бій');
   try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
-  try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url }).catch(() => {}); return; } } catch (e) {}
-  try { navigator.clipboard.writeText(text + ' ' + url); arToast(scene, 'Посилання скопійовано!'); } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url }).catch(() => {}); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(text + ' ' + url); arToast(scene, tr('Посилання скопійовано!')); } catch (e) {}
 }
 
 // ---------------- arena menu (mockup 01) ----------------
@@ -1046,13 +1046,13 @@ class ArenaMenu extends Phaser.Scene {
     this.sel = Phaser.Math.Clamp(+(store.get('arenaLvl') || 1), 1, 5); this.hero = store.get('hero') || 'sava'; if (!HEROES.some(h => h.id === this.hero)) this.hero = 'sava';
     // the backdrop is the selected arena's own world, crossfading when another arena is picked
     this.bd = levelBackdrop(this, this.sel, { ground: 1, shade: 0.3 });
-    swordsIcon(this, w / 2 - 118, 44 + top, 0.62); txt(this, w / 2 + 14, 44 + top, 'АРЕНА', 48, '#ffd23f', 11);
+    swordsIcon(this, w / 2 - 118, 44 + top, 0.62); txt(this, w / 2 + 14, 44 + top, tr('АРЕНА'), 48, '#ffd23f', 11);
     const back = txt(this, 30, 44 + top, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
     this.add.zone(44, 44 + top, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.scene.start('menu'); });
     this.add.image(w - 205, 44 + top, 'trophy').setScale(0.42); txt(this, w - 184, 44 + top, String(PROG.arenaWins || 0), 24, '#ffffff', 6).setOrigin(0, 0.5);
     this.add.image(w - 106, 44 + top, 'diamond').setScale(0.34); txt(this, w - 88, 44 + top, String(PROG.wallet), 24, '#ffffff', 6).setOrigin(0, 0.5);
     // arena cards: all open from the start
-    txt(this, w / 2, 88 + top, 'Обери арену', 22, '#ffffff', 6);
+    txt(this, w / 2, 88 + top, tr('Обери арену'), 22, '#ffffff', 6);
     const gap = 16, cw = Math.min(166, (w - 40 - 4 * gap) / 5), chh = cw * 0.6, x0 = w / 2 - (5 * cw + 4 * gap) / 2, cy = 108 + top;
     this.cardG = [];
     ARENAS.forEach((a, i) => {
@@ -1067,7 +1067,7 @@ class ArenaMenu extends Phaser.Scene {
     this.cardDims = { cw, chh, cy }; this.drawCards();
     // heroes (all of them, with their chosen skins)
     const panelW = Math.min(310, w * 0.32), avail = w - panelW - 40, nH = HEROES.length, sp = Math.min(128, (avail - 20) / nH), hx0 = 20 + sp / 2, gy = H - TILE + 4, hk = Math.min(1, sp / 112);
-    txt(this, hx0 + sp * (nH - 1) / 2, 292 + top * 0.5, 'Обери героя', 22, '#ffffff', 6);
+    txt(this, hx0 + sp * (nH - 1) / 2, 292 + top * 0.5, tr('Обери героя'), 22, '#ffffff', 6);
     this.heroCards = HEROES.map((h, i) => {
       const x = hx0 + i * sp, ring = this.add.ellipse(x, gy, Math.min(112, sp - 8), 22, 0xffffff, 0.25);
       const s = heroSprite(this, x, gy, h.id, skinPre(h.id), CS * 0.85 * hk);
@@ -1084,10 +1084,10 @@ class ArenaMenu extends Phaser.Scene {
     arPanel(this, bx - panelW / 2, pTop, panelW, pH, AR_GOLD, AR_PANEL, 0.92, 22);
     const plane = (sc, x, y) => { const g = sc.add.graphics(); g.fillStyle(AR_INK, 1); g.fillTriangle(x - 14, y + 2, x + 16, y - 12, x + 4, y + 14); g.fillStyle(0x4aa8f0, 1); g.fillTriangle(x - 9, y + 1, x + 12, y - 9, x + 3, y + 9); return g; };
     const online = API.on() && !!ME;
-    this.invB = arBtn(this, bx, py + bh / 2, 'Запросити друга', () => this.invite(), { w: bw, h: bh, size: bw < 260 ? 21 : 25, icon: plane });
-    fitText(txt(this, bx, py + bh + 12, 'Поклич друга, який зараз у грі', 13, '#ffe9a0', 4), panelW - 20);
-    this.quickB = arBtn(this, bx, py + bh * 1.5 + 26, 'Швидка гра', () => this.quick(), { w: bw, h: bh, size: 24, fill: 0x7fd0ff });
-    arBtn(this, bx, py + bh * 2.5 + 34, 'Тренування з ботом', () => this.vsBot(), { w: bw, h: bh, size: bw < 260 ? 19 : 22, fill: 0xc9c0dc });
+    this.invB = arBtn(this, bx, py + bh / 2, tr('Запросити друга'), () => this.invite(), { w: bw, h: bh, size: bw < 260 ? 21 : 25, icon: plane });
+    fitText(txt(this, bx, py + bh + 12, tr('Поклич друга, який зараз у грі'), 13, '#ffe9a0', 4), panelW - 20);
+    this.quickB = arBtn(this, bx, py + bh * 1.5 + 26, tr('Швидка гра'), () => this.quick(), { w: bw, h: bh, size: 24, fill: 0x7fd0ff });
+    arBtn(this, bx, py + bh * 2.5 + 34, tr('Тренування з ботом'), () => this.vsBot(), { w: bw, h: bh, size: bw < 260 ? 19 : 22, fill: 0xc9c0dc });
     if (!online) { this.invB.setEnabled(false); this.quickB.setEnabled(false); }
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
@@ -1113,22 +1113,22 @@ class ArenaMenu extends Phaser.Scene {
   vsBot() {
     const oh = botHero(this.hero);
     this.cameras.main.fadeOut(200);
-    this.time.delayedCall(220, () => this.scene.start('arenaMatch', { mode: 'bot', lvl: this.sel, slot: 0, mir: false, me: this.me(), opp: { name: 'Бот', hero: oh, pre: oh, bot: true } }));
+    this.time.delayedCall(220, () => this.scene.start('arenaMatch', { mode: 'bot', lvl: this.sel, slot: 0, mir: false, me: this.me(), opp: { name: tr('Бот'), hero: oh, pre: oh, bot: true } }));
   }
   invite() {
-    if (this.busy) return; this.busy = true; this.invB.setLabel('Створюю…');
+    if (this.busy) return; this.busy = true; this.invB.setLabel(tr('Створюю…'));
     API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: this.sel, hero: this.hero }) }).then(r => {
       this.busy = false; if (!this.sys.isActive()) return;
       this.scene.start('arenaLobby', { room: r.room, lvl: this.sel, hero: this.hero, host: true });
-    }).catch(() => { this.busy = false; if (this.sys.isActive()) { this.invB.setLabel('Запросити друга'); arToast(this, 'Немає звʼязку з сервером', '#ff9a8a'); } });
+    }).catch(() => { this.busy = false; if (this.sys.isActive()) { this.invB.setLabel(tr('Запросити друга')); arToast(this, tr('Немає звʼязку з сервером'), '#ff9a8a'); } });
   }
   quick() { this.scene.start('arenaLobby', { quick: true, lvl: this.sel, hero: this.hero }); }
   update(t) { this.bd.update(t); }
 }
 function arenaInvite(room) {
-  const url = GAME_LINK + '?startapp=arena_' + room, text = 'Викликаю тебе на бій на Арені в «Кубічних історіях»! Натисни, щоб зайти в мою кімнату';
+  const url = GAME_LINK + '?startapp=arena_' + room, text = tr('Викликаю тебе на бій на Арені в «Кубічних історіях»! Натисни, щоб зайти в мою кімнату');
   try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
-  try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url }).catch(() => {}); return; } } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url }).catch(() => {}); return; } } catch (e) {}
   try { navigator.clipboard.writeText(text + ' ' + url); } catch (e) {}
 }
 
@@ -1188,11 +1188,11 @@ ArenaMatch.prototype.netMsg = function (m) {
   switch (m.t) {
     case 'o': this.opp.push(m, this.time.now); break;
     case 'ping': this.pingMs = m.ms; this.drawPing(); break;
-    case 'wait': this.showWait('Чекаємо суперника…', m.left); break;
+    case 'wait': this.showWait(tr('Чекаємо суперника…'), m.left); break;
     case 'resume': this.hideWait(); break;
     case 'net':
-      if (m.dead) { this.hideWait(); arToast(this, 'Немає звʼязку з сервером', '#ff9a8a'); this.time.delayedCall(1800, () => this.scene.isActive() && this.scene.start('arenaMenu')); }
-      else if (!m.on) this.showWait('Звʼязок втрачено…', 20); else this.hideWait();
+      if (m.dead) { this.hideWait(); arToast(this, tr('Немає звʼязку з сервером'), '#ff9a8a'); this.time.delayedCall(1800, () => this.scene.isActive() && this.scene.start('arenaMenu')); }
+      else if (!m.on) this.showWait(tr('Звʼязок втрачено…'), 20); else this.hideWait();
       break;
   }
 };
@@ -1201,7 +1201,7 @@ ArenaMatch.prototype.showWait = function (s, secs) {
   objs.push(this.add.rectangle(0, 0, w, H, AR_INK, 0.55).setOrigin(0));
   objs.push(fitText(txt(this, w / 2, H / 2 - 40, s, 36, '#ffd23f', 10), w - 40));
   const t = txt(this, w / 2, H / 2 + 14, '', 24, '#ffffff', 7); objs.push(t);
-  const end = Date.now() + secs * 1000, upd = () => { if (!t.active) return; t.setText(Math.max(0, Math.ceil((end - Date.now()) / 1000)) + ' с'); this.time.delayedCall(250, upd); }; upd();
+  const end = Date.now() + secs * 1000, upd = () => { if (!t.active) return; t.setText(Math.max(0, Math.ceil((end - Date.now()) / 1000)) + tr(' с')); this.time.delayedCall(250, upd); }; upd();
   objs.forEach(o => o.setScrollFactor(0).setDepth(140));
 };
 ArenaMatch.prototype.hideWait = function () { if (this.waitOv) { this.waitOv.forEach(o => o.destroy()); this.waitOv = null; } };
@@ -1221,46 +1221,46 @@ class ArenaLobby extends Phaser.Scene {
     this.add.rectangle(0, 0, w, H, AR_INK, 0.35).setOrigin(0);
     txt(this, 30, 40, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
     this.add.zone(44, 40, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.leave());
-    fitText(txt(this, w / 2, 40, d.coop ? (d.quick || (d.first && d.first.quick) ? 'ШВИДКА ГРА РАЗОМ' : 'ГРАЄМО РАЗОМ') : d.quick || (d.first && d.first.quick) ? 'ШВИДКА ГРА' : 'КІМНАТА АРЕНИ', 38, '#ffd23f', 10), w - 220);
+    fitText(txt(this, w / 2, 40, d.coop ? (d.quick || (d.first && d.first.quick) ? tr('ШВИДКА ГРА РАЗОМ') : tr('ГРАЄМО РАЗОМ')) : d.quick || (d.first && d.first.quick) ? tr('ШВИДКА ГРА') : tr('КІМНАТА АРЕНИ'), 38, '#ffd23f', 10), w - 220);
     // arena panel: grows to fit the arena name (never cut), shrinks the font only if it would not fit the screen
     const A = arenaOf(this.lvl), ay = 70;
     const LVn = (LEVELS.find(l => l.id === this.lvl) || LEVELS[0]).name;
-    const an = txt(this, 0, ay + 22, d.coop ? 'Рівень: ' + LVn : 'Арена: ' + A.name, 20, '#ffffff', 5).setOrigin(0, 0.5), ar = txt(this, 0, ay + 44, d.coop ? 'проходите вдвох' : '3 раунди · до 2 перемог', 14, '#ffe9a0', 4).setOrigin(0, 0.5);
+    const an = txt(this, 0, ay + 22, d.coop ? tr('Рівень: ') + LVn : tr('Арена: ') + A.name, 20, '#ffffff', 5).setOrigin(0, 0.5), ar = txt(this, 0, ay + 44, d.coop ? tr('проходите вдвох') : tr('3 раунди · до 2 перемог'), 14, '#ffe9a0', 4).setOrigin(0, 0.5);
     const maxTw = Math.min(w - 200, 560) - 116; fitText(an, maxTw, { minSize: 13 }); fitText(ar, maxTw, { minSize: 10 });
     const tw = Math.max(an.width * an.scaleX, ar.width * ar.scaleX), pw = Math.max(300, 100 + tw + 16), ax = w / 2 - pw / 2;
     arPanel(this, ax, ay, pw, 62, AR_GOLD, AR_PANEL, 0.95, 14, 4); an.setDepth(1); ar.setDepth(1);
     thumbImg(this, this.lvl, ax + 50, ay + 31, 80, 46, 8);
     an.setX(ax + 100); ar.setX(ax + 100);
-    this.vs = d.coop ? txt(this, w / 2, 214, 'РАЗОМ', 40, '#7ddc5a', 10) : txt(this, w / 2, 214, 'VS', 64, '#ff3d5a', 12);
+    this.vs = d.coop ? txt(this, w / 2, 214, tr('РАЗОМ'), 40, '#7ddc5a', 10) : txt(this, w / 2, 214, 'VS', 64, '#ff3d5a', 12);
     // between the two cards (210 px): long statuses wrap into lines instead of running over the cards
     this.status = txt(this, w / 2, 340, '', 20, '#ffffff', 6).setWordWrapWidth(196, true);
     this.codeT = txt(this, 26, H - 24, '', 15, '#c9c0dc', 4).setOrigin(0, 0.5);
-    arBtn(this, w - 104, H - 34, 'Вийти', () => this.leave(), { w: 160, h: 44, size: 20, fill: 0xc9c0dc });
+    arBtn(this, w - 104, H - 34, tr('Вийти'), () => this.leave(), { w: 160, h: 44, size: 20, fill: 0xc9c0dc });
     NET.handler = m => this.onNet(m);
-    if (!API.on() || !ME || !(tg && tg.initData)) { this.fail('Арена онлайн працює лише в Telegram'); return; }
+    if (!API.on() || !ME || !(tg && tg.initData)) { this.fail(tr('Арена онлайн працює лише в Telegram')); return; }
     if (d.connected) { if (d.first) this.onNet(d.first); NET.flushPending(); }
     else {
       const pre = skinPre(this.hero);
       if (d.quick) { NET.connect({ quick: true, arena: this.lvl, hero: this.hero, pre, mode: d.coop ? 'coop' : undefined }); this.searching(); }
-      else { NET.connect({ room: d.room, hero: this.hero, pre }); this.status.setText('Підключення…'); }
+      else { NET.connect({ room: d.room, hero: this.hero, pre }); this.status.setText(tr('Підключення…')); }
     }
     this.drawCards();
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ ...this.d, connected: true, first: this.info }));
     this.scale.on('resize', onResize); this.events.once('shutdown', () => { this.scale.off('resize', onResize); if (NET.handler && !this.started) NET.handler = null; });
   }
   searching() {
-    this.searchT = Date.now(); this.status.setText(this.d.coop ? 'Шукаємо напарника…' : 'Шукаємо суперника…');
-    const dots = () => { if (!this.status.active || this.info || this.started) return; const s = Math.floor((Date.now() - this.searchT) / 1000); this.status.setText((this.d.coop ? 'Шукаємо напарника… ' : 'Шукаємо суперника… ') + s + ' с'); if (s >= 20 && !this.offer) this.botOffer(); this.time.delayedCall(500, dots); };
+    this.searchT = Date.now(); this.status.setText(this.d.coop ? tr('Шукаємо напарника…') : tr('Шукаємо суперника…'));
+    const dots = () => { if (!this.status.active || this.info || this.started) return; const s = Math.floor((Date.now() - this.searchT) / 1000); this.status.setText((this.d.coop ? tr('Шукаємо напарника… ') : tr('Шукаємо суперника… ')) + s + tr(' с')); if (s >= 20 && !this.offer) this.botOffer(); this.time.delayedCall(500, dots); };
     dots();
   }
   botOffer() {
     const w = this.scale.width, o = this.offer = [];
     o.push(this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive().setDepth(50));
     o.push(arPanel(this, w / 2 - 250, 150, 500, 230, AR_GOLD).setDepth(51));
-    o.push(fitText(txt(this, w / 2, 200, this.d.coop ? 'Напарника не знайдено' : 'Суперника не знайдено', 30, '#ffd23f', 8), 460).setDepth(52), fitText(txt(this, w / 2, 240, this.d.coop ? 'Пройдеш рівень сам?' : 'Зіграєш з ботом?', 24, '#ffffff', 6), 460).setDepth(52));
-    if (this.d.coop) { o.push(arBtn(this, w / 2 - 115, 320, 'Грати сам', () => { NET.close(); this.scene.start('game', { hero: this.hero, level: this.lvl }); }, { w: 200, h: 56, size: 22 }).setDepth(52)); o.push(arBtn(this, w / 2 + 115, 320, 'Чекати ще', () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52)); return; }
-    o.push(arBtn(this, w / 2 - 115, 320, 'З ботом', () => { NET.close(); const oh = botHero(this.hero); this.scene.start('arenaMatch', { mode: 'bot', lvl: this.lvl, slot: 0, mir: false, me: { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id }, opp: { name: 'Бот', hero: oh, pre: oh, bot: true } }); }, { w: 200, h: 56, size: 24 }).setDepth(52));
-    o.push(arBtn(this, w / 2 + 115, 320, 'Чекати ще', () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52));
+    o.push(fitText(txt(this, w / 2, 200, this.d.coop ? tr('Напарника не знайдено') : tr('Суперника не знайдено'), 30, '#ffd23f', 8), 460).setDepth(52), fitText(txt(this, w / 2, 240, this.d.coop ? tr('Пройдеш рівень сам?') : tr('Зіграєш з ботом?'), 24, '#ffffff', 6), 460).setDepth(52));
+    if (this.d.coop) { o.push(arBtn(this, w / 2 - 115, 320, tr('Грати сам'), () => { NET.close(); this.scene.start('game', { hero: this.hero, level: this.lvl }); }, { w: 200, h: 56, size: 22 }).setDepth(52)); o.push(arBtn(this, w / 2 + 115, 320, tr('Чекати ще'), () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52)); return; }
+    o.push(arBtn(this, w / 2 - 115, 320, tr('З ботом'), () => { NET.close(); const oh = botHero(this.hero); this.scene.start('arenaMatch', { mode: 'bot', lvl: this.lvl, slot: 0, mir: false, me: { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id }, opp: { name: tr('Бот'), hero: oh, pre: oh, bot: true } }); }, { w: 200, h: 56, size: 24 }).setDepth(52));
+    o.push(arBtn(this, w / 2 + 115, 320, tr('Чекати ще'), () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52));
   }
   fail(s) { this.status.setText(s).setColor('#ff9a8a'); NET.close(); }
   leave() { if (this.leaving) return; this.leaving = true; SFX.play('click'); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); this.scene.start(this.d.coop ? 'map' : 'arenaMenu', { hero: this.hero }); }
@@ -1270,16 +1270,16 @@ class ArenaLobby extends Phaser.Scene {
       case 'room':
         if ((m.arena && m.arena !== this.lvl) || !!m.coop !== !!this.d.coop) { this.started = true; this.d.coop = !!m.coop; NET.handler = null; this.scene.restart({ ...this.d, connected: true, first: m }); return; }
         this.info = m; this.slot = m.you; if (this.offer) { this.offer.forEach(x => x.destroy()); this.offer = null; }
-        this.codeT.setText(m.quick ? '' : 'Кімната ' + m.id);
+        this.codeT.setText(m.quick ? '' : tr('Кімната ') + m.id);
         if (m.state === 'countdown') this.showCount(3); else this.hideCount();
         if (m.state === 'lobby') this.status.setText('');
         this.drawCards(); break;
       case 'count': this.showCount(m.n); break;
       case 'queue': break;
       case 'start': this.go(m); break;
-      case 'gone': this.status.setText('Друг вийшов з кімнати'); this.time.delayedCall(1600, () => this.sys.isActive() && this.scene.start(this.d.coop ? 'map' : 'arenaMenu', { hero: this.hero })); break;
-      case 'err': this.fail(m.e === 'nf' ? 'Кімнату не знайдено. Попроси нове запрошення' : m.e === 'full' ? 'У кімнаті вже двоє гравців' : m.e === 'auth' ? 'Не вдалося увійти' : 'Сервер зайнятий, спробуй пізніше'); break;
-      case 'net': if (m.dead) this.fail('Немає звʼязку з сервером'); else if (!m.on) this.status.setText('Підключення…'); break;
+      case 'gone': this.status.setText(tr('Друг вийшов з кімнати')); this.time.delayedCall(1600, () => this.sys.isActive() && this.scene.start(this.d.coop ? 'map' : 'arenaMenu', { hero: this.hero })); break;
+      case 'err': this.fail(m.e === 'nf' ? tr('Кімнату не знайдено. Попроси нове запрошення') : m.e === 'full' ? tr('У кімнаті вже двоє гравців') : m.e === 'auth' ? tr('Не вдалося увійти') : tr('Сервер зайнятий, спробуй пізніше')); break;
+      case 'net': if (m.dead) this.fail(tr('Немає звʼязку з сервером')); else if (!m.on) this.status.setText(tr('Підключення…')); break;
     }
   }
   opponent() { return this.info && this.info.players[1 - this.info.you]; }
@@ -1296,18 +1296,18 @@ class ArenaLobby extends Phaser.Scene {
     const add = o => { this.cards.push(o); return o; }, ready = pl && pl.ready;
     add(arPanel(this, cx - cw / 2, cy, cw, ch, ready ? 0x3fd27a : AR_GOLD, AR_PANEL, 0.95, 22));
     if (!pl) {   // the empty seat: waiting for the friend / searching
-      add(fitText(txt(this, cx, cy + ch / 2 - 30, quick || this.d.quick ? 'Шукаємо…' : 'Чекаємо друга…', 22, '#c9c0dc', 5), cw - 30));
+      add(fitText(txt(this, cx, cy + ch / 2 - 30, quick || this.d.quick ? tr('Шукаємо…') : tr('Чекаємо друга…'), 22, '#c9c0dc', 5), cw - 30));
       const sp = add(this.add.graphics()); sp.lineStyle(6, AR_GOLD, 1); sp.beginPath(); sp.arc(0, 0, 22, 0, Math.PI * 1.4); sp.strokePath(); sp.setPosition(cx, cy + ch / 2 + 6);
       this.tweens.add({ targets: sp, angle: 360, repeat: -1, duration: 900 });
       if (!(quick || this.d.quick) && this.info) {
-        add(arBtn(this, cx, cy + ch - 46, 'Покликати друга', () => ARINV.friends(this.info.id), { w: Math.min(230, cw - 30), h: 50, size: 19, fill: AR_GOLD }));
+        add(arBtn(this, cx, cy + ch - 46, tr('Покликати друга'), () => ARINV.friends(this.info.id), { w: Math.min(230, cw - 30), h: 50, size: 19, fill: AR_GOLD }));
       }
       return;
     }
     const h = heroOf(pl.hero), nmW = cw - 84 - 16;
     arAvatar(this, cx - cw / 2 + 46, cy + 42, 26, pl).forEach(add);
     add(fitText(txt(this, cx - cw / 2 + 84, cy + 32, '', 24, '#ffffff', 6).setOrigin(0, 0.5), nmW, { full: pl.name || '?', ellipsis: true, minSize: 18 }));
-    add(fitText(txt(this, cx - cw / 2 + 84, cy + 56, mine ? 'Ти' : quick ? 'Суперник' : 'Друг з Telegram', 13, '#c9c0dc', 4).setOrigin(0, 0.5), nmW));
+    add(fitText(txt(this, cx - cw / 2 + 84, cy + 56, mine ? tr('Ти') : quick ? tr('Суперник') : tr('Друг з Telegram'), 13, '#c9c0dc', 4).setOrigin(0, 0.5), nmW));
     const g = add(this.add.graphics()); g.fillStyle(0xffffff, 0.12); g.fillEllipse(cx, cy + 232, 170, 28);
     add(heroSprite(this, cx, cy + 236, pl.hero, pl.pre || pl.hero, CS * 0.98).setFlipX(!mine));
     add(fitText(txt(this, cx, cy + 254, '', 24, h.col, 6), cw - 100, { full: pl.name || '?', ellipsis: true, minSize: 16 }));   // the player's name under the hero, not the hero's
@@ -1318,20 +1318,20 @@ class ArenaLobby extends Phaser.Scene {
         const z = add(this.add.zone(ax, cy + 170, 60, 110).setInteractive({ useHandCursor: true }));
         z.on('pointerdown', () => { SFX.play('click'); const i = HEROES.findIndex(x => x.id === pl.hero), nh = HEROES[(i + dir + HEROES.length) % HEROES.length].id; this.hero = nh; store.set('hero', nh); NET.send({ t: 'hero', hero: nh, pre: skinPre(nh) }); });
       }
-      add(arBtn(this, cx, sy, 'Готовий!', () => { NET.send({ t: 'ready', on: true }); SFX.play('ready'); }, { w: sw, h: 44, size: 21, fill: 0x3fd27a }));
+      add(arBtn(this, cx, sy, tr('Готовий!'), () => { NET.send({ t: 'ready', on: true }); SFX.play('ready'); }, { w: sw, h: 44, size: 21, fill: 0x3fd27a }));
       return;
     }
     const sg = add(this.add.graphics());
     sg.fillStyle(AR_INK, 1); sg.fillRoundedRect(cx - sw / 2, sy - 18, sw, 38, 14);
     sg.fillStyle(ready ? 0x3fd27a : 0x6a6280, 1); sg.fillRoundedRect(cx - sw / 2 + 3, sy - 15, sw - 6, 32, 11);
-    add(fitText(txt(this, cx, sy + 1, ready ? '✓ Готовий!' : pl.on === false ? 'Не в мережі' : 'Обирає героя…', 19, ready ? '#1c1420' : '#ffffff', ready ? 0 : 4), sw - 20));
+    add(fitText(txt(this, cx, sy + 1, ready ? tr('✓ Готовий!') : pl.on === false ? tr('Не в мережі') : tr('Обирає героя…'), 19, ready ? '#1c1420' : '#ffffff', ready ? 0 : 4), sw - 20));
   }
   showCount(n) {
     const w = this.scale.width; this.hideCount(); const o = this.cdObjs = [];
     const ring = this.add.graphics(); ring.fillStyle(AR_INK, 1); ring.fillCircle(w / 2, 338, 62); ring.fillStyle(AR_GOLD, 1); ring.fillCircle(w / 2, 338, 55);
     ring.lineStyle(10, 0xffffff, 0.9); ring.beginPath(); ring.arc(w / 2, 338, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * n / 3); ring.strokePath();
     const t = txt(this, w / 2, 340, String(n), 62, '#1c1420', 0).setScale(1.4); this.tweens.add({ targets: t, scale: 1, duration: 250, ease: 'Back.out' });
-    o.push(ring, t, txt(this, w / 2, 418, 'Бій почнеться…', 18, '#ffffff', 5)); this.status.setText(''); SFX.play('check');
+    o.push(ring, t, txt(this, w / 2, 418, tr('Бій почнеться…'), 18, '#ffffff', 5)); this.status.setText(''); SFX.play('check');
   }
   hideCount() { if (this.cdObjs) { this.cdObjs.forEach(x => x.destroy()); this.cdObjs = null; } }
   go(m) {
@@ -1369,9 +1369,9 @@ const ARINV = {
     if (iv.type) return JOIN.onInvite(iv);
     const top = this.topScene(), k = top && top.scene.key;
     if (k === 'arenaMatch' || k === 'arenaLobby' || k === 'arenaPause' || this.modal) return false;
-    const AN = ['Зомбі-село', 'Острів', 'Печера', 'Незер', 'Замок'];
-    const d = this.el(`<div style="font-size:42px">${iv.coop ? '🤝' : '⚔️'}</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${this.esc(iv.name)} ${iv.coop ? 'кличе тебе пройти рівень разом!' : 'кличе тебе на Арену!'}</div>` +
-      `<div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">${iv.coop ? 'Рівень' : 'Арена'}: ${AN[(iv.arena || 1) - 1] || ''}</div>` + this.btn('Грати!', '#ffd23f', 'go') + this.btn('Ні', '#c9c0dc', 'no'));
+    const AN = [tr('Зомбі-село'), tr('Острів'), tr('Печера'), tr('Незер'), tr('Замок')];
+    const d = this.el(`<div style="font-size:42px">${iv.coop ? '🤝' : '⚔️'}</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${this.esc(iv.name)} ${iv.coop ? tr('кличе тебе пройти рівень разом!') : tr('кличе тебе на Арену!')}</div>` +
+      `<div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">${iv.coop ? tr('Рівень') : tr('Арена')}: ${AN[(iv.arena || 1) - 1] || ''}</div>` + this.btn(tr('Грати!'), '#ffd23f', 'go') + this.btn(tr('Ні'), '#c9c0dc', 'no'));
     try { SFX.play('check'); } catch (e) {}
     d.querySelector('[data-b=no]').onclick = () => this.close();
     d.querySelector('[data-b=go]').onclick = () => {
@@ -1390,20 +1390,20 @@ const ARINV = {
     this.busy = false;
   },
   async friends(room) {
-    const d = this.el('<div style="font-size:22px;color:#ffd23f;margin-bottom:8px">Друзі</div><div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">' + this.btn('Закрити', '#c9c0dc', 'x') + '</div>');
+    const d = this.el(tr('<div style="font-size:22px;color:#ffd23f;margin-bottom:8px">Друзі</div><div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">') + this.btn(tr('Закрити'), '#c9c0dc', 'x') + '</div>');
     d.querySelector('[data-b=x]').onclick = () => this.close();
     const list = d.querySelector('[data-l]');
     let fr = [];
-    try { fr = (await API.call('/api/friends')).friends || []; } catch (e) { list.textContent = 'Немає звʼязку з сервером'; return; }
-    if (!fr.length) { list.innerHTML = 'Поки немає друзів.<br>Додай друга за кодом у меню «Друзі» або зіграй з кимось у Швидкій грі.'; return; }
+    try { fr = (await API.call('/api/friends')).friends || []; } catch (e) { list.textContent = tr('Немає звʼязку з сервером'); return; }
+    if (!fr.length) { list.innerHTML = tr('Поки немає друзів.<br>Додай друга за кодом у меню «Друзі» або зіграй з кимось у Швидкій грі.'); return; }
     list.innerHTML = fr.map(f => `<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left">` +
       `<span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
-      `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${!f.online ? 'не в грі' : f.busy ? 'вже грає з кимось' : 'у грі зараз'}</span></span>` +
-      (f.online && !f.busy ? `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">Покликати</button>` : '') + '</div>').join('');
+      `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${!f.online ? tr('не в грі') : f.busy ? tr('вже грає з кимось') : tr('у грі зараз')}</span></span>` +
+      (f.online && !f.busy ? tr('<button data-id="{0}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">Покликати</button>', f.id) : '') + '</div>').join('');
     list.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
       b.disabled = true; b.textContent = '…';
-      try { await API.call('/api/arena/invite', { method: 'POST', body: JSON.stringify({ to: +b.dataset.id, room }) }); b.textContent = 'Надіслано ✓'; }
-      catch (e) { b.textContent = 'Вже не в грі'; }
+      try { await API.call('/api/arena/invite', { method: 'POST', body: JSON.stringify({ to: +b.dataset.id, room }) }); b.textContent = tr('Надіслано ✓'); }
+      catch (e) { b.textContent = tr('Вже не в грі'); }
     });
   },
 };

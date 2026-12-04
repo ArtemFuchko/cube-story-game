@@ -11,13 +11,13 @@ const GRAV = 1500, JUMP = 820, RUN = 270;
 const LOW_H = 105, SLIDE_MS = 450, SLIDE_V = 520, SLIDE_V2 = 260, CRAWL_V = 110;
 const SUPER_MAX = 6, HEARTS = 5;
 const HEROES = [
-  { id: 'marik', name: 'Марік', col: '#ff9a3a', superName: 'Гол!' },
-  { id: 'sava', name: 'Сава', col: '#7fd0ff', superName: 'Удар по землі' },
-  { id: 'ilya', name: 'Ілюша', col: '#9fd8ff', superName: 'Блискавки' },
-  { id: 'alisa', name: 'Аліса', col: '#ff7fd0', superName: 'Звукова хвиля' },
-  { id: 'sasha', name: 'Саша', col: '#ff6a5a', superName: 'Знак Зоро', tall: 44 },
-  { id: 'sonya', name: 'Соня', col: '#3fe0cf', superName: 'Денс-батл', tall: 36 },
-  { id: 'ira', name: 'Іра', col: '#ff7f9e', superName: 'Тисяча сердець', tall: 46 },
+  { id: 'marik', name: tr('Марік'), col: '#ff9a3a', superName: tr('Гол!') },
+  { id: 'sava', name: tr('Сава'), col: '#7fd0ff', superName: tr('Удар по землі') },
+  { id: 'ilya', name: tr('Ілюша'), col: '#9fd8ff', superName: tr('Блискавки') },
+  { id: 'alisa', name: tr('Аліса'), col: '#ff7fd0', superName: tr('Звукова хвиля') },
+  { id: 'sasha', name: tr('Саша'), col: '#ff6a5a', superName: tr('Знак Зоро'), tall: 44 },
+  { id: 'sonya', name: tr('Соня'), col: '#3fe0cf', superName: tr('Денс-батл'), tall: 36 },
+  { id: 'ira', name: tr('Іра'), col: '#ff7f9e', superName: tr('Тисяча сердець'), tall: 46 },
 ];
 // texture-space bodies: [x, y, w, h] inside one frame
 const MOBS = {
@@ -52,12 +52,12 @@ const store = {
 
 // ---------------- progress: unlocked levels, stars, diamond wallet ----------------
 const LEVELS = [
-  { id: 1, name: 'Зомбі-село', ready: true }, { id: 2, name: 'Острів', ready: true }, { id: 3, name: 'Печера', ready: true }, { id: 4, name: 'Незер', ready: true }, { id: 5, name: 'Замок', ready: true },
+  { id: 1, name: tr('Зомбі-село'), ready: true }, { id: 2, name: tr('Острів'), ready: true }, { id: 3, name: tr('Печера'), ready: true }, { id: 4, name: tr('Незер'), ready: true }, { id: 5, name: tr('Замок'), ready: true },
 ];
 const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {} };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
 const MEDAL_TIMES = [120, 180, 240];
-const MEDALS = { 3: { key: 'medal_gold', name: 'Золотий годинник!' }, 2: { key: 'medal_silver', name: 'Срібний годинник!' }, 1: { key: 'medal_bronze', name: 'Бронзовий годинник!' } };
+const MEDALS = { 3: { key: 'medal_gold', name: tr('Золотий годинник!') }, 2: { key: 'medal_silver', name: tr('Срібний годинник!') }, 1: { key: 'medal_bronze', name: tr('Бронзовий годинник!') } };
 const medalTier = (ms, mt = MEDAL_TIMES) => ms <= mt[0] * 1000 ? 3 : ms <= mt[1] * 1000 ? 2 : ms <= mt[2] * 1000 ? 1 : 0;
 function mergeProg(o) {
   if (!o || typeof o !== 'object') return;
@@ -105,14 +105,14 @@ function saveProg() { store.set('progress', JSON.stringify(PROG)); }
 // gems: can also be unlocked for this many diamonds (server/shop.go SkinGemPrice; the server catalog value wins once synced)
 const GEM_PRICE = 300;
 const SKINS = {
-  sava: [{ id: 'base', pre: 'sava', name: 'Звичайний' }, { id: 'gold', pre: 'sava_gold', name: 'Золотий лицар', secret: true, gems: GEM_PRICE },
-    { id: 'anime', pre: 'sava_anime', name: 'Сава-Самурай', paid: true }, { id: 'techno', pre: 'sava_techno', name: 'Кібер-Сава', paid: true }, { id: 'space', pre: 'sava_space', name: 'Сава-Астронавт', paid: true }],
-  ilya: [{ id: 'base', pre: 'ilya', name: 'Звичайний' }, { id: 'light', pre: 'ilya_light', name: 'Світлий плащ', secret: true, gems: GEM_PRICE },
-    { id: 'anime', pre: 'ilya_anime', name: 'Ілюша-Шінобі', paid: true }, { id: 'techno', pre: 'ilya_techno', name: 'Кібер-Ілюша', paid: true }, { id: 'space', pre: 'ilya_space', name: 'Ілюша-Комета', paid: true }],
-  alisa: [{ id: 'base', pre: 'alisa', name: 'Звичайний' }, { id: 'star', pre: 'alisa_star', name: 'Зоряна сцена', secret: true, gems: GEM_PRICE },
-    { id: 'anime', pre: 'alisa_anime', name: 'Аліса-Чарівниця', paid: true }, { id: 'techno', pre: 'alisa_techno', name: 'Неон-Аліса', paid: true }, { id: 'space', pre: 'alisa_space', name: 'Аліса-Астронавт', paid: true }],
-  sasha: [{ id: 'base', pre: 'sasha', name: 'Звичайний' },
-    { id: 'anime', pre: 'sasha_anime', name: 'Аніме-Зоро', paid: true, gems: GEM_PRICE }, { id: 'techno', pre: 'sasha_techno', name: 'Кібер-Зоро', paid: true }, { id: 'space', pre: 'sasha_space', name: 'Космо-Ковбой Саша', paid: true }],
+  sava: [{ id: 'base', pre: 'sava', name: tr('Звичайний') }, { id: 'gold', pre: 'sava_gold', name: tr('Золотий лицар'), secret: true, gems: GEM_PRICE },
+    { id: 'anime', pre: 'sava_anime', name: tr('Сава-Самурай'), paid: true }, { id: 'techno', pre: 'sava_techno', name: tr('Кібер-Сава'), paid: true }, { id: 'space', pre: 'sava_space', name: tr('Сава-Астронавт'), paid: true }],
+  ilya: [{ id: 'base', pre: 'ilya', name: tr('Звичайний') }, { id: 'light', pre: 'ilya_light', name: tr('Світлий плащ'), secret: true, gems: GEM_PRICE },
+    { id: 'anime', pre: 'ilya_anime', name: tr('Ілюша-Шінобі'), paid: true }, { id: 'techno', pre: 'ilya_techno', name: tr('Кібер-Ілюша'), paid: true }, { id: 'space', pre: 'ilya_space', name: tr('Ілюша-Комета'), paid: true }],
+  alisa: [{ id: 'base', pre: 'alisa', name: tr('Звичайний') }, { id: 'star', pre: 'alisa_star', name: tr('Зоряна сцена'), secret: true, gems: GEM_PRICE },
+    { id: 'anime', pre: 'alisa_anime', name: tr('Аліса-Чарівниця'), paid: true }, { id: 'techno', pre: 'alisa_techno', name: tr('Неон-Аліса'), paid: true }, { id: 'space', pre: 'alisa_space', name: tr('Аліса-Астронавт'), paid: true }],
+  sasha: [{ id: 'base', pre: 'sasha', name: tr('Звичайний') },
+    { id: 'anime', pre: 'sasha_anime', name: tr('Аніме-Зоро'), paid: true, gems: GEM_PRICE }, { id: 'techno', pre: 'sasha_techno', name: tr('Кібер-Зоро'), paid: true }, { id: 'space', pre: 'sasha_space', name: tr('Космо-Ковбой Саша'), paid: true }],
 };
 const SKIN_PRE_RE = new RegExp('^(' + Object.values(SKINS).flat().filter(k => k.id !== 'base').map(k => k.pre).join('|') + ')_');
 const SECRET_PRE = { sava: 'sava_gold', ilya: 'ilya_light', alisa: 'alisa_star' };
@@ -194,7 +194,7 @@ const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
 const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
 const GAME_LINK = 'https://t.me/cube_story_game_bot/game';
 // the real player's first name from Telegram, shown over the heroes in the menu («Гравець» in a plain browser)
-const playerName = () => ((ME && (ME.first_name || ME.username)) || 'Гравець').trim() || 'Гравець';
+const playerName = () => ((ME && (ME.first_name || ME.username)) || tr('Гравець')).trim() || tr('Гравець');
 const inviteLink = () => GAME_LINK + (ME && ME.id ? '?startapp=ref_' + ME.id : '');
 const API = {
   on: () => !!API_URL,
@@ -278,16 +278,16 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => STATS.snap(true));
 setInterval(() => { if (STATS.visible && STATS.cur) STATS.snap(false); }, 60000); // heartbeat while a level is being played
 function inviteFriend(scene) {
-  const text = 'Грай зі мною в «Кубічні історії»! Хто швидше пройде рівень?';
+  const text = tr('Грай зі мною в «Кубічні історії»! Хто швидше пройде рівень?');
   try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(inviteLink()) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
-  try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url: inviteLink() }).catch(() => {}); return; } } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url: inviteLink() }).catch(() => {}); return; } } catch (e) {}
   try { navigator.clipboard.writeText(text + ' ' + inviteLink()); } catch (e) {}
 }
-function shareGame(scene, lvlName = 'Зомбі-село') {
-  const url = inviteLink(), text = `Я пройшов «${lvlName}» в Кубічних історіях! Спробуй і ти`;
+function shareGame(scene, lvlName = tr('Зомбі-село')) {
+  const url = inviteLink(), text = tr('Я пройшов «{0}» в Кубічних історіях! Спробуй і ти', lvlName);
   try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
-  try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url }).catch(() => {}); return; } } catch (e) {}
-  try { navigator.clipboard.writeText(text + ' ' + url); scene.banner && scene.banner('Посилання скопійовано!', 24); } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url }).catch(() => {}); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(text + ' ' + url); scene.banner && scene.banner(tr('Посилання скопійовано!'), 24); } catch (e) {}
 }
 
 // ---------------- sound: synthesized chiptune sfx + optional music ----------------
@@ -376,7 +376,7 @@ function buildLevel1() {
   pool(105, 107, 'L');
   ground(108, 149); ent('check', 109); roof(112, 115); ent('archer', 114, 6); ent('skeleton', 118); ent('mutant', 121);
   ent('check', 125); ent('king', 141); ent('end', 147);
-  return { W, grid, ents, name: 'Зомбі-село', arena: { x0: 127, x1: 145, trigger: 129 } };
+  return { W, grid, ents, name: tr('Зомбі-село'), arena: { x0: 127, x1: 145, trigger: 129 } };
 }
 
 const isSolid = c => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K';
@@ -404,7 +404,7 @@ function buildLevel3() {
   ground(113, 133);
   ent('queen', 123, 0);
   ground(134, 149); ent('end', 145);
-  return { W, grid, ents, name: 'Печера', arena: { x0: 113, x1: 133, trigger: 115 } };
+  return { W, grid, ents, name: tr('Печера'), arena: { x0: 113, x1: 133, trigger: 115 } };
 }
 
 // ---------------- level 2: Острів ----------------
@@ -428,7 +428,7 @@ function buildLevel2() {
   ground(122, 142, 'D'); for (let x = 122; x <= 142; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'H';
   ent('mast', 126); ent('mast', 139); ent('captain', 134);
   ground(143, 149); ent('end', 147);
-  return { W, grid, ents, name: 'Острів', arena: { x0: 122, x1: 142, trigger: 124 } };
+  return { W, grid, ents, name: tr('Острів'), arena: { x0: 122, x1: 142, trigger: 124 } };
 }
 // ---------------- level 4: Незер ----------------
 function buildLevel4() {
@@ -452,7 +452,7 @@ function buildLevel4() {
   plat(123, 124, 7); plat(129, 131, 7); plat(137, 138, 7);
   ent('lavagolem', 134);
   ground(144, 149); ent('end', 147);
-  return { W, grid, ents, name: 'Незер', arena: { x0: 119, x1: 143, trigger: 121 } };
+  return { W, grid, ents, name: tr('Незер'), arena: { x0: 119, x1: 143, trigger: 121 } };
 }
 
 // ---------------- level 5: Замок ----------------
@@ -479,21 +479,21 @@ function buildLevel5() {
   plat(131, 133, 6); plat(141, 143, 6);
   ent('dknight', 142);
   ground(149, 154);
-  return { W, grid, ents, name: 'Замок', arena: { x0: 126, x1: 148, trigger: 128 } };
+  return { W, grid, ents, name: tr('Замок'), arena: { x0: 126, x1: 148, trigger: 128 } };
 }
 
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
 const LVL = {
   1: { build: buildLevel1, bg: [['bg_sky', 0, 0.05], ['bg_hills', 0, 0.2], ['bg_village', -70, 0.45]], tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },
-    water: ['tile_water', 'water'], music: 'music_level1', goal: 'chicken', winText: 'Курочку врятовано!' },
+    water: ['tile_water', 'water'], music: 'music_level1', goal: 'chicken', winText: tr('Курочку врятовано!') },
   2: { build: buildLevel2, bg: [['i2_sky', 0, 0.03], ['i2_far', 0, 0.12], ['i2_palms', -60, 0.4]], tiles: { '#': ['i2_sandtop', 'i2_sand'], '=': 'i2_pier', S: 'i2_rock', D: 'tile_plank', H: 'i2_hull' },
-    water: ['i2_water', 'water2'], music: 'music_level2', goal: 'raft', winText: 'Острів пройдено!' },
+    water: ['i2_water', 'water2'], music: 'music_level2', goal: 'raft', winText: tr('Острів пройдено!') },
   3: { build: buildLevel3, bg: [['c3_wall', 0, 0.05], ['c3_mid', 0, 0.3]], tiles: { '#': ['c3_stonetop', 'c3_stone'], '=': 'c3_scaffold', S: 'c3_ore', D: 'c3_scaffold', H: 'c3_stone', C: 'c3_ceil' },
-    water: ['c3_water', 'water3'], music: 'music_level3', goal: 'exit', winText: 'Печеру пройдено!' },
+    water: ['c3_water', 'water3'], music: 'music_level3', goal: 'exit', winText: tr('Печеру пройдено!') },
   4: { build: buildLevel4, bg: [['n4_sky', 0, 0.03], ['n4_far', 0, 0.12], ['n4_mid', 0, 0.35]], tiles: { '#': ['n4_racktop', 'n4_rack'], '=': 'n4_basalt', S: 'n4_brick', D: 'n4_racktop', H: 'n4_rack' },
-    lava: ['n4_lava', 'lava4'], water: ['tile_water', 'water'], music: 'music_level4', goal: 'portal', winText: 'Портал додому відкрито!' },
+    lava: ['n4_lava', 'lava4'], water: ['tile_water', 'water'], music: 'music_level4', goal: 'portal', winText: tr('Портал додому відкрито!') },
   5: { build: buildLevel5, bg: [['k5_sky', 0, 0.03], ['k5_hall', 0, 0.25]], tiles: { '#': ['k5_stonetop', 'k5_stone'], '=': 'k5_balcony', S: 'k5_stone', D: 'k5_carpet', H: 'k5_stone', C: 'k5_stone', K: 'k5_spikes' },
-    water: ['tile_water', 'water'], music: 'music_level5', goal: 'secret', winText: 'Замок звільнено!' },
+    water: ['tile_water', 'water'], music: 'music_level5', goal: 'secret', winText: tr('Замок звільнено!') },
 };
 // readability: the backdrop is pushed back (tint per bg layer + a flat haze over it) and solid tiles get a crisp outline
 // and a light «lip» on every walkable top, so kids can tell at a glance what they can stand on or bump into
@@ -530,7 +530,7 @@ class Boot extends Phaser.Scene {
     const w = this.scale.width;
     const bar = this.add.rectangle(w / 2 - 150, H / 2, 0, 16, 0xffd23f).setOrigin(0, 0.5);
     this.add.rectangle(w / 2, H / 2, 304, 20).setStrokeStyle(3, 0xffd23f);
-    this.add.text(w / 2, H / 2 - 50, 'Кубічні історії', { fontFamily: FONT, fontSize: 36, color: '#ffd23f', fontStyle: '900' }).setOrigin(0.5);
+    this.add.text(w / 2, H / 2 - 50, tr('Кубічні історії'), { fontFamily: FONT, fontSize: 36, color: '#ffd23f', fontStyle: '900' }).setOrigin(0.5);
     this.load.on('progress', p => bar.width = 300 * p);
     this.load.json('man', 'assets/manifest.json?v=' + VER);
     this.load.on('loaderror', () => {});
@@ -650,8 +650,8 @@ class Menu extends Phaser.Scene {
     this.bg = bgLayers(this);
     for (let x = 0; x < w + TILE; x += TILE) { this.add.image(x, H - TILE * 1.5, 'tile_grass').setOrigin(0).setDisplaySize(TILE, TILE); this.add.image(x, H - TILE * 0.5, 'tile_dirt').setOrigin(0).setDisplaySize(TILE, TILE); }
     const top = Math.max(0, topInset() - 20);
-    txt(this, w / 2, 56 + top, 'КУБІЧНІ ІСТОРІЇ', 54, '#ffd23f', 12);
-    txt(this, w / 2, 112 + top, 'Обери героя', 30, '#ffffff', 8);
+    txt(this, w / 2, 56 + top, tr('КУБІЧНІ ІСТОРІЇ'), 54, '#ffd23f', 12);
+    txt(this, w / 2, 112 + top, tr('Обери героя'), 30, '#ffffff', 8);
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ idx: this.idx }));
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
     // hero carousel: drag/swipe or arrows, snaps to cards, opens on the last chosen hero
@@ -729,9 +729,17 @@ class Menu extends Phaser.Scene {
       const z = this.add.zone(sx, sy, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
       z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.toggle(); draw(); if (SFX.on) { SFX.play('click'); SFX.playMusic(this, 'music_menu'); } });
     }
-    if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112, H - 46, 'Друзі', () => { if (this.picked || this.wardrobe) return; SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
+    // language: round button under the sound one, cycles UA → EN → IT and reloads
+    {
+      const lx = w - 46, ly = 158 + top, g = this.add.graphics().setDepth(20);
+      g.fillStyle(0x1c1420, 1); g.fillCircle(lx + 2, ly + 4, 30); g.fillStyle(0x7fd0ff, 1); g.fillCircle(lx, ly, 30); g.lineStyle(4, 0x1c1420, 1); g.strokeCircle(lx, ly, 30);
+      this.add.text(lx, ly + 1, LANG.label, { fontFamily: FONT, fontSize: 22, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(21);
+      const z = this.add.zone(lx, ly, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
+      z.on('pointerdown', (p, a, b, ev) => { ev && ev.stopPropagation(); SFX.play('click'); LANG.next(); });
+    }
+    if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112, H - 46, tr('Друзі'), () => { if (this.picked || this.wardrobe) return; SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
     // «Арена» (PvP, arena.js): all arenas are open from the start
-    if (typeof arBtn === 'function') this.arenaBtn = arBtn(this, w - 112, H - 46, 'Арена', () => { if (this.picked || this.wardrobe) return; this.picked = true; store.set('hero', HEROES[this.idx].id); this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
+    if (typeof arBtn === 'function') this.arenaBtn = arBtn(this, w - 112, H - 46, tr('Арена'), () => { if (this.picked || this.wardrobe) return; this.picked = true; store.set('hero', HEROES[this.idx].id); this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
   }
   // place every card by the current scroll: the centred one is full size, neighbours shrink and fade
   layoutCards() {
@@ -790,8 +798,8 @@ class Menu extends Phaser.Scene {
     const panel = this.add.graphics().setDepth(201);
     panel.fillStyle(0x2c2238, 0.97); panel.fillRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22); panel.lineStyle(5, 0xffd23f, 1); panel.strokeRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22);
     const pz = this.add.zone(w / 2, pTop + pH / 2, tw + 60, pH).setInteractive().setDepth(201); pz.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
-    objs.push(panel, pz, txt(this, w / 2, pTop + 38, 'Скіни: ' + h.name, 32, h.col, 8).setDepth(202));
-    if (secretHint) objs.push(txt(this, w / 2, pTop + pH - 32, 'Перший скін можна відкрити безкоштовно: переможи Темного лицаря', 16, '#c9bede', 5).setDepth(202));
+    objs.push(panel, pz, txt(this, w / 2, pTop + 38, tr('Скіни: ') + h.name, 32, h.col, 8).setDepth(202));
+    if (secretHint) objs.push(txt(this, w / 2, pTop + pH - 32, tr('Перший скін можна відкрити безкоштовно: переможи Темного лицаря'), 16, '#c9bede', 5).setDepth(202));
     const cx0 = w / 2 - tw / 2 + cw / 2;
     skins.forEach((sk, i) => {
       const cx = cx0 + i * (cw + gap), open = skinOpen(sk), sel = skinPre(h.id) === sk.pre, buy = !open && SHOP.canBuy(sk.pre), gc = gemCard(sk);
@@ -812,12 +820,12 @@ class Menu extends Phaser.Scene {
         const bw = Math.min(164, cw - 16);
         objs.push(lock(), ...(SHOP.price(sk.pre) ? this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)) : []));
         if (buy) objs.push(...this.buyButton(cx, py + 112, h, sk, spr, bw));
-        else objs.push(fit(txt(this, cx, py + 112, sk.paid ? 'Купити можна в Telegram' : 'Переможи Темного лицаря', 15, '#ffd23f', 4).setDepth(203), cw - 12));
+        else objs.push(fit(txt(this, cx, py + 112, sk.paid ? tr('Купити можна в Telegram') : tr('Переможи Темного лицаря'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
         objs.push(...this.gemButton(cx, py + 158, h, sk, bw));
       } else if (buy) objs.push(lock(), ...this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)), ...this.buyButton(cx, py + 132, h, sk, spr, Math.min(164, cw - 16)));
-      else if (!open && sk.paid) objs.push(lock(), ...(SHOP.price(sk.pre) ? this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)) : []), fit(txt(this, cx, py + 128, 'Купити можна в Telegram', 15, '#ffd23f', 4).setDepth(203), cw - 12));
-      else if (!open) objs.push(lock(), fit(txt(this, cx, py + 128, 'Переможи Темного лицаря', 15, '#ffd23f', 4).setDepth(203), cw - 12));
-      else if (sel) objs.push(txt(this, cx, py + 128, '✓ Обрано', 18, '#ffd23f', 5).setDepth(203));
+      else if (!open && sk.paid) objs.push(lock(), ...(SHOP.price(sk.pre) ? this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)) : []), fit(txt(this, cx, py + 128, tr('Купити можна в Telegram'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
+      else if (!open) objs.push(lock(), fit(txt(this, cx, py + 128, tr('Переможи Темного лицаря'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
+      else if (sel) objs.push(txt(this, cx, py + 128, tr('✓ Обрано'), 18, '#ffd23f', 5).setDepth(203));
       const z = this.add.zone(cx, py, cw, ch).setInteractive({ useHandCursor: open }).setDepth(205);
       z.on('pointerdown', (p, lx, ly, ev) => {
         ev && ev.stopPropagation();
@@ -851,22 +859,22 @@ class Menu extends Phaser.Scene {
     const bh = 44, g = this.add.graphics().setDepth(206);
     const draw = (col, dy) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(0xffd23f, 0);
-    const t = this.add.text(x, y + 1, 'Купити', { fontFamily: FONT, fontSize: bw < 130 ? 20 : 24, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(207);
+    const t = this.add.text(x, y + 1, tr('Купити'), { fontFamily: FONT, fontSize: bw < 130 ? 20 : 24, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(207);
     const z = this.add.zone(x, y, bw, bh + 10).setInteractive({ useHandCursor: true }).setDepth(208);
     z.on('pointerdown', (p, lx, ly, ev) => {
       ev && ev.stopPropagation();
       if (this.buying) return;
-      SFX.unlock(); SFX.play('click'); this.buying = true; draw(0xc9a02a, 3); t.setText('Чекаю...').setY(y + 4);
+      SFX.unlock(); SFX.play('click'); this.buying = true; draw(0xc9a02a, 3); t.setText(tr('Чекаю...')).setY(y + 4);
       SHOP.buy(sk.pre, res => {
         this.buying = false;
         if (!this.sys.isActive()) return;
         if (res === 'paid') {
           SFX.play('win'); this.equipSkin(h, sk); this.openWardrobe(h); this.cameras.main.flash(250, 255, 240, 160);
-          this.wardrobeToast('Новий скін: ' + sk.name + '!', '#ffd23f');
+          this.wardrobeToast(tr('Новий скін: ') + sk.name + '!', '#ffd23f');
           return;
         }
         if (this.wardrobe) this.openWardrobe(h);
-        this.wardrobeToast(res === 'cancelled' ? 'Покупку скасовано' : res === 'slow' ? 'Оплата пройшла! Скін з\'явиться за хвилинку' : 'Не вийшло оплатити. Спробуй ще раз', res === 'cancelled' ? '#ffffff' : '#ff9a8a');
+        this.wardrobeToast(res === 'cancelled' ? tr('Покупку скасовано') : res === 'slow' ? tr('Оплата пройшла! Скін з\'явиться за хвилинку') : tr('Не вийшло оплатити. Спробуй ще раз'), res === 'cancelled' ? '#ffffff' : '#ff9a8a');
       });
     });
     return [g, t, z];
@@ -877,7 +885,7 @@ class Menu extends Phaser.Scene {
     const draw = (col, dy) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(can ? 0x6fe6ff : 0x5d5670, 0);
     const fit = (t, max) => { if (t.width > max) t.setScale(max / t.width); return t; };
-    const t1 = fit(this.add.text(x, y - 10, can ? 'За діаманти' : 'Ще ' + (price - PROG.wallet) + ' ◆', { fontFamily: FONT, fontSize: 15, fontStyle: '900', color: can ? '#1c1420' : '#ffb4a8' }).setOrigin(0.5).setDepth(207), bw - 14);
+    const t1 = fit(this.add.text(x, y - 10, can ? tr('За діаманти') : tr('Ще ') + (price - PROG.wallet) + ' ◆', { fontFamily: FONT, fontSize: 15, fontStyle: '900', color: can ? '#1c1420' : '#ffb4a8' }).setOrigin(0.5).setDepth(207), bw - 14);
     const t2 = this.add.text(x, y + 10, '◆ ' + price, { fontFamily: FONT, fontSize: bw < 130 ? 20 : 22, fontStyle: '900', color: can ? '#1c1420' : '#a99fbd' }).setOrigin(0.5).setDepth(207);
     if (!can) g.setAlpha(0.85);
     const z = this.add.zone(x, y, bw, bh + 6).setInteractive({ useHandCursor: can }).setDepth(208);
@@ -898,8 +906,8 @@ class Menu extends Phaser.Scene {
     const pw = 420, ph = 220, px = w / 2 - pw / 2, py = H / 2 - ph / 2, pg = this.add.graphics().setDepth(D + 1);
     pg.fillStyle(0x1c1420, 1); pg.fillRoundedRect(px + 4, py + 6, pw, ph, 22);
     pg.fillStyle(0x2c2238, 1); pg.fillRoundedRect(px, py, pw, ph, 22); pg.lineStyle(5, 0x6fe6ff, 1); pg.strokeRoundedRect(px, py, pw, ph, 22);
-    objs.push(bl, pg, txt(this, w / 2, py + 50, 'Купити за ' + price + ' ◆?', 32, '#ffffff', 8).setDepth(D + 2),
-      txt(this, w / 2, py + 92, sk.name + '   (у тебе ' + PROG.wallet + ' ◆)', 18, '#9ff6ff', 5).setDepth(D + 2));
+    objs.push(bl, pg, txt(this, w / 2, py + 50, tr('Купити за ') + price + ' ◆?', 32, '#ffffff', 8).setDepth(D + 2),
+      txt(this, w / 2, py + 92, sk.name + tr('   (у тебе ') + PROG.wallet + ' ◆)', 18, '#9ff6ff', 5).setDepth(D + 2));
     const btn = (bx, label, col, cb) => {
       const bw = 150, bh = 52, g = this.add.graphics().setDepth(D + 2), by = py + ph - 52;
       const draw = dy => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(bx - bw / 2 + 3, by - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(bx - bw / 2, by - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(bx - bw / 2, by - bh / 2 + dy, bw, bh, 14); };
@@ -909,16 +917,16 @@ class Menu extends Phaser.Scene {
       z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); draw(3); t.setY(by + 4); cb(); });
       objs.push(g, t, z);
     };
-    btn(w / 2 - 92, 'Так', 0x7ddc5a, () => {
+    btn(w / 2 - 92, tr('Так'), 0x7ddc5a, () => {
       close();
       if (PROG.wallet < price || skinOpen(sk)) { if (this.wardrobe) this.openWardrobe(h); return; }
       PROG.wallet -= price; PROG.gemsSpent = (PROG.gemsSpent || 0) + price; PROG.gemSkins[sk.pre] = 1; saveProg();
       SHOP.gemUnlock(sk.pre);   // server record; retried on the next sync if offline
       if (this.walletTxt && this.walletTxt.active) this.walletTxt.setText('◆ ' + PROG.wallet);
       SFX.play('win'); this.equipSkin(h, sk); this.openWardrobe(h); this.cameras.main.flash(250, 255, 240, 160);
-      this.wardrobeToast('Новий скін: ' + sk.name + '!', '#ffd23f');
+      this.wardrobeToast(tr('Новий скін: ') + sk.name + '!', '#ffd23f');
     });
-    btn(w / 2 + 92, 'Ні', 0xff8a7a, () => { SFX.play('click'); close(); });
+    btn(w / 2 + 92, tr('Ні'), 0xff8a7a, () => { SFX.play('click'); close(); });
   }
   wardrobeToast(s, color) {
     const t = txt(this, this.scale.width / 2, H / 2, s, 28, color, 9).setDepth(220).setAlpha(0);
@@ -939,7 +947,7 @@ class WorldMap extends Phaser.Scene {
     const lastOpen = LEVELS.reduce((a, L, i) => (isOpen(L) ? i : a), 0), si = LEVELS.findIndex(L => L.id === +store.get('mapSel'));
     this.selI = si >= 0 && isOpen(LEVELS[si]) ? si : lastOpen;
     this.bd = levelBackdrop(this, LEVELS[this.selI].id, { ground: 1, shade: 0.2 });
-    txt(this, w / 2, 50 + top, 'КАРТА СВІТУ', 46, '#ffd23f', 11);
+    txt(this, w / 2, 50 + top, tr('КАРТА СВІТУ'), 46, '#ffd23f', 11);
     const back = txt(this, 30, 50 + top, '◀\uFE0E', 34, '#ffffff', 7).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
     back.on('pointerdown', () => { SFX.play('click'); this.scene.start('menu'); });
     this.add.image(w - 96, 50 + top, 'diamond').setScale(0.36);
@@ -955,7 +963,7 @@ class WorldMap extends Phaser.Scene {
       const c = this.add.circle(p.x, p.y, 46, open ? 0xffd23f : 0x6a6280).setStrokeStyle(6, 0x1c1420);
       txt(this, p.x, p.y, open ? String(L.id) : '🔒\uFE0E', open ? 40 : 30, open ? '#1c1420' : '#ffffff', open ? 0 : 5);
       txt(this, p.x, p.y + 70, L.name, 22, open ? '#ffffff' : '#d0c8e0', 6);
-      if (!L.ready) txt(this, p.x, p.y + 98, 'Скоро', 17, '#ffd23f', 5);
+      if (!L.ready) txt(this, p.x, p.y + 98, tr('Скоро'), 17, '#ffd23f', 5);
       else {
         for (let k = 0; k < 3; k++) this.add.star(p.x - 30 + k * 30, p.y - 64, 5, 7, 15, k < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
         if (PROG.times[L.id]) txt(this, p.x, p.y + 96, '⏱\uFE0E ' + fmtTime(PROG.times[L.id]), 18, '#ffe9a0', 5);
@@ -973,10 +981,10 @@ class WorldMap extends Phaser.Scene {
       this.tweens.add({ targets: cr, y: cr.y - 8, yoyo: true, repeat: -1, duration: 800, ease: 'Sine.inOut' });
       const fz = this.add.zone(cp.x, cp.y - 112, 90, 70).setInteractive({ useHandCursor: true }); fz.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId }); });
     }
-    if (API.on()) button(this, w - 130, H - 52, '🏆\uFE0E Рекорди', () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[this.selI].id, hero: this.heroId, from: 'map' }); }, 220);
-    else txt(this, w - 20, H - 40, 'Таблиця рекордів скоро', 18, '#ffe9a0', 5).setOrigin(1, 0.5);
-    this.playB = button(this, Math.min(w / 2, w - 390), H - 52, 'Грати ▶\uFE0E', () => { SFX.play('click'); this.play(); }, 200);
-    if (API.on() && typeof COOP !== 'undefined') button(this, 130, H - 52, '🤝\uFE0E Разом', () => { SFX.play('click'); COOP.menu(this, LEVELS[this.selI].id, this.heroId); }, 200);
+    if (API.on()) button(this, w - 130, H - 52, tr('🏆\uFE0E Рекорди'), () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[this.selI].id, hero: this.heroId, from: 'map' }); }, 220);
+    else txt(this, w - 20, H - 40, tr('Таблиця рекордів скоро'), 18, '#ffe9a0', 5).setOrigin(1, 0.5);
+    this.playB = button(this, Math.min(w / 2, w - 390), H - 52, tr('Грати ▶\uFE0E'), () => { SFX.play('click'); this.play(); }, 200);
+    if (API.on() && typeof COOP !== 'undefined') button(this, 130, H - 52, tr('🤝\uFE0E Разом'), () => { SFX.play('click'); COOP.menu(this, LEVELS[this.selI].id, this.heroId); }, 200);
     const cur = pts[this.selI];
     this.hero = heroSprite(this, cur.x + 70, cur.y + 46, this.heroId, skinPre(this.heroId), CS * 0.8);
     this.select(this.selI, true);
@@ -1050,10 +1058,10 @@ class Game extends Phaser.Scene {
       else if (e.type === 'check') { const f = this.add.sprite(x, y, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2); this.checks.push({ x, y, f, on: false }); }
       else if (e.type === 'end') {
         this.endX = x;
-        if (LV.goal === 'exit') { this.goal = this.add.sprite(x, y + 4, 'c3_exit').setOrigin(0.5, 630 / 640).setScale(0.9).play('exit').setDepth(1); txt(this, x, y - 300, 'Вихід на поверхню!', 18, '#ffd23f', 5).setDepth(3); }
-        else if (LV.goal === 'portal') { this.goal = this.add.sprite(x, y + 4, 'n4_portal').setOrigin(0.5, 740 / 760).setScale(0.62).play('portal').setDepth(3); txt(this, x, y - 270, 'Портал додому!', 18, '#e0b8ff', 5).setDepth(3); }
-        else if (LV.goal === 'raft') { this.goal = this.add.sprite(x, y + 4, 'raft').setOrigin(0.5, 400 / 440).setScale(0.75).play('raft').setDepth(3); txt(this, x, y - 190, 'Пливи додому!', 18, '#ffd23f', 5).setDepth(3); }
-        else { this.goal = this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, 'Врятуй курочку!', 18, '#ffd23f', 5).setDepth(3); }
+        if (LV.goal === 'exit') { this.goal = this.add.sprite(x, y + 4, 'c3_exit').setOrigin(0.5, 630 / 640).setScale(0.9).play('exit').setDepth(1); txt(this, x, y - 300, tr('Вихід на поверхню!'), 18, '#ffd23f', 5).setDepth(3); }
+        else if (LV.goal === 'portal') { this.goal = this.add.sprite(x, y + 4, 'n4_portal').setOrigin(0.5, 740 / 760).setScale(0.62).play('portal').setDepth(3); txt(this, x, y - 270, tr('Портал додому!'), 18, '#e0b8ff', 5).setDepth(3); }
+        else if (LV.goal === 'raft') { this.goal = this.add.sprite(x, y + 4, 'raft').setOrigin(0.5, 400 / 440).setScale(0.75).play('raft').setDepth(3); txt(this, x, y - 190, tr('Пливи додому!'), 18, '#ffd23f', 5).setDepth(3); }
+        else { this.goal = this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, tr('Врятуй курочку!'), 18, '#ffd23f', 5).setDepth(3); }
       }
       else if (e.type === 'mast') this.add.image(x, y, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1);
       else if (e.type === 'captain') this.spawnCaptain(x, y);
@@ -1223,7 +1231,7 @@ class Game extends Phaser.Scene {
       this.superHeld = sup;
     }
     // bonuses
-    if (p.speedT > 0) { p.speedT -= dt; if (p.speedT <= 0) this.banner('Швидкість скінчилась', 18); }
+    if (p.speedT > 0) { p.speedT -= dt; if (p.speedT <= 0) this.banner(tr('Швидкість скінчилась'), 18); }
     if (p.slowT > 0) { p.slowT -= dt; this.webOverlay.setVisible(true).setPosition(p.x, p.y - 55).setAngle(time / 20); if (p.slowT <= 0) this.webOverlay.setVisible(false); }
     if (p.shieldT > 0) { p.shieldT -= dt; if (p.shieldT <= 0) this.shieldRing.setVisible(false); }
     if (this.shieldRing.visible) { this.shieldRing.setPosition(p.x, p.y - 62).setAlpha(p.shieldT < 1500 && Math.floor(time / 120) % 2 ? 0.3 : 1); }
@@ -1240,7 +1248,7 @@ class Game extends Phaser.Scene {
     if (p.y > WORLD_H + 60) this.fallOut(false);
     if (onGround && p.inv <= 0 && !this.respawning) { const r = this.L.grid[Math.floor((p.body.bottom + 4) / TILE)], c0 = Math.floor((p.body.x + 6) / TILE), c1 = Math.floor((p.body.right - 6) / TILE); if (r && (r[c0] === 'K' || r[c1] === 'K')) { this.hurt(-(p.facing || 1)); p.setVelocityY(-640); this.puff(p.x, p.y); } }
     // checkpoints
-    for (const c of this.checks) if (!c.on && p.x > c.x - 10) { c.on = true; c.f.setFrame(1); SFX.play('check'); this.spawn = { x: c.x, y: c.y }; this.banner('Збережено!', 18); this.hearts = Math.max(this.hearts, 3); this.hud(); }
+    for (const c of this.checks) if (!c.on && p.x > c.x - 10) { c.on = true; c.f.setFrame(1); SFX.play('check'); this.spawn = { x: c.x, y: c.y }; this.banner(tr('Збережено!'), 18); this.hearts = Math.max(this.hearts, 3); this.hud(); }
     if (this.endX && p.x > this.endX - 30 && !this.won) this.win();
     this.updateMobs(dt);
     this.updateFire(dt, time);
@@ -1323,7 +1331,7 @@ class Game extends Phaser.Scene {
   }
   splatWeb(w) { if (!w.active) return; w.body.enable = false; this.tweens.add({ targets: w, scale: w.scale * 1.6, alpha: 0, duration: 260, onComplete: () => w.destroy() }); }
   slowHero() {
-    const p = this.player; if (p.inv > 0 && p.slowT <= 0) return; if (p.slowT <= 0) this.banner('Павутиння!', 20);
+    const p = this.player; if (p.inv > 0 && p.slowT <= 0) return; if (p.slowT <= 0) this.banner(tr('Павутиння!'), 20);
     p.slowT = 2000; SFX.play('hurt');
   }
   updateRiser(m) {
@@ -1677,16 +1685,16 @@ class Game extends Phaser.Scene {
     const k = Phaser.Utils.Array.GetRandom(opts);
     const icon = { heart: ['heart', 0.6], shield: ['diamond', 0.5], speed: ['pebble', 1.2] }[k];
     const fx = this.add.image(c.x, c.y - 30, icon[0], 0).setScale(icon[1]).setDepth(22); this.tweens.add({ targets: fx, y: c.y - 110, alpha: 0, duration: 900, onComplete: () => fx.destroy() });
-    if (k === 'heart') { this.hearts = Math.min(HEARTS, this.hearts + 1); this.hud(); this.banner('+1 сердечко!', 28); }
-    else if (k === 'shield') { p.shieldT = 8000; this.shieldRing.setVisible(true); this.banner('Щит!', 32); }
-    else { p.speedT = 8000; this.banner('Швидкість!', 32); }
+    if (k === 'heart') { this.hearts = Math.min(HEARTS, this.hearts + 1); this.hud(); this.banner(tr('+1 сердечко!'), 28); }
+    else if (k === 'shield') { p.shieldT = 8000; this.shieldRing.setVisible(true); this.banner(tr('Щит!'), 32); }
+    else { p.speedT = 8000; this.banner(tr('Швидкість!'), 32); }
   }
   // ---------- boss: Зомбі-король ----------
   spawnKing(x, y) {
     const k = this.king = this.mobs.create(x, y - 4, 'zking_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('zking_walk').get(0).height, B = [180, 90, 105, 368];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.kind = 'king'; k.bossName = 'ЗОМБІ-КОРОЛЬ'; k.walkAnim = 'zking_walk'; k.type = 'king'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 24; k.stun = 0; k.state = 'sleep'; k.t = 0; k.slams = 0; k.dir = -1;
+    k.kind = 'king'; k.bossName = tr('ЗОМБІ-КОРОЛЬ'); k.walkAnim = 'zking_walk'; k.type = 'king'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 24; k.stun = 0; k.state = 'sleep'; k.t = 0; k.slams = 0; k.dir = -1;
     k.play('zking_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
     this.shocks = []; this.summoned = [];
   }
@@ -1704,7 +1712,7 @@ class Game extends Phaser.Scene {
     }
     const w = this.scale.width, bw = Math.max(w, x1 - x0), cx = (x0 + x1) / 2;
     this.cameras.main.setBounds(cx - bw / 2, 0, bw, WORLD_H);
-    this.banner(k.introName || (k.kind === 'captain' ? 'Капітан-скелет!' : k.kind === 'queen' ? 'Павучиха!' : 'Зомбі-король!'), 40);
+    this.banner(k.introName || (k.kind === 'captain' ? tr('Капітан-скелет!') : k.kind === 'queen' ? tr('Павучиха!') : tr('Зомбі-король!')), 40);
     this.cameras.main.shake(300, 0.006); SFX.play('sava');
     SFX.playMusic(this, 'music_boss');
     this.bossBar(true);
@@ -1714,7 +1722,7 @@ class Game extends Phaser.Scene {
     if (create || !this.bossUI) {
       this.bossUI && this.bossUI.destroy();
       this.bossUI = this.add.container(0, 0).setScrollFactor(0).setDepth(105);
-      this.bossG = this.add.graphics(); this.bossName = txt(this, w / 2, y - 18, k.bossName || 'БОС', 22, '#ffffff', 6);
+      this.bossG = this.add.graphics(); this.bossName = txt(this, w / 2, y - 18, k.bossName || tr('БОС'), 22, '#ffffff', 6);
       this.bossUI.add([this.bossG, this.bossName]);
     }
     const g = this.bossG, kk = Math.max(0, k.hp / k.maxHp); g.clear();
@@ -1742,7 +1750,7 @@ class Game extends Phaser.Scene {
     if (k.kind === 'lavagolem') return this.updateGolem(k, dt, time);
     if (k.kind === 'dknight') return this.updateDK(k, dt, time);
     const ph2 = k.hp <= k.maxHp / 2;
-    if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Король розлютився!', 26); }
+    if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Король розлютився!'), 26); }
     k.t -= dt; const face = Math.sign(p.x - k.x) || k.dir;
     if (k.state === 'intro') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = 2500; } }
     else if (k.state === 'walk') {
@@ -1790,7 +1798,7 @@ class Game extends Phaser.Scene {
       const d = this.dias.create(k.x, k.y - 60, 'diamond').setScale(0.85); d.value = 5; d.body.setCircle(26, 14, 14); d.refreshBody && d.refreshBody();
       this.tweens.add({ targets: d, y: d.y - 10, yoyo: true, repeat: -1, duration: 600 });
     });
-    this.endArena(); this.banner('Перемога над королем!', 34);
+    this.endArena(); this.banner(tr('Перемога над королем!'), 34);
     this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
   }
   endArena() {
@@ -1822,7 +1830,7 @@ class Game extends Phaser.Scene {
   }
   spawnQueen(x) {
     const k = this.king = this.mobs.create(x, 0, 'c3_queen_hang').setScale(0.95).setDepth(8);
-    k.kind = 'queen'; k.bossName = 'ПАВУЧИХА'; k.walkAnim = 'queen_hang'; k.type = 'queen'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 28; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.volleys = 0; k.dir = -1; k.homeX = x;
+    k.kind = 'queen'; k.bossName = tr('ПАВУЧИХА'); k.walkAnim = 'queen_hang'; k.type = 'queen'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 28; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.volleys = 0; k.dir = -1; k.homeX = x;
     k.ceilY = this.ceilBelow(x); k.hangY = k.ceilY + 80; this.queenHang(k, k.hangY); k.thread = this.add.graphics().setDepth(7);
     this.shocks = []; this.summoned = []; this.qFx = [];
   }
@@ -1836,7 +1844,7 @@ class Game extends Phaser.Scene {
   }
   updateQueen(k, dt, time) {
     const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2, x0 = (A.x0 + 2) * TILE, x1 = (A.x1 - 2) * TILE;
-    if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Павучиха розлютилась!', 26); }
+    if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Павучиха розлютилась!'), 26); }
     k.thread.clear(); if (k.hangMode) { k.thread.lineStyle(4, 0xe8e8ff, 0.9); k.thread.lineBetween(k.x, k.ceilY, k.x, k.y + 10); }
     if (k.stars) { k.stars.setPosition(k.x, k.y - 200); k.stars.rotation += dt / 300; }
     k.t -= dt;
@@ -1864,7 +1872,7 @@ class Game extends Phaser.Scene {
           if (!k.alive) return; this.queenStand(k); k.anims.stop(); k.setFlipX(p.x < k.x); this.cameras.main.shake(260, 0.012); this.puff(k.x - 60, k.y); this.puff(k.x + 60, k.y);
           k.state = 'dazed'; k.t = ph2 ? 2500 : 3000; k.harmless = true; k.setTint(0xd8c8ff);
           const st = k.stars = this.add.container(k.x, k.y - 200).setDepth(20); for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; st.add(this.add.star(Math.cos(a) * 60, Math.sin(a) * 18, 5, 7, 16, 0xffe27a).setStrokeStyle(3, 0x1c1420)); }
-          this.banner('БИЙ!', 30);
+          this.banner(tr('БИЙ!'), 30);
         } });
       }
     } else if (k.state === 'dazed') {
@@ -1902,7 +1910,7 @@ class Game extends Phaser.Scene {
     };
     if (k.hangMode) { k.anims.stop(); this.tweens.add({ targets: k, y: 9 * TILE - 185, duration: 380, ease: 'Quad.in', onComplete: () => { this.cameras.main.shake(200, 0.01); curl(); } }); }
     else curl();
-    this.endArena(); this.banner('Перемога над павучихою!', 30);
+    this.endArena(); this.banner(tr('Перемога над павучихою!'), 30);
     this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
   }
   // ---------- boss: Капітан-скелет ----------
@@ -1910,7 +1918,7 @@ class Game extends Phaser.Scene {
     const k = this.king = this.mobs.create(x, y - 4, 'i2_cap_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('i2_cap_walk').get(0).height, B = [205, 150, 110, 330];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.kind = 'captain'; k.bossName = 'КАПІТАН-СКЕЛЕТ'; k.walkAnim = 'cap_walk'; k.type = 'captain'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 26; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.dir = -1;
+    k.kind = 'captain'; k.bossName = tr('КАПІТАН-СКЕЛЕТ'); k.walkAnim = 'cap_walk'; k.type = 'captain'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 26; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.dir = -1;
     k.play('cap_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
     const A = this.L.arena;
     this.cannon = this.add.sprite((A.x1 - 1.3) * TILE, 9 * TILE, 'i2_cannon', 0).setOrigin(0.5, 236 / 260).setScale(0.8).setFlipX(true).setDepth(6);
@@ -1923,7 +1931,7 @@ class Game extends Phaser.Scene {
   }
   updateCaptain(k, dt, time) {
     const p = this.player, A = this.L.arena, deckY = 9 * TILE, ph2 = k.hp <= k.maxHp / 2;
-    if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Капітан розлютився!', 26); }
+    if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Капітан розлютився!'), 26); }
     // cannon balls roll and bounce along the deck
     for (const b of this.balls) {
       if (!b.active) continue;
@@ -2007,7 +2015,7 @@ class Game extends Phaser.Scene {
       const d = this.dias.create(k.x, k.y - 60, 'diamond').setScale(0.85); d.value = 5; d.body.setCircle(26, 14, 14); d.refreshBody && d.refreshBody();
       this.tweens.add({ targets: d, y: d.y - 10, yoyo: true, repeat: -1, duration: 600 });
     });
-    this.endArena(); this.banner('Перемога над капітаном!', 32);
+    this.endArena(); this.banner(tr('Перемога над капітаном!'), 32);
     this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
   }
   // ---------- level 4 foes: brute, ifrit, lava fireballs ----------
@@ -2083,7 +2091,7 @@ class Game extends Phaser.Scene {
     const k = this.king = this.mobs.create(x, y - 4, 'n4_golem_walk').setScale(CS * 1.3).setDepth(8);
     const fh = this.textures.get('n4_golem_walk').get(0).height, B = [235, 260, 130, 380];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.kind = 'lavagolem'; k.bossName = 'ЛАВОВИЙ ГОЛЕМ'; k.introName = 'Лавовий голем!'; k.walkAnim = 'lgolem_walk'; k.type = 'lavagolem'; k.isBoss = true; k.alive = true;
+    k.kind = 'lavagolem'; k.bossName = tr('ЛАВОВИЙ ГОЛЕМ'); k.introName = tr('Лавовий голем!'); k.walkAnim = 'lgolem_walk'; k.type = 'lavagolem'; k.isBoss = true; k.alive = true;
     k.maxHp = k.hp = 30; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.dir = -1;
     k.play('lgolem_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
     this.shocks = []; this.summoned = []; this.rocks = []; this.golemFx = []; this.lavaSprites = []; this.lavaOn = false;
@@ -2097,7 +2105,7 @@ class Game extends Phaser.Scene {
   floorTop() { return 9 * TILE; }
   updateGolem(k, dt, time) {
     const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2;
-    if (ph2 && !k.ph2) { k.ph2 = true; k.walkAnim = 'lgolem_angry'; this.banner('Голем розлютився!', 26); }
+    if (ph2 && !k.ph2) { k.ph2 = true; k.walkAnim = 'lgolem_angry'; this.banner(tr('Голем розлютився!'), 26); }
     // rocks in flight
     for (const r of this.rocks) {
       if (!r.active) continue;
@@ -2118,7 +2126,7 @@ class Game extends Phaser.Scene {
       if (!k.anims.isPlaying || k.anims.currentAnim.key !== k.walkAnim) k.play(k.walkAnim);
       if (k.t <= 0) {
         k.cycles++; k.setVelocityX(0); k.anims.stop();
-        if (ph2 && k.cycles % 3 === 0) { k.state = 'lavaTell'; k.t = 1000; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); this.banner('Лава! Стрибай на острівці!', 24); }
+        if (ph2 && k.cycles % 3 === 0) { k.state = 'lavaTell'; k.t = 1000; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); this.banner(tr('Лава! Стрибай на острівці!'), 24); }
         else if (k.cycles % 2 === 1) { k.state = 'throwTell'; k.t = ph2 ? 650 : 800; k.setTexture('n4_golem_throw', 0); SFX.play('ready'); }
         else { k.state = 'slamTell'; k.t = ph2 ? 600 : 800; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); }
       }
@@ -2176,7 +2184,7 @@ class Game extends Phaser.Scene {
       const d = this.dias.create(k.x, k.y - 60, 'diamond').setScale(0.85); d.value = 5; d.body.setCircle(26, 14, 14); d.refreshBody && d.refreshBody();
       this.tweens.add({ targets: d, y: d.y - 10, yoyo: true, repeat: -1, duration: 600 });
     });
-    this.endArena(); this.banner('Перемога над големом!', 32);
+    this.endArena(); this.banner(tr('Перемога над големом!'), 32);
     this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
   }
   // ---------- level 5 foes ----------
@@ -2185,7 +2193,7 @@ class Game extends Phaser.Scene {
     const sx = m.x + side * 34, sy = m.body.y + m.body.height * 0.45;
     for (let i = 0; i < 7; i++) { const c = this.add.star(sx, sy, 4, 2, 7, 0xffffff).setDepth(20); const a = (side > 0 ? 0 : Math.PI) + Phaser.Math.FloatBetween(-0.9, 0.9); this.tweens.add({ targets: c, x: sx + Math.cos(a) * 46, y: sy + Math.sin(a) * 46, alpha: 0, duration: 260, onComplete: () => c.destroy() }); }
     p.setVelocityX(side * 240); p.attacking = 0;
-    if (!m.blockTxt || !m.blockTxt.active) { m.blockTxt = txt(this, m.x, m.body.y - 18, 'Бий ззаду!', 16, '#bfe8ff', 5).setDepth(20); this.tweens.add({ targets: m.blockTxt, y: m.blockTxt.y - 26, alpha: 0, delay: 500, duration: 500, onComplete: () => m.blockTxt && m.blockTxt.destroy() }); }
+    if (!m.blockTxt || !m.blockTxt.active) { m.blockTxt = txt(this, m.x, m.body.y - 18, tr('Бий ззаду!'), 16, '#bfe8ff', 5).setDepth(20); this.tweens.add({ targets: m.blockTxt, y: m.blockTxt.y - 26, alpha: 0, delay: 500, duration: 500, onComplete: () => m.blockTxt && m.blockTxt.destroy() }); }
   }
   updateGuard(m, dt) {
     const p = this.player, dx = p.x - m.x; m.atkT -= dt;
@@ -2243,7 +2251,7 @@ class Game extends Phaser.Scene {
     const k = this.king = this.mobs.create(x, y - 4, 'k5_dk_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('k5_dk_walk').get(0).height, B = [255, 160, 95, 315];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.kind = 'dknight'; k.bossName = 'ТЕМНИЙ ЛИЦАР'; k.introName = 'Темний лицар!'; k.walkAnim = 'dk_walk'; k.type = 'dknight'; k.isBoss = true; k.alive = true;
+    k.kind = 'dknight'; k.bossName = tr('ТЕМНИЙ ЛИЦАР'); k.introName = tr('Темний лицар!'); k.walkAnim = 'dk_walk'; k.type = 'dknight'; k.isBoss = true; k.alive = true;
     k.maxHp = k.hp = 34; k.stun = 0; k.state = 'sleep'; k.t = 0; k.dir = -1; k.combo = 0;
     k.play('dk_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
     this.shocks = []; this.summoned = [];
@@ -2258,7 +2266,7 @@ class Game extends Phaser.Scene {
   }
   updateDK(k, dt, time) {
     const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2, dx = p.x - k.x;
-    if (ph2 && !k.ph2) { k.ph2 = true; this.banner('Лицар розлютився!', 26); }
+    if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Лицар розлютився!'), 26); }
     k.t -= dt; const face = Math.sign(dx) || k.dir;
     const onG = k.body.blocked.down || k.body.touching.down;
     if (k.state === 'intro') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = 1800; } }
@@ -2282,7 +2290,7 @@ class Game extends Phaser.Scene {
         else { k.state = 'jump'; k.t = 450; k.setTexture('k5_dk_jump', 0); const away = -face, room = away > 0 ? A.x1 * TILE - 70 - k.x : k.x - A.x0 * TILE - 70; k.setVelocity(away * Math.min(360, Math.max(80, room * 1.4)), -560); SFX.play('jump'); }
       }
     } else if (k.state === 'jump') {
-      if (k.t <= 0 && onG) { k.setVelocityX(0); k.state = 'aura'; k.t = 1000; k.dir = face; k.setFlipX(k.dir < 0); k.play('dk_aura'); SFX.play('ready'); this.banner('СТРИБАЙ!', 34); }
+      if (k.t <= 0 && onG) { k.setVelocityX(0); k.state = 'aura'; k.t = 1000; k.dir = face; k.setFlipX(k.dir < 0); k.play('dk_aura'); SFX.play('ready'); this.banner(tr('СТРИБАЙ!'), 34); }
     } else if (k.state === 'aura') {
       k.setVelocityX(0); k.setTint(Math.floor(time / 90) % 2 ? 0xd0a0ff : 0xffffff);
       if (k.t <= 0) {
@@ -2298,7 +2306,7 @@ class Game extends Phaser.Scene {
     this.shocks.forEach(w => w.destroy()); this.shocks = [];
     this.cameras.main.shake(500, 0.014); this.cameras.main.flash(300, 200, 160, 255);
     this.tweens.addCounter({ from: 255, to: 120, duration: 1400, onUpdate: tw => { const v = Math.round(tw.getValue()); if (k.active) k.setTint(Phaser.Display.Color.GetColor(v, v - 10, v + 20)); } });
-    this.endArena(); this.banner('Перемога над лицарем!', 32);
+    this.endArena(); this.banner(tr('Перемога над лицарем!'), 32);
     this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
     const A = this.L.arena, cx = ((A.x0 + A.x1) / 2) * TILE;
     this.time.delayedCall(1300, () => {
@@ -2306,7 +2314,7 @@ class Game extends Phaser.Scene {
       this.tweens.add({ targets: glow, scale: 1.4, alpha: 0.15, yoyo: true, repeat: -1, duration: 700 });
       const c = this.chests.create(cx, 9 * TILE - 400, 'chest0').setScale(1.05).setDepth(4); c.secret = true; c.opened = false; c.glow = glow;
       this.tweens.add({ targets: c, y: 9 * TILE - 38, duration: 600, ease: 'Bounce.out', onUpdate: () => c.refreshBody() });
-      this.sparkle(cx, 9 * TILE - 60); SFX.play('check'); this.banner('Відкрий скриню!', 24);
+      this.sparkle(cx, 9 * TILE - 60); SFX.play('check'); this.banner(tr('Відкрий скриню!'), 24);
     });
   }
   openSecret(c) {
@@ -2315,7 +2323,7 @@ class Game extends Phaser.Scene {
     for (let i = 0; i < 3; i++) this.time.delayedCall(i * 160, () => this.sparkle(c.x + Phaser.Math.Between(-30, 30), c.y - 40));
     const w = this.scale.width, objs = [];
     objs.push(this.add.rectangle(0, 0, w, H, 0x1c1420, 0.7).setOrigin(0));
-    objs.push(txt(this, w / 2, 90, 'Секретні скіни відкрито!', 38, '#ffd23f', 10));
+    objs.push(txt(this, w / 2, 90, tr('Секретні скіни відкрито!'), 38, '#ffd23f', 10));
     const withSecret = HEROES.filter(h => SECRET_PRE[h.id]);
     withSecret.forEach((h, i) => {
       const x = w / 2 + (i - (withSecret.length - 1) / 2) * 200, y = 350, sk = SKINS[h.id].find(k => k.secret);
@@ -2330,7 +2338,7 @@ class Game extends Phaser.Scene {
     const finish = equip => { if (done) return; done = true; if (equip) { for (const h of withSecret) setSkin(h.id, SKINS[h.id].find(k => k.secret).id); const pre = skinPre(this.heroId); ensureSkin(this, pre, () => { this.ak = pre; }); SFX.play('check'); }
       objs.forEach(o => o.destroy()); c.glow && c.glow.destroy(); this.win(); };
     const bw = Math.min(230, (w - 60) / 2);
-    objs.push(button(this, w / 2 - bw / 2 - 10, 460, 'Одягнути!', () => finish(true), bw), button(this, w / 2 + bw / 2 + 10, 460, 'Далі', () => finish(false), bw));
+    objs.push(button(this, w / 2 - bw / 2 - 10, 460, tr('Одягнути!'), () => finish(true), bw), button(this, w / 2 + bw / 2 + 10, 460, tr('Далі'), () => finish(false), bw));
     objs.forEach((o, i) => { o.setScrollFactor(0).setDepth(130).setAlpha(0); this.tweens.add({ targets: o, alpha: o.type === 'Rectangle' ? 0.7 : 1, delay: 100 + i * 30, duration: 300 }); });
   }
   groundBelow(x, y) {
@@ -2340,7 +2348,7 @@ class Game extends Phaser.Scene {
   }
   hurt(dir) {
     const p = this.player; if (p.inv > 0 || this.won) return;
-    if (p.shieldT > 0) { p.shieldT = 0; this.shieldRing.setVisible(false); p.inv = 900; SFX.play('check'); this.cameras.main.flash(150, 120, 240, 255); this.banner('Щит врятував!', 22); return; }
+    if (p.shieldT > 0) { p.shieldT = 0; this.shieldRing.setVisible(false); p.inv = 900; SFX.play('check'); this.cameras.main.flash(150, 120, 240, 255); this.banner(tr('Щит врятував!'), 22); return; }
     this.lost++; SFX.play('hurt'); this.hearts--; this.hud(); p.inv = 1300; p.hurtT = 350; p.attacking = 0; p.superT = 0; if (p.low) p.low = 'crawl';
     p.setVelocity(dir * 260, -380); this.cameras.main.shake(150, 0.006);
     if (this.hearts <= 0) { if (this.coop && COOP.partnerHere(this)) COOP.knockOut(this); else this.respawn(true); }
@@ -2353,7 +2361,7 @@ class Game extends Phaser.Scene {
   }
   respawn(dead) {
     const p = this.player; this.respawning = false;
-    if (dead) { this.hearts = HEARTS; this.deaths++; this.banner('Спробуй ще раз!', 26); }
+    if (dead) { this.hearts = HEARTS; this.deaths++; this.banner(tr('Спробуй ще раз!'), 26); }
     this.hud();
     this.cameras.main.flash(250, 255, 255, 255);
     if (this.bossOn) this.resetArena();
@@ -2380,11 +2388,11 @@ class Game extends Phaser.Scene {
     if (this.chicken) { this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 }); }
     else if (this.goal) this.tweens.add({ targets: this.goal, y: this.goal.y - 12, angle: 4, yoyo: true, repeat: 5, duration: 260 });
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.55).setOrigin(0).setScrollFactor(0).setDepth(120);
-    const g = [txt(this, w / 2, 85, 'ПЕРЕМОГА!', 58, '#ffd23f', 14), txt(this, w / 2, 232, this.LV.winText, 27, '#ffffff', 8),
-      txt(this, w / 2, 270, `Діамантів: ${this.gems}   Рекорд: ${Math.max(best, this.gems)}   Усього: ${PROG.wallet}`, 21, '#9ff6ff', 6),
-      txt(this, w / 2, 304, `Час: ${fmtTime(tms)}   Рекорд: ${fmtTime(PROG.times[lid])}`, 21, '#ffe9a0', 6)];
+    const g = [txt(this, w / 2, 85, tr('ПЕРЕМОГА!'), 58, '#ffd23f', 14), txt(this, w / 2, 232, this.LV.winText, 27, '#ffffff', 8),
+      txt(this, w / 2, 270, tr('Діамантів: {0}   Рекорд: {1}   Усього: {2}', this.gems, Math.max(best, this.gems), PROG.wallet), 21, '#9ff6ff', 6),
+      txt(this, w / 2, 304, tr('Час: {0}   Рекорд: {1}', fmtTime(tms), fmtTime(PROG.times[lid])), 21, '#ffe9a0', 6)];
     if (newRec && prevBest) {
-      const nr = txt(this, w / 2, 336, 'Новий рекорд!', 24, '#ff7fd0', 7).setScrollFactor(0).setDepth(122).setScale(0);
+      const nr = txt(this, w / 2, 336, tr('Новий рекорд!'), 24, '#ff7fd0', 7).setScrollFactor(0).setDepth(122).setScale(0);
       this.tweens.add({ targets: nr, scale: 1, delay: 1300, duration: 360, ease: 'Back.out', onStart: () => SFX.play('check') });
     }
     makeMedalTexture(this);
@@ -2400,13 +2408,13 @@ class Game extends Phaser.Scene {
       this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => k < stars && SFX.play('gem') });
     }
     const bw = Math.min(230, (w - 60) / 3);
-    const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, 'Меню', () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('menu'); }, bw)
-        : button(this, w / 2 - bw - 12, 395, 'Ще раз', () => this.scene.restart({ hero: this.heroId }), bw),
-      b2 = lid === 5 ? button(this, w / 2, 395, 'Фінал ▶\uFE0E', () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId }); }, bw)
-        : button(this, w / 2, 395, 'Карта', () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
-      b3 = button(this, w / 2 + bw + 12, 395, 'Поділитися', () => shareGame(this, this.L.name), bw);
+    const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('menu'); }, bw)
+        : button(this, w / 2 - bw - 12, 395, tr('Ще раз'), () => this.scene.restart({ hero: this.heroId }), bw),
+      b2 = lid === 5 ? button(this, w / 2, 395, tr('Фінал ▶\uFE0E'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId }); }, bw)
+        : button(this, w / 2, 395, tr('Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
+      b3 = button(this, w / 2 + bw + 12, 395, tr('Поділитися'), () => shareGame(this, this.L.name), bw);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
-    if (API.on()) button(this, w / 2, 470, '🏆\uFE0E Рекорди друзів', () => { SFX.stopMusic(); this.scene.start('records', { level: lid, hero: this.heroId, from: 'game' }); }, 300).setScrollFactor(0).setDepth(121);
+    if (API.on()) button(this, w / 2, 470, tr('🏆\uFE0E Рекорди друзів'), () => { SFX.stopMusic(); this.scene.start('records', { level: lid, hero: this.heroId, from: 'game' }); }, 300).setScrollFactor(0).setDepth(121);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
   }
   autoPause() { if (this.scene.isActive() && !this.coop) this.pauseGame(); }
@@ -2427,7 +2435,7 @@ class Records extends Phaser.Scene {
     SFX.playMusic(this, 'music_menu');
     this.bg = bgLayers(this);
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.45).setOrigin(0);
-    txt(this, w / 2, 40 + top, 'РЕКОРДИ', 42, '#ffd23f', 10);
+    txt(this, w / 2, 40 + top, tr('РЕКОРДИ'), 42, '#ffd23f', 10);
     const back = txt(this, 30, 40 + top, '◀\uFE0E', 34, '#ffffff', 7).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
     back.on('pointerdown', () => { SFX.play('click'); this.scene.start('map', { hero: this.heroId }); });
     // level tabs
@@ -2439,17 +2447,17 @@ class Records extends Phaser.Scene {
       r.on('pointerdown', () => { if (!on) { SFX.play('click'); this.scene.restart({ level: L.id, hero: this.heroId, scope: this.scope }); } });
     });
     // scope toggle
-    [['friends', 'Друзі'], ['all', 'Усі']].forEach(([k, label], i) => {
+    [['friends', tr('Друзі')], ['all', tr('Усі')]].forEach(([k, label], i) => {
       const x = w - 150 + i * 92, on = this.scope === k;
       const r = this.add.rectangle(x, 40 + top, 86, 34, on ? 0x9ff6ff : 0x3a2a50, 1).setStrokeStyle(3, 0x1c1420).setInteractive({ useHandCursor: true });
       txt(this, x, 40 + top, label, 17, on ? '#1c1420' : '#ffffff', on ? 0 : 4);
       r.on('pointerdown', () => { if (!on) { SFX.play('click'); store.set('lbScope', k); this.scene.restart({ level: this.level, hero: this.heroId, scope: k }); } });
     });
     this.listTop = 126 + top;
-    this.status = txt(this, w / 2, H / 2, 'Завантаження…', 24, '#ffffff', 6);
-    button(this, w / 2, H - 40, 'Запросити друга', () => { SFX.play('click'); inviteFriend(this); }, 300);
+    this.status = txt(this, w / 2, H / 2, tr('Завантаження…'), 24, '#ffffff', 6);
+    button(this, w / 2, H - 40, tr('Запросити друга'), () => { SFX.play('click'); inviteFriend(this); }, 300);
     makeMedalTexture(this);
-    API.board(this.level, this.scope).then(res => this.show((res && res.entries) || [])).catch(() => this.status.setText('Немає зв\u02BCязку з сервером рекордів'));
+    API.board(this.level, this.scope).then(res => this.show((res && res.entries) || [])).catch(() => this.status.setText(tr('Немає зв\u02BCязку з сервером рекордів')));
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ level: this.level, hero: this.heroId, scope: this.scope }));
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
@@ -2457,7 +2465,7 @@ class Records extends Phaser.Scene {
     if (!this.sys || !this.sys.isActive()) return;
     const w = this.scale.width, rowH = 40, maxRows = Math.floor((H - 76 - this.listTop) / rowH);
     if (!entries.length) {
-      this.status.setText(this.scope === 'friends' ? 'Тут поки порожньо.\nЗапроси друзів і пройдіть рівень!' : 'Ще ніхто не пройшов цей рівень');
+      this.status.setText(this.scope === 'friends' ? tr('Тут поки порожньо.\nЗапроси друзів і пройдіть рівень!') : tr('Ще ніхто не пройшов цей рівень'));
       return;
     }
     this.status.setVisible(false);
@@ -2467,7 +2475,7 @@ class Records extends Phaser.Scene {
       const bg = this.add.rectangle(w / 2, y, cw, rowH - 4, e.me ? 0xffd23f : 0x1c1420, e.me ? 0.9 : 0.55).setStrokeStyle(2, e.me ? 0x1c1420 : 0x5a4a6e);
       const ink = e.me ? '#1c1420' : '#ffffff', st = e.me ? 0 : 4;
       txt(this, x0 + 26, y, String(e.rank), 20, ink, st);
-      const ax = x0 + 70, name = e.name || 'Гравець';
+      const ax = x0 + 70, name = e.name || tr('Гравець');
       // initials circle first; replaced by the real avatar when it loads
       const ini = this.add.circle(ax, y, 16, pal[Math.abs(e.id || 0) % pal.length]).setStrokeStyle(3, 0x1c1420);
       const iniT = txt(this, ax, y, name.trim()[0] ? name.trim()[0].toUpperCase() : '?', 18, '#1c1420', 0);
@@ -2509,11 +2517,11 @@ class Finale extends Phaser.Scene {
     this.bg = bgLayers(this, 5);
     for (let x = 0; x < w + TILE; x += TILE) { this.add.image(x, H - TILE * 1.5, 'k5_carpet').setOrigin(0).setDisplaySize(TILE, TILE); this.add.image(x, H - TILE * 0.5, 'k5_stone').setOrigin(0).setDisplaySize(TILE, TILE); }
     if (!this.textures.exists('spark')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 8, 8); g.generateTexture('spark', 8, 8); g.destroy(); }
-    const t1 = txt(this, w / 2, 58 + top, 'КІНЕЦЬ ПРИГОДИ', 54, '#ffd23f', 12).setScale(0);
+    const t1 = txt(this, w / 2, 58 + top, tr('КІНЕЦЬ ПРИГОДИ'), 54, '#ffd23f', 12).setScale(0);
     this.tweens.add({ targets: t1, scale: 1, duration: 600, ease: 'Back.out' });
-    { const ft = txt(this, w / 2, 112 + top, 'Марік, Сава, Ілюша, Аліса, Саша, Соня та Іра звільнили замок!', 24, '#ffffff', 7); if (ft.width > w - 30) ft.setScale((w - 30) / ft.width); }
+    { const ft = txt(this, w / 2, 112 + top, tr('Марік, Сава, Ілюша, Аліса, Саша, Соня та Іра звільнили замок!'), 24, '#ffffff', 7); if (ft.width > w - 30) ft.setScale((w - 30) / ft.width); }
     const starsSum = LEVELS.reduce((a, L) => a + (PROG.stars[L.id] || 0), 0), med = [0, 0, 0, 0]; for (const L of LEVELS) med[PROG.medals[L.id] || 0]++;
-    txt(this, w / 2, 150 + top, `◆ ${PROG.wallet}    ★ ${starsSum}/15    Годинники: ${med[3]} зол. · ${med[2]} срібн. · ${med[1]} бронз.`, 20, '#9ff6ff', 6);
+    txt(this, w / 2, 150 + top, tr('◆ {0}    ★ {1}/15    Годинники: {2} зол. · {3} срібн. · {4} бронз.', PROG.wallet, starsSum, med[3], med[2], med[1]), 20, '#9ff6ff', 6);
     const gy = H - TILE * 1.5;
     this.heroes = HEROES.map((h, i) => {
       const sec = PROG.secretSkins && SECRET_PRE[h.id], x = w / 2 + (i - (HEROES.length - 1) / 2) * Math.min(210, w / (HEROES.length + 0.6));
@@ -2525,8 +2533,8 @@ class Finale extends Phaser.Scene {
     this.time.addEvent({ delay: 900, loop: true, callback: () => { const s = Phaser.Utils.Array.GetRandom(this.heroes), id = s.heroPre; s.play(id + (Math.random() < 0.5 ? '_attack' : '_super')); s.once('animationcomplete', () => s.play(id + '_idle')); this.tweens.add({ targets: s, y: s.baseY - 46, yoyo: true, duration: 260, ease: 'Quad.out' }); } });
     this.time.addEvent({ delay: 520, loop: true, callback: () => this.firework() }); this.firework(); this.time.delayedCall(250, () => this.firework());
     const bw = Math.min(240, (w - 60) / 2);
-    button(this, w / 2 - bw / 2 - 10, 196 + top, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw).setDepth(50);
-    button(this, w / 2 + bw / 2 + 10, 196 + top, 'Поділитися', () => shareGame(this, 'Замок'), bw).setDepth(50);
+    button(this, w / 2 - bw / 2 - 10, 196 + top, tr('Карта'), () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw).setDepth(50);
+    button(this, w / 2 + bw / 2 + 10, 196 + top, tr('Поділитися'), () => shareGame(this, tr('Замок')), bw).setDepth(50);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
@@ -2548,23 +2556,23 @@ class Pause extends Phaser.Scene {
   create() {
     const w = this.scale.width;
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive();
-    const title = txt(this, w / 2, 130, 'ПАУЗА', 60, '#ffd23f', 12);
+    const title = txt(this, w / 2, 130, tr('ПАУЗА'), 60, '#ffd23f', 12);
     const resume = () => { SFX.play('click'); this.scene.stop(); this.scene.resume('game'); try { SFX.music && SFX.music.resume(); } catch (e) {} };
-    const snd = button(this, w / 2, 300, SFX.on ? 'Звук: увімк' : 'Звук: вимк', () => {
-      SFX.toggle(); snd.list[1].setText(SFX.on ? 'Звук: увімк' : 'Звук: вимк'); snd.setScale(1);
+    const snd = button(this, w / 2, 300, SFX.on ? tr('Звук: увімк') : tr('Звук: вимк'), () => {
+      SFX.toggle(); snd.list[1].setText(SFX.on ? tr('Звук: увімк') : tr('Звук: вимк')); snd.setScale(1);
       if (SFX.on) { const gs = this.scene.get('game'); SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 300);
     const clk = () => store.get('clock') !== '0';
-    const cb = button(this, w / 2, 370, clk() ? 'Годинник: увімк' : 'Годинник: вимк', () => {
-      store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? 'Годинник: увімк' : 'Годинник: вимк');
+    const cb = button(this, w / 2, 370, clk() ? tr('Годинник: увімк') : tr('Годинник: вимк'), () => {
+      store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? tr('Годинник: увімк') : tr('Годинник: вимк'));
       const gs = this.scene.get('game'); gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 300);
-    const main = [title, button(this, w / 2, 230, 'Продовжити', resume, 300), snd, cb,
-      button(this, w / 2, 440, 'Меню', () => show(true), 300)];
-    { const gs = this.scene.get('game'); if (typeof FRIENDS !== 'undefined' && API.on() && gs && !gs.coop) main.push(button(this, w - 150, H - 50, 'Покликати друга', () => { SFX.play('click'); FRIENDS.open(gs); }, 260)); }
+    const main = [title, button(this, w / 2, 230, tr('Продовжити'), resume, 300), snd, cb,
+      button(this, w / 2, 440, tr('Меню'), () => show(true), 300)];
+    { const gs = this.scene.get('game'); if (typeof FRIENDS !== 'undefined' && API.on() && gs && !gs.coop) main.push(button(this, w - 150, H - 50, tr('Покликати друга'), () => { SFX.play('click'); FRIENDS.open(gs); }, 260)); }
     // «are you sure?» before leaving the level: «Ні» goes back to the pause menu, «Так» exits as before
     const pg = this.add.graphics(); pg.fillStyle(0x2c2238, 0.97); pg.fillRoundedRect(w / 2 - 240, 170, 480, 230, 22); pg.lineStyle(5, 0xffd23f, 1); pg.strokeRoundedRect(w / 2 - 240, 170, 480, 230, 22);
-    const conf = [pg, txt(this, w / 2, 235, 'Вийти?', 44, '#ffd23f', 10),
-      button(this, w / 2 - 110, 330, 'Так', () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 190),
-      button(this, w / 2 + 110, 330, 'Ні', () => show(false), 190)];
+    const conf = [pg, txt(this, w / 2, 235, tr('Вийти?'), 44, '#ffd23f', 10),
+      button(this, w / 2 - 110, 330, tr('Так'), () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 190),
+      button(this, w / 2 + 110, 330, tr('Ні'), () => show(false), 190)];
     const vis = (o, on) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
     const show = on => { SFX.play('click'); main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };
     main.forEach(o => vis(o, true)); conf.forEach(o => vis(o, false)); this.confirm = false;

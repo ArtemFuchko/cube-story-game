@@ -39,3 +39,9 @@ func TestBotStatsButtons(t *testing.T) {
 		t.Fatal("non-admin callback must be ignored but answered")
 	}
 }
+
+func TestBotLang(t *testing.T) {
+	if L("en-US", txPlay) != "Play" || L("it", txPlay) != "Gioca" || L("ru", txPlay) != txPlay || L("de", txPlay) != "Play" || L("", txPlay) != txPlay {
+		t.Fatal("bot language mapping")
+	}
+}

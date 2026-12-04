@@ -1,0 +1,31 @@
+// Translations. Code keeps Ukrainian text as keys: tr('Друзі') → 'Friends' from lang/en.json.
+// Language: the player's choice (button in the menu) → Telegram language → device language → English.
+// Loads lang/<code>.json first, then the game scripts in order.
+(function () {
+  const LANGS = ['uk', 'en', 'it'], LABEL = { uk: 'UA', en: 'EN', it: 'IT' };
+  const ALIAS = { ru: 'uk', be: 'uk' };
+  const V = (document.currentScript && document.currentScript.src.split('v=')[1]) || Date.now();
+  const norm = c => { c = String(c || '').toLowerCase().slice(0, 2); c = ALIAS[c] || c; return LANGS.includes(c) ? c : null; };
+  let saved = null; try { saved = localStorage.getItem('csg_lang'); } catch (e) {}
+  let tgl = null; try { tgl = window.Telegram.WebApp.initDataUnsafe.user.language_code; } catch (e) {}
+  const code = norm(saved) || norm(tgl) || norm(navigator.language) || 'en';
+  let D = {};
+  window.LANG = {
+    code, label: LABEL[code],
+    next() { const n = LANGS[(LANGS.indexOf(code) + 1) % LANGS.length]; try { localStorage.setItem('csg_lang', n); } catch (e) {} location.reload(); },
+  };
+  window.tr = function (s, ...a) {
+    let r = D[s];
+    if (r == null) r = /[<>]/.test(s) ? s.replace(/(^|>)([^<>]+)(?=<|$)/g, (m, p, x) => { const k = x.trim(), v = k && D[k]; return p + (v ? x.replace(k, v) : x); }) : s;
+    return a.length ? r.replace(/\{(\d+)\}/g, (m, i) => (a[i] !== undefined ? a[i] : m)) : r;
+  };
+  document.documentElement.lang = code;
+  const run = () => {
+    const rot = document.querySelector('#rotate div:last-child'); if (rot) rot.textContent = tr('Поверни телефон горизонтально');
+    ['game.js', 'arena.js', 'coop.js'].reduce((p, f) => p.then(() => new Promise(ok => {
+      const el = document.createElement('script'); el.src = f + '?v=' + V; el.async = false; el.onload = el.onerror = ok; document.body.appendChild(el);
+    })), Promise.resolve());
+  };
+  if (code === 'uk') { run(); return; }
+  fetch('lang/' + code + '.json?v=' + V).then(r => r.json()).then(j => { D = j; }).catch(() => {}).then(run);
+})();

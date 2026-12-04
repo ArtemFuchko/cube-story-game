@@ -20,6 +20,7 @@ type TgUser struct {
 	LastName  string `json:"last_name,omitempty"`
 	Username  string `json:"username,omitempty"`
 	PhotoURL  string `json:"photo_url,omitempty"`
+	Lang      string `json:"language_code,omitempty"`
 }
 
 // InitData is a validated Telegram Mini App launch payload.
