@@ -729,7 +729,7 @@ class Menu extends Phaser.Scene {
       const z = this.add.zone(sx, sy, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
       z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.toggle(); draw(); if (SFX.on) { SFX.play('click'); SFX.playMusic(this, 'music_menu'); } });
     }
-    if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112, H - 46, 'Друзі', () => { if (this.picked || this.wardrobe) return; SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff });
+    if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112, H - 46, 'Друзі', () => { if (this.picked || this.wardrobe) return; SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
     // «Арена» (PvP, arena.js): all arenas are open from the start
     if (typeof arBtn === 'function') this.arenaBtn = arBtn(this, w - 112, H - 46, 'Арена', () => { if (this.picked || this.wardrobe) return; this.picked = true; store.set('hero', HEROES[this.idx].id); this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
   }

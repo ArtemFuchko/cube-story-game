@@ -188,6 +188,15 @@ function winnerCrown(scene, s, o = {}) {
   return cr;
 }
 // crossed swords ⚔ drawn in the game's ink style
+// two kids side by side (the «Друзі» button)
+function friendsIcon(scene, x, y, s = 1) {
+  const g = scene.add.graphics(), kid = (dx, dy, k, body) => {
+    g.fillStyle(AR_INK, 1); g.fillCircle(x + dx * s, y + (dy - 12) * s * k, 11 * s * k); g.fillRoundedRect(x + (dx - 14 * k) * s, y + (dy + 1) * s, 28 * k * s, 22 * k * s, 9 * k * s);
+    g.fillStyle(0xffe0c4, 1); g.fillCircle(x + dx * s, y + (dy - 12) * s * k, 8 * s * k);
+    g.fillStyle(body, 1); g.fillRoundedRect(x + (dx - 11 * k) * s, y + (dy + 4) * s, 22 * k * s, 17 * k * s, 7 * k * s);
+  };
+  kid(10, -4, 0.85, 0xff7fd0); kid(-8, 0, 1, 0xffd23f); return g;
+}
 function swordsIcon(scene, x, y, s = 1) {
   const g = scene.add.graphics();
   const blade = (ang) => {
