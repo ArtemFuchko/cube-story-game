@@ -443,7 +443,7 @@ func TestSetupBotRegistersWebhook(t *testing.T) {
 	if p["url"] != "https://game.example/tg/webhook" || p["secret_token"] != e.srv.webhookSecret() {
 		t.Fatalf("setWebhook params: %v", p)
 	}
-	if fmt.Sprint(p["allowed_updates"]) != "[message pre_checkout_query]" {
+	if fmt.Sprint(p["allowed_updates"]) != "[message pre_checkout_query callback_query]" {
 		t.Fatalf("allowed_updates: %v", p["allowed_updates"])
 	}
 	if len(e.tg.find("setMyCommands")) != 1 {

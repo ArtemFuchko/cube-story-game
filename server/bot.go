@@ -70,7 +70,7 @@ func (s *Server) setupBot() error {
 	if err := s.tgCall("setWebhook", map[string]any{
 		"url":             strings.TrimRight(s.cfg.PublicURL, "/") + "/tg/webhook",
 		"secret_token":    s.webhookSecret(),
-		"allowed_updates": []string{"message", "pre_checkout_query"},
+		"allowed_updates": []string{"message", "pre_checkout_query", "callback_query"},
 	}, nil); err != nil {
 		return err
 	}
@@ -119,6 +119,7 @@ type tgUpdate struct {
 	UpdateID         int64          `json:"update_id"`
 	Message          *tgMessage     `json:"message"`
 	PreCheckoutQuery *tgPreCheckout `json:"pre_checkout_query"`
+	CallbackQuery    *tgCallback    `json:"callback_query"`
 }
 
 // ---------------- webhook ----------------
@@ -147,6 +148,8 @@ func (s *Server) handleUpdate(u tgUpdate) error {
 	switch {
 	case u.PreCheckoutQuery != nil:
 		s.answerPreCheckout(*u.PreCheckoutQuery)
+	case u.CallbackQuery != nil:
+		s.onCallback(*u.CallbackQuery)
 	case u.Message != nil && u.Message.SuccessfulPayment != nil:
 		return s.onSuccessfulPayment(*u.Message)
 	case u.Message != nil && u.Message.RefundedPayment != nil:
@@ -268,7 +271,7 @@ func (s *Server) onMessage(m tgMessage) {
 
 	switch {
 	case cmd == "/start":
-		s.send(m.Chat.ID, "Привіт! Це бот гри «Кубічні історії»: пригоди Сави, Ілюші й Аліси в кубічному світі.\n\nНатисни «Грати», щоб почати. Якщо є питання чи проблема з оплатою, напиши /paysupport.", gameButton())
+		s.send(m.Chat.ID, "Привіт! Це бот гри «Кубічні історії»: пригоди Сави, Ілюші, Аліси і друзів у кубічному світі.\n\nНатисни «Грати», щоб почати. Якщо є питання чи проблема з оплатою, напиши /paysupport.", gameButton())
 	case cmd == "/paysupport":
 		s.send(m.Chat.ID, "Допомога з оплатою.\n\nЯкщо скін не з'явився після оплати або ти купив його випадково, просто напиши тут, що сталося. Повідомлення отримає Артем, автор гри, і відповість у цьому чаті.\n\nЯкщо покупку зроблено випадково, ми повернемо зірки: вони прийдуть назад на твій рахунок у Telegram, а скін знову закриється.", nil)
 		s.notifyAdmin("Запит /paysupport від " + who)
@@ -276,6 +279,8 @@ func (s *Server) onMessage(m tgMessage) {
 		s.send(m.Chat.ID, "Політика конфіденційності гри: "+s.privacyURL(), nil)
 	case cmd == "/terms":
 		s.send(m.Chat.ID, "Умови покупок.\n\nУ грі можна купити скіни героїв за Telegram Stars. Скін відкривається одразу після оплати і лишається назавжди. Ті самі скіни можна відкрити безкоштовно, якщо пройти гру до кінця. Оплату проводить Telegram, ми не бачимо даних картки. Повернення: /paysupport. Політика конфіденційності: "+s.privacyURL(), nil)
+	case admin && cmd == "/stats":
+		s.send(m.Chat.ID, s.botStatsReport("day"), statsKeyboard("day"))
 	case admin && cmd == "/sales":
 		s.send(m.Chat.ID, s.salesReport(), nil)
 	case admin && cmd == "/refund":
@@ -286,7 +291,7 @@ func (s *Server) onMessage(m tgMessage) {
 	case admin && m.ReplyTo != nil && relayIDRe.MatchString(m.ReplyTo.Text):
 		s.send(m.Chat.ID, s.adminReply(relayIDRe.FindStringSubmatch(m.ReplyTo.Text)[1], text), nil)
 	case admin:
-		s.send(m.Chat.ID, "Команди адміна:\n/sales: покупки\n/refund &lt;чек&gt;: повернути зірки і забрати скін\n/reply &lt;id&gt; &lt;текст&gt;: відповісти гравцю (або просто відповідай на переслане повідомлення)", nil)
+		s.send(m.Chat.ID, "Команди адміна:\n/stats: статистика за день, тиждень або місяць\n/sales: покупки\n/refund &lt;чек&gt;: повернути зірки і забрати скін\n/reply &lt;id&gt; &lt;текст&gt;: відповісти гравцю (або просто відповідай на переслане повідомлення)", nil)
 	case text == "" || strings.HasPrefix(text, "/"):
 		s.send(m.Chat.ID, "Команди: /start, /paysupport, /privacy, /terms", nil)
 	case s.cfg.AdminID != 0:
