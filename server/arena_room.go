@@ -117,6 +117,7 @@ type Room struct {
 	id      string
 	arena   int
 	quick   bool
+	owner   int64 // who created the room (friend invites)
 	hub     *Hub
 	in      chan roomEv
 	p       [2]*arPlayer
@@ -513,8 +514,20 @@ func (h *Hub) CreateRoom(u TgUser, arena int, hero, pre string) *Room {
 		return nil
 	}
 	r.p[0] = &arPlayer{id: u.ID, name: displayName(u), hero: hero, pre: validSkin(hero, pre)}
+	r.owner = u.ID
 	go r.run()
 	return r
+}
+
+// RoomInfo: arena and owner of a friend room still open (0, 0 if none)
+func (h *Hub) RoomInfo(id string) (int, int64) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	r := h.rooms[id]
+	if r == nil || r.quick {
+		return 0, 0
+	}
+	return r.arena, r.owner
 }
 
 func (h *Hub) Room(id string) *Room {

@@ -1276,6 +1276,7 @@ class ArenaLobby extends Phaser.Scene {
   mine() { return this.info && this.info.players[this.info.you]; }
   drawCards() {
     this.cards.forEach(o => o.destroy()); this.cards = [];
+    if (this.opponent()) ARINV.close();   // the friend is here: close the friends list
     const w = this.scale.width, cw = Math.min(290, w / 2 - 110), ch = 316, cy = 146, me = this.mine(), op = this.opponent(), q = this.info ? this.info.quick : this.d.quick;
     const meP = me || { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id, ready: false };
     this.card(w / 2 - (cw / 2 + 105), cw, ch, cy, meP, true, q);
@@ -1286,9 +1287,12 @@ class ArenaLobby extends Phaser.Scene {
     add(arPanel(this, cx - cw / 2, cy, cw, ch, ready ? 0x3fd27a : AR_GOLD, AR_PANEL, 0.95, 22));
     if (!pl) {   // the empty seat: waiting for the friend / searching
       add(fitText(txt(this, cx, cy + ch / 2 - 30, quick || this.d.quick ? 'Шукаємо…' : 'Чекаємо друга…', 22, '#c9c0dc', 5), cw - 30));
-      const sp = add(this.add.graphics()); sp.lineStyle(6, AR_GOLD, 1); sp.beginPath(); sp.arc(0, 0, 22, 0, Math.PI * 1.4); sp.strokePath(); sp.setPosition(cx, cy + ch / 2 + 30);
+      const sp = add(this.add.graphics()); sp.lineStyle(6, AR_GOLD, 1); sp.beginPath(); sp.arc(0, 0, 22, 0, Math.PI * 1.4); sp.strokePath(); sp.setPosition(cx, cy + ch / 2 + 6);
       this.tweens.add({ targets: sp, angle: 360, repeat: -1, duration: 900 });
-      if (!(quick || this.d.quick) && this.info) add(arBtn(this, cx, cy + ch - 40, 'Надіслати ще раз', () => arenaInvite(this.info.id), { w: Math.min(230, cw - 30), h: 46, size: 18, fill: 0x7fd0ff }));
+      if (!(quick || this.d.quick) && this.info) {
+        add(arBtn(this, cx, cy + ch - 96, 'Друзі в грі', () => ARINV.friends(this.info.id), { w: Math.min(230, cw - 30), h: 46, size: 18, fill: AR_GOLD }));
+        add(arBtn(this, cx, cy + ch - 40, 'Надіслати ще раз', () => arenaInvite(this.info.id), { w: Math.min(230, cw - 30), h: 46, size: 18, fill: 0x7fd0ff }));
+      }
       return;
     }
     const h = heroOf(pl.hero), nmW = cw - 84 - 16;
@@ -1333,3 +1337,61 @@ class ArenaLobby extends Phaser.Scene {
 }
 
 for (const [k, C] of [['arenaMenu', ArenaMenu], ['arenaLobby', ArenaLobby], ['arenaMatch', ArenaMatch], ['arenaPause', ArenaPause], ['arenaResult', ArenaResult]]) game.scene.add(k, C);
+
+// ---------------- in-game invites: online friends get a popup instead of having to leave the game ----------------
+// The game pings /api/presence every 5 s (marks the player online, delivers invites). The room owner sees
+// «Друзі онлайн» in the lobby; a friend who isn't in the game gets a bot message with the room link.
+const ARINV = {
+  modal: null, busy: false,
+  el(html) {
+    this.close();
+    const host = document.getElementById('game') || document.body, d = document.createElement('div');
+    d.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,12,28,.55);z-index:50;font:900 18px Rubik,Arial,sans-serif;color:#fff';
+    d.innerHTML = '<div style="background:#2c2238;border:5px solid #ffd23f;border-radius:20px;padding:18px 22px;max-width:min(460px,86%);max-height:80%;overflow:auto;box-shadow:0 8px 0 #1c1420;text-align:center">' + html + '</div>';
+    d.addEventListener('pointerdown', e => e.stopPropagation());
+    host.appendChild(d); this.modal = d; return d;
+  },
+  close() { if (this.modal) { this.modal.remove(); this.modal = null; } },
+  btn(label, bg, id) { return `<button data-b="${id}" style="font:900 18px Rubik,Arial,sans-serif;border:4px solid #1c1420;border-radius:14px;padding:10px 18px;margin:6px;background:${bg};color:#1c1420;cursor:pointer">${label}</button>`; },
+  esc(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); },
+  topScene() { const s = game.scene.getScenes(true); return s.length ? s[s.length - 1] : null; },
+  show(iv) {
+    const top = this.topScene(), k = top && top.scene.key;
+    if (k === 'arenaMatch' || k === 'arenaLobby' || k === 'arenaPause' || this.modal) return false;
+    const AN = ['Зомбі-село', 'Острів', 'Печера', 'Незер', 'Замок'];
+    const d = this.el(`<div style="font-size:42px">⚔️</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${this.esc(iv.name)} кличе тебе на Арену!</div>` +
+      `<div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">Арена: ${AN[(iv.arena || 1) - 1] || ''}</div>` + this.btn('Грати!', '#ffd23f', 'go') + this.btn('Ні', '#c9c0dc', 'no'));
+    try { SFX.play('check'); } catch (e) {}
+    d.querySelector('[data-b=no]').onclick = () => this.close();
+    d.querySelector('[data-b=go]').onclick = () => {
+      this.close(); try { SFX.stopMusic(); } catch (e) {}
+      game.scene.getScenes(true).forEach(s => s.scene.stop());
+      game.scene.start('arenaLobby', { room: iv.room, join: true });
+    };
+    return true;
+  },
+  async ping() {
+    if (!API.on() || this.busy || document.visibilityState === 'hidden' || !(tg && tg.initData)) return;
+    this.busy = true;
+    try { const r = await API.call('/api/presence', { method: 'POST', body: '{}' }); for (const iv of (r && r.invites) || []) if (this.show(iv)) break; } catch (e) {}
+    this.busy = false;
+  },
+  async friends(room) {
+    const d = this.el('<div style="font-size:22px;color:#ffd23f;margin-bottom:8px">Друзі</div><div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">' + this.btn('Закрити', '#c9c0dc', 'x') + '</div>');
+    d.querySelector('[data-b=x]').onclick = () => this.close();
+    const list = d.querySelector('[data-l]');
+    let fr = [];
+    try { fr = (await API.call('/api/friends')).friends || []; } catch (e) { list.textContent = 'Немає звʼязку з сервером'; return; }
+    if (!fr.length) { list.innerHTML = 'Поки немає друзів у грі.<br>Надішли запрошення в Telegram: після першої гри разом друг з’явиться тут.'; return; }
+    list.innerHTML = fr.map(f => `<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left">` +
+      `<span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
+      `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${f.online ? 'у грі зараз' : 'не в грі: прийде повідомлення в Telegram'}</span></span>` +
+      `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:${f.online ? '#ffd23f' : '#7fd0ff'};color:#1c1420;cursor:pointer">Запросити</button></div>`).join('');
+    list.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
+      b.disabled = true; b.textContent = '…';
+      try { const r = await API.call('/api/arena/invite', { method: 'POST', body: JSON.stringify({ to: +b.dataset.id, room }) }); b.textContent = r.sent === 'game' ? 'Надіслано ✓' : 'В Telegram ✓'; }
+      catch (e) { b.textContent = 'Не вдалося'; b.disabled = false; }
+    });
+  },
+};
+setInterval(() => ARINV.ping(), 5000); setTimeout(() => ARINV.ping(), 1500);
