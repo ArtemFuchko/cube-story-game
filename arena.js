@@ -1,0 +1,978 @@
+// «Кубічні історії»: Арена (PvP). Arena menu, online lobby, match (vs bot or a real player), result.
+// The rules here (ArenaRef) mirror server/arena.go: the server is the judge online, ArenaRef judges bot matches locally.
+'use strict';
+const AR = { HP: 100, HIT: 8, SLIDE: 6, SUP: 25, HZ: 10, INV: 600, ROUND_MS: 60000, WINS: 2, HZ_FROM: 20000, GO_MS: 1600, REND_MS: 3300, G: 9 * TILE, SPAWN: 200,
+  BOT_WIN: 2, BOT_LOSS: 1, BOT_CAP: 20 };
+const ARENAS = [
+  { lvl: 1, name: 'Зомбі-село', boss: 'Зомбі-король', hz: 'hands' },
+  { lvl: 2, name: 'Острів', boss: 'Капітан-скелет', hz: 'barrel' },
+  { lvl: 3, name: 'Печера', boss: 'Павучиха', hz: 'stal' },
+  { lvl: 4, name: 'Незер', boss: 'Лавовий голем', hz: 'fire' },
+  { lvl: 5, name: 'Замок', boss: 'Темний лицар', hz: 'wave' },
+];
+const AR_INK = 0x1c1420, AR_GOLD = 0xffd23f, AR_PANEL = 0x2c2238, AR_CARD = 0x3a2e4a;
+const AR_PAL = [0x4aa8f0, 0xff8a2a, 0x3fd27a, 0xb06aff, 0xff7fd0, 0xff5a5a];
+const ANIM_CODES = ['idle', 'run', 'up', 'down', 'attack', 'hurt', 'super', 'slide'];
+const arenaOf = lvl => ARENAS.find(a => a.lvl === lvl) || ARENAS[0];
+const heroOf = id => HEROES.find(h => h.id === id) || HEROES[0];
+const AR_GEO = {};
+function arenaGeo(lvl) {
+  if (AR_GEO[lvl]) return AR_GEO[lvl];
+  const L = (LVL[lvl] || LVL[1]).build(), A = L.arena;
+  return (AR_GEO[lvl] = { L, c0: A.x0, c1: A.x1, X0: A.x0 * TILE, X1: A.x1 * TILE, M: (A.x0 + A.x1) * TILE });
+}
+const myName = () => (ME && (ME.first_name || ME.username)) || 'Ти';
+const palOf = id => AR_PAL[Math.abs(+id || 0) % AR_PAL.length];
+
+// ---------------- small UI kit in the game's style ----------------
+function arBtn(scene, x, y, label, cb, o = {}) {
+  const w = o.w || 240, h = o.h || 60, c = scene.add.container(x, y), g = scene.add.graphics();
+  const draw = (fill) => {
+    g.clear(); g.fillStyle(AR_INK, 1); g.fillRoundedRect(-w / 2 + 4, -h / 2 + 6, w, h, 18); g.fillStyle(fill, 1); g.fillRoundedRect(-w / 2, -h / 2, w, h, 18);
+    g.fillStyle(0xffffff, 0.22); g.fillRoundedRect(-w / 2 + 8, -h / 2 + 5, w - 16, 10, 5); g.lineStyle(5, AR_INK, 1); g.strokeRoundedRect(-w / 2, -h / 2, w, h, 18);
+  };
+  draw(o.fill || AR_GOLD);
+  const t = scene.add.text(o.icon ? 16 : 0, 1, label, { fontFamily: FONT, fontSize: o.size || 26, fontStyle: '900', color: o.col || '#1c1420' }).setOrigin(0.5);
+  const z = scene.add.zone(0, 0, w, h + 6).setInteractive({ useHandCursor: true }); c.add([g, t]);
+  if (o.icon) { const ic = o.icon(scene, -t.width / 2 - 6, 0); c.add(ic); }
+  c.add(z); c.g = g; c.t = t; c.z = z; c.draw = draw;
+  z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (c.off) return; SFX.unlock(); SFX.play('click'); c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
+  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (a, b) => { sf(a, b); c.list.forEach(o2 => o2.setScrollFactor && o2.setScrollFactor(a, b)); return c; };
+  c.setEnabled = on => { c.off = !on; c.setAlpha(on ? 1 : 0.55); return c; };
+  return c;
+}
+function arPanel(scene, x, y, w, h, border = AR_GOLD, fill = AR_PANEL, alpha = 0.95, r = 20, bw = 5) {
+  const g = scene.add.graphics();
+  g.fillStyle(AR_INK, 0.55); g.fillRoundedRect(x + 4, y + 6, w, h, r);
+  g.fillStyle(fill, alpha); g.fillRoundedRect(x, y, w, h, r); g.lineStyle(bw, border, 1); g.strokeRoundedRect(x, y, w, h, r); return g;
+}
+// round Telegram avatar: initials first, the real photo (via /api/avatar/{id}) replaces it once loaded
+const AV_PENDING = {};
+function avatarTex(scene, id, cb) {
+  if (!id || id < 0 || !API.on()) return;
+  const key = 'avc_' + id, raw = 'avr_' + id;
+  if (scene.textures.exists(key)) return cb(key);
+  const make = () => {
+    if (!scene.textures.exists(raw) || scene.textures.exists(key)) { if (scene.textures.exists(key)) (AV_PENDING[id] || []).forEach(f => f(key)); delete AV_PENDING[id]; return; }
+    try {
+      const src = scene.textures.get(raw).getSourceImage(), S = 96, ct = scene.textures.createCanvas(key, S, S), c = ct.getContext();
+      const k = S / Math.max(1, Math.min(src.width, src.height));
+      c.save(); c.beginPath(); c.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); c.clip(); c.drawImage(src, (S - src.width * k) / 2, (S - src.height * k) / 2, src.width * k, src.height * k); c.restore(); ct.refresh();
+    } catch (e) { delete AV_PENDING[id]; return; }
+    (AV_PENDING[id] || []).forEach(f => { try { f(key); } catch (e) {} }); delete AV_PENDING[id];
+  };
+  if (AV_PENDING[id]) { AV_PENDING[id].push(cb); return; }
+  AV_PENDING[id] = [cb];
+  if (scene.textures.exists(raw)) return make();
+  scene.load.setCORS('anonymous'); scene.load.image(raw, API_URL + '/api/avatar/' + id);
+  scene.load.once('filecomplete-image-' + raw, make);
+  scene.load.once('loaderror', f => { if (f && f.key === raw) delete AV_PENDING[id]; });
+  if (!scene.load.isLoading()) scene.load.start();
+}
+function arAvatar(scene, x, y, r, pl, into) {
+  const g = scene.add.graphics(), col = pl.bot ? 0x8a90a0 : palOf(pl.id || pl.name.length);
+  g.fillStyle(AR_INK, 1); g.fillCircle(x, y, r + 4); g.fillStyle(col, 1); g.fillCircle(x, y, r);
+  g.fillStyle(0xffffff, 0.18); g.fillCircle(x - r * 0.25, y - r * 0.3, r * 0.55);
+  const t = scene.add.text(x, y + 1, pl.bot ? '' : (pl.name || '?').trim().charAt(0).toUpperCase(), { fontFamily: FONT, fontSize: Math.round(r * 1.05), fontStyle: '900', color: '#ffffff' }).setOrigin(0.5);
+  if (pl.bot) {   // a little robot face
+    const k = r / 27; g.fillStyle(AR_INK, 1); g.fillRect(x - 2 * k, y - 22 * k, 4 * k, 8 * k); g.fillCircle(x, y - 23 * k, 4 * k);
+    g.fillRoundedRect(x - 17 * k, y - 15 * k, 34 * k, 28 * k, 7 * k); g.fillStyle(0xd6dce6, 1); g.fillRoundedRect(x - 14 * k, y - 12 * k, 28 * k, 22 * k, 5 * k);
+    g.fillStyle(0x3fd2ff, 1); g.fillCircle(x - 7 * k, y - 3 * k, 4 * k); g.fillCircle(x + 7 * k, y - 3 * k, 4 * k); g.fillStyle(AR_INK, 1); g.fillRect(x - 6 * k, y + 5 * k, 12 * k, 2.5 * k);
+  }
+  const objs = [g, t]; if (into) into.add(objs);
+  if (pl.id && !pl.bot) avatarTex(scene, pl.id, key => {
+    if (!g.active) return;
+    const im = scene.add.image(x, y, key).setDisplaySize(r * 2, r * 2); t.setVisible(false);
+    if (into) into.add(im); else im.setDepth((g.depth || 0) + 1).setScrollFactor(g.scrollFactorX, g.scrollFactorY);
+  });
+  return objs;
+}
+function arStar(scene, x, y, on, s = 1) { return scene.add.star(x, y, 5, 6 * s, 14 * s, on ? AR_GOLD : 0x3a3048).setStrokeStyle(3, AR_INK); }
+function makeTrophy(scene) {
+  if (scene.textures.exists('trophy')) return;
+  const g = scene.make.graphics({ add: false }), S = 96;
+  g.fillStyle(AR_INK, 1); g.fillRoundedRect(14, 10, 68, 50, 18); g.fillRect(36, 54, 24, 22); g.fillRoundedRect(22, 72, 52, 18, 5);
+  g.lineStyle(10, AR_INK, 1); g.strokeCircle(16, 30, 12); g.strokeCircle(80, 30, 12);
+  g.lineStyle(5, 0xd8960e, 1); g.strokeCircle(16, 30, 12); g.strokeCircle(80, 30, 12);
+  g.fillStyle(0xd8960e, 1); g.fillRoundedRect(19, 15, 58, 42, 14); g.fillRect(40, 54, 16, 20); g.fillRoundedRect(27, 76, 42, 10, 3);
+  g.fillStyle(AR_GOLD, 1); g.fillRoundedRect(23, 15, 48, 36, 12); g.fillStyle(0xfff3c0, 1); g.fillRect(30, 20, 8, 22);
+  g.fillStyle(AR_INK, 1); g.fillRect(43, 26, 10, 4);
+  g.generateTexture('trophy', S, S); g.destroy();
+}
+// crossed swords ⚔ drawn in the game's ink style
+function swordsIcon(scene, x, y, s = 1) {
+  const g = scene.add.graphics();
+  const blade = (ang) => {
+    const c = Math.cos(ang), sn = Math.sin(ang), P = (u, v) => [x + (u * c - v * sn) * s, y + (u * sn + v * c) * s];
+    const poly = (pts, col) => { g.fillStyle(col, 1); g.beginPath(); const p0 = P(...pts[0]); g.moveTo(p0[0], p0[1]); for (const q of pts.slice(1)) { const p = P(...q); g.lineTo(p[0], p[1]); } g.closePath(); g.fillPath(); };
+    poly([[-6, -40], [6, -40], [6, 14], [-6, 14]], AR_INK); poly([[0, -52], [9, -40], [-9, -40]], AR_INK);
+    poly([[-3, -40], [3, -40], [3, 12], [-3, 12]], 0xe6ecf5); poly([[0, -47], [4, -40], [-4, -40]], 0xe6ecf5);
+    poly([[-18, 10], [18, 10], [18, 20], [-18, 20]], AR_INK); poly([[-15, 12], [15, 12], [15, 18], [-15, 18]], AR_GOLD);
+    poly([[-5, 18], [5, 18], [5, 36], [-5, 36]], AR_INK); poly([[-3, 20], [3, 20], [3, 34], [-3, 34]], 0xa5683c);
+  };
+  blade(-0.6); blade(0.6); return g;
+}
+function arToast(scene, s, color = '#ffffff', y = H / 2) {
+  const t = txt(scene, scene.scale.width / 2, y, s, 26, color, 8).setDepth(300).setScrollFactor(0).setAlpha(0);
+  scene.tweens.add({ targets: t, alpha: 1, y: y - 20, duration: 220, hold: 1700, yoyo: true, onComplete: () => t.destroy() });
+  return t;
+}
+function arGround(scene, lvl, rows = 1) {
+  const w = scene.scale.width, T = LVL[lvl].tiles['#'];
+  for (let x = 0; x < w + TILE; x += TILE) for (let r = 0; r < rows; r++) scene.add.image(x, H - TILE * (rows - r), r === 0 ? T[0] : T[1]).setOrigin(0).setDisplaySize(TILE, TILE);
+}
+function loadArenaThumbs(scene) { for (const a of ARENAS) if (!scene.textures.exists('arena_' + a.lvl)) scene.load.image('arena_' + a.lvl, `assets/arena_${a.lvl}.jpg?v=${VER}`); }
+function thumbImg(scene, lvl, x, y, w, h, r = 10) {
+  if (!scene.textures.exists('arena_' + lvl)) return scene.add.rectangle(x, y, w, h, 0x3a3048);
+  const im = scene.add.image(x, y, 'arena_' + lvl).setDisplaySize(w, h);
+  const m = scene.make.graphics({ add: false }); m.fillStyle(0xffffff); m.fillRoundedRect(x - w / 2, y - h / 2, w, h, r); im.setMask(m.createGeometryMask());
+  return im;
+}
+// local daily cap for bot-match diamonds (online rewards are capped on the server)
+function botReward(win) {
+  const day = new Date().toISOString().slice(0, 10); let st = {};
+  try { st = JSON.parse(store.get('arenaBot') || '{}'); } catch (e) {}
+  if (st.day !== day) st = { day, got: 0 };
+  const want = win ? AR.BOT_WIN : AR.BOT_LOSS, dia = Math.max(0, Math.min(want, AR.BOT_CAP - st.got));
+  st.got += dia; store.set('arenaBot', JSON.stringify(st));
+  return { dia, capped: dia < want };
+}
+
+// ---------------- referee: rules of a match (bot matches; the same rules run on the server) ----------------
+// Canonical coordinates: slot 0 spawns on the left. Messages it emits are the same as the server sends.
+class ArenaRef {
+  constructor(lvl, heroes, emit) {
+    this.lvl = lvl; this.geo = arenaGeo(lvl); this.heroes = heroes; this.emit = emit; this.hzKind = arenaOf(lvl).hz;
+    this.clock = 0; this.wins = [0, 0]; this.round = 0; this.sup = [0, 0]; this.st = [null, null]; this.phase = 'idle'; this.hzId = 0;
+  }
+  start() { this.nextRound(); }
+  nextRound() {
+    this.round++; this.hp = [AR.HP, AR.HP]; this.inv = [0, 0]; this.phase = 'go'; this.phaseT = AR.GO_MS; this.t = 0; this.left = AR.ROUND_MS;
+    this.gold = false; this.hz = []; this.sups = []; this.hzNext = AR.HZ_FROM; this.tmT = 0;
+    this.emit({ t: 'round', n: this.round, wins: this.wins.slice(), hp: this.hp.slice(), sup: this.sup.slice() });
+  }
+  input(s, m) {
+    if (m.t === 's') { this.st[s] = m; return; }
+    if (this.phase !== 'fight') return;
+    if (m.t === 'hit' && (m.k === 'atk' || m.k === 'slide')) this.damage(1 - s, m.k === 'atk' ? AR.HIT : AR.SLIDE, m.k, s);
+    else if (m.t === 'sup') this.castSuper(s, m);
+  }
+  castSuper(s, m) {
+    if (this.sup[s] < SUPER_MAX) return;
+    this.sup[s] = 0; const h = this.heroes[s], tgt = this.st[1 - s], f = m.f < 0 ? -1 : 1;
+    const sp = { s, h, x: m.x, y: m.y, f, at: this.clock, done: false };
+    if (h === 'ilya') sp.tx = tgt ? tgt.x : m.x + f * 200;
+    this.sups.push(sp);
+    this.emit({ t: 'sup', s, h, x: m.x, y: m.y, f, tx: sp.tx, sup: this.sup.slice() });
+  }
+  // super geometry (keep in sync with server/arena.go superHits)
+  superHit(sp, el) {
+    const tg = this.st[1 - sp.s]; if (!tg) return null;
+    const dx = (tg.x - sp.x) * sp.f, dy = Math.abs(tg.y - sp.y);
+    if (sp.h === 'sava') { if (el < 250) return null; const d = (el - 250) * 0.42; if (d > 520) return false; return tg.y >= AR.G - 12 && Math.abs(Math.abs(tg.x - sp.x) - d) < 40; }
+    if (sp.h === 'ilya') { if (el < 450) return null; return Math.abs(tg.x - sp.tx) < 55; }
+    if (sp.h === 'alisa') { if (el < 250) return null; return dx > -20 && dx < 360 && dy < 160; }
+    if (el < 240) return null; return dx > -30 && dx < 310 && dy < 100;   // sasha: dash-slash
+  }
+  damage(tgt, n, k, src) {
+    if (this.phase !== 'fight' || this.clock < this.inv[tgt]) return false;
+    this.hp[tgt] = Math.max(0, this.hp[tgt] - n); this.inv[tgt] = this.clock + AR.INV;
+    if (src != null) { if (k !== 'sup') this.sup[src] = Math.min(SUPER_MAX, this.sup[src] + 1); this.sup[tgt] = Math.min(SUPER_MAX, this.sup[tgt] + 1); }
+    const a = src != null ? this.st[src] : null, b = this.st[tgt];
+    const dir = a && b ? (Math.sign(b.x - a.x) || 1) : (b && b.x < this.geo.M / 2 ? 1 : -1);
+    this.emit({ t: 'hp', hp: this.hp.slice(), sup: this.sup.slice(), tgt, k, src: src == null ? -1 : src, dir });
+    if (this.gold) this.endRound(1 - tgt, 'gold'); else if (this.hp[tgt] <= 0) this.endRound(1 - tgt, 'ko');
+    return true;
+  }
+  endRound(w, why) {
+    this.wins[w]++; this.phase = 'rend'; this.phaseT = AR.REND_MS; this.hz = []; this.sups = [];
+    const over = this.wins[w] >= AR.WINS;
+    this.emit({ t: 'rend', w, why, wins: this.wins.slice(), n: this.round, over });
+  }
+  spawnHazard() {
+    const g = this.geo, id = ++this.hzId, kind = this.hzKind;
+    if (kind === 'barrel' || kind === 'wave') {
+      const dir = Math.random() < 0.5 ? 1 : -1; this.hz.push({ id, roll: true, dir, x0: dir > 0 ? g.X0 : g.X1, at: this.clock + 1000, hit: [false, false] });
+      this.emit({ t: 'hz', id, k: 'roll', dir, d: 1000 });
+    } else {
+      const p = this.st[Math.random() < 0.5 ? 0 : 1] || { x: g.M / 2 }, x = Math.round(Phaser.Math.Clamp(p.x + (Math.random() * 120 - 60), g.X0 + 40, g.X1 - 40));
+      const web = kind === 'stal' && Math.random() < 0.35;
+      this.hz.push({ id, x, web, at: this.clock + 1000 });
+      this.emit({ t: 'hz', id, k: 'pt', x, web: web ? 1 : 0, d: 1000 });
+    }
+  }
+  tick(dt) {
+    this.clock += dt;
+    if (this.phase === 'go') { this.phaseT -= dt; if (this.phaseT <= 0) { this.phase = 'fight'; this.emit({ t: 'go', left: this.left }); } return; }
+    if (this.phase === 'rend') {
+      this.phaseT -= dt;
+      if (this.phaseT <= 0) {
+        const w = this.wins[0] >= AR.WINS ? 0 : this.wins[1] >= AR.WINS ? 1 : -1;
+        if (w >= 0) { this.phase = 'end'; this.emit({ t: 'end', w, wins: this.wins.slice() }); } else this.nextRound();
+      }
+      return;
+    }
+    if (this.phase !== 'fight') return;
+    this.t += dt;
+    if (!this.gold) {
+      this.left -= dt; this.tmT -= dt; if (this.tmT <= 0) { this.tmT = 1000; this.emit({ t: 'tm', left: Math.max(0, Math.round(this.left)) }); }
+      if (this.left <= 0) {
+        if (this.hp[0] === this.hp[1]) { this.gold = true; this.emit({ t: 'gold' }); } else return this.endRound(this.hp[0] > this.hp[1] ? 0 : 1, 'time');
+      }
+    }
+    // hazards: from the 20th second, always announced 1 s ahead
+    if (this.t >= this.hzNext) { this.spawnHazard(); this.hzNext = this.t + 3500 + Math.random() * 2000; }
+    for (const h of this.hz) {
+      if (h.done || this.clock < h.at) continue;
+      if (h.roll) {
+        const bx = h.x0 + h.dir * (this.clock - h.at) * 0.33;
+        if (bx < this.geo.X0 - 20 || bx > this.geo.X1 + 20) { h.done = true; continue; }
+        for (const s of [0, 1]) { const p = this.st[s]; if (p && !h.hit[s] && Math.abs(p.x - bx) < 34 && p.y >= AR.G - 14) { h.hit[s] = true; this.damage(s, AR.HZ, 'hz', null); if (this.phase !== 'fight') return; } }
+      } else {
+        h.done = true;
+        for (const s of [0, 1]) { const p = this.st[s]; if (p && Math.abs(p.x - h.x) < 48) { if (h.web) this.emit({ t: 'slow', tgt: s }); else { this.damage(s, AR.HZ, 'hz', null); if (this.phase !== 'fight') return; } } }
+      }
+    }
+    this.hz = this.hz.filter(h => !h.done);
+    for (const sp of this.sups) {
+      if (sp.done) continue;
+      const r = this.superHit(sp, this.clock - sp.at);
+      if (r === null) continue;
+      if (r === false && sp.h === 'sava') { sp.done = true; continue; }
+      if (r) { sp.done = true; this.damage(1 - sp.s, AR.SUP, 'sup', sp.s); if (this.phase !== 'fight') return; }
+      else if (sp.h !== 'sava') sp.done = true;
+    }
+    this.sups = this.sups.filter(s => !s.done);
+  }
+}
+
+// ---------------- a fighter: the same moves as the campaign hero (run, jump, swing, slide, super) ----------------
+class Fighter {
+  constructor(sc, x, hero, pre, facing) {
+    this.sc = sc; this.hero = hero; this.ak = hero; this.facing = facing; this.held = {};
+    const p = this.s = sc.physics.add.sprite(x, AR.G - 4, hero + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(10);
+    p.body.setSize(60, 195).setOffset(175, 140); p.play(hero + '_idle'); p.setFlipX(facing < 0);
+    if (pre && pre !== hero) ensureSkin(sc, pre, () => { if (p.active) { this.ak = pre; p.setTexture(pre + '_idle'); p.play(pre + '_idle'); } });
+    this.attacking = 0; this.atkDur = 260; this.hurtT = 0; this.superT = 0; this.dashT = 0; this.low = false; this.slideT = 0; this.slideCd = 0; this.slowT = 0; this.swings = 0; this.kd = false;
+  }
+  get x() { return this.s.x; } get y() { return this.s.y; }
+  reset(x, facing) {
+    const p = this.s; this.setLow(false); p.body.reset(x, AR.G - 4); p.setVelocity(0, 0); p.clearTint(); p.setAngle(0);
+    this.facing = facing; p.setFlipX(facing < 0); this.attacking = this.hurtT = this.superT = this.dashT = this.slideT = this.slowT = 0; this.kd = false; p.play(this.ak + '_idle');
+  }
+  setLow(on) {
+    const p = this.s;
+    if (on) { p.body.setSize(60, LOW_H).setOffset(175, 335 - LOW_H); this.low = true; }
+    else { if (this.low) { p.body.setSize(60, 195).setOffset(175, 140); } this.low = false; }
+  }
+  onGround() { const b = this.s.body; return b.blocked.down || b.touching.down; }
+  // inp: {left,right,jump,attack,down,super, face}; returns 'swing' | 'slide' | 'super' | 'jump' | null
+  update(inp, dt, locked, canSuper) {
+    const p = this.s, onG = this.onGround(); let ev = null;
+    const edge = k => inp[k] && !this.held[k];
+    this.slideCd = Math.max(0, this.slideCd - dt); this.slowT = Math.max(0, this.slowT - dt);
+    const slow = this.slowT > 0 ? 0.5 : 1;
+    if (this.hurtT > 0) { this.hurtT -= dt; if (onG && this.hurtT < 200) p.setVelocityX(p.body.velocity.x * 0.8); if (this.hurtT <= 0) this.kd = false; }
+    else if (this.superT > 0) {
+      this.superT -= dt;
+      if (this.dashT > 0) { this.dashT -= dt; p.setVelocityX(this.facing * 1250); p.setVelocityY(Math.min(0, p.body.velocity.y)); } else p.setVelocityX(0);
+    }
+    else if (this.low) { this.slideT -= dt; p.setVelocityX(this.facing * SLIDE_V * slow); if (this.slideT <= 0 || (this.facing > 0 ? p.body.blocked.right : p.body.blocked.left)) { this.setLow(false); this.slideCd = 600; } }
+    else if (locked) { p.setVelocityX(0); }
+    else {
+      if (edge('down') && onG && this.slideCd <= 0 && this.attacking <= 0) { this.setLow(true); this.slideT = SLIDE_MS; this.slideDone = false; p.play(this.ak + '_slide', true); SFX.play('swing'); ev = 'slide'; }
+      else {
+        const vx = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+        p.setVelocityX(vx * RUN * slow * (this.attacking > 0 && onG ? 0.35 : 1));
+        if (vx) { this.facing = vx; p.setFlipX(vx < 0); } else if (inp.face && this.attacking <= 0) { this.facing = inp.face; p.setFlipX(inp.face < 0); }
+        if (inp.jump && onG && !this.held.jump) { p.setVelocityY(-JUMP); SFX.play('jump'); ev = 'jump'; }
+        if (!inp.jump && p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85);
+        if (edge('attack') && this.attacking <= 0) { this.attacking = this.atkDur; this.hitDone = false; this.swings++; p.play(this.ak + '_attack', true); SFX.play('swing'); ev = 'swing'; }
+        if (edge('super') && canSuper) { this.startSuper(); ev = 'super'; }
+      }
+    }
+    this.held = { ...inp };
+    if (this.attacking > 0) this.attacking -= dt;
+    // animation
+    const id = this.ak, cur = p.anims.currentAnim && p.anims.currentAnim.key; let want;
+    if (this.superT > 0) want = id + '_super'; else if (this.low) want = id + '_slide'; else if (this.hurtT > 0) want = id + '_hurt'; else if (this.attacking > 0) want = id + '_attack';
+    else if (!onG) want = p.body.velocity.y < 0 ? id + '_up' : id + '_down'; else want = Math.abs(p.body.velocity.x) > 10 ? id + '_run' : id + '_idle';
+    if (cur !== want) p.play(want);
+    return ev;
+  }
+  startSuper() {
+    const p = this.s; this.superT = 650; this.attacking = 0; if (this.low) this.setLow(false);
+    p.play(this.ak + '_super', true); p.setVelocityX(0);
+    if (this.hero === 'sava' && !this.onGround()) p.setVelocityY(900);
+    if (this.hero === 'sasha') this.dashT = 220;
+  }
+  hurt(dir, kd) {
+    const p = this.s; this.hurtT = kd ? 650 : 280; this.kd = !!kd; this.attacking = 0; this.dashT = 0; this.superT = 0;
+    if (this.low) this.setLow(false);
+    p.setVelocity(dir * (kd ? 320 : 230), kd ? -300 : -220); p.play(this.ak + '_hurt', true);
+    p.setTintFill(0xffffff); this.sc.time.delayedCall(90, () => p.active && p.clearTint());
+  }
+  code() { const k = this.s.anims.currentAnim ? this.s.anims.currentAnim.key : ''; const c = ANIM_CODES.indexOf(k.slice(k.lastIndexOf('_') + 1)); return c < 0 ? 0 : c; }
+  state() { const p = this.s; return { t: 's', x: Math.round(p.x), y: Math.round(p.y), vx: Math.round(p.body.velocity.x), a: this.code(), f: this.facing, l: this.low ? 1 : 0, n: this.swings % 100 }; }
+}
+// body rectangles: standing / low (slide) and the attack and slide hit boxes (Game.hitScan / slideHit, tuned for PvP:
+// the sword sweeps above the waist, so a slide passes under it)
+const bodyRect = (x, y, low) => new Phaser.Geom.Rectangle(x - 17, y - (low ? 59 : 109), 34, low ? 59 : 109);
+const atkRect = (x, y, f) => new Phaser.Geom.Rectangle(f > 0 ? x - 10 : x - 100, y - 130, 110, 68);
+const slideRect = (x, y, f) => new Phaser.Geom.Rectangle(f > 0 ? x - 20 : x - 95, y - 75, 115, 75);
+
+// the other player's hero online: no physics, positions interpolated 100 ms behind
+class RemoteFighter {
+  constructor(sc, x, hero, pre, facing) {
+    this.sc = sc; this.hero = hero; this.ak = hero; this.buf = []; this.facing = facing; this.low = false; this.lastN = -1; this.lastA = -1;
+    const p = this.s = sc.add.sprite(x, AR.G - 4, hero + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(9).setFlipX(facing < 0);
+    p.play(hero + '_idle');
+    if (pre && pre !== hero) ensureSkin(sc, pre, () => { if (p.active) { this.ak = pre; p.setTexture(pre + '_idle'); this.lastA = -1; } });
+    this.slowT = 0;
+  }
+  get x() { return this.s.x; } get y() { return this.s.y; }
+  reset(x, facing) { this.buf = []; this.s.setPosition(x, AR.G - 4); this.facing = facing; this.s.setFlipX(facing < 0); this.low = false; }
+  push(m, now) { this.buf.push({ t: now, x: m.x, y: m.y, a: m.a, f: m.f, l: m.l, n: m.n }); if (this.buf.length > 30) this.buf.shift(); }
+  update(now, dt) {
+    this.slowT = Math.max(0, this.slowT - dt);
+    const b = this.buf; if (!b.length) return;
+    const rt = now - 100; let i = b.length - 1; while (i > 0 && b[i - 1].t > rt) i--;
+    const A = b[Math.max(0, i - 1)], B = b[i]; let x = B.x, y = B.y;
+    if (A !== B && B.t > A.t && rt < B.t) { const k = Phaser.Math.Clamp((rt - A.t) / (B.t - A.t), 0, 1); x = A.x + (B.x - A.x) * k; y = A.y + (B.y - A.y) * k; }
+    else if (rt > B.t && b.length > 1) { const P = b[b.length - 2], dtp = Math.max(1, B.t - P.t), ex = Math.min(150, rt - B.t); x = B.x + (B.x - P.x) / dtp * ex * 0.5; }   // short extrapolation
+    const p = this.s; p.setPosition(x, y); this.facing = B.f; p.setFlipX(B.f < 0); this.low = !!B.l;
+    const name = ANIM_CODES[B.a] || 'idle', key = this.ak + '_' + name;
+    if (B.a !== this.lastA || (name === 'attack' && B.n !== this.lastN)) { p.play(key, true); this.lastA = B.a; this.lastN = B.n; }
+  }
+}
+
+// ---------------- the match ----------------
+// data: { mode: 'bot'|'net', lvl, slot, mir, me: {name, hero, pre, id}, opp: {name, hero, pre, id, bot}, room, quick }
+// Everything on screen is in the LOCAL frame: the local player always starts on the left. Online, slot 1 sees the
+// arena mirrored (x -> M - x); toC/fromC convert to/from the server's canonical frame.
+class ArenaMatch extends Phaser.Scene {
+  constructor() { super('arenaMatch'); }
+  init(d) {
+    this.d = d; this.mode = d.mode || 'bot'; this.lvl = d.lvl || 1; this.slot = d.slot || 0; this.op = 1 - this.slot; this.mir = !!d.mir;
+    this.phase = 'go'; this.hp = [AR.HP, AR.HP]; this.sup = [0, 0]; this.wins = [0, 0]; this.round = 0; this.left = AR.ROUND_MS; this.gold = false;
+    this.fx = []; this.ov = null; this.ref = null; this.ended = false; this.sendT = 0; this.trail = [1, 1]; this.invUntil = [0, 0]; this.bannerN = 0;
+    this.botAI = { t: 0, plan: 'approach', atkCd: 600, planT: 0, supT: 1500 + Math.random() * 2500 }; this.waitOv = null; this.pingMs = 0; this.startedAt = Date.now();
+  }
+  toC(m) { if (!this.mir) return m; const o = { ...m }; if (o.x != null) o.x = this.geo.M - o.x; if (o.vx != null) o.vx = -o.vx; if (o.f != null) o.f = -o.f; return o; }
+  fromC(m) {
+    if (!this.mir) return m; const o = { ...m }, M = this.geo.M;
+    if (o.x != null) o.x = M - o.x; if (o.tx != null) o.tx = M - o.tx; if (o.vx != null) o.vx = -o.vx; if (o.f != null) o.f = -o.f; if (o.dir != null) o.dir = -o.dir;
+    return o;
+  }
+  create() {
+    const w = this.scale.width, geo = this.geo = arenaGeo(this.lvl), LV = this.LV = LVL[this.lvl];
+    this.physics.world.gravity.y = GRAV;
+    this.physics.world.setBounds(geo.X0 - 30 * TILE, 0, geo.X1 - geo.X0 + 60 * TILE, WORLD_H + 400);
+    this.bg = bgLayers(this, this.lvl);
+    this.buildArena();
+    const me = this.d.me, op = this.d.opp;
+    this.me = new Fighter(this, geo.X0 + AR.SPAWN, me.hero, me.pre, 1);
+    this.physics.add.collider(this.me.s, this.solids); this.physics.add.collider(this.me.s, this.walls);
+    if (this.mode === 'bot') {
+      this.opp = new Fighter(this, geo.X1 - AR.SPAWN, op.hero, op.pre, -1); this.opp.s.setDepth(9);
+      this.physics.add.collider(this.opp.s, this.solids); this.physics.add.collider(this.opp.s, this.walls);
+    } else this.opp = new RemoteFighter(this, geo.X1 - AR.SPAWN, op.hero, op.pre, -1);
+    this.F = []; this.F[this.slot] = this.me; this.F[this.op] = this.opp;
+    const cam = this.cameras.main, bw = Math.max(w, geo.X1 - geo.X0 + 2 * TILE); cam.setBounds(geo.M / 2 - bw / 2, 0, bw, WORLD_H); cam.setScroll(geo.M / 2 - w / 2, WORLD_H - H);
+    this.buildHUD();
+    this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,SPACE,A,D,W,S,J,K,X,C,Z,L') : null;
+    this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => { this.scale.off('resize', this.layoutUI, this); this.cleanup(); });
+    this.cameras.main.fadeIn(250);
+    SFX.playMusic(this, 'music_boss');
+    if (this.mode === 'bot') {
+      this.ref = new ArenaRef(this.lvl, this.slot === 0 ? [me.hero, op.hero] : [op.hero, me.hero], m => this.onMsg(m));
+      this.send = (s, m) => this.ref.input(s, m);
+      this.ref.start();
+      this.game.events.on('hidden', this.autoPause, this);
+    } else {
+      this.send = (s, m) => { if (s === this.slot) NET.send(this.toC(m)); };
+      NET.handler = m => this.onMsg(this.fromC(m));
+      NET.flushPending();
+    }
+    STATS.arenaStart(this);
+  }
+  cleanup() { this.game.events.off('hidden', this.autoPause, this); if (this.mode === 'net' && NET.handler) NET.handler = null; }
+  buildArena() {
+    const geo = this.geo, L = geo.L, LV = this.LV, M = geo.c0 + geo.c1 - 1;
+    this.solids = this.physics.add.staticGroup();
+    for (let dc = geo.c0 - 15; dc <= geo.c1 + 15; dc++) {
+      const sc = Phaser.Math.Clamp(this.mir ? M - dc : dc, 0, L.W - 1), px = dc * TILE;
+      for (let y = 0; y < ROWS; y++) {
+        const c = L.grid[y][sc], py = y * TILE;
+        if (c === '#') { const top = y === 0 || L.grid[y - 1][sc] !== '#'; this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles['#'][top ? 0 : 1]).setDisplaySize(TILE, TILE).refreshBody(); }
+        else if (LV.tiles[c] && c !== '#') this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody();
+        else if (c === 'L' || c === 'W') { const lv = c === 'L' ? (LV.lava || ['tile_lava']) : LV.water; this.add.image(px + TILE / 2, py + TILE / 2, lv[0], 0).setDisplaySize(TILE, TILE).setDepth(5); }
+      }
+    }
+    for (const e of L.ents) if (e.type === 'mast') { const x = e.x * TILE + TILE / 2; this.add.image(this.mir ? geo.M - x : x, e.row * TILE, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1).setFlipX(this.mir); }
+    this.walls = this.physics.add.staticGroup();
+    for (const wx of [geo.X0 - 10, geo.X1 + 10]) { const z = this.add.zone(wx, WORLD_H / 2, 20, WORLD_H * 2); this.physics.add.existing(z, true); this.walls.add(z); }
+    for (const wx of [geo.X0 - TILE / 2, geo.X1 + TILE / 2]) for (let r = 0; r < 4; r++) this.add.image(wx, AR.G - TILE / 2 - r * TILE, 'tile_stone').setDisplaySize(TILE, TILE).setDepth(7);
+  }
+  // ---------- HUD (mockup 03) ----------
+  buildHUD() {
+    const ui = this.ui = this.add.container(0, 0).setScrollFactor(0).setDepth(100);
+    this.hudG = this.add.graphics(); ui.add(this.hudG);
+    const P = [this.d.me, this.d.opp];
+    this.hudSide = P.map((pl, i) => {
+      const o = { pl, left: i === 0 };
+      o.nm = txt(this, 0, 0, pl.name, 19, '#ffffff', 5); o.hn = txt(this, 0, 0, heroOf(pl.hero).name, 14, heroOf(pl.hero).col, 4);
+      o.supT = txt(this, 0, 0, '★ СУПЕР!', 15, '#ffb02a', 5).setVisible(false);
+      o.stars = [0, 1].map(() => arStar(this, 0, 0, false, 0.72)); ui.add([o.nm, o.hn, o.supT, ...o.stars]);
+      o.av = this.add.container(0, 0); ui.add(o.av); arAvatar(this, 0, 0, 27, pl, o.av);
+      return o;
+    });
+    this.timerG = this.add.graphics(); ui.add(this.timerG);
+    this.timerT = txt(this, 0, 0, '1:00', 30, '#ffffff', 6); this.roundT = txt(this, 0, 0, 'РАУНД 1/3', 12, '#ffd23f', 0); ui.add([this.timerT, this.roundT]);
+    this.pingG = this.add.graphics(); this.pingT = txt(this, 0, 0, '', 11, '#c9ffd8', 3).setOrigin(0, 0.5); ui.add([this.pingG, this.pingT]);
+    this.pingG.setVisible(this.mode === 'net'); this.pingT.setVisible(this.mode === 'net');
+    // touch controls, same layout as the campaign
+    this.input.addPointer(3); this.btn = {};
+    const mk = (id, label, r, col = AR_INK) => { const c = this.add.container(0, 0), g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7); const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; ui.add(c); this.btn[id] = c; return c; };
+    mk('left', '◀︎', 46); mk('right', '▶︎', 46); mk('jump', '▲', 50); mk('attack', '⚔︎', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼︎', 40);
+    this.superRing = this.add.graphics(); ui.add(this.superRing);
+    this.menuB = this.add.container(0, 0); const mc = this.add.circle(0, 0, 22, AR_INK, 0.45).setStrokeStyle(3, 0xffffff, 0.6); this.menuB.add([mc, txt(this, 0, 1, '☰', 22, '#ffffff', 4)]); ui.add(this.menuB);
+    this.menuZ = this.add.zone(0, 0, 64, 56).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
+    this.menuZ.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); this.openMenu(); });
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.openMenu());
+    this.layoutUI();
+  }
+  layoutUI() {
+    const w = this.scale.width, b = this.btn, top = topInset(); this.top = top;
+    this.bg.forEach(s => s.setSize(w, H));
+    b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
+    b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 190, H - 62); b.super.setPosition(w - 95, H - 190); b.down.setPosition(w - 205, H - 168);
+    this.menuB.setPosition(w / 2, H - 32); this.menuZ.setPosition(w / 2, H - 32);
+    this.bw = Phaser.Math.Clamp(w / 2 - 165, 150, 270);
+    this.hudSide.forEach(o => {
+      const ax = o.left ? 42 : w - 42, ay = 14 + top + 30, bx = o.left ? ax + 40 : ax - 40 - this.bw, by = 14 + top + 32;
+      Object.assign(o, { ax, ay, bx, by });
+      o.av.setPosition(ax, ay);
+      o.nm.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx : bx + this.bw, by - 14);
+      o.hn.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx + o.nm.width + 10 : bx + this.bw - o.nm.width - 10, by - 13);
+      o.supT.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx + 6 * 26 + 10 : bx + this.bw - 6 * 26 - 10, by + 37);
+      o.stars.forEach((s, i) => s.setPosition(ax - 13 + i * 26, ay + 44));
+    });
+    const g = this.timerG, tw = 96, ty = 14 + top; g.clear();
+    g.fillStyle(AR_INK, 1); g.fillRoundedRect(w / 2 - tw / 2 - 4, ty - 2, tw + 8, 66, 16);
+    g.fillStyle(AR_PANEL, 1); g.fillRoundedRect(w / 2 - tw / 2, ty + 2, tw, 58, 13); g.lineStyle(4, AR_GOLD, 1); g.strokeRoundedRect(w / 2 - tw / 2, ty + 2, tw, 58, 13);
+    this.timerT.setPosition(w / 2, ty + 26); this.roundT.setPosition(w / 2, ty + 50);
+    const roomR = w - 82 - this.bw - (w / 2 + 58) > 66;
+    this.pingPos = roomR ? [w / 2 + 70, ty + 14] : [w / 2 - 22, ty + 76];
+    this.pingT.setPosition(this.pingPos[0] + 10, this.pingPos[1]); this.drawPing();
+    this.hud();
+  }
+  drawPing() {
+    const g = this.pingG, [x, y] = this.pingPos || [0, 0], ms = this.pingMs; g.clear();
+    g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 7); g.fillStyle(!ms ? 0x8a90a0 : ms < 120 ? 0x3fd27a : ms < 250 ? 0xffd23f : 0xff5a5a, 1); g.fillCircle(x, y, 5);
+    this.pingT.setText(ms ? ms + ' мс' : '…');
+  }
+  hud() {
+    const g = this.hudG, bw = this.bw; g.clear();
+    this.hudSide.forEach((o, i) => {
+      const s = i === 0 ? this.slot : this.op, hp = this.hp[s] / AR.HP, trail = Math.max(hp, this.trail[s]), left = o.left, bx = o.bx, by = o.by, sup = this.sup[s];
+      g.fillStyle(AR_INK, 1); g.fillRoundedRect(bx - 5, by - 5, bw + 10, 30, 11);
+      g.fillStyle(0x5a1e2a, 1); g.fillRoundedRect(bx, by, bw, 20, 8);
+      if (trail > 0.01) { g.fillStyle(0xffffff, 0.75); g.fillRoundedRect(left ? bx : bx + bw * (1 - trail), by, Math.max(16, bw * trail), 20, 8); }
+      if (hp > 0) {
+        g.fillStyle(hp < 0.35 ? 0xff7a2a : 0x3fd27a, 1); g.fillRoundedRect(left ? bx : bx + bw * (1 - hp), by, Math.max(16, bw * hp), 20, 8);
+        g.fillStyle(0xffffff, 0.3); g.fillRoundedRect(left ? bx + 4 : bx + bw * (1 - hp) + 4, by + 3, Math.max(8, bw * hp - 8), 5, 3);
+      }
+      for (let k = 0; k < SUPER_MAX; k++) {
+        const px = left ? bx + 4 + k * 26 : bx + bw - 4 - k * 26 - 22, py = by + 31, on = k < sup, full = sup >= SUPER_MAX;
+        g.fillStyle(AR_INK, 1); g.fillRoundedRect(px - 2, py - 2, 26, 14, 5); g.fillStyle(on ? (full ? 0xffb02a : AR_GOLD) : 0x3a3048, 1); g.fillRoundedRect(px, py, 22, 10, 4);
+      }
+      o.supT.setVisible(sup >= SUPER_MAX);
+      o.stars.forEach((st, k) => st.setFillStyle(k < this.wins[s] ? AR_GOLD : 0x3a3048));
+    });
+    const sb = this.btn.super, r = this.superRing, k = this.sup[this.slot] / SUPER_MAX; r.clear();
+    r.lineStyle(8, AR_GOLD, 1); r.beginPath(); r.arc(sb.x, sb.y, sb.r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); r.strokePath();
+    sb.bg.setFillStyle(k >= 1 ? 0xffb02a : 0x3a2a50, k >= 1 ? 0.85 : 0.38);
+    this.roundT.setText('РАУНД ' + Math.max(1, this.round) + '/3');
+    this.showTimer();
+  }
+  showTimer() {
+    if (this.gold) { this.timerT.setText('0:00').setColor('#ffd23f'); return; }
+    const s = Math.ceil(Math.max(0, this.left) / 1000); this.timerT.setText(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')).setColor(s <= 10 && this.phase === 'fight' ? '#ff9a8a' : '#ffffff');
+  }
+  readTouch() {
+    const st = { left: false, right: false, jump: false, attack: false, super: false, down: false };
+    for (const ptr of this.input.manager.pointers) {
+      if (!ptr.isDown) continue; let best = null, bd = 1e9;
+      for (const id in this.btn) { const b = this.btn[id], d = Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y); if (d < b.r + 22 && d - b.r < bd) { bd = d - b.r; best = id; } }
+      if (best) st[best] = true;
+    }
+    for (const id in this.btn) this.btn[id].setScale(st[id] ? 0.9 : 1);
+    const K = this.keys, kd = k => K && K[k] && K[k].isDown;
+    return { left: st.left || kd('LEFT') || kd('A'), right: st.right || kd('RIGHT') || kd('D'), jump: st.jump || kd('UP') || kd('W') || kd('SPACE'),
+      attack: st.attack || kd('J') || kd('X') || kd('Z'), super: st.super || kd('K') || kd('C'), down: st.down || kd('DOWN') || kd('S') || kd('L') };
+  }
+  // ---------- loop ----------
+  update(time, delta) {
+    const dt = Math.min(delta, 100), now = this.time.now, locked = this.phase !== 'fight' || !!this.waitOv;
+    const inp = this.readTouch();
+    const ev = this.me.update(inp, dt, locked, this.sup[this.slot] >= SUPER_MAX);
+    if (ev === 'super') this.castSuper(this.me, this.slot);
+    if (this.mode === 'bot') {
+      const bi = this.botThink(dt), ev2 = this.opp.update(bi, dt, locked, this.sup[this.op] >= SUPER_MAX);
+      if (ev2 === 'super') this.castSuper(this.opp, this.op);
+      if (!locked) this.checkHits(this.opp, this.me, this.op);
+      this.ref.input(this.slot, this.me.state()); this.ref.input(this.op, this.opp.state());
+      this.ref.tick(dt);
+    } else {
+      this.opp.update(now, dt);
+      this.sendT -= delta; if (this.sendT <= 0) { this.sendT = 50; this.send(this.slot, this.me.state()); }
+    }
+    if (!locked) this.checkHits(this.me, this.opp, this.slot);
+    this.fx = this.fx.filter(f => f.upd(dt) !== false);
+    if (this.phase === 'fight' && !this.gold && !this.waitOv) { this.left -= dt; this.showTimer(); }
+    let ch = false; for (const s of [0, 1]) { const hp = this.hp[s] / AR.HP; if (this.trail[s] > hp && now > (this.invUntil[s] || 0) - 250) { this.trail[s] = Math.max(hp, this.trail[s] - dt / 1400); ch = true; } }
+    if (ch) this.hud();
+    // camera: between the two heroes
+    const cam = this.cameras.main, mid = (this.me.x + this.opp.x) / 2, tx = mid - this.scale.width / 2;
+    cam.scrollX += (tx - cam.scrollX) * Math.min(1, dt / 120); cam.scrollY = WORLD_H - H;
+    this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par);
+    for (const F of [this.me, this.opp]) if (F.slowT > 0) { if (!F.web) F.web = this.add.image(0, 0, 'c3_web').setScale(1.4).setAlpha(0.8).setDepth(11); F.web.setVisible(true).setPosition(F.x, F.y - 55).setAngle(time / 20); } else if (F.web) F.web.setVisible(false);
+  }
+  checkHits(A, D, aSlot) {
+    const dSlot = 1 - aSlot; if (this.time.now < this.invUntil[dSlot] - 120) return;
+    const db = bodyRect(D.x, D.y, D.low);
+    if (A.attacking > 0 && !A.hitDone) {
+      const ph = 1 - A.attacking / A.atkDur;
+      if (ph > 0.25 && ph < 0.9 && Phaser.Geom.Intersects.RectangleToRectangle(atkRect(A.x, A.y, A.facing), db)) { A.hitDone = true; this.spark(D.x - A.facing * 10, D.y - 70); this.send(aSlot, { t: 'hit', k: 'atk' }); }
+    }
+    if (A.low && !A.slideDone && Phaser.Geom.Intersects.RectangleToRectangle(slideRect(A.x, A.y, A.facing), db)) { A.slideDone = true; this.spark(D.x, D.y - 40); this.send(aSlot, { t: 'hit', k: 'slide' }); }
+  }
+  castSuper(F, slot) {
+    this.sup[slot] = 0; this.hud();
+    this.send(slot, { t: 'sup', x: Math.round(F.x), y: Math.round(F.y), f: F.facing });
+  }
+  spark(x, y) { const s = this.add.image(x, y, 'burst').setScale(0.3).setDepth(20); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); SFX.play('hit'); }
+  pop(F, s, col = '#ffd23f') { const t = txt(this, F.x, F.y - 150, s, 20, col, 6).setDepth(21); this.tweens.add({ targets: t, y: t.y - 40, alpha: 0, delay: 350, duration: 600, onComplete: () => t.destroy() }); }
+  banner(s, size = 40, col = '#ffd23f', hold = 900) {
+    const t = txt(this, this.scale.width / 2, H / 2 - 60, s, size, col, 12).setScrollFactor(0).setDepth(110).setScale(0.4).setAlpha(0);
+    this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 220, ease: 'Back.out', onComplete: () => this.tweens.add({ targets: t, alpha: 0, delay: hold, duration: 250, onComplete: () => t.destroy() }) });
+  }
+  // ---------- messages from the referee (local or server), already in the local frame ----------
+  onMsg(m) {
+    if (!this.me || !this.me.s.active) return;
+    switch (m.t) {
+      case 'round': {
+        this.round = m.n; this.wins = m.wins; this.hp = m.hp; this.sup = m.sup; this.trail = [1, 1]; this.left = AR.ROUND_MS; this.gold = false; this.phase = 'go';
+        this.clearFx(); this.closeOverlay(); this.invUntil = [0, 0];
+        this.me.reset(this.geo.X0 + AR.SPAWN, 1); this.opp.reset(this.geo.X1 - AR.SPAWN, -1);
+        this.cameras.main.scrollX = this.geo.M / 2 - this.scale.width / 2;
+        this.menuB.setVisible(true); this.hud(); this.banner('Раунд ' + m.n, 54, '#ffffff', 700); SFX.play('ready');
+        break;
+      }
+      case 'go': this.phase = 'fight'; if (m.left) this.left = m.left; this.banner('Бій!', 64); SFX.play('check'); break;
+      case 'tm': this.left = m.left; this.showTimer(); break;
+      case 'gold': this.gold = true; this.showTimer(); this.banner('Золотий удар!', 46); SFX.play('ready'); break;
+      case 'hp': this.onHp(m); break;
+      case 'sup': this.sup = m.sup || this.sup; this.hud(); this.superFx(m); break;
+      case 'hz': this.hazardFx(m); break;
+      case 'slow': { const F = this.F[m.tgt]; if (F) { F.slowT = 2000; this.pop(F, 'Павутиння!', '#ffffff'); } break; }
+      case 'rend': this.roundEnd(m); break;
+      case 'end': this.matchEnd(m); break;
+      default: if (this.netMsg) this.netMsg(m);
+    }
+  }
+  onHp(m) {
+    const prevSup = this.sup.slice(); this.hp = m.hp; this.sup = m.sup; this.invUntil[m.tgt] = this.time.now + AR.INV;
+    const T = this.F[m.tgt], dir = m.dir || 1;
+    if (m.k === 'hz') { SFX.play('hurt'); this.cameras.main.shake(120, 0.005); }
+    else { if (m.src !== this.slot || m.k === 'sup') this.spark(T.x, T.y - 70); if (m.k === 'sup') this.cameras.main.shake(260, 0.012); }
+    if (T instanceof Fighter) T.hurt(dir, m.k === 'slide' || m.k === 'sup');
+    else { T.s.setTintFill(0xffffff); this.time.delayedCall(90, () => T.s.active && T.s.clearTint()); }
+    for (const s of [0, 1]) if (this.sup[s] > prevSup[s]) this.pop(this.F[s], '+1 ★');
+    if (m.tgt === this.slot) { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); } catch (e) {} }
+    this.hud();
+  }
+  clearFx() { this.fx.forEach(f => f.kill && f.kill()); this.fx = []; }
+  // ---------- hazards (mockup: «!» and a ring 1 s ahead, then the strike) ----------
+  hazardFx(m) {
+    const kind = arenaOf(this.lvl).hz, geo = this.geo, gy = AR.G, objs = [], kill = () => objs.forEach(o => o.active && o.destroy());
+    const warn = (x, y) => {
+      const mk = this.add.graphics().setDepth(6); mk.fillStyle(0xff5a1e, 0.3); mk.fillEllipse(x, gy + 2, 120, 22); mk.lineStyle(4, AR_GOLD, 0.95); mk.strokeEllipse(x, gy + 2, 120, 22);
+      const ex = txt(this, x, y, '!', 30, '#ffd23f', 7).setDepth(19); objs.push(mk, ex);
+      this.tweens.add({ targets: [mk, ex], alpha: 0.35, yoyo: true, repeat: -1, duration: 160 });
+      return [mk, ex];
+    };
+    SFX.play('ready');
+    if (m.k === 'roll') {
+      const x0 = m.dir > 0 ? geo.X0 : geo.X1, wx = x0 + m.dir * 40;
+      const ex = txt(this, wx, gy - 70, '!', 34, '#ffd23f', 8).setDepth(19), ar = txt(this, wx + m.dir * 34, gy - 70, m.dir > 0 ? '▶︎' : '◀︎', 24, '#ffd23f', 6).setDepth(19); objs.push(ex, ar);
+      this.tweens.add({ targets: [ex, ar], alpha: 0.3, yoyo: true, repeat: -1, duration: 150 });
+      const f = { ground: true, dir: m.dir, x: x0, t: -(m.d || 1000), kill, upd: dt => {
+        f.t += dt; if (f.t < 0) return true;
+        if (!f.o) { ex.destroy(); ar.destroy(); f.o = kind === 'wave' ? this.add.sprite(x0, gy + 2, 'k5_wave').setOrigin(0.5, 145 / 150).setScale(0.75, 0.9).setDepth(9).play('k5wave').setFlipX(m.dir < 0) : this.add.image(x0, gy - 30, 'i2_barrel').setScale(0.8).setDepth(12); objs.push(f.o); }
+        f.x = x0 + m.dir * f.t * 0.33; f.o.x = f.x; if (kind !== 'wave') f.o.angle += m.dir * dt * 0.5;
+        if (f.x < geo.X0 - 30 || f.x > geo.X1 + 30) { kill(); return false; }
+        return true;
+      } };
+      this.fx.push(f); return;
+    }
+    const x = m.x, [mk, ex] = warn(x, gy - 30), d = m.d || 1000;
+    const f = { zone: true, x, r: 48, t: -d, kill, upd: dt => {
+      f.t += dt;
+      if (kind === 'fire' || kind === 'stal') {   // falling from the sky, lands exactly at the strike
+        if (f.t > -320 && !f.o) {
+          const top = this.cameras.main.scrollY - 60;
+          if (m.web) f.o = this.add.image(x, top, 'c3_web').setScale(1.6).setDepth(19);
+          else if (kind === 'fire') f.o = this.add.sprite(x, top, 'n4_fireball').setScale(0.6).setDepth(19).play('fireb');
+          else { f.o = this.add.graphics().setDepth(19); f.o.fillStyle(AR_INK, 1); f.o.fillTriangle(-20, -60, 20, -60, 0, 24); f.o.fillStyle(0x8a8296, 1); f.o.fillTriangle(-14, -56, 14, -56, 0, 14); f.o.fillStyle(0xb8b0c4, 1); f.o.fillTriangle(-8, -56, 0, -56, -1, 4); f.o.setPosition(x, top); }
+          objs.push(f.o); this.tweens.add({ targets: f.o, y: gy - 30, duration: 320, ease: 'Quad.in' });
+        }
+      } else if (f.t > -150 && !f.o) {   // zombie hands from under the ground
+        f.o = this.add.sprite(x, gy + 6, 'zriser_rise', 0).setOrigin(0.5, 0.97).setScale(CS * 0.8).setDepth(8).play('zriser_rise'); objs.push(f.o);
+      }
+      if (f.t >= 0 && !f.hit) {
+        f.hit = true; mk.destroy(); ex.destroy(); SFX.play(m.web ? 'swing' : 'hit'); if (!m.web) this.cameras.main.shake(100, 0.005);
+        for (let i = 0; i < 7; i++) { const c = this.add.rectangle(x + Phaser.Math.Between(-20, 20), gy - 20, Phaser.Math.Between(8, 14), Phaser.Math.Between(6, 12), kind === 'fire' ? (i % 2 ? 0xff8a2a : 0xffd23f) : i % 2 ? 0x8a8296 : 0x5a4a3a).setDepth(13); this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-70, 70), y: c.y - Phaser.Math.Between(20, 70), angle: 200, alpha: 0, duration: 500, onComplete: () => c.destroy() }); }
+        if (f.o && kind !== 'hands') this.tweens.add({ targets: f.o, alpha: 0, scale: (f.o.scale || 1) * 1.4, duration: 260 });
+        if (f.o && kind === 'hands') this.tweens.add({ targets: f.o, y: gy + 90, alpha: 0, delay: 450, duration: 400 });
+      }
+      if (f.t > 900) { kill(); return false; }
+      return true;
+    } };
+    this.fx.push(f);
+  }
+  // ---------- supers (every one is announced and can be dodged) ----------
+  superFx(m) {
+    const F = this.F[m.s], h = m.h, gy = AR.G, objs = [], kill = () => objs.forEach(o => o.active && o.destroy());
+    if (m.s !== this.slot && F instanceof Fighter && F.superT <= 0) F.startSuper();   // bot
+    this.time.delayedCall(h === 'alisa' || h === 'sasha' ? 120 : 250, () => SFX.play(h));
+    if (h === 'sava') {
+      const f = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: dt => {
+        f.t += dt; if (f.t < 0) return true;
+        if (!f.w) { this.cameras.main.shake(420, 0.012); f.w = [-1, 1].map(d => { const s = this.add.sprite(m.x, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.75).setDepth(9).play('shockwave').setFlipX(d < 0); objs.push(s); return s; }); const b = this.add.image(m.x, gy - 10, 'burst').setScale(0.3).setDepth(20); objs.push(b); this.tweens.add({ targets: b, scale: 0.8, alpha: 0, duration: 380 }); }
+        const d = f.t * 0.42; f.w[0].x = m.x - d; f.w[1].x = m.x + d; f.xs = [m.x - d, m.x + d];
+        f.x = (this.me.x < m.x ? f.w[0] : f.w[1]).x; f.dir = this.me.x < m.x ? -1 : 1;
+        if (this.mode === 'bot') { f.x = (this.opp.x < m.x ? f.w[0] : f.w[1]).x; f.dir = this.opp.x < m.x ? -1 : 1; }
+        if (d > 520) { this.tweens.add({ targets: f.w, alpha: 0, duration: 150, onComplete: kill }); return false; }
+        return true;
+      } };
+      this.fx.push(f);
+    } else if (h === 'ilya') {
+      const x = m.tx, mk = this.add.graphics().setDepth(6); mk.fillStyle(0x7ab8ff, 0.3); mk.fillEllipse(x, gy + 2, 120, 22); mk.lineStyle(4, 0xe0ecff, 1); mk.strokeEllipse(x, gy + 2, 120, 22);
+      const ex = txt(this, x, gy - 30, '!', 30, '#bfe0ff', 7).setDepth(19); objs.push(mk, ex);
+      this.tweens.add({ targets: [mk, ex], alpha: 0.35, yoyo: true, repeat: -1, duration: 120 });
+      const dark = this.add.rectangle(0, 0, this.scale.width, H, 0x0a0a2a, 0).setOrigin(0).setScrollFactor(0).setDepth(15); objs.push(dark);
+      this.tweens.add({ targets: dark, fillAlpha: 0.4, duration: 200 });
+      const f = { zone: true, x, r: 55, t: 0, kill, upd: dt => {
+        f.t += dt;
+        if (f.t >= 450 && !f.hit) {
+          f.hit = true; mk.destroy(); ex.destroy(); const top = this.cameras.main.scrollY - 20, bolt = this.add.sprite(x, gy, 'bolt').setOrigin(0.5, 1).setDepth(21).play('bolt'); bolt.setScale(0.6, (gy - top) / 550); objs.push(bolt);
+          const fl = this.add.rectangle(0, 0, this.scale.width, H, 0xe0ecff, 0.6).setOrigin(0).setScrollFactor(0).setDepth(30); objs.push(fl); this.tweens.add({ targets: fl, alpha: 0, duration: 260 });
+          this.tweens.add({ targets: dark, fillAlpha: 0, duration: 300 });
+        }
+        if (f.t > 800) { kill(); return false; }
+        return true;
+      } };
+      this.fx.push(f);
+    } else if (h === 'alisa') {
+      for (let k = 0; k < 3; k++) {
+        const wv = this.add.sprite(m.x + m.f * 30, m.y - 100, 'waves').play('waves').setScale(0.15).setDepth(21).setBlendMode('ADD'); objs.push(wv);
+        this.tweens.add({ targets: wv, x: m.x + m.f * 260, scale: 1.4, alpha: 0, delay: 120 + k * 120, duration: 600, onComplete: () => wv.destroy() });
+      }
+      this.fx.push({ zone: true, x: m.x + m.f * 170, r: 190, t: 0, kill, upd(dt) { this.t += dt; return this.t < 600; } });
+    } else {   // sasha: dash-slash, a shining crescent along the dash
+      const wave = this.add.graphics().setDepth(21).setBlendMode('ADD'); objs.push(wave);
+      const arc = (r, w, col, a) => { wave.lineStyle(w, col, a); wave.beginPath(); wave.arc(0, 0, r, -1.15, 1.15, false); wave.strokePath(); };
+      arc(118, 46, 0xffc23a, 0.25); arc(118, 26, 0xffb020, 0.6); arc(116, 14, 0xffe27a, 1); arc(114, 5, 0xffffff, 1);
+      wave.setPosition(m.x + m.f * 30, m.y - 70).setScale(0.4 * m.f, 0.4);
+      this.tweens.add({ targets: wave, x: m.x + m.f * 330, scaleX: 0.9 * m.f, scaleY: 0.9, duration: 260, ease: 'Sine.out', onComplete: () => this.tweens.add({ targets: wave, alpha: 0, duration: 200, onComplete: () => wave.destroy() }) });
+      this.cameras.main.shake(160, 0.006);
+    }
+  }
+  // ---------- round end (mockup 04) ----------
+  closeOverlay() { if (this.ov) { this.ov.forEach(o => o.destroy()); this.ov = null; } }
+  roundEnd(m) {
+    this.phase = 'rend'; this.wins = m.wins; this.hud(); this.closeOverlay(); this.menuB.setVisible(false);
+    const w = this.scale.width, ov = this.ov = [], meWon = m.w === this.slot, winName = meWon ? (this.d.me.name) : this.d.opp.name;
+    const W = this.F[m.w], Lf = this.F[1 - m.w];
+    if (W instanceof Fighter && W.hurtT <= 0) { W.s.play(W.ak + '_super'); }
+    if (Lf) for (let i = 0; i < 4; i++) { const st = arStar(this, Lf.x, Lf.y - 128, true, 0.6).setDepth(21); ov.push(st); const a0 = i / 4 * Math.PI * 2; this.tweens.addCounter({ from: 0, to: 1, duration: 900, repeat: -1, onUpdate: tw => { const a = a0 + tw.getValue() * Math.PI * 2; st.setPosition(Lf.x + Math.cos(a) * 40, Lf.y - 128 + Math.sin(a) * 8); } }); }
+    SFX.play(meWon ? 'win' : 'kill');
+    const add = o => { o.setScrollFactor(0).setDepth(120); ov.push(o); return o; };
+    add(this.add.rectangle(0, 90, w, H - 90, AR_INK, 0.35).setOrigin(0));
+    add(this.add.image(w / 2, 128, 'burst').setScale(1.05).setAlpha(0.9));
+    const title = add(txt(this, w / 2, 126, m.why === 'time' ? 'ЧАС ВИЙШОВ!' : m.why === 'gold' ? 'ЗОЛОТИЙ УДАР!' : m.why === 'left' ? 'СУПЕРНИК ВИЙШОВ' : 'НОКАУТ!', m.why === 'ko' ? 76 : 56, '#ffd23f', 16).setAngle(-4).setScale(0.3));
+    this.tweens.add({ targets: title, scale: 1, duration: 300, ease: 'Back.out' });
+    const g = add(this.add.graphics()), pw = 420, py = 176; g.fillStyle(AR_INK, 0.85); g.fillRoundedRect(w / 2 - pw / 2, py, pw, 82, 18); g.lineStyle(4, AR_GOLD, 1); g.strokeRoundedRect(w / 2 - pw / 2, py, pw, 82, 18);
+    add(txt(this, w / 2, py + 22, meWon ? 'Ти перемагаєш у раунді ' + m.n : winName + ' перемагає в раунді ' + m.n, 22, '#ffffff', 6));
+    const a = m.wins[this.slot], b = m.wins[this.op];
+    add(arStar(this, w / 2 - 92, py + 56, a >= 1, 1)); add(arStar(this, w / 2 - 56, py + 56, a >= 2, 1));
+    add(txt(this, w / 2, py + 57, a + ' : ' + b, 28, '#ffd23f', 6));
+    add(arStar(this, w / 2 + 56, py + 56, b >= 1, 1)); add(arStar(this, w / 2 + 92, py + 56, b >= 2, 1));
+    const cd = add(txt(this, w / 2, H - 48, '', 24, '#ffffff', 7));
+    if (m.over) cd.setText('Кінець бою!');
+    else { let n = 3; const tick = () => { if (!cd.active) return; cd.setText('Раунд ' + (m.n + 1) + ' через ' + n + '…'); if (--n > 0) this.time.delayedCall(1000, tick); }; tick(); }
+  }
+  matchEnd(m) {
+    if (this.ended) return; this.ended = true; this.phase = 'end';
+    const win = m.w === this.slot;
+    let reward = m.reward || null;
+    if (this.mode === 'bot') reward = botReward(win);
+    if (win) PROG.arenaWins = (PROG.arenaWins || 0) + 1;
+    if (reward && reward.dia > 0) PROG.wallet += reward.dia;
+    saveProg();
+    STATS.arenaEnd(this, win ? 'win' : 'loss', m.wins);
+    this.time.delayedCall(m.why === 'left' ? 1600 : 600, () => {
+      this.cameras.main.fadeOut(250);
+      this.time.delayedCall(260, () => this.scene.start('arenaResult', { ...this.d, win, wins: m.wins, reward, left: m.why === 'left' }));
+    });
+  }
+  // ---------- pause / leave ----------
+  autoPause() { if (this.scene.isActive() && this.mode === 'bot' && !this.ended) this.openMenu(); }
+  openMenu() {
+    if (this.ended || this.scene.isPaused() || this.scene.isActive('arenaPause')) return; SFX.play('click');
+    if (this.mode === 'bot') this.scene.pause();
+    this.scene.launch('arenaPause', { net: this.mode === 'net' });
+  }
+  quit() {
+    if (this.mode === 'net') { NET.send({ t: 'leave' }); NET.close(); }
+    else STATS.arenaEnd(this, 'quit', this.wins);
+    SFX.stopMusic(); this.scene.stop('arenaPause'); this.scene.start('arenaMenu');
+  }
+  // ---------- the bot: simple, readable, beatable ----------
+  botThink(dt) {
+    const b = this.opp, me = this.me, B = this.botAI, inp = { left: false, right: false, jump: false, attack: false, down: false, super: false, face: 0 };
+    if (this.phase !== 'fight') return inp;
+    B.t -= dt; B.atkCd -= dt; B.planT -= dt; B.supT -= dt;
+    const dx = me.x - b.x, adx = Math.abs(dx), dir = Math.sign(dx) || 1, onG = b.onGround(), go = d => { if (d > 0) inp.right = true; else inp.left = true; };
+    // dodge: jump over rolling hazards and ground waves, step out of marked zones
+    for (const f of this.fx) {
+      if (f.ground && f.t >= -150 && onG) { const fx = f.xs ? f.xs.reduce((a, x) => Math.abs(x - b.x) < Math.abs(a - b.x) ? x : a) : f.x; const toward = f.xs ? true : Math.sign(b.x - fx) === f.dir; if (toward && Math.abs(fx - b.x) < 120 && Math.abs(fx - b.x) > 40 && Math.random() < 0.8) inp.jump = true; }
+      if (f.zone && Math.abs(f.x - b.x) < f.r + 25 && f.t < 450) { go(b.x < f.x ? -1 : 1); return inp; }
+    }
+    if (B.planT <= 0) {
+      B.planT = 220 + Math.random() * 300;
+      B.plan = adx > 110 ? (adx < 230 && Math.random() < 0.18 ? 'slide' : 'approach') : (Math.random() < 0.62 ? 'attack' : Math.random() < 0.6 ? 'retreat' : 'jump');
+    }
+    if (this.sup[this.op] >= SUPER_MAX && B.supT <= 0 && adx < 300) { inp.super = true; inp.face = dir; B.supT = 2500; return inp; }
+    switch (B.plan) {
+      case 'approach': go(dir); break;
+      case 'slide': go(dir); if (adx < 210 && b.facing === dir) { inp.down = true; B.plan = 'approach'; B.planT = 500; } break;
+      case 'retreat': go(-dir); break;
+      case 'jump': inp.jump = true; go(dir); if (adx < 120 && B.atkCd <= 0) { inp.attack = true; B.atkCd = 600; } break;
+      default: inp.face = dir; if (adx > 100) go(dir); else if (B.atkCd <= 0 && b.facing === dir) { inp.attack = true; B.atkCd = 450 + Math.random() * 500; }
+    }
+    if (b.held.attack && inp.attack) inp.attack = false;
+    return inp;
+  }
+}
+
+// pause (bot match) or «leave?» (online, the match keeps running)
+class ArenaPause extends Phaser.Scene {
+  constructor() { super('arenaPause'); }
+  init(d) { this.net = !!(d && d.net); }
+  create() {
+    const w = this.scale.width, m = () => this.scene.get('arenaMatch');
+    this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive();
+    txt(this, w / 2, 140, this.net ? 'Вийти з бою?' : 'ПАУЗА', this.net ? 46 : 60, '#ffd23f', 12);
+    if (this.net) txt(this, w / 2, 196, 'Перемога дістанеться суперникові', 20, '#ffffff', 6);
+    const resume = () => { this.scene.stop(); if (!this.net) this.scene.resume('arenaMatch'); };
+    arBtn(this, w / 2, 270, this.net ? 'Грати далі' : 'Продовжити', resume, { w: 300 });
+    arBtn(this, w / 2, 350, 'Вийти', () => m().quit(), { w: 300, fill: 0xc9c0dc });
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', resume);
+  }
+}
+
+// ---------------- result (mockup 05) ----------------
+class ArenaResult extends Phaser.Scene {
+  constructor() { super('arenaResult'); }
+  init(d) { this.d = d; this.oppRematch = false; this.meRematch = false; }
+  create() {
+    const w = this.scale.width, d = this.d, win = d.win, lvl = d.lvl, top = Math.max(0, topInset() - 20);
+    makeTrophy(this);
+    this.bg = bgLayers(this, lvl); arGround(this, lvl, 2);
+    this.add.rectangle(0, 0, w, H, AR_INK, 0.25).setOrigin(0);
+    SFX.stopMusic(); SFX.play(win ? 'win' : 'kill');
+    if (win) {
+      const cols = [0xff3d5a, 0xffd23f, 0x3fd27a, 0x4aa8f0, 0xb06aff, 0xff7fd0, 0x7af6ff];
+      for (let i = 0; i < 70; i++) { const c = this.add.rectangle(Phaser.Math.Between(0, w), Phaser.Math.Between(-300, 0), 8, 12, cols[i % cols.length]).setAngle(Phaser.Math.Between(0, 90)).setAlpha(0.9); this.tweens.add({ targets: c, y: H + 20, angle: c.angle + Phaser.Math.Between(180, 720), duration: Phaser.Math.Between(2600, 5200), delay: Phaser.Math.Between(0, 2500), repeat: -1 }); }
+    }
+    const me = d.me, op = d.opp, a = d.wins[d.slot || 0], b = d.wins[1 - (d.slot || 0)];
+    const t1 = txt(this, w / 2, 52 + top, win ? 'ПЕРЕМОГА!' : 'ДОБРИЙ БІЙ!', 66, win ? '#ffd23f' : '#ffffff', 14).setScale(0);
+    this.tweens.add({ targets: t1, scale: 1, duration: 500, ease: 'Back.out' });
+    txt(this, w / 2, 104 + top, `${me.name}  ${a} : ${b}  ${op.name}`, 26, '#ffffff', 7);
+    if (d.left) txt(this, w / 2, 134 + top, 'Суперник вийшов з бою', 18, '#ffe9a0', 5);
+    // winner on the podium with the crown, the other hero next to it
+    const W = win ? me : op, Lp = win ? op : me, gy = H - TILE * 2, narrow = w < 880, cxm = (298 + w - 270) / 2, wx = narrow ? cxm + 20 : Math.min(w / 2 - 50, cxm), lx = narrow ? wx - 150 : wx + 170;
+    const pod = this.add.graphics(); pod.fillStyle(AR_INK, 1); pod.fillRoundedRect(wx - 92, gy - 40, 184, 48, 10); pod.fillStyle(AR_GOLD, 1); pod.fillRoundedRect(wx - 87, gy - 36, 174, 40, 8);
+    arAvatar(this, wx - 62, gy - 16, 15, W); txt(this, wx + 14, gy - 15, W.name.length > 11 ? W.name.slice(0, 10) + '…' : W.name, 22, '#1c1420', 0);
+    const ws = heroSprite(this, wx, gy - 38, W.hero, W.pre || W.hero, CS * 1.15, '_super');
+    this.time.addEvent({ delay: 1800, loop: true, callback: () => { if (ws.active) ws.play(ws.heroPre + '_super'); } });
+    const cr = this.add.image(wx - 2, gy - 284, 'zcrown').setScale(0.5).setAngle(-6);
+    this.tweens.add({ targets: cr, y: cr.y - 8, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
+    this.loser = heroSprite(this, lx, gy, Lp.hero, Lp.pre || Lp.hero, CS * (narrow ? 0.75 : 0.85)).setFlipX(!narrow);
+    arAvatar(this, lx + (narrow ? -50 : 54), gy - 30, 16, Lp); txt(this, lx + (narrow ? -50 : 54), gy + 2, Lp.name.length > 12 ? Lp.name.slice(0, 11) + '…' : Lp.name, 14, '#ffffff', 4);
+    this.bubbleAt = [win ? lx : wx, win ? gy - 242 : gy - 300];
+    // rewards: diamonds into the common wallet + a simple win counter
+    const rx = 28, ry = 150 + top, rw = 270, rh = 176, rew = d.reward || { dia: 0 };
+    arPanel(this, rx, ry, rw, rh, AR_GOLD, AR_PANEL, 0.95, 20);
+    txt(this, rx + rw / 2, ry + 26, 'Нагороди', 24, '#ffd23f', 6);
+    this.add.image(rx + 40, ry + 72, 'diamond').setScale(0.4);
+    txt(this, rx + 70, ry + 72, rew.dia > 0 ? `+${rew.dia} ${rew.dia === 1 ? 'діамант' : rew.dia < 5 ? 'діаманти' : 'діамантів'}` : 'Без діамантів', 20, '#9ff6ff', 5).setOrigin(0, 0.5);
+    if (rew.capped) txt(this, rx + 70, ry + 96, 'Ліміт на сьогодні вичерпано', 13, '#ffe9a0', 4).setOrigin(0, 0.5);
+    this.add.image(rx + 40, ry + 134, 'trophy').setScale(0.42);
+    txt(this, rx + 70, ry + 124, 'Перемог на арені', 15, '#c9c0dc', 4).setOrigin(0, 0.5);
+    txt(this, rx + 70, ry + 146, String(PROG.arenaWins || 0), 22, '#ffffff', 5).setOrigin(0, 0.5);
+    // buttons
+    const bx = w - 150, net = d.mode === 'net';
+    this.rem = arBtn(this, bx, 214 + top, 'Реванш', () => this.rematch(), { w: 240, h: 66, size: 30 });
+    if (net && d.left) this.rem.setEnabled(false);
+    arBtn(this, bx, 296 + top, 'Поділитися', () => arenaShare(this, win), { w: 240, h: 54, size: 24, fill: 0x7fd0ff });
+    arBtn(this, bx, 368 + top, 'Вийти', () => { if (net) { NET.send({ t: 'leave' }); NET.close(); } this.scene.start('arenaMenu'); }, { w: 240, h: 54, size: 24, fill: 0xc9c0dc });
+    this.badgeY = 170 + top; this.bx = bx;
+    if (net) { NET.handler = m => this.netMsg(m); NET.flushPending(); }
+    try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(win ? 'success' : 'warning'); } catch (e) {}
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart(this.d));
+    this.scale.on('resize', onResize); this.events.once('shutdown', () => { this.scale.off('resize', onResize); if (NET.handler && net) NET.handler = null; });
+  }
+  rematch() {
+    const d = this.d;
+    if (d.mode !== 'net') { this.scene.start('arenaMatch', { ...d, opp: { ...d.opp, hero: botHero(d.me.hero) } }); return; }
+    if (this.meRematch) return; this.meRematch = true; NET.send({ t: 'rematch' });
+    this.rem.t.setText('Чекаємо…'); this.rem.setEnabled(false); this.rem.setAlpha(1);
+  }
+  netMsg(m) {
+    if (m.t === 'rematch' && m.s !== this.d.slot && !this.oppRematch) {   // the other player wants a rematch: canned bubble, no free text
+      this.oppRematch = true; const [x, y] = this.bubbleAt;
+      const bub = this.add.graphics(); bub.fillStyle(0xffffff, 1); bub.lineStyle(4, AR_INK, 1); bub.fillRoundedRect(x - 80, y - 20, 150, 40, 14); bub.strokeRoundedRect(x - 80, y - 20, 150, 40, 14); bub.fillTriangle(x - 10, y + 18, x + 10, y + 18, x - 2, y + 34);
+      txt(this, x - 5, y, 'Ще раз?', 20, '#1c1420', 0);
+      const bd = this.add.graphics(), bx = this.bx; bd.fillStyle(0x3fd27a, 1); bd.fillRoundedRect(bx + 30, this.badgeY - 12, 114, 24, 10); bd.lineStyle(3, AR_INK, 1); bd.strokeRoundedRect(bx + 30, this.badgeY - 12, 114, 24, 10);
+      const nm = this.d.opp.name; txt(this, bx + 87, this.badgeY, (nm.length > 9 ? nm.slice(0, 8) + '…' : nm) + ' ✓', 13, '#1c1420', 0);
+      SFX.play('ready');
+    } else if (m.t === 'gone') {
+      this.rem.t.setText('Реванш'); this.rem.setEnabled(false); arToast(this, 'Суперник вийшов', '#ffe9a0', 470);
+    } else if (m.t === 'room' && m.state === 'countdown') {
+      this.scene.start('arenaLobby', { room: m.id, lvl: this.d.lvl, hero: this.d.me.hero, rejoin: true, first: m });
+    }
+  }
+  update(t) { this.bg.forEach((b, i) => b.tilePositionX = t * 0.01 * (i + 1)); }
+}
+function botHero(not) { const o = HEROES.filter(h => h.id !== not); return o[Math.floor(Math.random() * o.length)].id; }
+function arenaShare(scene, win) {
+  const url = inviteLink(), text = win ? 'Я переміг на Арені в «Кубічних історіях»! Викликаю тебе на бій' : 'Зіграймо на Арені в «Кубічних історіях»! Викликаю тебе на бій';
+  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url }).catch(() => {}); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(text + ' ' + url); arToast(scene, 'Посилання скопійовано!'); } catch (e) {}
+}
+
+// ---------------- arena menu (mockup 01) ----------------
+class ArenaMenu extends Phaser.Scene {
+  constructor() { super('arenaMenu'); }
+  preload() { loadArenaThumbs(this); }
+  create() {
+    const w = this.scale.width, top = Math.max(0, topInset() - 20); makeLockTexture(this); makeTrophy(this);
+    SFX.playMusic(this, 'music_menu');
+    this.sel = Phaser.Math.Clamp(+(store.get('arenaLvl') || 1), 1, 5); this.hero = store.get('hero') || 'sava'; if (!HEROES.some(h => h.id === this.hero)) this.hero = 'sava';
+    this.bg = bgLayers(this, 1); arGround(this, 1, 1);
+    this.add.rectangle(0, 0, w, H, AR_INK, 0.18).setOrigin(0);
+    swordsIcon(this, w / 2 - 118, 44 + top, 0.62); txt(this, w / 2 + 14, 44 + top, 'АРЕНА', 48, '#ffd23f', 11);
+    const back = txt(this, 30, 44 + top, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
+    this.add.zone(44, 44 + top, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.scene.start('menu'); });
+    this.add.image(w - 205, 44 + top, 'trophy').setScale(0.42); txt(this, w - 184, 44 + top, String(PROG.arenaWins || 0), 24, '#ffffff', 6).setOrigin(0, 0.5);
+    this.add.image(w - 106, 44 + top, 'diamond').setScale(0.34); txt(this, w - 88, 44 + top, String(PROG.wallet), 24, '#ffffff', 6).setOrigin(0, 0.5);
+    // arena cards: all open from the start
+    txt(this, w / 2, 94 + top, 'Обери арену', 22, '#ffffff', 6);
+    const gap = 16, cw = Math.min(166, (w - 40 - 4 * gap) / 5), chh = cw * 0.6, x0 = w / 2 - (5 * cw + 4 * gap) / 2, cy = 118 + top;
+    this.cardG = [];
+    ARENAS.forEach((a, i) => {
+      const x = x0 + i * (cw + gap), g = this.add.graphics(), b = this.add.graphics();
+      thumbImg(this, a.lvl, x + cw / 2, cy + 6 + (chh - 12) / 2, cw - 12, chh - 12, 10);
+      const nm = txt(this, x + cw / 2, cy + chh + 8, a.name, Math.min(19, cw / 8.5), '#ffffff', 5), bs = txt(this, x + cw / 2, cy + chh + 28, a.boss, 13, '#ffe9a0', 4);
+      const ck = this.add.circle(x + cw - 10, cy + 8, 15, AR_GOLD).setStrokeStyle(4, AR_INK), ct = txt(this, x + cw - 10, cy + 9, '✓', 18, '#1c1420', 0);
+      g.setDepth(-1); const card = { a, x, g, b, nm, ck, ct };
+      this.add.zone(x + cw / 2, cy + (chh + 38) / 2, cw, chh + 38).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.sel = a.lvl; store.set('arenaLvl', a.lvl); this.drawCards(); });
+      this.cardG.push(card);
+    });
+    this.cardDims = { cw, chh, cy }; this.drawCards();
+    // heroes (all four, with their chosen skins)
+    const panelW = Math.min(330, w * 0.36), avail = w - panelW - 40, sp = Math.min(128, (avail - 20) / 4), hx0 = 20 + sp / 2, gy = H - TILE + 4;
+    txt(this, hx0 + sp * 1.5, 292 + top * 0.5, 'Обери героя', 22, '#ffffff', 6);
+    this.heroCards = HEROES.map((h, i) => {
+      const x = hx0 + i * sp, ring = this.add.ellipse(x, gy, Math.min(112, sp - 8), 22, 0xffffff, 0.25);
+      const s = heroSprite(this, x, gy, h.id, skinPre(h.id), CS * 0.85);
+      const nm = txt(this, x, 328 + top * 0.5, h.name, 21, h.col, 6), su = txt(this, x, 349 + top * 0.5, h.superName, 12, '#ffffff', 4);
+      this.add.zone(x, gy - 90, sp, 210).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.hero = h.id; store.set('hero', h.id); this.drawHeroes(); });
+      return { h, x, ring, s, nm };
+    });
+    this.drawHeroes();
+    // actions
+    const bx = w - panelW / 2 - 15, bw = panelW - 40;
+    arPanel(this, bx - panelW / 2, 266, panelW, 262, AR_GOLD, AR_PANEL, 0.92, 22);
+    const plane = (sc, x, y) => { const g = sc.add.graphics(); g.fillStyle(AR_INK, 1); g.fillTriangle(x - 14, y + 2, x + 16, y - 12, x + 4, y + 14); g.fillStyle(0x4aa8f0, 1); g.fillTriangle(x - 9, y + 1, x + 12, y - 9, x + 3, y + 9); return g; };
+    const online = API.on() && !!ME;
+    this.invB = arBtn(this, bx, 318, 'Запросити друга', () => this.invite(), { w: bw, h: 64, size: bw < 260 ? 21 : 25, icon: plane });
+    txt(this, bx, 362, 'Надішли посилання в Telegram', 14, '#ffe9a0', 4);
+    this.quickB = arBtn(this, bx, 412, 'Швидка гра', () => this.quick(), { w: bw, h: 54, size: 24, fill: 0x7fd0ff });
+    arBtn(this, bx, 476, 'Тренування з ботом', () => this.vsBot(), { w: bw, h: 54, size: bw < 260 ? 19 : 22, fill: 0xc9c0dc });
+    if (!online) { this.invB.setEnabled(false); this.quickB.setEnabled(false); }
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
+    this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
+  }
+  drawCards() {
+    const { cw, chh, cy } = this.cardDims;
+    for (const c of this.cardG) {
+      const on = c.a.lvl === this.sel, x = c.x; c.g.clear(); c.b.clear();
+      c.g.fillStyle(AR_INK, 0.6); c.g.fillRoundedRect(x + 4, cy + 6, cw, chh + 38, 14); c.g.fillStyle(on ? 0x5a4520 : AR_CARD, 1); c.g.fillRoundedRect(x, cy, cw, chh + 38, 14);
+      c.b.lineStyle(on ? 6 : 3, on ? AR_GOLD : 0x8a7aa0, 1); c.b.strokeRoundedRect(x, cy, cw, chh + 38, 14);
+      c.nm.setColor(on ? '#ffd23f' : '#ffffff'); c.ck.setVisible(on); c.ct.setVisible(on);
+    }
+  }
+  drawHeroes() {
+    for (const c of this.heroCards) {
+      const on = c.h.id === this.hero;
+      c.ring.setFillStyle(on ? AR_GOLD : 0xffffff, on ? 0.75 : 0.25); c.s.setScale(CS * (on ? 0.95 : 0.85)); c.nm.setScale(on ? 1.12 : 1);
+      if (on && !c.on) { c.s.play(c.s.heroPre + '_attack'); c.s.once('animationcomplete', () => c.s.active && c.s.play(c.s.heroPre + '_idle')); }
+      c.on = on;
+    }
+  }
+  me() { return { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id }; }
+  vsBot() {
+    const oh = botHero(this.hero);
+    this.cameras.main.fadeOut(200);
+    this.time.delayedCall(220, () => this.scene.start('arenaMatch', { mode: 'bot', lvl: this.sel, slot: 0, mir: false, me: this.me(), opp: { name: 'Бот', hero: oh, pre: oh, bot: true } }));
+  }
+  invite() {
+    if (this.busy) return; this.busy = true; this.invB.t.setText('Створюю…');
+    API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: this.sel, hero: this.hero }) }).then(r => {
+      this.busy = false; if (!this.sys.isActive()) return;
+      arenaInvite(r.room);
+      this.scene.start('arenaLobby', { room: r.room, lvl: this.sel, hero: this.hero, host: true });
+    }).catch(() => { this.busy = false; if (this.sys.isActive()) { this.invB.t.setText('Запросити друга'); arToast(this, 'Немає звʼязку з сервером', '#ff9a8a'); } });
+  }
+  quick() { this.scene.start('arenaLobby', { quick: true, lvl: this.sel, hero: this.hero }); }
+  update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
+}
+function arenaInvite(room) {
+  const url = GAME_LINK + '?startapp=arena_' + room, text = 'Викликаю тебе на бій на Арені в «Кубічних історіях»! Натисни, щоб зайти в мою кімнату';
+  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url }).catch(() => {}); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(text + ' ' + url); } catch (e) {}
+}
+
+// analytics hooks (server/events.go: match_start / match_end)
+STATS.arenaStart = function (sc) { sc.statAid = ++this.aid; sc.statT0 = Date.now(); this.push({ type: 'match_start', aid: sc.statAid, level: sc.lvl, hero: sc.d.me.hero, mode: sc.mode === 'bot' ? 'bot' : sc.d.quick ? 'quick' : 'friend' }); };
+STATS.arenaEnd = function (sc, result, wins) {
+  if (!sc.statAid) return;
+  const rounds = (wins ? wins[0] + wins[1] : 0) || sc.round || 0;
+  this.push({ type: 'match_end', aid: sc.statAid, level: sc.lvl, hero: sc.d.me.hero, mode: sc.mode === 'bot' ? 'bot' : sc.d.quick ? 'quick' : 'friend', result, rounds, ms: Date.now() - sc.statT0 }); sc.statAid = 0;
+};
+
+// placeholder network module; the online part (lobby, WebSocket) follows
+const NET = { handler: null, send() {}, close() {}, flushPending() {} };
+class ArenaLobby extends Phaser.Scene {
+  constructor() { super('arenaLobby'); }
+  create() { this.scene.start('arenaMenu'); }
+}
+
+for (const [k, C] of [['arenaMenu', ArenaMenu], ['arenaLobby', ArenaLobby], ['arenaMatch', ArenaMatch], ['arenaPause', ArenaPause], ['arenaResult', ArenaResult]]) game.scene.add(k, C);

@@ -61,6 +61,7 @@ function mergeProg(o) {
   PROG.unlocked = Math.max(PROG.unlocked, +o.unlocked || 1);
   PROG.wallet = Math.max(PROG.wallet, +o.wallet || 0);
   PROG.secretSkins = PROG.secretSkins || !!o.secretSkins;
+  PROG.arenaWins = Math.max(PROG.arenaWins || 0, +o.arenaWins || 0);
   if (o.skins && typeof o.skins === 'object' && (+o.skinsT || 0) >= (PROG.skinsT || 0)) { PROG.skins = { ...o.skins }; PROG.skinsT = +o.skinsT || 0; }
   for (const k in (o.stars || {})) PROG.stars[k] = Math.max(PROG.stars[k] || 0, +o.stars[k] || 0);
   for (const k in (o.times || {})) { const v = +o.times[k] || 0; if (v > 0 && (!PROG.times[k] || v < PROG.times[k])) PROG.times[k] = v; }
@@ -500,7 +501,10 @@ class Boot extends Phaser.Scene {
     if (this.textures.exists('k5_dk_walk')) { A('dk_walk', 'k5_dk_walk', 8); A('dk_aura', 'k5_dk_aura', 8); A('k5wave', 'k5_wave', 10); }
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
-    let n = 2; const go = () => { if (--n === 0) this.scene.start('menu'); };
+    // deep link from a friend's arena invite: t.me/...?startapp=arena_<room> opens the room straight away
+    const sp = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) { return ''; } })();
+    const room = /^arena_([A-Za-z0-9]{4,12})$/.exec(sp);
+    let n = 2; const go = () => { if (--n === 0) { if (room && this.scene.get('arenaLobby')) this.scene.start('arenaLobby', { room: room[1], join: true }); else this.scene.start('menu'); } };
     loadProg(go);
     if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('900 20px Rubik'), new Promise(r => setTimeout(r, 1500))]).then(go, go); else go();
   }
@@ -615,6 +619,8 @@ class Menu extends Phaser.Scene {
     // warm up the selected skins in the background
     for (const h of HEROES) { const pre = skinPre(h.id); if (pre !== h.id) ensureSkin(this, pre); }
     const wl = txt(this, w - 20, 28 + top, '◆ ' + PROG.wallet, 24, '#9ff6ff', 6).setOrigin(1, 0.5);
+    // «Арена» (PvP, arena.js): all arenas are open from the start
+    if (typeof arBtn === 'function') this.arenaBtn = arBtn(this, w - 112, H - 46, 'Арена', () => { if (this.picked || this.wardrobe) return; this.picked = true; store.set('hero', HEROES[this.idx].id); this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
   }
   // place every card by the current scroll: the centred one is full size, neighbours shrink and fade
   layoutCards() {
