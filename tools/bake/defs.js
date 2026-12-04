@@ -8,6 +8,7 @@ import * as M from '/engine/mobs.js';
 import * as A from '/engine/alisa.js';
 import * as SA from '/engine/sasha.js';
 import * as SK from '/projects/game-sheets/scenes/skins_sheet.js';
+import * as S2 from '/engine/skins2.js';
 
 const P = T.POSE;
 const stand = P.stand;
@@ -73,6 +74,15 @@ for (const id of ['sava', 'ilya', 'alisa', 'sasha']) heroAnims(id, heroes[id], i
   heroAnims('sava', (g, o) => heroes.sava(g, { ...SK.SAVA_GOLD_OPT, ...o }), 'sava_gold');
   heroAnims('ilya', (g, o) => heroes.ilya(g, { ...SK.ILYA_LIGHT_OPT, ...o }), 'ilya_light');
   heroAnims('alisa', (g, o) => heroes.alisa(g, fixA({ ...SK.ALISA_STAR_OPT, ...o })), 'alisa_star');
+}
+// ---------- shop skins (approved skins_<hero>.png, engine/skins2.js): Аніме / ТехноПанк / Космічне майбутнє, key prefix e.g. sava_anime ----------
+for (const key of S2.SKIN_LIST) {
+  const sk = S2.SKINS2[key], opt = sk.side;
+  if (sk.hero === 'alisa') {
+    // the base rig swaps sword <-> mic between hands (slide, sing): map both to the skin's own sword / mic
+    const sw = opt.tool, mic = opt.backTool, map = t => t === 'ironSword' ? sw : t === 'mic' ? mic : t;
+    heroAnims('alisa', (g, o) => heroes.alisa(g, { ...opt, ...o, tool: map(o.tool ?? 'ironSword'), backTool: o.sing ? sw : map(o.backTool ?? 'mic'), micTool: mic }), key);
+  } else heroAnims(sk.hero, (g, o) => heroes[sk.hero](g, { ...opt, ...o }), key);
 }
 
 // ---------- mobs ----------

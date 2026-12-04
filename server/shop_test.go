@@ -135,7 +135,7 @@ func preCheckout(id string, from TgUser, amount int, payload string) map[string]
 func paid(from TgUser, charge, payload string) map[string]any {
 	return map[string]any{"update_id": 2, "message": map[string]any{
 		"message_id": 10, "from": from, "chat": map[string]any{"id": from.ID, "type": "private"},
-		"successful_payment": map[string]any{"currency": "XTR", "total_amount": 25, "invoice_payload": payload,
+		"successful_payment": map[string]any{"currency": "XTR", "total_amount": 5, "invoice_payload": payload,
 			"telegram_payment_charge_id": charge, "provider_payment_charge_id": ""}}}
 }
 
@@ -155,7 +155,7 @@ func (e *shopEnv) owned(user TgUser) []string {
 		Items []ShopItem
 	}
 	_ = json.Unmarshal(w.Body.Bytes(), &res)
-	if len(res.Items) != 3 || res.Items[0].Price != 25 {
+	if len(res.Items) != len(shopCatalog) || res.Items[0].ID != "sava_gold" || res.Items[0].Price != 5 {
 		e.t.Fatalf("catalog missing: %s", w.Body)
 	}
 	return res.Owned
@@ -174,7 +174,7 @@ func TestInvoiceCreation(t *testing.T) {
 		t.Fatalf("invoice params: %v", c)
 	}
 	prices := c["prices"].([]any)
-	if len(prices) != 1 || prices[0].(map[string]any)["amount"].(float64) != 25 {
+	if len(prices) != 1 || prices[0].(map[string]any)["amount"].(float64) != 5 {
 		t.Fatalf("prices: %v", prices)
 	}
 	if len(payload) > 128 || !strings.HasPrefix(payload, "v1:101:sava_gold:") {
@@ -240,7 +240,7 @@ func TestPreCheckout(t *testing.T) {
 	sec := e.srv.webhookSecret()
 	payload := e.invoice(sava, "sava_gold")
 
-	e.hook(preCheckout("q1", sava, 25, payload), sec)
+	e.hook(preCheckout("q1", sava, 5, payload), sec)
 	if a := lastPreCheckout(t, e); a["ok"] != true || a["pre_checkout_query_id"] != "q1" {
 		t.Fatalf("valid must pass: %v", a)
 	}
@@ -251,10 +251,10 @@ func TestPreCheckout(t *testing.T) {
 		payload string
 	}{
 		{"wrong amount", sava, 1, payload},
-		{"other user", ilya, 25, payload},
-		{"tampered", sava, 25, strings.Replace(payload, "sava_gold", "ilya_light", 1)},
-		{"garbage", sava, 25, "hello"},
-		{"unknown order", sava, 25, e.srv.signPayload(Order{ID: "deadbeef", User: sava.ID, Item: "sava_gold"})},
+		{"other user", ilya, 5, payload},
+		{"tampered", sava, 5, strings.Replace(payload, "sava_gold", "ilya_light", 1)},
+		{"garbage", sava, 5, "hello"},
+		{"unknown order", sava, 5, e.srv.signPayload(Order{ID: "deadbeef", User: sava.ID, Item: "sava_gold"})},
 	}
 	for _, c := range cases {
 		e.hook(preCheckout("q-"+c.name, c.from, c.amount, c.payload), sec)
@@ -267,7 +267,7 @@ func TestPreCheckout(t *testing.T) {
 		}
 	}
 	// currency check
-	up := preCheckout("q-cur", sava, 25, payload)
+	up := preCheckout("q-cur", sava, 5, payload)
 	up["pre_checkout_query"].(map[string]any)["currency"] = "USD"
 	e.hook(up, sec)
 	if a := lastPreCheckout(t, e); a["ok"] != false {
@@ -275,7 +275,7 @@ func TestPreCheckout(t *testing.T) {
 	}
 	// expired order
 	e.srv.now = func() time.Time { return time.Now().Add(orderTTL + time.Hour) }
-	e.hook(preCheckout("q-old", sava, 25, payload), sec)
+	e.hook(preCheckout("q-old", sava, 5, payload), sec)
 	if a := lastPreCheckout(t, e); a["ok"] != false {
 		t.Fatalf("expired order must fail: %v", a)
 	}
@@ -286,11 +286,11 @@ func TestPreCheckout(t *testing.T) {
 	if w := e.api("POST", "/api/shop/invoice", sava, `{"item":"sava_gold"}`); w.Code != 409 {
 		t.Fatalf("owned item invoice: %d", w.Code)
 	}
-	e.hook(preCheckout("q-owned", sava, 25, payload2), sec)
+	e.hook(preCheckout("q-owned", sava, 5, payload2), sec)
 	if a := lastPreCheckout(t, e); a["ok"] != false {
 		t.Fatalf("already owned must fail: %v", a)
 	}
-	e.hook(preCheckout("q-paid", sava, 25, payload), sec)
+	e.hook(preCheckout("q-paid", sava, 5, payload), sec)
 	if a := lastPreCheckout(t, e); a["ok"] != false {
 		t.Fatalf("paid order must not be paid again: %v", a)
 	}
@@ -322,7 +322,7 @@ func TestSuccessfulPaymentIdempotentAndOwned(t *testing.T) {
 	if len(sm) != 2 { // thanks to the buyer + note to the admin, only once
 		t.Fatalf("messages: %+v", sm)
 	}
-	if sum := e.srv.shop.Summary(); sum.Count != 1 || sum.Stars != 25 || sum.Buyers != 1 {
+	if sum := e.srv.shop.Summary(); sum.Count != 1 || sum.Stars != 5 || sum.Buyers != 1 {
 		t.Fatalf("summary %+v", sum)
 	}
 	// persisted across restarts
@@ -464,5 +464,44 @@ func TestPrivacyPage(t *testing.T) {
 	body := w.Body.String()
 	if w.Code != 200 || !strings.Contains(body, "Політика конфіденційності") || !strings.Contains(body, "Privacy policy") || strings.Contains(body, "—") {
 		t.Fatalf("privacy: %d", w.Code)
+	}
+}
+
+// The owner's pricing rule: per hero the skins go up by 5 Stars starting at 5, secret skin first,
+// then Аніме, ТехноПанк, Космічне майбутнє (Саша has no secret skin).
+func TestCatalogPricing(t *testing.T) {
+	want := map[string][]string{
+		"sava":  {"sava_gold", "sava_anime", "sava_techno", "sava_space"},
+		"ilya":  {"ilya_light", "ilya_anime", "ilya_techno", "ilya_space"},
+		"alisa": {"alisa_star", "alisa_anime", "alisa_techno", "alisa_space"},
+		"sasha": {"sasha_anime", "sasha_techno", "sasha_space"},
+	}
+	n := 0
+	for hero, ids := range want {
+		for i, id := range ids {
+			it, ok := shopItem(id)
+			if !ok {
+				t.Fatalf("%s: %s missing", hero, id)
+			}
+			if it.Price != 5*(i+1) {
+				t.Errorf("%s: price %d, want %d", id, it.Price, 5*(i+1))
+			}
+			if it.Title == "" || len([]rune(it.Title)) > 32 || it.Description == "" || len([]rune(it.Description)) > 255 {
+				t.Errorf("%s: bad title/description", id)
+			}
+			n++
+		}
+	}
+	if n != len(shopCatalog) {
+		t.Fatalf("catalog has %d items, want %d", len(shopCatalog), n)
+	}
+	// catalog order = wardrobe order: ascending price within each hero
+	last := map[string]int{}
+	for _, it := range shopCatalog {
+		h := strings.SplitN(it.ID, "_", 2)[0]
+		if it.Price <= last[h] {
+			t.Errorf("%s is out of order", it.ID)
+		}
+		last[h] = it.Price
 	}
 }

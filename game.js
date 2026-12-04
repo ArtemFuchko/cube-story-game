@@ -95,14 +95,20 @@ function saveProg() { store.set('progress', JSON.stringify(PROG)); }
 
 // ---------------- skins ----------------
 // each skin is a texture/anim prefix with exactly the same frames as the base hero (baked in 2d-video/tools/bake/defs.js)
+// order = wardrobe order = ascending price (server/shop.go shopCatalog). secret: also free after the finale; paid: shop only
 const SKINS = {
-  sava: [{ id: 'base', pre: 'sava', name: 'Звичайний' }, { id: 'gold', pre: 'sava_gold', name: 'Золотий лицар', secret: true }],
-  ilya: [{ id: 'base', pre: 'ilya', name: 'Звичайний' }, { id: 'light', pre: 'ilya_light', name: 'Світлий плащ', secret: true }],
-  alisa: [{ id: 'base', pre: 'alisa', name: 'Звичайний' }, { id: 'star', pre: 'alisa_star', name: 'Зоряна сцена', secret: true }],
+  sava: [{ id: 'base', pre: 'sava', name: 'Звичайний' }, { id: 'gold', pre: 'sava_gold', name: 'Золотий лицар', secret: true },
+    { id: 'anime', pre: 'sava_anime', name: 'Сава-Самурай', paid: true }, { id: 'techno', pre: 'sava_techno', name: 'Кібер-Сава', paid: true }, { id: 'space', pre: 'sava_space', name: 'Сава-Астронавт', paid: true }],
+  ilya: [{ id: 'base', pre: 'ilya', name: 'Звичайний' }, { id: 'light', pre: 'ilya_light', name: 'Світлий плащ', secret: true },
+    { id: 'anime', pre: 'ilya_anime', name: 'Ілюша-Шінобі', paid: true }, { id: 'techno', pre: 'ilya_techno', name: 'Кібер-Ілюша', paid: true }, { id: 'space', pre: 'ilya_space', name: 'Ілюша-Комета', paid: true }],
+  alisa: [{ id: 'base', pre: 'alisa', name: 'Звичайний' }, { id: 'star', pre: 'alisa_star', name: 'Зоряна сцена', secret: true },
+    { id: 'anime', pre: 'alisa_anime', name: 'Аліса-Чарівниця', paid: true }, { id: 'techno', pre: 'alisa_techno', name: 'Неон-Аліса', paid: true }, { id: 'space', pre: 'alisa_space', name: 'Аліса-Астронавт', paid: true }],
+  sasha: [{ id: 'base', pre: 'sasha', name: 'Звичайний' },
+    { id: 'anime', pre: 'sasha_anime', name: 'Аніме-Зоро', paid: true }, { id: 'techno', pre: 'sasha_techno', name: 'Кібер-Зоро', paid: true }, { id: 'space', pre: 'sasha_space', name: 'Космо-Ковбой Саша', paid: true }],
 };
-const SKIN_PRE_RE = /^(sava_gold|ilya_light|alisa_star)_/;
+const SKIN_PRE_RE = new RegExp('^(' + Object.values(SKINS).flat().filter(k => k.id !== 'base').map(k => k.pre).join('|') + ')_');
 const SECRET_PRE = { sava: 'sava_gold', ilya: 'ilya_light', alisa: 'alisa_star' };
-const skinOpen = sk => !sk.secret || PROG.secretSkins || SHOP.owned.has(sk.pre);   // finale unlocks all, or bought in the shop
+const skinOpen = sk => (!sk.secret && !sk.paid) || (sk.secret && PROG.secretSkins) || SHOP.owned.has(sk.pre);   // secret: finale unlocks; any: bought in the shop
 function skinPre(hero) { const sk = (SKINS[hero] || []).find(k => k.id === (PROG.skins[hero] || 'base')); return sk && skinOpen(sk) ? sk.pre : hero; }
 function setSkin(hero, id) { PROG.skins[hero] = id; PROG.skinsT = Date.now(); saveProg(); }
 const HERO_ANIMS = ['idle', 'run', 'jump', 'attack', 'hurt', 'super', 'slide', 'crawl'];
@@ -667,31 +673,36 @@ class Menu extends Phaser.Scene {
     this.closeWardrobe(); this.wardrobeHero = h;
     const w = this.scale.width, skins = SKINS[h.id]; if (!skins) return;
     const objs = this.wardrobe = [];
-    const shop = skins.some(sk => !skinOpen(sk) && SHOP.canBuy(sk.pre));   // at least one skin can be bought right now
+    const shop = skins.some(sk => !skinOpen(sk) && (SHOP.canBuy(sk.pre) || sk.paid));   // a price row is shown on some card
+    const secretHint = skins.some(sk => sk.secret && !skinOpen(sk));
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.72).setOrigin(0).setInteractive().setDepth(200);
     ov.on('pointerdown', () => { if (!this.buying) this.closeWardrobe(); }); objs.push(ov);
-    const cw = 210, ch = shop ? 320 : 300, gap = 30, tw = skins.length * cw + (skins.length - 1) * gap, py = shop ? 292 : 290;
+    const n = skins.length, gap = n > 3 ? 14 : 30, cw = Math.min(210, Math.floor((w - 84 - gap * (n - 1)) / n)), k = cw / 210;   // cards shrink to fit 4-5 skins
+    const ch = shop ? 320 : 300, tw = n * cw + (n - 1) * gap, py = shop ? 292 : 290;
     const pTop = shop ? 50 : 60, pH = shop ? 470 : 440;
     const panel = this.add.graphics().setDepth(201);
     panel.fillStyle(0x2c2238, 0.97); panel.fillRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22); panel.lineStyle(5, 0xffd23f, 1); panel.strokeRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22);
     const pz = this.add.zone(w / 2, pTop + pH / 2, tw + 60, pH).setInteractive().setDepth(201); pz.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
     objs.push(panel, pz, txt(this, w / 2, pTop + 38, 'Скіни: ' + h.name, 32, h.col, 8).setDepth(202));
-    if (shop) objs.push(txt(this, w / 2, pTop + pH - 32, 'Або відкрий безкоштовно: переможи Темного лицаря', 16, '#c9bede', 5).setDepth(202));
+    if (secretHint) objs.push(txt(this, w / 2, pTop + pH - 32, 'Перший скін можна відкрити безкоштовно: переможи Темного лицаря', 16, '#c9bede', 5).setDepth(202));
     const cx0 = w / 2 - tw / 2 + cw / 2;
     skins.forEach((sk, i) => {
       const cx = cx0 + i * (cw + gap), open = skinOpen(sk), sel = skinPre(h.id) === sk.pre, buy = !open && SHOP.canBuy(sk.pre);
       const g = this.add.graphics().setDepth(202);
-      g.fillStyle(sel ? 0x5a4520 : 0x3a2e4a, 1); g.fillRoundedRect(cx - cw / 2, py - ch / 2, cw, ch, 16);
+      g.fillStyle(sel ? 0x5a4520 : open ? 0x3a2e4a : 0x2a2236, 1); g.fillRoundedRect(cx - cw / 2, py - ch / 2, cw, ch, 16);   // locked: slightly dimmer card
       g.lineStyle(sel ? 6 : 3, sel ? 0xffd23f : buy ? 0xb89a3a : 0x8a7aa0, 1); g.strokeRoundedRect(cx - cw / 2, py - ch / 2, cw, ch, 16);
-      g.fillStyle(0xffffff, 0.12); g.fillEllipse(cx, py + (buy ? 60 : 70), 140, 24);
+      g.fillStyle(0xffffff, 0.12); g.fillEllipse(cx, py + (buy ? 60 : 70), 140 * k, 24);
       objs.push(g);
       const sy = py + (buy ? 62 : 72);
-      const spr = this.add.sprite(cx, sy, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.05).setDepth(203).play(h.id + '_idle');
-      if (!open) spr.setTintFill(0x14101c);
-      if (sk.pre !== h.id) ensureSkin(this, sk.pre, () => { if (spr.active) { spr.setTexture(sk.pre + '_idle'); spr.play(sk.pre + '_idle'); if (!open) spr.setTintFill(0x14101c); } });
-      objs.push(spr, txt(this, cx, py + (buy ? 90 : 100), sk.name, 22, open ? '#ffffff' : '#9a90aa', 6).setDepth(203));
-      if (buy) objs.push(this.add.image(cx, py - 34, 'lock').setDepth(204), ...this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)), ...this.buyButton(cx, py + 132, h, sk, spr));
-      else if (!open) objs.push(this.add.image(cx, py - 20, 'lock').setDepth(204), txt(this, cx, py + 128, 'Переможи Темного лицаря', 15, '#ffd23f', 4).setDepth(203));
+      // locked skins stay in full colour (you see what you buy); a lock badge sits in the card corner
+      const spr = this.add.sprite(cx, sy, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.05 * Math.max(0.72, k)).setDepth(203).play(h.id + '_idle');
+      if (sk.pre !== h.id) { spr.setVisible(skinReady(this, sk.pre)); ensureSkin(this, sk.pre, () => { if (spr.active) { spr.setTexture(sk.pre + '_idle'); spr.play(sk.pre + '_idle'); spr.setVisible(true); } }); }
+      const fit = (t, max) => { if (t.width > max) t.setScale(max / t.width); return t; };
+      objs.push(spr, fit(txt(this, cx, py + (buy ? 90 : 100), sk.name, 22, open ? '#ffffff' : '#e6def2', 6).setDepth(203), cw - 10));
+      const lock = () => this.add.image(cx + cw / 2 - 24 * Math.max(0.8, k), py - ch / 2 + 74, 'lock').setScale(0.72 * Math.max(0.8, k)).setDepth(204);
+      if (buy) objs.push(lock(), ...this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)), ...this.buyButton(cx, py + 132, h, sk, spr, Math.min(164, cw - 16)));
+      else if (!open && sk.paid) objs.push(lock(), ...(SHOP.price(sk.pre) ? this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)) : []), fit(txt(this, cx, py + 128, 'Купити можна в Telegram', 15, '#ffd23f', 4).setDepth(203), cw - 12));
+      else if (!open) objs.push(lock(), fit(txt(this, cx, py + 128, 'Переможи Темного лицаря', 15, '#ffd23f', 4).setDepth(203), cw - 12));
       else if (sel) objs.push(txt(this, cx, py + 128, '✓ Обрано', 18, '#ffd23f', 5).setDepth(203));
       const z = this.add.zone(cx, py, cw, ch).setInteractive({ useHandCursor: open }).setDepth(205);
       z.on('pointerdown', (p, lx, ly, ev) => {
@@ -722,11 +733,11 @@ class Menu extends Phaser.Scene {
     t.setPosition(x - bw / 2 + 40, y + 1);
     return [g, st, t];
   }
-  buyButton(x, y, h, sk, spr) {
-    const bw = 164, bh = 44, g = this.add.graphics().setDepth(206);
+  buyButton(x, y, h, sk, spr, bw = 164) {
+    const bh = 44, g = this.add.graphics().setDepth(206);
     const draw = (col, dy) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(0xffd23f, 0);
-    const t = this.add.text(x, y + 1, 'Купити', { fontFamily: FONT, fontSize: 24, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(207);
+    const t = this.add.text(x, y + 1, 'Купити', { fontFamily: FONT, fontSize: bw < 130 ? 20 : 24, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(207);
     const z = this.add.zone(x, y, bw, bh + 10).setInteractive({ useHandCursor: true }).setDepth(208);
     z.on('pointerdown', (p, lx, ly, ev) => {
       ev && ev.stopPropagation();
