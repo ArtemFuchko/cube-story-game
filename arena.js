@@ -760,7 +760,7 @@ class ArenaMatch extends Phaser.Scene {
     }
     if (B.planT <= 0) {
       B.planT = 220 + Math.random() * 300;
-      B.plan = adx > 110 ? (adx < 230 && Math.random() < 0.18 ? 'slide' : 'approach') : (Math.random() < 0.62 ? 'attack' : Math.random() < 0.6 ? 'retreat' : 'jump');
+      B.plan = adx > 110 ? (adx < 230 && Math.random() < 0.15 ? 'slide' : 'approach') : (Math.random() < 0.52 ? 'attack' : Math.random() < 0.65 ? 'retreat' : 'jump');   // beatable on purpose: kids play this
     }
     if (this.sup[this.op] >= SUPER_MAX && B.supT <= 0 && adx < 300) { inp.super = true; inp.face = dir; B.supT = 2500; return inp; }
     switch (B.plan) {
@@ -768,7 +768,7 @@ class ArenaMatch extends Phaser.Scene {
       case 'slide': go(dir); if (adx < 210 && b.facing === dir) { inp.down = true; B.plan = 'approach'; B.planT = 500; } break;
       case 'retreat': go(-dir); break;
       case 'jump': inp.jump = true; go(dir); if (adx < 120 && B.atkCd <= 0) { inp.attack = true; B.atkCd = 600; } break;
-      default: inp.face = dir; if (adx > 100) go(dir); else if (B.atkCd <= 0 && b.facing === dir) { inp.attack = true; B.atkCd = 450 + Math.random() * 500; }
+      default: inp.face = dir; if (adx > 100) go(dir); else if (B.atkCd <= 0 && b.facing === dir) { inp.attack = true; B.atkCd = 600 + Math.random() * 600; }
     }
     if ((inp.right && b.s.body.blocked.right) || (inp.left && b.s.body.blocked.left)) inp.jump = !b.held.jump;   // a platform in the way: hop onto it
     if (b.held.attack && inp.attack) inp.attack = false;
@@ -787,7 +787,7 @@ class ArenaPause extends Phaser.Scene {
     if (this.net) head.push(txt(this, w / 2, 196, 'Перемога дістанеться суперникові', 20, '#ffffff', 6));
     const resume = () => { this.scene.stop(); if (!this.net) this.scene.resume('arenaMatch'); };
     const main = [...head, arBtn(this, w / 2, 270, this.net ? 'Грати далі' : 'Продовжити', resume, { w: 300 }),
-      arBtn(this, w / 2, 350, 'Вийти', () => show(true), { w: 300, fill: 0xc9c0dc })];
+      arBtn(this, w / 2, 350, 'Вийти', () => this.net ? m().quit() : show(true), { w: 300, fill: 0xc9c0dc })];   // online this screen already is the «leave?» question: one confirmation only
     // «are you sure?» before leaving the fight
     const cg = arPanel(this, w / 2 - 230, 200, 460, 200), ct = txt(this, w / 2, 250, 'Вийти з бою?', 34, '#ffd23f', 9);
     const conf = [cg, ct, arBtn(this, w / 2 - 105, 340, 'Так', () => m().quit(), { w: 180, fill: 0xc9c0dc }), arBtn(this, w / 2 + 105, 340, 'Ні', () => show(false), { w: 180 })];
@@ -1087,7 +1087,7 @@ class ArenaLobby extends Phaser.Scene {
   }
   searching() {
     this.searchT = Date.now(); this.status.setText('Шукаємо суперника…');
-    const dots = () => { if (!this.sys.isActive() || this.info) return; const s = Math.floor((Date.now() - this.searchT) / 1000); this.status.setText('Шукаємо суперника… ' + s + ' с'); if (s >= 20 && !this.offer) this.botOffer(); this.time.delayedCall(500, dots); };
+    const dots = () => { if (!this.status.active || this.info || this.started) return; const s = Math.floor((Date.now() - this.searchT) / 1000); this.status.setText('Шукаємо суперника… ' + s + ' с'); if (s >= 20 && !this.offer) this.botOffer(); this.time.delayedCall(500, dots); };
     dots();
   }
   botOffer() {
