@@ -953,7 +953,7 @@ class Game extends Phaser.Scene {
     this.physics.add.overlap(p, this.hazards, () => this.fallOut(true));
     this.physics.add.overlap(p, this.chests, (pl, c) => this.openChest(c));
     p.shieldT = 0; p.speedT = 0; this.shieldRing = this.add.circle(0, 0, 70, 0x7af6ff, 0.18).setStrokeStyle(5, 0x7af6ff, 0.9).setDepth(11).setVisible(false);
-    this.physics.add.overlap(p, this.mobs, (pl, m) => { if (m.alive && !m.harmless) this.hurt(m.x < p.x ? 1 : -1); });
+    this.physics.add.overlap(p, this.mobs, (pl, m) => { if (m.alive && !m.harmless && !this.graced(m)) this.hurt(m.x < p.x ? 1 : -1); });
     this.webs = this.physics.add.group({ allowGravity: false });
     this.physics.add.overlap(p, this.webs, (pl, w) => { if (!w.active) return; this.splatWeb(w); this.slowHero(); });
     this.physics.add.collider(this.webs, this.solids, w => this.splatWeb(w));
@@ -1284,7 +1284,7 @@ class Game extends Phaser.Scene {
     for (const c of this.chests.getChildren()) if (!c.opened && Phaser.Geom.Intersects.RectangleToRectangle(r, c.getBounds())) this.openChest(c);
     for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Phaser.Geom.Intersects.RectangleToRectangle(r, a.getBounds())) { this.sparkle(a.x, a.y); SFX.play('hit'); this.breakArrow(a); }
     for (const m of this.mobs.getChildren()) {
-      if (!m.alive || p.hitSet.has(m)) continue;
+      if (!m.alive || p.hitSet.has(m) || this.graced(m)) continue;
       const b = m.body; if (Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) {
         p.hitSet.add(m); this.hitMob(m, p.facing);
       }
@@ -1347,12 +1347,13 @@ class Game extends Phaser.Scene {
     for (const c of this.chests.getChildren()) if (!c.opened && Phaser.Geom.Intersects.RectangleToRectangle(r, c.getBounds())) this.openChest(c);
     for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Phaser.Geom.Intersects.RectangleToRectangle(r, a.getBounds())) { this.sparkle(a.x, a.y); SFX.play('hit'); this.breakArrow(a); }
     for (const m of this.mobs.getChildren()) {
-      if (!m.alive || m.hidden || p.hitSet.has(m)) continue;
+      if (!m.alive || m.hidden || p.hitSet.has(m) || this.graced(m)) continue;
       const b = m.body; if (b && b.enable !== false && Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) { p.hitSet.add(m); this.hitMob(m, f, 'slide'); }
     }
   }
   damage(m, n, dir) {
     if (m.type === 'ghost' && m.faded) return;
+    if (this.graced(m)) return;
     if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
     SFX.play('hit');
     if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
@@ -1366,14 +1367,17 @@ class Game extends Phaser.Scene {
     SFX.play('kill'); this.tweens.killTweensOf(m); if (m.shadowG) m.shadowG.destroy(); m.swinging = false;
     m.alive = false; m.body.enable = false; m.anims.stop();
     this.tweens.add({ targets: m, angle: 90 * dir, alpha: 0, y: m.y - 30, duration: 450, onComplete: () => m.destroy() });
-    if (m.type === 'slime') for (const d of [-1, 1]) { const s2 = this.spawnMob('slimeS', m.x + d * 20, m.body ? m.body.bottom + 4 : m.y); s2.setVelocity(d * 160, -300); s2.dir = d; s2.stun = 300; }
+    if (m.type === 'slime') for (const d of [-1, 1]) { const s2 = this.spawnMob('slimeS', m.x + d * 20, m.body ? m.body.bottom + 4 : m.y); s2.setVelocity(d * 160, -340); s2.dir = d; s2.stun = 300; this.graceMob(s2, 600); }
     if (m.thread) { m.thread.destroy(); m.thread = null; }
     if (Math.random() < 0.5 || m.type === 'mutant') { const d = this.dias.create(m.x, m.y - 40, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
   }
+  // short spawn grace (split slimes): untouchable and harmless, blinking while it lasts
+  graceMob(m, ms) { m.graceUntil = this.time.now + ms; m.setAlpha(0.45); this.tweens.add({ targets: m, alpha: 1, duration: 100, yoyo: true, repeat: Math.floor(ms / 200) - 1, onComplete: () => m.active && m.setAlpha(1) }); }
+  graced(m) { return m.graceUntil > this.time.now; }
   doSuper() {
     const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' ? 120 : 250, () => SFX.play(id));
     p.superT = 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(this.ak + '_super', true);
-    const inView = () => this.mobs.getChildren().filter(m => m.alive && m.x > cam.scrollX - 20 && m.x < cam.scrollX + this.scale.width + 20);
+    const inView = () => this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + this.scale.width + 20);
     if (id === 'sava') {
       this.time.delayedCall(260, () => {
         cam.shake(450, 0.014);
@@ -1425,8 +1429,8 @@ class Game extends Phaser.Scene {
     arc(118, 46, 0xffc23a, 0.25); arc(118, 26, 0xffb020, 0.6); arc(116, 14, 0xffe27a, 1); arc(114, 5, 0xffffff, 1);
     arc(84, 10, 0xffe27a, 0.55); arc(84, 3, 0xffffff, 0.8);
     wave.setPosition(x0, y).setScale(0.35 * f, 0.35);
-    const targets = this.mobs.getChildren().filter(m => m.alive && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
-    const strike = m => { if (hit.has(m) || !m.alive) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); };
+    const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
+    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); };
     targets.filter(m => (m.x - x0) * f < 0).forEach(m => this.time.delayedCall(120, () => strike(m))); // enemies behind get the shockwave
     let last = 0;
     this.tweens.add({ targets: wave, x: xEnd, scaleX: 1.15 * f, scaleY: 1.15, duration: dur, delay: 120, ease: 'Sine.in',
