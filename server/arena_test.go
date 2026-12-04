@@ -186,6 +186,42 @@ func TestRefereeSupers(t *testing.T) {
 	if r5.hp[1] != arHP {
 		t.Fatalf("jumping over the ball must be safe, hp %v", r5.hp)
 	}
+	// Sonya: neon rings along the ground both ways; standing = hit, jumping = safe, far away = safe
+	for _, c := range []struct {
+		name   string
+		x, y   float64
+		wantHP int
+	}{{"standing in front", 6300, arG, arHP - arSup}, {"standing behind", 5700, arG, arHP - arSup}, {"jumping", 6300, arG - 150, arHP}, {"out of range", 6700, arG, arHP}} {
+		r, _ := fight(t, 6000, c.x)
+		r.heroes[0] = "sonya"
+		r.sup[0] = arSuperMax
+		r.Super(0, inMsg{X: 6000, Y: arG, F: 1})
+		r.State(1, inMsg{X: c.x, Y: c.y, F: -1})
+		for i := 0; i < 40; i++ {
+			r.Tick(50)
+		}
+		if r.hp[1] != c.wantHP {
+			t.Fatalf("sonya rings, %s: hp %v, want %d", c.name, r.hp, c.wantHP)
+		}
+	}
+	// Ira: a burst of hearts around her; close = hit (either side), far = safe
+	for _, c := range []struct {
+		name   string
+		x      float64
+		wantHP int
+	}{{"close in front", 6200, arHP - arSup}, {"close behind", 5820, arHP - arSup}, {"far", 6300, arHP}} {
+		r, _ := fight(t, 6000, c.x)
+		r.heroes[0] = "ira"
+		r.sup[0] = arSuperMax
+		r.Super(0, inMsg{X: 6000, Y: arG, F: 1})
+		r.State(1, inMsg{X: c.x, Y: arG, F: -1})
+		for i := 0; i < 30; i++ {
+			r.Tick(50)
+		}
+		if r.hp[1] != c.wantHP {
+			t.Fatalf("ira hearts, %s: hp %v, want %d", c.name, r.hp, c.wantHP)
+		}
+	}
 }
 
 func TestRefereeTimeAndGold(t *testing.T) {

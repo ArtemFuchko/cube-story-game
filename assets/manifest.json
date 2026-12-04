@@ -2545,5 +2545,167 @@
   "ox": 0.7692307692307693,
   "oy": 0.5,
   "disp": 0.5
+ },
+ "sonya_idle": {
+  "key": "sonya_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_run": {
+  "key": "sonya_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_jump": {
+  "key": "sonya_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_attack": {
+  "key": "sonya_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_hurt": {
+  "key": "sonya_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_slide": {
+  "key": "sonya_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_crawl": {
+  "key": "sonya_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_super": {
+  "key": "sonya_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_idle": {
+  "key": "ira_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_run": {
+  "key": "ira_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_jump": {
+  "key": "ira_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_attack": {
+  "key": "ira_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_hurt": {
+  "key": "ira_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_slide": {
+  "key": "ira_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_crawl": {
+  "key": "ira_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_super": {
+  "key": "ira_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "boombox": {
+  "key": "boombox",
+  "fw": 130,
+  "fh": 100,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.95,
+  "disp": 0.5
+ },
+ "love_heart": {
+  "key": "love_heart",
+  "fw": 40,
+  "fh": 40,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
  }
 }

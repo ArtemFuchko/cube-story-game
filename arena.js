@@ -125,7 +125,7 @@ function makeTrophy(scene) {
 // Top of a hero's head (on top of a hat or a hood) in a sprite's current frame. Read from the frame's pixels: the
 // highest solid row in a narrow column band over the head, so a thin feather, antenna or ponytail tie does not count.
 // All heroes face right in the textures with the head around x = 208 of the 410 px frame.
-const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76, marik: 106 }, HEAD_X = 208;
+const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76, marik: 106, sonya: 73, ira: 64 }, HEAD_X = 208;
 function headTexY(scene, key, fname) {
   const ck = key + '#' + fname; if (ck in HEAD_CACHE) return HEAD_CACHE[ck];
   let y = null;
@@ -261,6 +261,12 @@ class ArenaRef {
     if (sp.h === 'ilya') { if (el < 450) return null; return Math.abs(tg.x - sp.tx) < 55; }
     if (sp.h === 'alisa') { if (el < 250) return null; return dx > -20 && dx < 360 && dy < 160; }
     if (sp.h === 'marik') { if (el < 250) return null; const d = (el - 250) * 0.6; if (d > 600) return false; return tg.y >= AR.G - 12 && Math.abs(tg.x - (sp.x + sp.f * d)) < 40 ? true : null; }   // «Гол!»: a ball bouncing low along the ground, jump over it
+    if (sp.h === 'sonya') {   // «Денс-батл»: two neon rings on the beat, both ways along the ground at 0.5 px/ms up to 560 px: jump over them
+      let live = false;
+      for (const k of [0, 1]) { const e = el - 250 - k * 300; if (e < 0) { live = true; continue; } const d = e * 0.5; if (d > 560) continue; live = true; if (tg.y >= AR.G - 12 && Math.abs(Math.abs(tg.x - sp.x) - d) < 40) return true; }
+      return live ? null : false;
+    }
+    if (sp.h === 'ira') { if (el < 350) return null; return Math.abs(tg.x - sp.x) < 240 && dy < 180; }   // «Тисяча сердець»: a burst of hearts all around her, 240 px: keep away
     if (el < 240) return null; return dx > -30 && dx < 310 && dy < 100;   // sasha: dash-slash
   }
   damage(tgt, n, k, src) {
@@ -743,7 +749,7 @@ class ArenaMatch extends Phaser.Scene {
   superFx(m) {
     const F = this.F[m.s], h = m.h, gy = AR.G, objs = [], kill = () => objs.forEach(o => o.active && o.destroy());
     if (m.s !== this.slot && F instanceof Fighter && F.superT <= 0) F.startSuper();   // bot
-    this.time.delayedCall(h === 'alisa' || h === 'sasha' || h === 'marik' ? 120 : 250, () => SFX.play(h));
+    this.time.delayedCall(h === 'alisa' || h === 'sasha' || h === 'marik' || h === 'sonya' || h === 'ira' ? 120 : 250, () => SFX.play(h));
     if (h === 'sava') {
       const f = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: dt => {
         f.t += dt; if (f.t < 0) return true;
@@ -786,6 +792,37 @@ class ArenaMatch extends Phaser.Scene {
         if (!ball.visible) { ball.setVisible(true); this.cameras.main.shake(120, 0.005); }
         ball.setPosition(f.x, gy - 22 - Math.abs(Math.sin(d / 70)) * 34);
         if (d > 600) { this.tweens.add({ targets: ball, alpha: 0, y: ball.y - 40, duration: 150, onComplete: kill }); return false; }
+        return true;
+      } };
+      this.fx.push(f);
+    } else if (h === 'sonya') {   // «Денс-батл»: a boombox and two neon rings rolling out both ways along the ground on the beat (jump over them)
+      const bb = this.add.image(m.x - m.f * 60, gy + 2, 'boombox').setOrigin(0.5, 0.95).setScale(0).setDepth(19); objs.push(bb);
+      this.tweens.add({ targets: bb, scale: 0.45, duration: 160, ease: 'Back.out' });
+      const g = this.add.graphics().setDepth(20).setBlendMode('ADD'); objs.push(g);
+      const cols = [0x1fe6d6, 0xb6ff3a];
+      const f = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: dt => {
+        f.t += dt; g.clear(); if (f.t < 0) return true;
+        const xs = []; let live = false;
+        for (const k of [0, 1]) { const e = f.t - k * 300; if (e < 0) { live = true; continue; } const d = e * 0.5; if (d > 560) continue; live = true; xs.push(m.x - d, m.x + d);
+          if (e < 40 && !f['b' + k]) { f['b' + k] = 1; this.cameras.main.shake(90, 0.005); this.tweens.add({ targets: bb, scaleX: 0.52, scaleY: 0.38, yoyo: true, duration: 80 }); }
+          const a = 1 - d / 560; g.lineStyle(14 * a + 5, cols[k], 0.85 * a + 0.15); g.strokeEllipse(m.x, gy - 6, d * 2 + 30, 46); g.lineStyle(3, 0xffffff, 0.9 * a + 0.1); g.strokeEllipse(m.x, gy - 6, d * 2 + 30, 46);
+          for (const sd of [-1, 1]) { g.fillStyle(cols[k], 0.9); g.fillRect(m.x + sd * d - 6, gy - 34, 12, 30); } }
+        f.xs = xs.length ? xs : null; if (xs.length) { const me = this.mode === 'bot' ? this.opp : this.me; f.x = xs.reduce((a, x) => Math.abs(x - me.x) < Math.abs(a - me.x) ? x : a); }
+        if (!live) { this.tweens.add({ targets: bb, alpha: 0, scale: 0.2, duration: 200, onComplete: kill }); return false; }
+        return true;
+      } };
+      this.fx.push(f);
+    } else if (h === 'ira') {   // «Тисяча сердець»: the coat flies open, a pink ring marks the burst, then hearts burst out all around her (keep away)
+      const mk = this.add.graphics().setDepth(6); mk.fillStyle(0xff7fae, 0.22); mk.fillEllipse(m.x, gy + 2, 480, 40); mk.lineStyle(4, 0xffd0e0, 1); mk.strokeEllipse(m.x, gy + 2, 480, 40); objs.push(mk);
+      this.tweens.add({ targets: mk, alpha: 0.4, yoyo: true, repeat: -1, duration: 110 });
+      const f = { zone: true, x: m.x, r: 240, t: 0, kill, upd: dt => {
+        f.t += dt;
+        if (f.t >= 350 && !f.hit) {
+          f.hit = true; mk.destroy(); this.cameras.main.shake(140, 0.005);
+          for (let i = 0; i < 40; i++) { const an = Math.PI * (1.05 + 0.9 * i / 39), d = Phaser.Math.Between(120, 300), hh = this.add.image(m.x, m.y - 100, 'love_heart', i % 3).setScale(0.25).setDepth(21); objs.push(hh);
+            this.tweens.add({ targets: hh, x: m.x + Math.cos(an) * d, y: m.y - 100 + Math.sin(an) * d * 0.7 + 40, scale: Phaser.Math.FloatBetween(0.5, 1), alpha: 0, duration: 650, ease: 'Cubic.out' }); }
+        }
+        if (f.t > 1000) { kill(); return false; }
         return true;
       } };
       this.fx.push(f);
@@ -1017,15 +1054,15 @@ class ArenaMenu extends Phaser.Scene {
       this.cardG.push(card);
     });
     this.cardDims = { cw, chh, cy }; this.drawCards();
-    // heroes (all four, with their chosen skins)
-    const panelW = Math.min(310, w * 0.32), avail = w - panelW - 40, sp = Math.min(128, (avail - 20) / Math.max(4, HEROES.length - 1)), hx0 = 20 + sp / 2, gy = H - TILE + 4;
-    txt(this, hx0 + sp * 1.5, 292 + top * 0.5, 'Обери героя', 22, '#ffffff', 6);
+    // heroes (all of them, with their chosen skins)
+    const panelW = Math.min(310, w * 0.32), avail = w - panelW - 40, nH = HEROES.length, sp = Math.min(128, (avail - 20) / nH), hx0 = 20 + sp / 2, gy = H - TILE + 4, hk = Math.min(1, sp / 112);
+    txt(this, hx0 + sp * (nH - 1) / 2, 292 + top * 0.5, 'Обери героя', 22, '#ffffff', 6);
     this.heroCards = HEROES.map((h, i) => {
       const x = hx0 + i * sp, ring = this.add.ellipse(x, gy, Math.min(112, sp - 8), 22, 0xffffff, 0.25);
-      const s = heroSprite(this, x, gy, h.id, skinPre(h.id), CS * 0.85);
+      const s = heroSprite(this, x, gy, h.id, skinPre(h.id), CS * 0.85 * hk);
       const nm = fitText(txt(this, x, 328 + top * 0.5, h.name, 21, h.col, 6), (sp - 6) / 1.12), su = fitText(txt(this, x, 349 + top * 0.5, h.superName, 12, '#ffffff', 4), sp - 6, { minSize: 9 });
       this.add.zone(x, gy - 90, sp, 210).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.hero = h.id; store.set('hero', h.id); this.drawHeroes(); });
-      return { h, x, ring, s, nm };
+      return { h, x, ring, s, nm, hk };
     });
     this.drawHeroes();
     // actions
@@ -1056,7 +1093,7 @@ class ArenaMenu extends Phaser.Scene {
   drawHeroes() {
     for (const c of this.heroCards) {
       const on = c.h.id === this.hero;
-      c.ring.setFillStyle(on ? AR_GOLD : 0xffffff, on ? 0.75 : 0.25); c.s.setScale(CS * (on ? 0.95 : 0.85)); c.nm.setScale((c.nmS || (c.nmS = c.nm.scaleX)) * (on ? 1.12 : 1));
+      c.ring.setFillStyle(on ? AR_GOLD : 0xffffff, on ? 0.75 : 0.25); c.s.setScale(CS * (on ? 0.95 : 0.85) * (c.hk || 1)); c.nm.setScale((c.nmS || (c.nmS = c.nm.scaleX)) * (on ? 1.12 : 1));
       if (on && !c.on) { c.s.play(c.s.heroPre + '_attack'); c.s.once('animationcomplete', () => c.s.active && c.s.play(c.s.heroPre + '_idle')); }
       c.on = on;
     }

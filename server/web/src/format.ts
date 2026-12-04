@@ -7,6 +7,8 @@ export const HEROES: Record<string, { name: string; color: string }> = {
   alisa: { name: 'Аліса', color: '#ff7fd0' },
   sasha: { name: 'Саша', color: '#ff6a5a' },
   marik: { name: 'Марік', color: '#ff8a1e' },
+  sonya: { name: 'Соня', color: '#1fb8a8' },
+  ira: { name: 'Іра', color: '#ff7f9e' },
 };
 export const heroName = (id: string) => HEROES[id]?.name ?? (id && id !== '?' ? id : 'невідомо');
 

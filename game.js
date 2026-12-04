@@ -16,6 +16,8 @@ const HEROES = [
   { id: 'ilya', name: 'Ілюша', col: '#9fd8ff', superName: 'Блискавки' },
   { id: 'alisa', name: 'Аліса', col: '#ff7fd0', superName: 'Звукова хвиля' },
   { id: 'sasha', name: 'Саша', col: '#ff6a5a', superName: 'Знак Зоро', tall: 44 },
+  { id: 'sonya', name: 'Соня', col: '#3fe0cf', superName: 'Денс-батл', tall: 36 },
+  { id: 'ira', name: 'Іра', col: '#ff7f9e', superName: 'Тисяча сердець', tall: 46 },
 ];
 // texture-space bodies: [x, y, w, h] inside one frame
 const MOBS = {
@@ -319,6 +321,10 @@ const SFX = {
       case 'punch': this.noise(0.08, 0.28, 700); this.tone(180, 70, 0.09, 'square', 0.07); break;
       case 'marik': this.noise(0.1, 0.5, 500); this.tone(140, 50, 0.16, 'sine', 0.3); this.noise(0.45, 0.22, 2600, 0.08); [0.22, 0.42, 0.6].forEach((d, i) => this.tone(330 - i * 40, 160, 0.08, 'square', 0.06, d)); break;
       case 'sasha': [0, 0.11, 0.22].forEach(d => { this.noise(0.12, 0.35, 4200, d); this.tone(1500, 2600, 0.1, 'sawtooth', 0.05, d); }); this.tone(1760, 2640, 0.3, 'triangle', 0.08, 0.32); break;
+      case 'kick': this.noise(0.12, 0.16, 2400); this.noise(0.07, 0.26, 600, 0.06); this.tone(160, 70, 0.08, 'sine', 0.12, 0.06); break;
+      case 'bag': this.noise(0.14, 0.14, 1800); this.noise(0.1, 0.3, 450, 0.08); this.tone(240, 110, 0.1, 'triangle', 0.08, 0.08); break;
+      case 'sonya': [0, 0.18, 0.36, 0.54].forEach((d, i) => { this.tone(150, 45, 0.16, 'sine', 0.32, d); if (i % 2) this.noise(0.1, 0.22, 5200, d); }); [392, 494, 587, 784].forEach((f, i) => this.tone(f, f, 0.12, 'square', 0.05, 0.09 + i * 0.18)); break;
+      case 'ira': [784, 988, 1175, 1319, 1568, 1976].forEach((f, i) => this.tone(f, f * 1.02, 0.25, 'triangle', 0.07, i * 0.05)); this.tone(330, 660, 0.35, 'sine', 0.12); break;
       case 'alisa': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.01, 0.22, 'triangle', 0.1, i * 0.07)); break;
       case 'win': [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, f, 0.18, 'square', 0.08, i * 0.13)); break;
       case 'click': this.tone(660, 660, 0.05, 'square', 0.06); break;
@@ -1379,7 +1385,7 @@ class Game extends Phaser.Scene {
     }
   }
   breakArrow(a) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
-  swing() { SFX.play(this.heroId === 'marik' ? 'punch' : 'swing'); const p = this.player; p.attacking = p.atkDur = 260; p.scanned = false; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
+  swing() { SFX.play({ marik: 'punch', sonya: 'kick', ira: 'bag' }[this.heroId] || 'swing'); const p = this.player; p.attacking = p.atkDur = 260; p.scanned = false; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
   hitScan() {
     const p = this.player, reach = 100;
     const r = new Phaser.Geom.Rectangle(p.facing > 0 ? p.x - 10 : p.x - reach, p.y - 130, reach + 10, 130);
@@ -1477,7 +1483,7 @@ class Game extends Phaser.Scene {
   graceMob(m, ms) { m.graceUntil = this.time.now + ms; m.setAlpha(0.45); this.tweens.add({ targets: m, alpha: 1, duration: 100, yoyo: true, repeat: Math.floor(ms / 200) - 1, onComplete: () => m.active && m.setAlpha(1) }); }
   graced(m) { return m.graceUntil > this.time.now; }
   doSuper() {
-    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' || id === 'marik' ? 120 : 250, () => SFX.play(id));
+    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' || id === 'marik' || id === 'sonya' || id === 'ira' ? 120 : 250, () => SFX.play(id));
     p.superT = 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(this.ak + '_super', true);
     const inView = () => this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + this.scale.width + 20);
     if (id === 'sava') {
@@ -1514,6 +1520,10 @@ class Game extends Phaser.Scene {
       this.zoroSlash(p);
     } else if (id === 'marik') {
       this.golKick(p);
+    } else if (id === 'sonya') {
+      this.danceBattle(p);
+    } else if (id === 'ira') {
+      this.heartStorm(p);
     } else {
       this.time.delayedCall(150, () => {
         for (let k = 0; k < 3; k++) {
@@ -1546,6 +1556,63 @@ class Game extends Phaser.Scene {
       },
       onComplete: () => { targets.forEach(strike); this.tweens.add({ targets: wave, alpha: 0, duration: 150, onComplete: () => wave.destroy() }); } });
     this.cameras.main.shake(180, 0.006);
+  }
+  // shared by the screen-wide supers: break the arrows and open the (non-secret) chests in view
+  superSweep() {
+    const cam = this.cameras.main, x0 = cam.scrollX - 20, x1 = cam.scrollX + this.scale.width + 20;
+    for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && a.x > x0 && a.x < x1) { this.sparkle(a.x, a.y); this.breakArrow(a); }
+    for (const c of this.chests.getChildren()) if (!c.opened && !c.secret && c.x > x0 && c.x < x1) this.openChest(c);
+  }
+  // «Денс-батл»: Соня spins a windmill next to a boombox; neon rings pulse out along the ground on the beat and cover the whole screen;
+  // like the other supers it hits every enemy in view for 3 (bosses too)
+  danceBattle(p) {
+    const cam = this.cameras.main, vw = this.scale.width, gy = p.y, f = p.facing || 1, beat = 180, R = vw * 1.15;
+    const bb = this.add.image(p.x - f * 70, gy + 2, 'boombox').setOrigin(0.5, 0.95).setScale(0).setDepth(19);
+    this.tweens.add({ targets: bb, scale: 0.5, duration: 160, ease: 'Back.out' });
+    for (let k = 0; k < 4; k++) this.time.delayedCall(160 + k * beat, () => { if (bb.active) this.tweens.add({ targets: bb, scaleX: 0.56, scaleY: 0.44, yoyo: true, duration: 70 }); });
+    this.time.delayedCall(160 + 4 * beat + 300, () => bb.active && this.tweens.add({ targets: bb, alpha: 0, scale: 0.2, duration: 220, onComplete: () => bb.destroy() }));
+    const cols = [0x1fe6d6, 0xb6ff3a, 0xffd23f, 0x1fe6d6];
+    for (let k = 0; k < 4; k++) {
+      const ring = this.add.graphics().setDepth(20).setBlendMode('ADD');
+      this.tweens.addCounter({ from: 0, to: 1, delay: 160 + k * beat, duration: 900, ease: 'Sine.out', onUpdate: tw => {
+        const v = tw.getValue(), r = 40 + v * R, a = 1 - v; ring.clear();
+        ring.lineStyle(26 * (1 - v) + 6, cols[k], 0.9 * a); ring.strokeEllipse(p.x, gy - 8, r * 2, r * 0.36);
+        ring.lineStyle(4, 0xffffff, 0.9 * a); ring.strokeEllipse(p.x, gy - 8, r * 2, r * 0.36);
+        ring.lineStyle(10 * (1 - v) + 3, cols[k], 0.5 * a); ring.strokeCircle(p.x, gy - 110, r * 0.55);
+      }, onComplete: () => ring.destroy() });
+      this.time.delayedCall(160 + k * beat, () => cam.shake(90, 0.004));
+    }
+    for (let i = 0; i < 8; i++) {
+      const n = txt(this, p.x + Phaser.Math.Between(-60, 60), gy - 140, Phaser.Math.RND.pick(['♪', '♫']), Phaser.Math.Between(30, 44), Phaser.Math.RND.pick(['#1fe6d6', '#b6ff3a', '#ffd23f']), 6).setDepth(21);
+      this.tweens.add({ targets: n, x: n.x + Phaser.Math.Between(-320, 320), y: gy - Phaser.Math.Between(220, 380), angle: Phaser.Math.Between(-30, 30), alpha: 0, delay: 120 + i * 70, duration: 900, onComplete: () => n.destroy() });
+    }
+    this.time.delayedCall(380, () => {
+      this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20).forEach(m => { this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); });
+      this.superSweep();
+    });
+  }
+  // «Тисяча сердець»: Іра flings her coat open and a storm of hearts flies out over the whole screen;
+  // like the other supers it hits every enemy in view for 3 (bosses too)
+  heartStorm(p) {
+    const cam = this.cameras.main, vw = this.scale.width, x0 = p.x, y0 = p.y - 120;
+    const pink = this.add.rectangle(0, 0, vw, H, 0xff7fae, 0).setOrigin(0).setScrollFactor(0).setDepth(15);
+    this.tweens.add({ targets: pink, fillAlpha: 0.28, duration: 180, yoyo: true, hold: 520, onComplete: () => pink.destroy() });
+    const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
+    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); };
+    for (let i = 0; i < 90; i++) {
+      const h = this.add.image(x0, y0, 'love_heart', i % 3).setScale(0.2).setDepth(21);
+      const tx = cam.scrollX + Phaser.Math.Between(-40, vw + 40), ty = cam.scrollY + Phaser.Math.Between(20, H - 40);
+      this.tweens.add({ targets: h, x: tx, y: ty, scale: Phaser.Math.FloatBetween(0.45, 1.05), angle: Phaser.Math.Between(-40, 40), delay: 100 + i * 5, duration: Phaser.Math.Between(420, 760), ease: 'Cubic.out',
+        onComplete: () => this.tweens.add({ targets: h, y: h.y - 60, alpha: 0, duration: 500, delay: Phaser.Math.Between(0, 300), onComplete: () => h.destroy() }) });
+    }
+    targets.forEach((m, i) => {   // a big heart homes in on every enemy
+      const h = this.add.image(x0, y0, 'love_heart', 0).setScale(0.4).setDepth(22);
+      this.tweens.add({ targets: h, x: m.x, y: m.y - 50, scale: 1.3, delay: 140 + i * 30, duration: 380, ease: 'Sine.in', onComplete: () => {
+        strike(m); const bu = this.add.image(h.x, h.y, 'burst').setScale(0.25).setDepth(22).setTint(0xffb0c8); this.tweens.add({ targets: bu, scale: 0.6, alpha: 0, duration: 300, onComplete: () => bu.destroy() });
+        this.tweens.add({ targets: h, scale: 0, alpha: 0, duration: 200, onComplete: () => h.destroy() }); } });
+    });
+    this.time.delayedCall(260, () => this.superSweep());
+    this.time.delayedCall(900, () => targets.forEach(strike));
   }
   // «Гол!»: a blazing football kicked forward bounces from head to head across the screen; like the other supers it hits every enemy in view for 3 (bosses too)
   golKick(p) {
@@ -2421,7 +2488,7 @@ class Finale extends Phaser.Scene {
     if (!this.textures.exists('spark')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 8, 8); g.generateTexture('spark', 8, 8); g.destroy(); }
     const t1 = txt(this, w / 2, 58 + top, 'КІНЕЦЬ ПРИГОДИ', 54, '#ffd23f', 12).setScale(0);
     this.tweens.add({ targets: t1, scale: 1, duration: 600, ease: 'Back.out' });
-    { const ft = txt(this, w / 2, 112 + top, 'Марік, Сава, Ілюша, Аліса та Саша звільнили замок!', 24, '#ffffff', 7); if (ft.width > w - 30) ft.setScale((w - 30) / ft.width); }
+    { const ft = txt(this, w / 2, 112 + top, 'Марік, Сава, Ілюша, Аліса, Саша, Соня та Іра звільнили замок!', 24, '#ffffff', 7); if (ft.width > w - 30) ft.setScale((w - 30) / ft.width); }
     const starsSum = LEVELS.reduce((a, L) => a + (PROG.stars[L.id] || 0), 0), med = [0, 0, 0, 0]; for (const L of LEVELS) med[PROG.medals[L.id] || 0]++;
     txt(this, w / 2, 150 + top, `◆ ${PROG.wallet}    ★ ${starsSum}/15    Годинники: ${med[3]} зол. · ${med[2]} срібн. · ${med[1]} бронз.`, 20, '#9ff6ff', 6);
     const gy = H - TILE * 1.5;

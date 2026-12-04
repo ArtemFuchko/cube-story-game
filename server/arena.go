@@ -41,7 +41,7 @@ const (
 // arena columns (level boss arenas, see buildLevelN().arena in game.js)
 var arenaCols = map[int][2]int{1: {127, 145}, 2: {122, 142}, 3: {113, 133}, 4: {119, 143}, 5: {126, 148}}
 var arenaHazard = map[int]string{1: "hands", 2: "barrel", 3: "stal", 4: "fire", 5: "wave"}
-var heroIDs = map[string]bool{"marik": true, "sava": true, "ilya": true, "alisa": true, "sasha": true}
+var heroIDs = map[string]bool{"marik": true, "sava": true, "ilya": true, "alisa": true, "sasha": true, "sonya": true, "ira": true}
 var skinRe = regexp.MustCompile(`^[a-z_]{2,24}$`)
 
 func validHero(h string) bool { return heroIDs[h] }
@@ -318,6 +318,32 @@ func (r *Referee) superHit(sp *arSuperT, el int64) *bool {
 			return &yes
 		}
 		return nil
+	case "sonya": // «Денс-батл»: two neon rings 300 ms apart, both ways along the ground at 0.5 px/ms up to 560 px: jump over them
+		live := false
+		for k := int64(0); k < 2; k++ {
+			e := el - 250 - k*300
+			if e < 0 {
+				live = true
+				continue
+			}
+			d := float64(e) * 0.5
+			if d > 560 {
+				continue
+			}
+			live = true
+			if t.Y >= arG-12 && math.Abs(math.Abs(t.X-sp.x)-d) < 40 {
+				return &yes
+			}
+		}
+		if live {
+			return nil
+		}
+		return &no
+	case "ira": // «Тисяча сердець»: a burst of hearts all around her after 0.35 s, 240 px: keep away
+		if el < 350 {
+			return nil
+		}
+		return b(math.Abs(t.X-sp.x) < 240 && dy < 180)
 	default: // sasha: dash-slash forward, jump over it
 		if el < 240 {
 			return nil

@@ -8,6 +8,8 @@ import * as M from '/engine/mobs.js';
 import * as A from '/engine/alisa.js';
 import * as SA from '/engine/sasha.js';
 import * as MK from '/engine/marik.js';
+import * as SO from '/engine/sonya.js';
+import * as IR from '/engine/ira.js';
 import * as SK from '/projects/game-sheets/scenes/skins_sheet.js';
 import * as S2 from '/engine/skins2.js';
 
@@ -24,6 +26,9 @@ const heroes = {
   alisa: (g, o) => A.alisa(g, o),
   sasha: (g, o) => SA.sasha(g, o),
   marik: (g, o) => MK.marik(g, { autoGround: false, ...o }),
+  sonya: (g, o) => SO.sonya(g, { autoGround: false, ...o }),
+  // Іра: cup in the front hand + tote on the shoulder; attack poses (_tote) swing the tote, cup in the back hand
+  ira: (g, o) => IR.ira(g, { autoGround: false, ...o, s: (o.s || 1) * 1.1, attack: !!(o.pose && o.pose._tote) }),   // an adult: 10% taller than the kids
 };
 const ATTACK = {
   sava: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
@@ -32,10 +37,14 @@ const ATTACK = {
   // Марік: a straight punch with the front fist (wind-up, extend, full reach, recoil)
   marik: [{ ...MK.IDLE, sF: 0.25, eF: 2.0, lean: -0.05, head: -0.03 }, { ...MK.IDLE, sF: 1.1, eF: 0.9, lean: 0.06, hB: -0.2, hF: 0.25 },
     { ...MK.PUNCH, hB: -0.3, kB: -0.05, hF: 0.35, kF: -0.25 }, { ...MK.PUNCH, hB: -0.28, kB: -0.05, hF: 0.32, kF: -0.22, sF: 1.45, eF: 0.4, lean: 0.1 }],
+  // Соня: dance kick (chamber the knee, extend, full kick high, recoil)
+  sonya: [{ ...SO.IDLE, hF: 1.2, kF: -1.6, sB: -0.9, eB: 0.6, sF: 0.6, eF: 1.3, lean: -0.1 }, { ...SO.KICK, hF: 1.5, kF: -0.6, lean: -0.22 }, SO.KICK, { ...SO.KICK, hF: 1.6, kF: -0.25, lean: -0.24, sB: -1.3 }],
+  // Іра: «Сумка-бум», the tote swings from behind over the top and down onto the enemy
+  ira: [{ ...IR.SWING, sF: 2.9, eF: 0.4, lean: -0.06, _tote: 1 }, { ...IR.SWING, _tote: 1 }, { ...IR.SWING_HIT, _tote: 1 }, { ...IR.SWING_HIT, sF: 1.3, eF: 0.1, lean: 0.18, _tote: 1 }],
   ilya: [{ ...stand, sF: 1.1, eF: 1.7, lean: -0.05, hF: 0.25, hB: -0.2 }, { ...stand, sF: 1.35, eF: 0.9, lean: 0.1, hF: 0.4, hB: -0.3, kF: -0.2 },
     { ...stand, sF: 1.6, eF: 0.05, lean: 0.25, hF: 0.55, hB: -0.4, kF: -0.3 }, { ...stand, sF: 1.55, eF: 0.2, lean: 0.15, hF: 0.45, hB: -0.35, kF: -0.2 }],
 };
-const IDLE_POSE = { sava: stand, ilya: { ...stand, sF: 0.5, eF: 0.9 }, alisa: A.IDLE, sasha: SA.STAND, marik: MK.IDLE };
+const IDLE_POSE = { sava: stand, ilya: { ...stand, sF: 0.5, eF: 0.9 }, alisa: A.IDLE, sasha: SA.STAND, marik: MK.IDLE, sonya: SO.IDLE, ira: IR.IDLE };
 
 export const ASSETS = [];
 const add = (key, cell, frames, draw, disp = 0.64) => ASSETS.push({ key, ...cell, frames, draw, disp });
@@ -71,10 +80,16 @@ function heroAnims(id, H, pre) {
   if (id === 'sasha') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, glow: 1, flap: 2, expr: 'focus', pose: i ? { ...P.slashDown, sF: 0.4, eF: 0.1 } : { ...P.swingUp, sF: 2.6, eF: 0.3 } }));
   // Марік: «Гол!», wind-up with the kicking leg back, then the big kick forward
   if (id === 'marik') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, expr: 'focus', autoGround: true, pose: i ? MK.KICK : { hB: -0.05, kB: 0, hF: -0.7, kF: -1.3, sB: 1.0, eB: 0.5, sF: -0.4, eF: 0.6, lean: 0.06, head: 0.08 } }));
+  // Соня: «Денс-батл», a windmill spin on the floor, then the one-hand freeze
+  if (id === 'sonya') add(`${pre}_super`, HERO_CELL, 2, (g, i) => i
+    ? SO.sonyaRot(g, { cx: HERO_CELL.ox - 60, cy: HERO_CELL.oy - 14, rot: -Math.PI / 2 + 0.42, dx: 142 * 0.92, dy: 266 * 0.92, s: 1, t: 0.3, pose: SO.FREEZE, expr: 'grin' })
+    : SO.sonyaRot(g, { cx: HERO_CELL.ox, cy: HERO_CELL.oy - 250, rot: Math.PI * 0.92, dx: 0, dy: 300, s: 1, t: 0.3, pose: SO.WINDMILL, expr: 'happy' }));
+  // Іра: «Тисяча сердець», turns to us and flings the coat open (pink heart lining)
+  if (id === 'ira') add(`${pre}_super`, HERO_CELL, 2, (g, i) => IR.iraOpen(g, { x: HERO_CELL.ox, y: HERO_CELL.oy, s: 1.18, open: i ? 1 : 0.35, expr: i ? 'grin' : 'smile' }));
   if (id === 'alisa') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3 + i * 0.2, sing: true, glow: 1, expr: 'wow' }));
 }
 
-for (const id of ['sava', 'ilya', 'alisa', 'sasha', 'marik']) heroAnims(id, heroes[id], id);
+for (const id of ['sava', 'ilya', 'alisa', 'sasha', 'marik', 'sonya', 'ira']) heroAnims(id, heroes[id], id);
 // ---------- secret skins (approved skins.png): same cells/anchors/frames as the base, key prefix sava_gold / ilya_light / alisa_star ----------
 {
   const fixA = o => ({ ...o, ...(o.backTool === 'ironSword' ? { backTool: 'starSword' } : {}), ...(o.tool === 'ironSword' ? { tool: 'starSword' } : {}), ...(o.sing ? { backTool: 'starSword' } : {}) });
@@ -130,6 +145,9 @@ add('pebble', { w: 60, h: 60, ox: 30, oy: 30 }, 2, (g, i) => { const z = 20; T.p
 add('burst', { w: 260, h: 260, ox: 130, oy: 130 }, 1, (g) => T.impactBurst(g, 130, 130, 110, 0.2, '#fff3a0', 3), 0.32);
 add('bolt', { w: 300, h: 1100, ox: 150, oy: 1080 }, 3, (g, i) => T.bolt(g, 150 + (i - 1) * 30, 0, 150, 1060, i * 0.3, { seed: i + 2, w: 12 }), 0.5);
 add('waves', { w: 1000, h: 1000, ox: 500, oy: 500 }, 4, (g, i) => A.soundWaves(g, 500, 500, i * 0.12, 0.6, 480), 0.5);
+// Соня's super: boombox; Іра's super: hearts (3 colours)
+add('boombox', { w: 260, h: 200, ox: 130, oy: 190 }, 1, (g) => SO.boombox(g, 130, 130, 1, 0), 0.5);
+add('love_heart', { w: 80, h: 80, ox: 40, oy: 40 }, 3, (g, i) => IR.heart(g, 40, 42, 30, ['#ff4f7a', '#ff9ec0', '#ffd23f'][i], 0, 5), 0.5);
 // Марік's super: the blazing football (ball at the anchor, fire trail toward -x)
 add('football_fire', { w: 520, h: 220, ox: 400, oy: 110 }, 2, (g, i) => MK.blazingBall(g, 400, 110, 46, 0.3 + i * 0.16, 1, 0), 0.5);
 add('chicken', { w: 300, h: 300, ox: 150, oy: 280 }, 2, (g, i) => M.chicken(g, { x: 150, y: 280, s: 0.8, t: i * 0.3, facing: -1 }), 0.4);
