@@ -1026,7 +1026,8 @@ class Game extends Phaser.Scene {
     this.superRing = this.add.graphics(); this.ui.add(this.superRing);
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6); this.ui.add(this.pauseBtn);
     // input hit-testing uses the object's own scrollFactor (not the container's), so the hit zone must be scrollFactor 0
-    this.pauseZone = this.add.zone(0, 28, 84, 72).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
+    // a generous ~100x100 invisible hit area centred on the icon (small fingers, iPhone corners)
+    this.pauseZone = this.add.zone(0, 28, 104, 100).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
     this.pauseZone.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); this.pauseGame(); });
     this.layoutUI(); this.hud();
   }
@@ -1038,7 +1039,7 @@ class Game extends Phaser.Scene {
     b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 190, H - 62); b.super.setPosition(w - 95, H - 190); b.down.setPosition(w - 205, H - 168);
     this.gemIcon.setPosition(26 + HEARTS * 34 + 14, 28 + top); this.gemTxt.setPosition(26 + HEARTS * 34 + 32, 28 + top);
     this.clockTxt.setPosition(26 + HEARTS * 34 + 80, 28 + top);
-    this.pauseBtn.setPosition(w - 30, 28 + top); this.pauseZone.setPosition(w - 36, 30 + top);
+    this.pauseBtn.setPosition(w - 42, 28 + top); this.pauseZone.setPosition(w - 42, 30 + top);
     if (this.bossOn && this.bossUI) this.bossBar(true);
     this.hud();
   }
@@ -2319,9 +2320,8 @@ class Pause extends Phaser.Scene {
   create() {
     const w = this.scale.width;
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive();
-    txt(this, w / 2, 130, 'ПАУЗА', 60, '#ffd23f', 12);
+    const title = txt(this, w / 2, 130, 'ПАУЗА', 60, '#ffd23f', 12);
     const resume = () => { SFX.play('click'); this.scene.stop(); this.scene.resume('game'); try { SFX.music && SFX.music.resume(); } catch (e) {} };
-    button(this, w / 2, 230, 'Продовжити', resume, 300);
     const snd = button(this, w / 2, 300, SFX.on ? 'Звук: увімк' : 'Звук: вимк', () => {
       SFX.toggle(); snd.list[1].setText(SFX.on ? 'Звук: увімк' : 'Звук: вимк'); snd.setScale(1);
       if (SFX.on) { const gs = this.scene.get('game'); SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 300);
@@ -2329,8 +2329,17 @@ class Pause extends Phaser.Scene {
     const cb = button(this, w / 2, 370, clk() ? 'Годинник: увімк' : 'Годинник: вимк', () => {
       store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? 'Годинник: увімк' : 'Годинник: вимк');
       const gs = this.scene.get('game'); gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 300);
-    button(this, w / 2, 440, 'Меню', () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 300);
-    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', resume);
+    const main = [title, button(this, w / 2, 230, 'Продовжити', resume, 300), snd, cb,
+      button(this, w / 2, 440, 'Меню', () => show(true), 300)];
+    // «are you sure?» before leaving the level: «Ні» goes back to the pause menu, «Так» exits as before
+    const pg = this.add.graphics(); pg.fillStyle(0x2c2238, 0.97); pg.fillRoundedRect(w / 2 - 240, 170, 480, 230, 22); pg.lineStyle(5, 0xffd23f, 1); pg.strokeRoundedRect(w / 2 - 240, 170, 480, 230, 22);
+    const conf = [pg, txt(this, w / 2, 235, 'Дійсно вийти?', 44, '#ffd23f', 10),
+      button(this, w / 2 - 110, 330, 'Так', () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 190),
+      button(this, w / 2 + 110, 330, 'Ні', () => show(false), 190)];
+    const vis = (o, on) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
+    const show = on => { SFX.play('click'); main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };
+    main.forEach(o => vis(o, true)); conf.forEach(o => vis(o, false)); this.confirm = false;
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.confirm ? show(false) : resume());
   }
 }
 

@@ -36,9 +36,10 @@ function arBtn(scene, x, y, label, cb, o = {}) {
   const z = scene.add.zone(0, 0, w, h + 6).setInteractive({ useHandCursor: true }); c.add([g, t]);
   if (o.icon) { const ic = o.icon(scene, -t.width / 2 - 6, 0); c.add(ic); }
   c.add(z); c.g = g; c.t = t; c.z = z; c.draw = draw;
-  z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (c.off) return; SFX.unlock(); SFX.play('click'); c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
+  z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (c.disabled) return; SFX.unlock(); SFX.play('click'); c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
   const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (a, b) => { sf(a, b); c.list.forEach(o2 => o2.setScrollFactor && o2.setScrollFactor(a, b)); return c; };
-  c.setEnabled = on => { c.off = !on; c.setAlpha(on ? 1 : 0.55); return c; };
+  // c.disabled, not c.off: off() is the container's EventEmitter method, so c.off was always truthy and every button ignored taps
+  c.setEnabled = on => { c.disabled = !on; c.setAlpha(on ? 1 : 0.55); return c; };
   return c;
 }
 function arPanel(scene, x, y, w, h, border = AR_GOLD, fill = AR_PANEL, alpha = 0.95, r = 20, bw = 5) {
@@ -437,7 +438,7 @@ class ArenaMatch extends Phaser.Scene {
     mk('left', '◀︎', 46); mk('right', '▶︎', 46); mk('jump', '▲', 50); mk('attack', '⚔︎', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼︎', 40);
     this.superRing = this.add.graphics(); ui.add(this.superRing);
     this.menuB = this.add.container(0, 0); const mc = this.add.circle(0, 0, 22, AR_INK, 0.45).setStrokeStyle(3, 0xffffff, 0.6); this.menuB.add([mc, txt(this, 0, 1, '☰', 22, '#ffffff', 4)]); ui.add(this.menuB);
-    this.menuZ = this.add.zone(0, 0, 64, 56).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
+    this.menuZ = this.add.zone(0, 0, 110, 96).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
     this.menuZ.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); this.openMenu(); });
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.openMenu());
     this.layoutUI();
@@ -447,7 +448,7 @@ class ArenaMatch extends Phaser.Scene {
     this.bg.forEach(s => s.setSize(w, H));
     b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
     b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 190, H - 62); b.super.setPosition(w - 95, H - 190); b.down.setPosition(w - 205, H - 168);
-    this.menuB.setPosition(w / 2, H - 32); this.menuZ.setPosition(w / 2, H - 32);
+    this.menuB.setPosition(w / 2, H - 32); this.menuZ.setPosition(w / 2, H - 40);
     this.bw = Phaser.Math.Clamp(w / 2 - 165, 150, 270);
     this.hudSide.forEach(o => {
       const ax = o.left ? 42 : w - 42, ay = 14 + top + 30, bx = o.left ? ax + 40 : ax - 40 - this.bw, by = 14 + top + 32;
@@ -775,12 +776,18 @@ class ArenaPause extends Phaser.Scene {
   create() {
     const w = this.scale.width, m = () => this.scene.get('arenaMatch');
     this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive();
-    txt(this, w / 2, 140, this.net ? 'Вийти з бою?' : 'ПАУЗА', this.net ? 46 : 60, '#ffd23f', 12);
-    if (this.net) txt(this, w / 2, 196, 'Перемога дістанеться суперникові', 20, '#ffffff', 6);
+    const head = [txt(this, w / 2, 140, this.net ? 'Вийти з бою?' : 'ПАУЗА', this.net ? 46 : 60, '#ffd23f', 12)];
+    if (this.net) head.push(txt(this, w / 2, 196, 'Перемога дістанеться суперникові', 20, '#ffffff', 6));
     const resume = () => { this.scene.stop(); if (!this.net) this.scene.resume('arenaMatch'); };
-    arBtn(this, w / 2, 270, this.net ? 'Грати далі' : 'Продовжити', resume, { w: 300 });
-    arBtn(this, w / 2, 350, 'Вийти', () => m().quit(), { w: 300, fill: 0xc9c0dc });
-    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', resume);
+    const main = [...head, arBtn(this, w / 2, 270, this.net ? 'Грати далі' : 'Продовжити', resume, { w: 300 }),
+      arBtn(this, w / 2, 350, 'Вийти', () => show(true), { w: 300, fill: 0xc9c0dc })];
+    // «are you sure?» before leaving the fight
+    const cg = arPanel(this, w / 2 - 230, 200, 460, 200), ct = txt(this, w / 2, 250, 'Дійсно вийти з бою?', 34, '#ffd23f', 9);
+    const conf = [cg, ct, arBtn(this, w / 2 - 105, 340, 'Так', () => m().quit(), { w: 180, fill: 0xc9c0dc }), arBtn(this, w / 2 + 105, 340, 'Ні', () => show(false), { w: 180 })];
+    const vis = (o, on) => { o.setVisible(on); if (o.z) o.z.input.enabled = on; };
+    const show = on => { main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };
+    show(false);
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.confirm ? show(false) : resume());
   }
 }
 
