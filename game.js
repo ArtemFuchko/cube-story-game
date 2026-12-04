@@ -191,6 +191,8 @@ const API_SERVER = 'https://176-103-48-121.sslip.io';   // ← адреса се
 const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
 const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
 const GAME_LINK = 'https://t.me/cube_story_game_bot/game';
+// the real player's first name from Telegram, shown over the heroes in the menu («Гравець» in a plain browser)
+const playerName = () => ((ME && (ME.first_name || ME.username)) || 'Гравець').trim() || 'Гравець';
 const inviteLink = () => GAME_LINK + (ME && ME.id ? '?startapp=ref_' + ME.id : '');
 const API = {
   on: () => !!API_URL,
@@ -589,7 +591,7 @@ class Menu extends Phaser.Scene {
     this.cards = HEROES.map((h, i) => {
       const ring = this.add.ellipse(0, y, 150, 30, 0xffffff, h.id === last ? 0.55 : 0.25);
       const spr = heroSprite(this, 0, y, h.id, skinPre(h.id), CS * 1.25); this.heroSprites[h.id] = spr;
-      const nm = txt(this, 0, y - 205, h.name, 32, h.col, 8), sup = txt(this, 0, y - 172, h.superName, 17, '#ffffff', 5);
+      const nm = fitText(txt(this, 0, y - 205, '', 32, h.col, 8), SP - 78, { full: playerName(), ellipsis: true, minSize: 22 }), sup = txt(this, 0, y - 172, h.superName, 17, '#ffffff', 5);
       const card = { h, ring, spr, nm, sup };
       // wardrobe: a hanger next to the name, only for heroes that have skins (on top of the carousel for input)
       if (SKINS[h.id]) {

@@ -515,9 +515,9 @@ class ArenaMatch extends Phaser.Scene {
     const P = [this.d.me, this.d.opp];
     this.hudSide = P.map((pl, i) => {
       const o = { pl, left: i === 0 };
-      o.nm = txt(this, 0, 0, pl.name, 19, '#ffffff', 5); o.hn = txt(this, 0, 0, heroOf(pl.hero).name, 14, heroOf(pl.hero).col, 4);
+      o.nm = txt(this, 0, 0, pl.name, 19, '#ffffff', 5);
       o.supT = txt(this, 0, 0, '★ СУПЕР!', 15, '#ffb02a', 5).setVisible(false);
-      o.stars = [0, 1].map(() => arStar(this, 0, 0, false, 0.72)); ui.add([o.nm, o.hn, o.supT, ...o.stars]);
+      o.stars = [0, 1].map(() => arStar(this, 0, 0, false, 0.72)); ui.add([o.nm, o.supT, ...o.stars]);
       o.av = this.add.container(0, 0); ui.add(o.av); arAvatar(this, 0, 0, 27, pl, o.av);
       return o;
     });
@@ -547,11 +547,9 @@ class ArenaMatch extends Phaser.Scene {
       const ax = o.left ? 42 : w - 42, ay = 14 + top + 30, bx = o.left ? ax + 40 : ax - 40 - this.bw, by = 14 + top + 32;
       Object.assign(o, { ax, ay, bx, by });
       o.av.setPosition(ax, ay);
-      // name + hero name share the bar's width: the player's name gives way («…»), the hero name always stays whole
-      fitText(o.nm, this.bw - o.hn.width - 10, { full: o.pl.name, ellipsis: true, minSize: 15 });
-      const nmW = o.nm.width * o.nm.scaleX;
+      // only the player's name over the bar (no hero name): a long name gives way with «…»
+      fitText(o.nm, this.bw, { full: o.pl.name, ellipsis: true, minSize: 15 });
       o.nm.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx : bx + this.bw, by - 14);
-      o.hn.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx + nmW + 10 : bx + this.bw - nmW - 10, by - 13);
       o.supT.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx + 6 * 26 + 10 : bx + this.bw - 6 * 26 - 10, by + 37);
       o.stars.forEach((s, i) => s.setPosition(ax - 13 + i * 26, ay + 44));
     });
@@ -1256,7 +1254,7 @@ class ArenaLobby extends Phaser.Scene {
     add(fitText(txt(this, cx - cw / 2 + 84, cy + 56, mine ? 'Ти' : quick ? 'Суперник' : 'Друг з Telegram', 13, '#c9c0dc', 4).setOrigin(0, 0.5), nmW));
     const g = add(this.add.graphics()); g.fillStyle(0xffffff, 0.12); g.fillEllipse(cx, cy + 232, 170, 28);
     add(heroSprite(this, cx, cy + 236, pl.hero, pl.pre || pl.hero, CS * 0.98).setFlipX(!mine));
-    add(fitText(txt(this, cx, cy + 254, h.name, 24, h.col, 6), cw - 100));
+    add(fitText(txt(this, cx, cy + 254, '', 24, h.col, 6), cw - 100, { full: pl.name || '?', ellipsis: true, minSize: 16 }));   // the player's name under the hero, not the hero's
     const sw = 200, sy = cy + ch - 30, state = this.info && this.info.state;
     if (mine && !ready && state === 'lobby') {   // pick another hero, then «Готовий»
       for (const dir of [-1, 1]) {
