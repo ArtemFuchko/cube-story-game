@@ -715,6 +715,20 @@ class Menu extends Phaser.Scene {
     // warm up the selected skins in the background
     for (const h of HEROES) { const pre = skinPre(h.id); if (pre !== h.id) ensureSkin(this, pre); }
     const wl = this.walletTxt = txt(this, w - 20, 28 + top, '◆ ' + PROG.wallet, 24, '#9ff6ff', 6).setOrigin(1, 0.5);
+    // sound on/off: a round speaker button under the wallet
+    {
+      const sx = w - 46, sy = 86 + top, g = this.add.graphics().setDepth(20);
+      const draw = () => {
+        g.clear(); g.fillStyle(0x1c1420, 1); g.fillCircle(sx + 2, sy + 4, 30); g.fillStyle(SFX.on ? 0xffd23f : 0x9a90ae, 1); g.fillCircle(sx, sy, 30); g.lineStyle(4, 0x1c1420, 1); g.strokeCircle(sx, sy, 30);
+        g.fillStyle(0x1c1420, 1); g.fillRect(sx - 15, sy - 7, 9, 14); g.fillTriangle(sx - 8, sy - 7, sx + 4, sy - 16, sx + 4, sy + 16); g.fillRect(sx - 8, sy - 7, 12, 14);
+        g.lineStyle(4, 0x1c1420, 1);
+        if (SFX.on) { g.beginPath(); g.arc(sx + 6, sy, 8, -0.9, 0.9); g.strokePath(); g.beginPath(); g.arc(sx + 6, sy, 15, -0.9, 0.9); g.strokePath(); }
+        else { g.lineBetween(sx + 9, sy - 8, sx + 21, sy + 8); g.lineBetween(sx + 21, sy - 8, sx + 9, sy + 8); }
+      };
+      draw();
+      const z = this.add.zone(sx, sy, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
+      z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.toggle(); draw(); if (SFX.on) { SFX.play('click'); SFX.playMusic(this, 'music_menu'); } });
+    }
     // «Арена» (PvP, arena.js): all arenas are open from the start
     if (typeof arBtn === 'function') this.arenaBtn = arBtn(this, w - 112, H - 46, 'Арена', () => { if (this.picked || this.wardrobe) return; this.picked = true; store.set('hero', HEROES[this.idx].id); this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
   }
