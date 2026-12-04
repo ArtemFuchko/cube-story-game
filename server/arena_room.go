@@ -593,6 +593,9 @@ func (h *Hub) Enqueue(c *arClient) {
 		r.p[s] = &arPlayer{id: cl.user.ID, name: firstName(cl.user), hero: cl.quick.hero, pre: cl.quick.pre, ready: true, c: cl, lastMsg: now}
 		cl.setRoom(r, s)
 	}
+	if h.store != nil && mate.c.user.ID != c.user.ID {
+		h.store.Link(mate.c.user.ID, c.user.ID) // fought together once: friends (in-game invites, friends leaderboard)
+	}
 	go r.run()
 	r.in <- roomEv{kind: 4}
 }
