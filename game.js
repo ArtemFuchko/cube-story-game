@@ -1,7 +1,7 @@
 // Кубічні історії: гра. Phaser 3, assets baked from the clip rigs (2d-video/tools/bake).
 'use strict';
 const tg = window.Telegram && window.Telegram.WebApp;
-try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && /Android|iPhone|iPad/i.test(navigator.userAgent)) tg.requestFullscreen(); } catch (e) {}
+try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && (tg.platform === 'ios' || tg.platform === 'android' || /Android|iPhone|iPad/i.test(navigator.userAgent))) tg.requestFullscreen(); } catch (e) {}
 
 const VER = (document.currentScript && document.currentScript.src.split('v=')[1]) || Date.now();
 const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
@@ -584,6 +584,7 @@ function txt(scene, x, y, s, size, color = '#ffffff', stroke = 8) {
   return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
 }
 function topInset() {
+  if (ROT.on) return 0;   // rotated phone: the Telegram bar is handled by the rotation offset
   try { const k = H / Math.max(1, window.innerHeight); return Math.min(70, (((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0)) * k); } catch (e) { return 0; }
 }
 function button(scene, x, y, label, cb, w = 240) {
@@ -2549,7 +2550,24 @@ class Pause extends Phaser.Scene {
 }
 
 // ---------------- start ----------------
-function gameWidth() { const a = window.innerWidth / Math.max(1, window.innerHeight); return Math.round(Math.min(1400, Math.max(720, H * a))); }
+// ---------- phone held upright: show the game turned by 90°, so the kid just turns the phone ----------
+// (no «turn your phone» screen; works with auto-rotate off). Tablets in a narrow side panel get a letterboxed game instead.
+const ROT = { on: false, T: 0 };
+function deviceLandscape() {
+  if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90;
+  try { return !!(screen.orientation && /landscape/.test(screen.orientation.type)); } catch (e) { return false; }
+}
+function applyRot() {
+  const w = window.innerWidth, h = window.innerHeight, touch = (navigator.maxTouchPoints || 0) > 0;
+  ROT.on = touch && h > w && !deviceLandscape();
+  let T = 0; try { T = ROT.on ? ((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0) : 0; } catch (e) {}
+  ROT.T = T;
+  const el = document.getElementById('game'); if (!el) return;
+  if (ROT.on) Object.assign(el.style, { inset: 'auto', left: '0px', top: '0px', width: (h - T) + 'px', height: w + 'px', transformOrigin: 'top left', transform: `translateY(${T}px) rotate(90deg) translateY(-100%)` });
+  else Object.assign(el.style, { inset: '0px', left: '', top: '', width: '', height: '', transformOrigin: '', transform: '' });
+}
+applyRot();
+function gameWidth() { const a = ROT.on ? (window.innerHeight - ROT.T) / Math.max(1, window.innerWidth) : window.innerWidth / Math.max(1, window.innerHeight); return Math.round(Math.min(1400, Math.max(720, H * a))); }
 const game = new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', backgroundColor: '#6fb8f4',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: gameWidth(), height: H },
@@ -2557,8 +2575,19 @@ const game = new Phaser.Game({
   input: { activePointers: 4 },
   scene: [Boot, Menu, WorldMap, Game, Pause, Records, Finale],
 });
+// rotated container: Phaser must measure the unrotated box and un-rotate touches (screen x, y -> game u = y - T, v = W - x)
+{
+  const sm = game.scale, pb = sm.getParentBounds.bind(sm), ub = sm.updateBounds.bind(sm);
+  sm.getParentBounds = function () { if (!ROT.on) return pb(); const ps = this.parentSize, w = window.innerHeight - ROT.T, h = window.innerWidth; if (ps.width !== w || ps.height !== h) { ps.setSize(w, h); return true; } return false; };
+  const css = (c, k) => parseFloat(c.style[k]) || (k === 'width' ? c.offsetWidth : c.offsetHeight);
+  sm.updateBounds = function () { if (!ROT.on) return ub(); const b = this.canvasBounds, c = this.canvas; b.x = parseFloat(c.style.marginLeft) || 0; b.y = parseFloat(c.style.marginTop) || 0; b.width = css(c, 'width'); b.height = css(c, 'height'); };
+  const uc = sm.updateCenter.bind(sm);
+  sm.updateCenter = function () { if (!ROT.on) return uc(); const c = this.canvas; c.style.marginLeft = Math.floor((this.parentSize.width - css(c, 'width')) / 2) + 'px'; c.style.marginTop = Math.floor((this.parentSize.height - css(c, 'height')) / 2) + 'px'; };
+  const tp = game.input.transformPointer.bind(game.input);
+  game.input.transformPointer = (ptr, x, y, move) => ROT.on ? tp(ptr, y - ROT.T, window.innerWidth - x, move) : tp(ptr, x, y, move);
+}
 let lastW = 0;
-const refit = () => { const w = gameWidth(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
+const refit = () => { applyRot(); const w = gameWidth(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
 window.addEventListener('resize', () => setTimeout(refit, 150));
 window.addEventListener('orientationchange', () => setTimeout(refit, 400));
 try { tg && tg.onEvent && (tg.onEvent('viewportChanged', () => setTimeout(refit, 100)), tg.onEvent('fullscreenChanged', () => setTimeout(refit, 100)), tg.onEvent('contentSafeAreaChanged', () => setTimeout(refit, 100))); } catch (e) {}
