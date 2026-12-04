@@ -372,12 +372,12 @@ class ArenaMatch extends Phaser.Scene {
     this.bg = bgLayers(this, this.lvl);
     this.buildArena();
     const me = this.d.me, op = this.d.opp;
-    this.me = new Fighter(this, geo.X0 + AR.SPAWN, me.hero, me.pre, 1);
+    this.me = new Fighter(this, this.spawnL, me.hero, me.pre, 1);
     this.physics.add.collider(this.me.s, this.solids); this.physics.add.collider(this.me.s, this.walls);
     if (this.mode === 'bot') {
-      this.opp = new Fighter(this, geo.X1 - AR.SPAWN, op.hero, op.pre, -1); this.opp.s.setDepth(9);
+      this.opp = new Fighter(this, this.spawnR, op.hero, op.pre, -1); this.opp.s.setDepth(9);
       this.physics.add.collider(this.opp.s, this.solids); this.physics.add.collider(this.opp.s, this.walls);
-    } else this.opp = new RemoteFighter(this, geo.X1 - AR.SPAWN, op.hero, op.pre, -1);
+    } else this.opp = new RemoteFighter(this, this.spawnR, op.hero, op.pre, -1);
     this.F = []; this.F[this.slot] = this.me; this.F[this.op] = this.opp;
     const cam = this.cameras.main, bw = Math.max(w, geo.X1 - geo.X0 + 2 * TILE); cam.setBounds(geo.M / 2 - bw / 2, 0, bw, WORLD_H); cam.setScroll(geo.M / 2 - w / 2, WORLD_H - H);
     this.buildHUD();
@@ -411,6 +411,11 @@ class ArenaMatch extends Phaser.Scene {
       }
     }
     for (const e of L.ents) if (e.type === 'mast') { const x = e.x * TILE + TILE / 2; this.add.image(this.mir ? geo.M - x : x, e.row * TILE, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1).setFlipX(this.mir); }
+    this.dispSolid = (dc, r) => { const sc = Phaser.Math.Clamp(this.mir ? M - dc : dc, 0, L.W - 1), c = L.grid[r] && L.grid[r][sc]; return isSolid(c); };
+    // spawn points: on the floor, away from low platforms (a hero standing under one would be stuck in it)
+    const free = x => { for (let dc = Math.floor((x - 22) / TILE); dc <= Math.floor((x + 22) / TILE); dc++) for (let r = 5; r <= 8; r++) if (this.dispSolid(dc, r)) return false; return true; };
+    const find = (x, dir) => { for (let i = 0; i < 40; i++) { const xx = x + dir * i * 12; if (free(xx)) return xx; const yy = x - dir * i * 12; if (free(yy)) return yy; } return x; };
+    this.spawnL = find(geo.X0 + AR.SPAWN, 1); this.spawnR = find(geo.X1 - AR.SPAWN, -1);
     this.walls = this.physics.add.staticGroup();
     for (const wx of [geo.X0 - 10, geo.X1 + 10]) { const z = this.add.zone(wx, WORLD_H / 2, 20, WORLD_H * 2); this.physics.add.existing(z, true); this.walls.add(z); }
     for (const wx of [geo.X0 - TILE / 2, geo.X1 + TILE / 2]) for (let r = 0; r < 4; r++) this.add.image(wx, AR.G - TILE / 2 - r * TILE, 'tile_stone').setDisplaySize(TILE, TILE).setDepth(7);
@@ -564,9 +569,10 @@ class ArenaMatch extends Phaser.Scene {
     if (!this.me || !this.me.s.active) return;
     switch (m.t) {
       case 'round': {
+        if (this.mode === 'net' && m.n === this.round && this.phase !== 'rend') { this.wins = m.wins; this.hp = m.hp; this.sup = m.sup; this.hud(); break; }   // resync after a reconnect
         this.round = m.n; this.wins = m.wins; this.hp = m.hp; this.sup = m.sup; this.trail = [1, 1]; this.left = AR.ROUND_MS; this.gold = false; this.phase = 'go';
         this.clearFx(); this.closeOverlay(); this.invUntil = [0, 0];
-        this.me.reset(this.geo.X0 + AR.SPAWN, 1); this.opp.reset(this.geo.X1 - AR.SPAWN, -1);
+        this.me.reset(this.spawnL, 1); this.opp.reset(this.spawnR, -1);
         this.cameras.main.scrollX = this.geo.M / 2 - this.scale.width / 2;
         this.menuB.setVisible(true); this.hud(); this.banner('Раунд ' + m.n, 54, '#ffffff', 700); SFX.play('ready');
         break;
@@ -764,6 +770,7 @@ class ArenaMatch extends Phaser.Scene {
       case 'jump': inp.jump = true; go(dir); if (adx < 120 && B.atkCd <= 0) { inp.attack = true; B.atkCd = 600; } break;
       default: inp.face = dir; if (adx > 100) go(dir); else if (B.atkCd <= 0 && b.facing === dir) { inp.attack = true; B.atkCd = 450 + Math.random() * 500; }
     }
+    if ((inp.right && b.s.body.blocked.right) || (inp.left && b.s.body.blocked.left)) inp.jump = !b.held.jump;   // a platform in the way: hop onto it
     if (b.held.attack && inp.attack) inp.attack = false;
     return inp;
   }
@@ -813,7 +820,7 @@ class ArenaResult extends Phaser.Scene {
     // winner on the podium with the crown, the other hero next to it
     const W = win ? me : op, Lp = win ? op : me, gy = H - TILE * 2, narrow = w < 880, cxm = (298 + w - 270) / 2, wx = narrow ? cxm + 20 : Math.min(w / 2 - 50, cxm), lx = narrow ? wx - 150 : wx + 170;
     const pod = this.add.graphics(); pod.fillStyle(AR_INK, 1); pod.fillRoundedRect(wx - 92, gy - 40, 184, 48, 10); pod.fillStyle(AR_GOLD, 1); pod.fillRoundedRect(wx - 87, gy - 36, 174, 40, 8);
-    arAvatar(this, wx - 62, gy - 16, 15, W); txt(this, wx + 14, gy - 15, W.name.length > 11 ? W.name.slice(0, 10) + '…' : W.name, 22, '#1c1420', 0);
+    arAvatar(this, wx - 62, gy - 16, 15, W); { const t = txt(this, wx - 40, gy - 15, W.name, 22, '#1c1420', 0).setOrigin(0, 0.5); if (t.width > 118) t.setScale(Math.max(0.62, 118 / t.width)); if (t.width * t.scaleX > 118) t.setText(W.name.slice(0, 12) + '…'); }
     const ws = heroSprite(this, wx, gy - 38, W.hero, W.pre || W.hero, CS * 1.15, '_super');
     this.time.addEvent({ delay: 1800, loop: true, callback: () => { if (ws.active) ws.play(ws.heroPre + '_super'); } });
     const cr = this.add.image(wx - 2, gy - 284, 'zcrown').setScale(0.5).setAngle(-6);
@@ -854,13 +861,13 @@ class ArenaResult extends Phaser.Scene {
       this.oppRematch = true; const [x, y] = this.bubbleAt;
       const bub = this.add.graphics(); bub.fillStyle(0xffffff, 1); bub.lineStyle(4, AR_INK, 1); bub.fillRoundedRect(x - 80, y - 20, 150, 40, 14); bub.strokeRoundedRect(x - 80, y - 20, 150, 40, 14); bub.fillTriangle(x - 10, y + 18, x + 10, y + 18, x - 2, y + 34);
       txt(this, x - 5, y, 'Ще раз?', 20, '#1c1420', 0);
-      const bd = this.add.graphics(), bx = this.bx; bd.fillStyle(0x3fd27a, 1); bd.fillRoundedRect(bx + 30, this.badgeY - 12, 114, 24, 10); bd.lineStyle(3, AR_INK, 1); bd.strokeRoundedRect(bx + 30, this.badgeY - 12, 114, 24, 10);
-      const nm = this.d.opp.name; txt(this, bx + 87, this.badgeY, (nm.length > 9 ? nm.slice(0, 8) + '…' : nm) + ' ✓', 13, '#1c1420', 0);
+      const bd = this.add.graphics(), bx = this.bx; bd.fillStyle(0x3fd27a, 1); bd.fillRoundedRect(bx + 4, this.badgeY - 12, 114, 24, 10); bd.lineStyle(3, AR_INK, 1); bd.strokeRoundedRect(bx + 4, this.badgeY - 12, 114, 24, 10);
+      const nm = this.d.opp.name; txt(this, bx + 61, this.badgeY, (nm.length > 9 ? nm.slice(0, 8) + '…' : nm) + ' ✓', 13, '#1c1420', 0);
       SFX.play('ready');
     } else if (m.t === 'gone') {
       this.rem.t.setText('Реванш'); this.rem.setEnabled(false); arToast(this, 'Суперник вийшов', '#ffe9a0', 470);
     } else if (m.t === 'room' && m.state === 'countdown') {
-      this.scene.start('arenaLobby', { room: m.id, lvl: this.d.lvl, hero: this.d.me.hero, rejoin: true, first: m });
+      NET.handler = null; this.scene.start('arenaLobby', { room: m.id, lvl: this.d.lvl, hero: this.d.me.hero, connected: true, first: m });
     }
   }
   update(t) { this.bg.forEach((b, i) => b.tilePositionX = t * 0.01 * (i + 1)); }
@@ -975,11 +982,200 @@ STATS.arenaEnd = function (sc, result, wins) {
   this.push({ type: 'match_end', aid: sc.statAid, level: sc.lvl, hero: sc.d.me.hero, mode: sc.mode === 'bot' ? 'bot' : sc.d.quick ? 'quick' : 'friend', result, rounds, ms: Date.now() - sc.statT0 }); sc.statAid = 0;
 };
 
-// placeholder network module; the online part (lobby, WebSocket) follows
-const NET = { handler: null, send() {}, close() {}, flushPending() {} };
+// ---------------- network: one WebSocket to the server's room (server/arena_room.go) ----------------
+// initData goes in the first message (never in the URL). Reconnects to the same room for up to 25 s.
+const NET = {
+  ws: null, handler: null, pending: [], opts: null, room: null, slot: 0, closedByUs: true, retryT: null, lostAt: 0, pingT: null, ping: 0,
+  connect(opts) { const h = this.handler; this.close(); this.handler = h; this.opts = opts; this.closedByUs = false; this.room = opts.room || null; this.pending = []; this.lostAt = 0; this.open(); },
+  open() {
+    if (this.closedByUs) return;
+    let ws; try { ws = new WebSocket(API_URL.replace(/^http/, 'ws') + '/api/arena/ws'); } catch (e) { return this.retry(); }
+    this.ws = ws;
+    ws.onopen = () => {
+      const o = this.room ? { room: this.room, hero: this.opts.hero, pre: this.opts.pre } : this.opts;
+      ws.send(JSON.stringify({ t: 'auth', init: (tg && tg.initData) || '', ...o }));
+      if (this.lostAt) this.dispatch({ t: 'net', on: true }); this.lostAt = 0;
+      clearInterval(this.pingT); this.pingT = setInterval(() => this.send({ t: 'p', c: Date.now() }), 2000); this.send({ t: 'p', c: Date.now() });
+    };
+    ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch (er) { return; }
+      if (m.t === 'P') { this.ping = Math.max(1, Date.now() - m.c); return this.dispatch({ t: 'ping', ms: this.ping }); }
+      if (m.t === 'room') { this.room = m.id; this.slot = m.you; }
+      if (m.t === 'start') this.slot = m.you;
+      if (m.t === 'err') this.closedByUs = true;
+      this.dispatch(m);
+    };
+    ws.onclose = () => { if (this.ws === ws) this.ws = null; clearInterval(this.pingT); if (!this.closedByUs) { if (!this.lostAt) { this.lostAt = Date.now(); this.dispatch({ t: 'net', on: false }); } this.retry(); } };
+  },
+  retry() {
+    clearTimeout(this.retryT);
+    if (this.lostAt && Date.now() - this.lostAt > 25000) { this.closedByUs = true; return this.dispatch({ t: 'net', dead: true }); }
+    this.retryT = setTimeout(() => this.open(), 1000);
+  },
+  isOpen() { return this.ws && this.ws.readyState === 1; },
+  send(m) { if (this.isOpen()) try { this.ws.send(JSON.stringify(m)); } catch (e) {} },
+  close() { this.closedByUs = true; clearTimeout(this.retryT); clearInterval(this.pingT); if (this.ws) { try { this.ws.close(); } catch (e) {} } this.ws = null; this.handler = null; this.pending = []; },
+  dispatch(m) { if (this.handler) { try { this.handler(m); } catch (e) { console.error(e); } } else if (this.pending.length < 300) this.pending.push(m); },
+  flushPending() { const p = this.pending; this.pending = []; p.forEach(m => this.dispatch(m)); },
+  active() { return !this.closedByUs; },
+};
+// Telegram minimized: the server pauses the match; back: reconnect if the socket was dropped
+document.addEventListener('visibilitychange', () => {
+  if (!NET.active()) return;
+  if (document.visibilityState === 'hidden') NET.send({ t: 'bg' });
+  else { if (!NET.isOpen() && !NET.ws) NET.open(); else NET.send({ t: 'fg' }); }
+});
+
+ArenaMatch.prototype.netMsg = function (m) {
+  switch (m.t) {
+    case 'o': this.opp.push(m, this.time.now); break;
+    case 'ping': this.pingMs = m.ms; this.drawPing(); break;
+    case 'wait': this.showWait('Чекаємо суперника…', m.left); break;
+    case 'resume': this.hideWait(); break;
+    case 'net':
+      if (m.dead) { this.hideWait(); arToast(this, 'Немає звʼязку з сервером', '#ff9a8a'); this.time.delayedCall(1800, () => this.scene.isActive() && this.scene.start('arenaMenu')); }
+      else if (!m.on) this.showWait('Звʼязок втрачено…', 20); else this.hideWait();
+      break;
+  }
+};
+ArenaMatch.prototype.showWait = function (s, secs) {
+  this.hideWait(); const w = this.scale.width, objs = this.waitOv = [];
+  objs.push(this.add.rectangle(0, 0, w, H, AR_INK, 0.55).setOrigin(0));
+  objs.push(txt(this, w / 2, H / 2 - 40, s, 36, '#ffd23f', 10));
+  const t = txt(this, w / 2, H / 2 + 14, '', 24, '#ffffff', 7); objs.push(t);
+  const end = Date.now() + secs * 1000, upd = () => { if (!t.active) return; t.setText(Math.max(0, Math.ceil((end - Date.now()) / 1000)) + ' с'); this.time.delayedCall(250, upd); }; upd();
+  objs.forEach(o => o.setScrollFactor(0).setDepth(140));
+};
+ArenaMatch.prototype.hideWait = function () { if (this.waitOv) { this.waitOv.forEach(o => o.destroy()); this.waitOv = null; } };
+
+// ---------------- lobby (mockup 02): an invite room or the quick-match search ----------------
+// data: {room, lvl, hero, host} | {room, join: true} (deep link) | {quick: true, lvl, hero} | {connected: true, first: roomMsg}
 class ArenaLobby extends Phaser.Scene {
   constructor() { super('arenaLobby'); }
-  create() { this.scene.start('arenaMenu'); }
+  init(d) { this.d = d || {}; this.info = null; this.cards = []; this.cdObjs = null; this.searchT = 0; this.offer = null; this.leaving = false; this.started = false; }
+  preload() { loadArenaThumbs(this); }
+  create() {
+    const w = this.scale.width, d = this.d;
+    this.lvl = (d.first && d.first.arena) || d.lvl || +(store.get('arenaLvl') || 1);
+    this.hero = d.hero || store.get('hero') || 'sava'; if (!HEROES.some(h => h.id === this.hero)) this.hero = 'sava';
+    SFX.playMusic(this, 'music_menu');
+    this.bg = bgLayers(this, this.lvl); arGround(this, this.lvl, 1);
+    this.add.rectangle(0, 0, w, H, AR_INK, 0.35).setOrigin(0);
+    txt(this, 30, 40, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
+    this.add.zone(44, 40, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.leave());
+    txt(this, w / 2, 40, d.quick || (d.first && d.first.quick) ? 'ШВИДКА ГРА' : 'КІМНАТА АРЕНИ', 38, '#ffd23f', 10);
+    const A = arenaOf(this.lvl), ax = w / 2 - 150, ay = 70;
+    arPanel(this, ax, ay, 300, 62, AR_GOLD, AR_PANEL, 0.95, 14, 4);
+    thumbImg(this, this.lvl, ax + 50, ay + 31, 80, 46, 8);
+    txt(this, ax + 100, ay + 22, 'Арена: ' + A.name, 20, '#ffffff', 5).setOrigin(0, 0.5);
+    txt(this, ax + 100, ay + 44, '3 раунди · до 2 перемог', 14, '#ffe9a0', 4).setOrigin(0, 0.5);
+    this.vs = txt(this, w / 2, 214, 'VS', 64, '#ff3d5a', 12);
+    this.status = txt(this, w / 2, 340, '', 20, '#ffffff', 6);
+    this.codeT = txt(this, 26, H - 24, '', 15, '#c9c0dc', 4).setOrigin(0, 0.5);
+    arBtn(this, w - 104, H - 34, 'Вийти', () => this.leave(), { w: 160, h: 44, size: 20, fill: 0xc9c0dc });
+    NET.handler = m => this.onNet(m);
+    if (!API.on() || !ME || !(tg && tg.initData)) { this.fail('Арена онлайн працює лише в Telegram'); return; }
+    if (d.connected) { if (d.first) this.onNet(d.first); NET.flushPending(); }
+    else {
+      const pre = skinPre(this.hero);
+      if (d.quick) { NET.connect({ quick: true, arena: this.lvl, hero: this.hero, pre }); this.searching(); }
+      else { NET.connect({ room: d.room, hero: this.hero, pre }); this.status.setText('Підключення…'); }
+    }
+    this.drawCards();
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ ...this.d, connected: true, first: this.info }));
+    this.scale.on('resize', onResize); this.events.once('shutdown', () => { this.scale.off('resize', onResize); if (NET.handler && !this.started) NET.handler = null; });
+  }
+  searching() {
+    this.searchT = Date.now(); this.status.setText('Шукаємо суперника…');
+    const dots = () => { if (!this.sys.isActive() || this.info) return; const s = Math.floor((Date.now() - this.searchT) / 1000); this.status.setText('Шукаємо суперника… ' + s + ' с'); if (s >= 20 && !this.offer) this.botOffer(); this.time.delayedCall(500, dots); };
+    dots();
+  }
+  botOffer() {
+    const w = this.scale.width, o = this.offer = [];
+    o.push(this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive().setDepth(50));
+    o.push(arPanel(this, w / 2 - 250, 150, 500, 230, AR_GOLD).setDepth(51));
+    o.push(txt(this, w / 2, 200, 'Суперника не знайдено', 30, '#ffd23f', 8).setDepth(52), txt(this, w / 2, 240, 'Зіграєш з ботом?', 24, '#ffffff', 6).setDepth(52));
+    o.push(arBtn(this, w / 2 - 115, 320, 'З ботом', () => { NET.close(); const oh = botHero(this.hero); this.scene.start('arenaMatch', { mode: 'bot', lvl: this.lvl, slot: 0, mir: false, me: { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id }, opp: { name: 'Бот', hero: oh, pre: oh, bot: true } }); }, { w: 200, h: 56, size: 24 }).setDepth(52));
+    o.push(arBtn(this, w / 2 + 115, 320, 'Чекати ще', () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52));
+  }
+  fail(s) { this.status.setText(s).setColor('#ff9a8a'); NET.close(); }
+  leave() { if (this.leaving) return; this.leaving = true; SFX.play('click'); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); this.scene.start('arenaMenu'); }
+  onNet(m) {
+    if (!this.sys || !this.sys.settings || this.started) return;
+    switch (m.t) {
+      case 'room':
+        if (m.arena && m.arena !== this.lvl) { this.started = true; NET.handler = null; this.scene.restart({ ...this.d, connected: true, first: m }); return; }
+        this.info = m; this.slot = m.you; if (this.offer) { this.offer.forEach(x => x.destroy()); this.offer = null; }
+        this.codeT.setText(m.quick ? '' : 'Кімната ' + m.id);
+        if (m.state === 'countdown') this.showCount(3); else this.hideCount();
+        if (m.state === 'lobby') this.status.setText('');
+        this.drawCards(); break;
+      case 'count': this.showCount(m.n); break;
+      case 'queue': break;
+      case 'start': this.go(m); break;
+      case 'gone': this.status.setText('Друг вийшов з кімнати'); this.time.delayedCall(1600, () => this.sys.isActive() && this.scene.start('arenaMenu')); break;
+      case 'err': this.fail(m.e === 'nf' ? 'Кімнату не знайдено. Попроси нове запрошення' : m.e === 'full' ? 'У кімнаті вже двоє гравців' : m.e === 'auth' ? 'Не вдалося увійти' : 'Сервер зайнятий, спробуй пізніше'); break;
+      case 'net': if (m.dead) this.fail('Немає звʼязку з сервером'); else if (!m.on) this.status.setText('Підключення…'); break;
+    }
+  }
+  opponent() { return this.info && this.info.players[1 - this.info.you]; }
+  mine() { return this.info && this.info.players[this.info.you]; }
+  drawCards() {
+    this.cards.forEach(o => o.destroy()); this.cards = [];
+    const w = this.scale.width, cw = Math.min(290, w / 2 - 110), ch = 316, cy = 146, me = this.mine(), op = this.opponent(), q = this.info ? this.info.quick : this.d.quick;
+    const meP = me || { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id, ready: false };
+    this.card(w / 2 - (cw / 2 + 105), cw, ch, cy, meP, true, q);
+    this.card(w / 2 + (cw / 2 + 105), cw, ch, cy, op, false, q);
+  }
+  card(cx, cw, ch, cy, pl, mine, quick) {
+    const add = o => { this.cards.push(o); return o; }, ready = pl && pl.ready;
+    add(arPanel(this, cx - cw / 2, cy, cw, ch, ready ? 0x3fd27a : AR_GOLD, AR_PANEL, 0.95, 22));
+    if (!pl) {   // the empty seat: waiting for the friend / searching
+      add(txt(this, cx, cy + ch / 2 - 30, quick || this.d.quick ? 'Шукаємо…' : 'Чекаємо друга…', 22, '#c9c0dc', 5));
+      const sp = add(this.add.graphics()); sp.lineStyle(6, AR_GOLD, 1); sp.beginPath(); sp.arc(0, 0, 22, 0, Math.PI * 1.4); sp.strokePath(); sp.setPosition(cx, cy + ch / 2 + 30);
+      this.tweens.add({ targets: sp, angle: 360, repeat: -1, duration: 900 });
+      if (!(quick || this.d.quick) && this.info) add(arBtn(this, cx, cy + ch - 40, 'Надіслати ще раз', () => arenaInvite(this.info.id), { w: Math.min(230, cw - 30), h: 46, size: 18, fill: 0x7fd0ff }));
+      return;
+    }
+    const h = heroOf(pl.hero), nm = pl.name.length > 14 ? pl.name.slice(0, 13) + '…' : pl.name;
+    arAvatar(this, cx - cw / 2 + 46, cy + 42, 26, pl).forEach(add);
+    add(txt(this, cx - cw / 2 + 84, cy + 32, nm, 24, '#ffffff', 6).setOrigin(0, 0.5));
+    add(txt(this, cx - cw / 2 + 84, cy + 56, mine ? 'Ти' : quick ? 'Суперник' : 'Друг з Telegram', 13, '#c9c0dc', 4).setOrigin(0, 0.5));
+    const g = add(this.add.graphics()); g.fillStyle(0xffffff, 0.12); g.fillEllipse(cx, cy + 232, 170, 28);
+    add(heroSprite(this, cx, cy + 236, pl.hero, pl.pre || pl.hero, CS * 0.98).setFlipX(!mine));
+    add(txt(this, cx, cy + 254, h.name, 24, h.col, 6));
+    const sw = 200, sy = cy + ch - 30, state = this.info && this.info.state;
+    if (mine && !ready && state === 'lobby') {   // pick another hero, then «Готовий»
+      for (const dir of [-1, 1]) {
+        const ax = cx + dir * (cw / 2 - 30), t = add(txt(this, ax, cy + 170, dir < 0 ? '‹' : '›', 60, '#ffd23f', 9));
+        const z = add(this.add.zone(ax, cy + 170, 60, 110).setInteractive({ useHandCursor: true }));
+        z.on('pointerdown', () => { SFX.play('click'); const i = HEROES.findIndex(x => x.id === pl.hero), nh = HEROES[(i + dir + HEROES.length) % HEROES.length].id; this.hero = nh; store.set('hero', nh); NET.send({ t: 'hero', hero: nh, pre: skinPre(nh) }); });
+      }
+      add(arBtn(this, cx, sy, 'Готовий!', () => { NET.send({ t: 'ready', on: true }); SFX.play('ready'); }, { w: sw, h: 44, size: 21, fill: 0x3fd27a }));
+      return;
+    }
+    const sg = add(this.add.graphics());
+    sg.fillStyle(AR_INK, 1); sg.fillRoundedRect(cx - sw / 2, sy - 18, sw, 38, 14);
+    sg.fillStyle(ready ? 0x3fd27a : 0x6a6280, 1); sg.fillRoundedRect(cx - sw / 2 + 3, sy - 15, sw - 6, 32, 11);
+    add(txt(this, cx, sy + 1, ready ? '✓ Готовий!' : pl.on === false ? 'Не в мережі' : 'Обирає героя…', 19, ready ? '#1c1420' : '#ffffff', ready ? 0 : 4));
+  }
+  showCount(n) {
+    const w = this.scale.width; this.hideCount(); const o = this.cdObjs = [];
+    const ring = this.add.graphics(); ring.fillStyle(AR_INK, 1); ring.fillCircle(w / 2, 338, 62); ring.fillStyle(AR_GOLD, 1); ring.fillCircle(w / 2, 338, 55);
+    ring.lineStyle(10, 0xffffff, 0.9); ring.beginPath(); ring.arc(w / 2, 338, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * n / 3); ring.strokePath();
+    const t = txt(this, w / 2, 340, String(n), 62, '#1c1420', 0).setScale(1.4); this.tweens.add({ targets: t, scale: 1, duration: 250, ease: 'Back.out' });
+    o.push(ring, t, txt(this, w / 2, 418, 'Бій почнеться…', 18, '#ffffff', 5)); this.status.setText(''); SFX.play('check');
+  }
+  hideCount() { if (this.cdObjs) { this.cdObjs.forEach(x => x.destroy()); this.cdObjs = null; } }
+  go(m) {
+    if (this.started) return; this.started = true; const info = this.info; if (!info) return;
+    const slot = m.you, P = info.players, me = P[slot], op = P[1 - slot];
+    NET.handler = null;   // the match scene picks up the queued messages
+    const pl = (p, mine) => ({ name: p.name, hero: p.hero, pre: p.pre || p.hero, id: p.id });
+    this.cameras.main.fadeOut(200);
+    this.time.delayedCall(210, () => this.scene.start('arenaMatch', { mode: 'net', lvl: info.arena, slot, mir: slot === 1, me: pl(me, true), opp: pl(op, false), room: info.id, quick: info.quick }));
+  }
+  update() { this.bg.forEach((b, i) => b.tilePositionX = 60 * (i + 1) + this.time.now * 0.004 * (i + 1)); }
 }
 
 for (const [k, C] of [['arenaMenu', ArenaMenu], ['arenaLobby', ArenaLobby], ['arenaMatch', ArenaMatch], ['arenaPause', ArenaPause], ['arenaResult', ArenaResult]]) game.scene.add(k, C);

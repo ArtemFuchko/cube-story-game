@@ -28,8 +28,9 @@ type Player struct {
 
 type dbFile struct {
 	Players map[string]*Player          `json:"players"`
-	Scores  map[string]map[string]Score `json:"scores"`  // user -> level -> best
-	Friends map[string]map[string]bool  `json:"friends"` // user -> friend -> true
+	Scores  map[string]map[string]Score `json:"scores"`          // user -> level -> best
+	Friends map[string]map[string]bool  `json:"friends"`         // user -> friend -> true
+	Arena   map[string]*ArenaStat       `json:"arena,omitempty"` // user -> online arena results
 }
 
 type Store struct {
@@ -223,4 +224,51 @@ func (s *Store) Leaderboard(level int, viewer int64, scope string, limit int) []
 		}
 	}
 	return out
+}
+
+// Link makes two players friends (they played an arena match via an invite).
+func (s *Store) Link(a, b int64) {
+	if a == b || a == 0 || b == 0 {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.linkLocked(key(a), key(b))
+	_ = s.saveLocked()
+}
+
+// ArenaStat: online arena results and today's diamonds (daily cap against farming).
+type ArenaStat struct {
+	Wins   int    `json:"wins"`
+	Losses int    `json:"losses"`
+	Day    string `json:"day"`
+	DayDia int    `json:"day_dia"`
+}
+
+// ArenaResult records a finished online match and grants up to `want` diamonds within the
+// daily cap. Returns the diamonds granted and the player's total online wins.
+func (s *Store) ArenaResult(user int64, win bool, want int, now time.Time) (int, int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.db.Arena == nil {
+		s.db.Arena = map[string]*ArenaStat{}
+	}
+	u := key(user)
+	st := s.db.Arena[u]
+	if st == nil {
+		st = &ArenaStat{}
+		s.db.Arena[u] = st
+	}
+	day := now.UTC().Format("2006-01-02")
+	if st.Day != day {
+		st.Day, st.DayDia = day, 0
+	}
+	got := max(0, min(want, rewardCap-st.DayDia))
+	st.DayDia += got
+	if win {
+		st.Wins++
+	} else {
+		st.Losses++
+	}
+	return got, st.Wins, s.saveLocked()
 }

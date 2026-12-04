@@ -30,6 +30,8 @@ type Event struct {
 	Progress int       `json:"progress,omitempty"` // 0..100, how far through the level
 	Deaths   int       `json:"deaths,omitempty"`   // lost all hearts
 	SMS      int64     `json:"sms,omitempty"`      // active session time so far
+	Mode     string    `json:"mode,omitempty"`     // match_*: bot | friend | quick
+	Rounds   int       `json:"rounds,omitempty"`   // match_end: rounds played
 }
 
 type EventLog struct {
@@ -92,6 +94,8 @@ var (
 func (e Event) valid() error {
 	switch e.Type {
 	case "session_start", "level_start", "level_end", "snap":
+	case "match_start", "match_end": // arena (PvP) matches
+		return e.validMatch()
 	default:
 		return errors.New("bad type")
 	}
@@ -162,4 +166,30 @@ func (s *Server) handleEvent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, map[string]any{"saved": len(evs)})
+}
+
+func (e Event) validMatch() error {
+	switch {
+	case !sidRe.MatchString(e.SID):
+		return errors.New("bad sid")
+	case e.AID <= 0 || e.AID > 10000:
+		return errors.New("bad aid")
+	case e.Level < 1 || e.Level > maxLevel:
+		return errors.New("bad level")
+	case !heroRe.MatchString(e.Hero):
+		return errors.New("bad hero")
+	case e.Mode != "bot" && e.Mode != "friend" && e.Mode != "quick":
+		return errors.New("bad mode")
+	case e.MS < 0 || e.MS > 6*60*60*1000 || e.SMS < 0 || e.SMS > 24*60*60*1000:
+		return errors.New("bad time")
+	case e.Rounds < 0 || e.Rounds > 9 || e.Progress != 0 || e.Deaths != 0:
+		return errors.New("bad fields")
+	}
+	if e.Type == "match_end" && e.Result != "win" && e.Result != "loss" && e.Result != "quit" {
+		return errors.New("bad result")
+	}
+	if e.Type == "match_start" && (e.Result != "" || e.Rounds != 0) {
+		return errors.New("bad result")
+	}
+	return nil
 }

@@ -72,10 +72,13 @@ type Server struct {
 	http   *http.Client
 	avMu   sync.Mutex
 	shop   *ShopStore
+	hub    *Hub // arena rooms and quick match (arena_room.go)
 }
 
 func NewServer(cfg Config, st *Store) *Server {
-	return &Server{cfg: cfg, store: st, events: &EventLog{path: cfg.EventsPath}, guard: &loginGuard{fail: map[string][]time.Time{}}, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}, shop: &ShopStore{db: newShopDB()}}
+	s := &Server{cfg: cfg, store: st, events: &EventLog{path: cfg.EventsPath}, guard: &loginGuard{fail: map[string][]time.Time{}}, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}, shop: &ShopStore{db: newShopDB()}}
+	s.hub = NewHub(st, func() time.Time { return s.now() })
+	return s
 }
 
 func (s *Server) Routes() http.Handler {
@@ -89,6 +92,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/shop/owned", s.handleShopOwned)
 	mux.HandleFunc("POST /api/shop/invoice", s.handleShopInvoice)
 	mux.HandleFunc("POST /api/shop/gems", s.handleShopGems)
+	mux.HandleFunc("POST /api/arena/room", s.handleArenaRoom)
+	mux.HandleFunc("GET /api/arena/ws", s.handleArenaWS)
 	mux.HandleFunc("POST /tg/webhook", s.handleWebhook)
 	mux.HandleFunc("GET /privacy", s.handlePrivacy)
 	mux.HandleFunc("GET /api/stats", s.handleStatsAPI)
