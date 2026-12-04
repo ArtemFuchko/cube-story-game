@@ -473,7 +473,7 @@ class ArenaMatch extends Phaser.Scene {
       this.physics.add.collider(this.opp.s, this.solids); this.physics.add.collider(this.opp.s, this.walls);
     } else this.opp = new RemoteFighter(this, this.spawnR, op.hero, op.pre, -1);
     this.F = []; this.F[this.slot] = this.me; this.F[this.op] = this.opp;
-    const cam = this.cameras.main, bw = Math.max(w, geo.X1 - geo.X0 + 2 * TILE); cam.setBounds(geo.M / 2 - bw / 2, 0, bw, WORLD_H); cam.setScroll(geo.M / 2 - w / 2, WORLD_H - H);
+    const cam = this.cameras.main, bw = Math.max(w, geo.X1 - geo.X0 + 2 * TILE); cam.setBounds(geo.M / 2 - bw / 2, 0, bw, WORLD_H); cam.setScroll(this.keepMe(geo.M / 2 - w / 2), WORLD_H - H);
     this.buildHUD();
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,SPACE,A,D,W,S,J,K,X,C,Z,L') : null;
     this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => { this.scale.off('resize', this.layoutUI, this); this.cleanup(); });
@@ -636,11 +636,13 @@ class ArenaMatch extends Phaser.Scene {
     let ch = false; for (const s of [0, 1]) { const hp = this.hp[s] / AR.HP; if (this.trail[s] > hp && now > (this.invUntil[s] || 0) - 250) { this.trail[s] = Math.max(hp, this.trail[s] - dt / 1400); ch = true; } }
     if (ch) this.hud();
     // camera: between the two heroes
-    const cam = this.cameras.main, mid = (this.me.x + this.opp.x) / 2, tx = mid - this.scale.width / 2;
+    const cam = this.cameras.main, mid = (this.me.x + this.opp.x) / 2, tx = this.keepMe(mid - this.scale.width / 2);
     cam.scrollX += (tx - cam.scrollX) * Math.min(1, dt / 120); cam.scrollY = WORLD_H - H;
     this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par);
     for (const F of [this.me, this.opp]) if (F.slowT > 0) { if (!F.web) F.web = this.add.image(0, 0, 'c3_web').setScale(1.4).setAlpha(0.8).setDepth(11); F.web.setVisible(true).setPosition(F.x, F.y - 55).setAngle(time / 20); } else if (F.web) F.web.setVisible(false);
   }
+  // narrow screens (iPad 4:3) can't show the whole arena: the camera always keeps my own hero in view
+  keepMe(x) { const w = this.scale.width, m = Math.min(170, w * 0.22), mx = this.me ? this.me.x : x + w / 2; return Phaser.Math.Clamp(x, mx - w + m, mx - m); }
   checkHits(A, D, aSlot) {
     const dSlot = 1 - aSlot; if (this.time.now < this.invUntil[dSlot] - 120) return;
     const db = bodyRect(D.x, D.y, D.low);
@@ -669,7 +671,7 @@ class ArenaMatch extends Phaser.Scene {
         this.round = m.n; this.wins = m.wins; this.hp = m.hp; this.sup = m.sup; this.trail = [1, 1]; this.left = AR.ROUND_MS; this.gold = false; this.phase = 'go';
         this.clearFx(); this.closeOverlay(); this.invUntil = [0, 0];
         this.me.reset(this.spawnL, 1); this.opp.reset(this.spawnR, -1);
-        this.cameras.main.scrollX = this.geo.M / 2 - this.scale.width / 2;
+        this.cameras.main.scrollX = this.keepMe(this.geo.M / 2 - this.scale.width / 2);
         this.menuB.setVisible(true); this.hud(); this.banner('Раунд ' + m.n, 54, '#ffffff', 700); SFX.play('ready');
         break;
       }
