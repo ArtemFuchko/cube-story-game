@@ -34,27 +34,31 @@ const ShopCurrency = "XTR" // Telegram Stars
 
 type ShopItem struct {
 	ID          string `json:"id"`
-	Title       string `json:"title"` // invoice title, 1..32 chars
-	Description string `json:"-"`     // invoice description, 1..255 chars
-	Price       int    `json:"price"` // in Stars
+	Title       string `json:"title"`          // invoice title, 1..32 chars
+	Description string `json:"-"`              // invoice description, 1..255 chars
+	Price       int    `json:"price"`          // in Stars
+	Gems        int    `json:"gems,omitempty"` // >0: can also be unlocked for this many in-game diamonds (POST /api/shop/gems)
 }
+
+// SkinGemPrice is the diamond price of each hero's first (5 Star) skin; game.js GEM_PRICE mirrors it.
+const SkinGemPrice = 300
 
 // Per hero the skins go up in price by 5 Stars: the secret skin 5 (also free after the finale), then Аніме, ТехноПанк, Космічне майбутнє.
 // Саша has no secret skin, so his start at 5. The game's wardrobe (game.js SKINS) shows them in this order.
 var shopCatalog = []ShopItem{
-	{ID: "sava_gold", Title: "Золотий Сава", Description: "Скін «Золотий лицар» для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
+	{ID: "sava_gold", Title: "Золотий Сава", Description: "Скін «Золотий лицар» для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, Gems: SkinGemPrice},
 	{ID: "sava_anime", Title: "Сава-Самурай", Description: "Скін «Сава-Самурай» (Аніме) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 10},
 	{ID: "sava_techno", Title: "Кібер-Сава", Description: "Скін «Кібер-Сава» (ТехноПанк) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15},
 	{ID: "sava_space", Title: "Сава-Астронавт", Description: "Скін «Сава-Астронавт» (Космічне майбутнє) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},
-	{ID: "ilya_light", Title: "Світлий Ілюша", Description: "Скін «Світлий плащ» для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
+	{ID: "ilya_light", Title: "Світлий Ілюша", Description: "Скін «Світлий плащ» для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, Gems: SkinGemPrice},
 	{ID: "ilya_anime", Title: "Ілюша-Шінобі", Description: "Скін «Ілюша-Шінобі» (Аніме) для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 10},
 	{ID: "ilya_techno", Title: "Кібер-Ілюша", Description: "Скін «Кібер-Ілюша» (ТехноПанк) для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15},
 	{ID: "ilya_space", Title: "Ілюша-Комета", Description: "Скін «Ілюша-Комета» (Космічне майбутнє) для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},
-	{ID: "alisa_star", Title: "Зоряна Аліса", Description: "Скін «Зоряна сцена» для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
+	{ID: "alisa_star", Title: "Зоряна Аліса", Description: "Скін «Зоряна сцена» для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, Gems: SkinGemPrice},
 	{ID: "alisa_anime", Title: "Аліса-Чарівниця", Description: "Скін «Аліса-Чарівниця» (Аніме) для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 10},
 	{ID: "alisa_techno", Title: "Неон-Аліса", Description: "Скін «Неон-Аліса» (ТехноПанк) для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15},
 	{ID: "alisa_space", Title: "Аліса-Астронавт", Description: "Скін «Аліса-Астронавт» (Космічне майбутнє) для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},
-	{ID: "sasha_anime", Title: "Аніме-Зоро", Description: "Скін «Аніме-Зоро» (Аніме) для Саші-Зоро в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
+	{ID: "sasha_anime", Title: "Аніме-Зоро", Description: "Скін «Аніме-Зоро» (Аніме) для Саші-Зоро в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, Gems: SkinGemPrice},
 	{ID: "sasha_techno", Title: "Кібер-Зоро", Description: "Скін «Кібер-Зоро» (ТехноПанк) для Саші-Зоро в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 10},
 	{ID: "sasha_space", Title: "Космо-Ковбой Саша", Description: "Скін «Космо-Ковбой Саша» (Космічне майбутнє) для Саші-Зоро в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15},
 }
@@ -101,9 +105,21 @@ type Purchase struct {
 	RefundedAt       *time.Time `json:"refunded_at,omitempty"`
 }
 
+// GemUnlock is a skin unlocked for in-game diamonds. Kept apart from Purchases so it never
+// shows up in sales, Stars totals or refunds. The diamond wallet itself lives on the client.
+type GemUnlock struct {
+	User   int64     `json:"user"`
+	Name   string    `json:"name,omitempty"`
+	Item   string    `json:"item"`
+	Gems   int       `json:"gems"`
+	At     time.Time `json:"at"`
+	Source string    `json:"source"` // always "gems"
+}
+
 type shopDB struct {
-	Orders    map[string]*Order    `json:"orders"`
-	Purchases map[string]*Purchase `json:"purchases"` // by charge id
+	Orders    map[string]*Order     `json:"orders"`
+	Purchases map[string]*Purchase  `json:"purchases"`             // by charge id
+	Unlocks   map[string]*GemUnlock `json:"gem_unlocks,omitempty"` // by "<user>:<item>"
 }
 
 type ShopStore struct {
@@ -113,7 +129,7 @@ type ShopStore struct {
 }
 
 func newShopDB() shopDB {
-	return shopDB{Orders: map[string]*Order{}, Purchases: map[string]*Purchase{}}
+	return shopDB{Orders: map[string]*Order{}, Purchases: map[string]*Purchase{}, Unlocks: map[string]*GemUnlock{}}
 }
 
 // OpenShopStore loads the shop file; an empty path keeps everything in memory (tests).
@@ -137,6 +153,9 @@ func OpenShopStore(path string) (*ShopStore, error) {
 	}
 	if s.db.Purchases == nil {
 		s.db.Purchases = map[string]*Purchase{}
+	}
+	if s.db.Unlocks == nil {
+		s.db.Unlocks = map[string]*GemUnlock{}
 	}
 	return s, nil
 }
@@ -201,7 +220,12 @@ func (s *ShopStore) Order(id string) (Order, bool) {
 	return *o, true
 }
 
+func gemKey(user int64, item string) string { return strconv.FormatInt(user, 10) + ":" + item }
+
 func (s *ShopStore) ownsLocked(user int64, item string) bool {
+	if s.db.Unlocks[gemKey(user, item)] != nil {
+		return true
+	}
 	for _, p := range s.db.Purchases {
 		if p.User == user && p.Item == item && !p.Refunded {
 			return true
@@ -216,7 +240,33 @@ func (s *ShopStore) Owns(user int64, item string) bool {
 	return s.ownsLocked(user, item)
 }
 
-// Owned lists the items a user has bought and not been refunded, in catalog order.
+// RecordGemUnlock stores a diamond unlock once per user and item. Returns false if the user
+// already owned the item (bought for Stars or unlocked before).
+func (s *ShopStore) RecordGemUnlock(u GemUnlock) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.ownsLocked(u.User, u.Item) {
+		return false, nil
+	}
+	cp := u
+	cp.Source = "gems"
+	s.db.Unlocks[gemKey(u.User, u.Item)] = &cp
+	return true, s.saveLocked()
+}
+
+// GemUnlocks returns all diamond unlocks, newest first.
+func (s *ShopStore) GemUnlocks() []GemUnlock {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make([]GemUnlock, 0, len(s.db.Unlocks))
+	for _, u := range s.db.Unlocks {
+		out = append(out, *u)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].At.After(out[j].At) })
+	return out
+}
+
+// Owned lists the items a user has bought (not refunded) or unlocked for diamonds, in catalog order.
 func (s *ShopStore) Owned(user int64) []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -284,6 +334,10 @@ type ShopSummary struct {
 	Stars    int `json:"stars"`
 	Refunded int `json:"refunded"`
 	Buyers   int `json:"buyers"`
+	// skins unlocked for in-game diamonds: not sales, counted separately
+	GemUnlocks int `json:"gem_unlocks"`
+	GemPlayers int `json:"gem_players"`
+	GemsSpent  int `json:"gems_spent"`
 }
 
 func (s *ShopStore) Summary() ShopSummary {
@@ -299,6 +353,13 @@ func (s *ShopStore) Summary() ShopSummary {
 		buyers[p.User] = true
 	}
 	sum.Buyers = len(buyers)
+	gp := map[int64]bool{}
+	for _, u := range s.GemUnlocks() {
+		sum.GemUnlocks++
+		sum.GemsSpent += u.Gems
+		gp[u.User] = true
+	}
+	sum.GemPlayers = len(gp)
 	return sum
 }
 
@@ -404,4 +465,33 @@ func (s *Server) handleShopInvoice(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, 200, map[string]any{"link": link, "item": it.ID, "price": it.Price})
+}
+
+// POST /api/shop/gems {item}: the game spent diamonds (client-side wallet) on a skin; record the
+// unlock so it survives reinstall and syncs to other devices via /api/shop/owned.
+func (s *Server) handleShopGems(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	var q struct {
+		Item string `json:"item"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&q); err != nil {
+		writeJSON(w, 400, map[string]string{"error": "bad json"})
+		return
+	}
+	it, ok := shopItem(q.Item)
+	if !ok || it.Gems <= 0 {
+		writeJSON(w, 400, map[string]string{"error": "not for gems"})
+		return
+	}
+	name := strings.TrimSpace(d.User.FirstName + " " + d.User.LastName)
+	added, err := s.shop.RecordGemUnlock(GemUnlock{User: d.User.ID, Name: name, Item: it.ID, Gems: it.Gems, At: s.now()})
+	if err != nil {
+		log.Printf("shop gems: %v", err)
+		writeJSON(w, 500, map[string]string{"error": "store"})
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ok": true, "item": it.ID, "new": added, "owned": s.shop.Owned(d.User.ID)})
 }

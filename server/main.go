@@ -88,6 +88,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/event", s.handleEvent)
 	mux.HandleFunc("GET /api/shop/owned", s.handleShopOwned)
 	mux.HandleFunc("POST /api/shop/invoice", s.handleShopInvoice)
+	mux.HandleFunc("POST /api/shop/gems", s.handleShopGems)
 	mux.HandleFunc("POST /tg/webhook", s.handleWebhook)
 	mux.HandleFunc("GET /privacy", s.handlePrivacy)
 	mux.HandleFunc("GET /api/stats", s.handleStatsAPI)

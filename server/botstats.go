@@ -102,8 +102,13 @@ func (s *Server) botStatsReport(key string) string {
 			l.closes++
 		}
 	}
-	var buys, stars int
+	var buys, stars, gemSkins int
 	if s.shop != nil {
+		for _, u := range s.shop.GemUnlocks() {
+			if !u.At.Before(since) {
+				gemSkins++
+			}
+		}
 		for _, p := range s.shop.Purchases() {
 			if !p.At.Before(since) && !p.Refunded {
 				buys++
@@ -122,6 +127,9 @@ func (s *Server) botStatsReport(key string) string {
 	fmt.Fprintf(&b, "⏱ Час у грі: <b>%s</b> (в середньому %s)\n", botDur(playMS), botDur(avg))
 	fmt.Fprintf(&b, "🎮 Спроб рівнів: <b>%d</b>, пройдено: %d\n", tries, wins)
 	fmt.Fprintf(&b, "⭐ Покупок: <b>%d</b> на %d ⭐\n", buys, stars)
+	if gemSkins > 0 {
+		fmt.Fprintf(&b, "◆ Скінів за діаманти: <b>%d</b>\n", gemSkins)
+	}
 	if len(levels) > 0 {
 		keys := make([]int, 0, len(levels))
 		for k := range levels {

@@ -342,6 +342,9 @@ func (s *Server) salesReport() string {
 	sum := s.shop.Summary()
 	var b strings.Builder
 	fmt.Fprintf(&b, "<b>Покупки:</b> %d на %d ⭐, покупців: %d, повернень: %d\n", sum.Count, sum.Stars, sum.Buyers, sum.Refunded)
+	if sum.GemUnlocks > 0 {
+		fmt.Fprintf(&b, "<b>За діаманти:</b> %d скінів, гравців: %d, витрачено %d ◆ (не продажі)\n", sum.GemUnlocks, sum.GemPlayers, sum.GemsSpent)
+	}
 	loc, err := time.LoadLocation("Europe/Rome")
 	if err != nil {
 		loc = time.UTC
