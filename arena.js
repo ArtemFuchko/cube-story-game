@@ -25,6 +25,24 @@ const myName = () => (ME && (ME.first_name || ME.username)) || 'Ти';
 const palOf = id => AR_PAL[Math.abs(+id || 0) % AR_PAL.length];
 
 // ---------------- small UI kit in the game's style ----------------
+// Make a text fit maxW. It first shrinks the font (down to minSize), then, only with ellipsis (player names), cuts the
+// end with «…». Without ellipsis the text is never cut: as a last resort it is scaled down. fmt wraps the (possibly
+// shortened) part into the full line, e.g. name => name + ' перемагає'. Call it again after setText (or pass full).
+function fitText(t, maxW, o = {}) {
+  if (!t || !t.style) return t;
+  if (o.full != null) t.fullText = o.full; else if (t.fullText == null || t.fitShown !== t.text) t.fullText = t.text;
+  const full = String(t.fullText), fmt = o.fmt || (s => s), base = t.baseSize || (t.baseSize = parseFloat(t.style.fontSize) || 20);
+  const min = Math.min(base, o.minSize || Math.max(10, Math.round(base * (o.ellipsis ? 0.8 : 0.6))));
+  let size = base; t.setScale(1); t.setFontSize(size); t.setText(fmt(full));
+  while (t.width > maxW && size > min) { size = Math.max(min, size - 1); t.setFontSize(size); }
+  if (t.width > maxW && o.ellipsis) {
+    const ch = Array.from(full); let n = ch.length;
+    while (n > 1 && t.width > maxW) { n--; t.setText(fmt(ch.slice(0, n).join('').trimEnd() + '…')); }
+  }
+  if (t.width > maxW) t.setScale(maxW / t.width);
+  t.fitShown = t.text;
+  return t;
+}
 function arBtn(scene, x, y, label, cb, o = {}) {
   const w = o.w || 240, h = o.h || 60, c = scene.add.container(x, y), g = scene.add.graphics();
   const draw = (fill) => {
@@ -33,8 +51,12 @@ function arBtn(scene, x, y, label, cb, o = {}) {
   };
   draw(o.fill || AR_GOLD);
   const t = scene.add.text(o.icon ? 16 : 0, 1, label, { fontFamily: FONT, fontSize: o.size || 26, fontStyle: '900', color: o.col || '#1c1420' }).setOrigin(0.5);
+  const maxW = w - 28 - (o.icon ? 44 : 0); fitText(t, maxW, { minSize: 12 });
   const z = scene.add.zone(0, 0, w, h + 6).setInteractive({ useHandCursor: true }); c.add([g, t]);
-  if (o.icon) { const ic = o.icon(scene, -t.width / 2 - 6, 0); c.add(ic); }
+  let ic = null, icX = 0;
+  if (o.icon) { icX = -t.width * t.scaleX / 2 - 6; ic = o.icon(scene, icX, 0); c.add(ic); }
+  // change the label later (e.g. «Чекаємо…»): fits again and keeps the icon next to it
+  c.setLabel = s => { fitText(t, maxW, { full: s, minSize: 12 }); if (ic) { const nx = -t.width * t.scaleX / 2 - 6; ic.x += nx - icX; icX = nx; } return c; };
   c.add(z); c.g = g; c.t = t; c.z = z; c.draw = draw;
   z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (c.disabled) return; SFX.unlock(); SFX.play('click'); c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
   const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (a, b) => { sf(a, b); c.list.forEach(o2 => o2.setScrollFactor && o2.setScrollFactor(a, b)); return c; };
@@ -100,6 +122,71 @@ function makeTrophy(scene) {
   g.fillStyle(AR_INK, 1); g.fillRect(43, 26, 10, 4);
   g.generateTexture('trophy', S, S); g.destroy();
 }
+// Top of a hero's head (on top of a hat or a hood) in a sprite's current frame. Read from the frame's pixels: the
+// highest solid row in a narrow column band over the head, so a thin feather, antenna or ponytail tie does not count.
+// All heroes face right in the textures with the head around x = 208 of the 410 px frame.
+const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76 }, HEAD_X = 208;
+function headTexY(scene, key, fname) {
+  const ck = key + '#' + fname; if (ck in HEAD_CACHE) return HEAD_CACHE[ck];
+  let y = null;
+  try {
+    const fr = scene.textures.getFrame(key, fname), cw = fr.cutWidth, chh = fr.cutHeight, ax = Math.round(cw * HEAD_X / 410), bw = 14, L = 8, W = bw * 2 + 1;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = chh;
+    const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(fr.source.image, fr.cutX + ax - bw, fr.cutY, W, chh, 0, 0, W, chh);
+    const d = c.getImageData(0, 0, W, chh).data, ys = [];
+    for (let i = 0; i < W; i++) { let run = 0; for (let yy = 0; yy < chh; yy++) { if (d[(yy * W + i) * 4 + 3] > 160) { if (++run >= L) { ys.push(yy - L + 1); break; } } else run = 0; } }
+    if (ys.length > W / 2) { ys.sort((a, b) => a - b); y = ys[Math.floor(ys.length * 0.65)]; }
+  } catch (e) {}
+  return (HEAD_CACHE[ck] = y);
+}
+// world position of the head top of a hero sprite (made by heroSprite / Fighter)
+function heroHead(scene, s) {
+  const key = s.texture.key, fr = s.frame, fw = fr.realWidth || 410, fh = fr.realHeight || 350;
+  let ty = headTexY(scene, key, fr.name); if (ty == null) ty = HEAD_FB[key.split('_')[0]] || 100;
+  const dx = (HEAD_X / 410 * fw - s.originX * fw) * s.scaleX * (s.flipX ? -1 : 1);
+  return { x: s.x + dx, y: s.y + (ty - s.originY * fh) * s.scaleY };
+}
+function makeSparkle(scene) {
+  if (scene.textures.exists('ar_sparkle')) return;
+  const g = scene.make.graphics({ add: false }), S = 48, c = S / 2;
+  const star = (r, k, col) => { g.fillStyle(col, 1); g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * k : r; const px = c + Math.cos(a) * rr, py = c + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fillPath(); };
+  star(23, 0.3, AR_INK); star(18, 0.26, AR_GOLD); star(11, 0.3, 0xffffff);
+  g.generateTexture('ar_sparkle', S, S); g.destroy();
+}
+// the winner's crown: drops onto the head with a bounce, then sits there, bobbing and tilting a little, with sparkles.
+// It follows the head every frame (idle breathing, skin swap), so it is never left floating.
+function winnerCrown(scene, s, o = {}) {
+  makeSparkle(scene);
+  const sc = o.scale || 0.56, cr = scene.add.image(0, 0, 'zcrown').setOrigin(0.5, 50 / 60).setScale(sc).setAlpha(0).setDepth((s.depth || 0) + 1);
+  const st = { drop: -170, bob: 0, ang: -24, sink: 7 * sc / 0.56, ready: false, hx: null, hy: null };
+  const place = () => {
+    if (!s.active || !cr.active) return;
+    const anim = s.anims.currentAnim ? s.anims.currentAnim.key : '';
+    if (/_idle$/.test(anim) || st.hx == null) { const h = heroHead(scene, s); st.hx = h.x; st.hy = st.hy == null ? h.y : st.hy + (h.y - st.hy) * 0.5; }
+    cr.setPosition(st.hx + 1, st.hy + st.sink + st.drop + st.bob).setAngle(st.ang);
+  };
+  scene.events.on('update', place); scene.events.once('shutdown', () => scene.events.off('update', place));
+  const sparkle = (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      const sp = scene.add.image(cr.x + Phaser.Math.Between(-24, 24) * sc / 0.56, cr.y - Phaser.Math.Between(8, 34) * sc / 0.56, 'ar_sparkle').setScale(0).setDepth(cr.depth + 1).setAngle(Phaser.Math.Between(0, 45));
+      scene.tweens.add({ targets: sp, scale: Phaser.Math.FloatBetween(0.35, 0.6), angle: sp.angle + 90, duration: 260, yoyo: true, hold: 80, delay: i * 90, ease: 'Sine.out', onComplete: () => sp.destroy() });
+    }
+  };
+  scene.time.delayedCall(o.delay || 700, () => {
+    if (!cr.active) return; place();
+    scene.tweens.add({ targets: cr, alpha: 1, duration: 160 });
+    scene.tweens.add({ targets: st, ang: -6, duration: 700, ease: 'Back.out' });
+    scene.tweens.add({ targets: st, drop: 0, duration: 760, ease: 'Bounce.out', onComplete: () => {
+      st.ready = true; sparkle(3); try { SFX.play('check'); } catch (e) {}
+      cr.setScale(sc * 1.12, sc * 0.86); scene.tweens.add({ targets: cr, scaleX: sc, scaleY: sc, duration: 260, ease: 'Back.out' });
+      scene.tweens.add({ targets: st, bob: -3, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      scene.tweens.add({ targets: st, ang: 4, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      const loop = () => { if (!cr.active) return; sparkle(Phaser.Math.Between(1, 2)); scene.time.delayedCall(Phaser.Math.Between(900, 1800), loop); };
+      scene.time.delayedCall(1100, loop);
+    } });
+  });
+  return cr;
+}
 // crossed swords ⚔ drawn in the game's ink style
 function swordsIcon(scene, x, y, s = 1) {
   const g = scene.add.graphics();
@@ -114,7 +201,7 @@ function swordsIcon(scene, x, y, s = 1) {
   blade(-0.6); blade(0.6); return g;
 }
 function arToast(scene, s, color = '#ffffff', y = H / 2) {
-  const t = txt(scene, scene.scale.width / 2, y, s, 26, color, 8).setDepth(300).setScrollFactor(0).setAlpha(0);
+  const t = fitText(txt(scene, scene.scale.width / 2, y, s, 26, color, 8), scene.scale.width - 40).setDepth(300).setScrollFactor(0).setAlpha(0);
   scene.tweens.add({ targets: t, alpha: 1, y: y - 20, duration: 220, hold: 1700, yoyo: true, onComplete: () => t.destroy() });
   return t;
 }
@@ -459,8 +546,11 @@ class ArenaMatch extends Phaser.Scene {
       const ax = o.left ? 42 : w - 42, ay = 14 + top + 30, bx = o.left ? ax + 40 : ax - 40 - this.bw, by = 14 + top + 32;
       Object.assign(o, { ax, ay, bx, by });
       o.av.setPosition(ax, ay);
+      // name + hero name share the bar's width: the player's name gives way («…»), the hero name always stays whole
+      fitText(o.nm, this.bw - o.hn.width - 10, { full: o.pl.name, ellipsis: true, minSize: 15 });
+      const nmW = o.nm.width * o.nm.scaleX;
       o.nm.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx : bx + this.bw, by - 14);
-      o.hn.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx + o.nm.width + 10 : bx + this.bw - o.nm.width - 10, by - 13);
+      o.hn.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx + nmW + 10 : bx + this.bw - nmW - 10, by - 13);
       o.supT.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx + 6 * 26 + 10 : bx + this.bw - 6 * 26 - 10, by + 37);
       o.stars.forEach((s, i) => s.setPosition(ax - 13 + i * 26, ay + 44));
     });
@@ -709,10 +799,12 @@ class ArenaMatch extends Phaser.Scene {
     const add = o => { o.setScrollFactor(0).setDepth(120); ov.push(o); return o; };
     add(this.add.rectangle(0, 90, w, H - 90, AR_INK, 0.35).setOrigin(0));
     add(this.add.image(w / 2, 128, 'burst').setScale(1.05).setAlpha(0.9));
-    const title = add(txt(this, w / 2, 126, m.why === 'time' ? 'ЧАС ВИЙШОВ!' : m.why === 'gold' ? 'ЗОЛОТИЙ УДАР!' : m.why === 'left' ? 'СУПЕРНИК ВИЙШОВ' : 'НОКАУТ!', m.why === 'ko' ? 76 : 56, '#ffd23f', 16).setAngle(-4).setScale(0.3));
-    this.tweens.add({ targets: title, scale: 1, duration: 300, ease: 'Back.out' });
-    const g = add(this.add.graphics()), pw = 420, py = 176; g.fillStyle(AR_INK, 0.85); g.fillRoundedRect(w / 2 - pw / 2, py, pw, 82, 18); g.lineStyle(4, AR_GOLD, 1); g.strokeRoundedRect(w / 2 - pw / 2, py, pw, 82, 18);
-    add(txt(this, w / 2, py + 22, meWon ? 'Ти перемагаєш у раунді ' + m.n : winName + ' перемагає в раунді ' + m.n, 22, '#ffffff', 6));
+    const title = add(fitText(txt(this, w / 2, 126, m.why === 'time' ? 'ЧАС ВИЙШОВ!' : m.why === 'gold' ? 'ЗОЛОТИЙ УДАР!' : m.why === 'left' ? 'СУПЕРНИК ВИЙШОВ' : 'НОКАУТ!', m.why === 'ko' ? 76 : 56, '#ffd23f', 16), w - 60).setAngle(-4));
+    const ts = title.scaleX; title.setScale(ts * 0.3); this.tweens.add({ targets: title, scale: ts, duration: 300, ease: 'Back.out' });
+    const g = add(this.add.graphics()), pw = Math.min(460, w - 40), py = 176; g.fillStyle(AR_INK, 0.85); g.fillRoundedRect(w / 2 - pw / 2, py, pw, 82, 18); g.lineStyle(4, AR_GOLD, 1); g.strokeRoundedRect(w / 2 - pw / 2, py, pw, 82, 18);
+    const rt = add(txt(this, w / 2, py + 22, '', 22, '#ffffff', 6));
+    if (meWon) fitText(rt, pw - 28, { full: 'Ти перемагаєш у раунді ' + m.n });
+    else fitText(rt, pw - 28, { full: winName, ellipsis: true, minSize: 18, fmt: s => s + ' перемагає в раунді ' + m.n });
     const a = m.wins[this.slot], b = m.wins[this.op];
     add(arStar(this, w / 2 - 92, py + 56, a >= 1, 1)); add(arStar(this, w / 2 - 56, py + 56, a >= 2, 1));
     add(txt(this, w / 2, py + 57, a + ' : ' + b, 28, '#ffd23f', 6));
@@ -785,6 +877,7 @@ class ArenaPause extends Phaser.Scene {
     this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive();
     const head = [txt(this, w / 2, 140, this.net ? 'Вийти з бою?' : 'ПАУЗА', this.net ? 46 : 60, '#ffd23f', 12)];
     if (this.net) head.push(txt(this, w / 2, 196, 'Перемога дістанеться суперникові', 20, '#ffffff', 6));
+    head.forEach(t => fitText(t, w - 40));
     const resume = () => { this.scene.stop(); if (!this.net) this.scene.resume('arenaMatch'); };
     const main = [...head, arBtn(this, w / 2, 270, this.net ? 'Грати далі' : 'Продовжити', resume, { w: 300 }),
       arBtn(this, w / 2, 350, 'Вийти', () => this.net ? m().quit() : show(true), { w: 300, fill: 0xc9c0dc })];   // online this screen already is the «leave?» question: one confirmation only
@@ -813,28 +906,32 @@ class ArenaResult extends Phaser.Scene {
       for (let i = 0; i < 70; i++) { const c = this.add.rectangle(Phaser.Math.Between(0, w), Phaser.Math.Between(-300, 0), 8, 12, cols[i % cols.length]).setAngle(Phaser.Math.Between(0, 90)).setAlpha(0.9); this.tweens.add({ targets: c, y: H + 20, angle: c.angle + Phaser.Math.Between(180, 720), duration: Phaser.Math.Between(2600, 5200), delay: Phaser.Math.Between(0, 2500), repeat: -1 }); }
     }
     const me = d.me, op = d.opp, a = d.wins[d.slot || 0], b = d.wins[1 - (d.slot || 0)];
-    const t1 = txt(this, w / 2, 52 + top, win ? 'ПЕРЕМОГА!' : 'ДОБРИЙ БІЙ!', 66, win ? '#ffd23f' : '#ffffff', 14).setScale(0);
-    this.tweens.add({ targets: t1, scale: 1, duration: 500, ease: 'Back.out' });
-    txt(this, w / 2, 104 + top, `${me.name}  ${a} : ${b}  ${op.name}`, 26, '#ffffff', 7);
-    if (d.left) txt(this, w / 2, 134 + top, 'Суперник вийшов з бою', 18, '#ffe9a0', 5);
-    // winner on the podium with the crown, the other hero next to it
+    const t1 = fitText(txt(this, w / 2, 52 + top, win ? 'ПЕРЕМОГА!' : 'ДОБРИЙ БІЙ!', 66, win ? '#ffd23f' : '#ffffff', 14), w - 80), t1s = t1.scaleX;
+    t1.setScale(0); this.tweens.add({ targets: t1, scale: t1s, duration: 500, ease: 'Back.out' });
+    // score line: «name  a : b  name», the score stays in the middle at full size, long names give way with «…»
+    { const sy = 106 + top, sc = txt(this, w / 2, sy, `${a} : ${b}`, 30, '#ffd23f', 7), half = sc.width / 2 + 16, nw = Math.min(380, w / 2 - half - 24);
+      fitText(txt(this, w / 2 - half, sy, '', 26, '#ffffff', 7).setOrigin(1, 0.5), nw, { full: me.name, ellipsis: true, minSize: 20 });
+      fitText(txt(this, w / 2 + half, sy, '', 26, '#ffffff', 7).setOrigin(0, 0.5), nw, { full: op.name, ellipsis: true, minSize: 20 }); }
+    if (d.left) txt(this, w / 2, 136 + top, 'Суперник вийшов з бою', 18, '#ffe9a0', 5);
+    // winner on the podium with the crown on the head, the other hero next to it
     const W = win ? me : op, Lp = win ? op : me, gy = H - TILE * 2, narrow = w < 880, cxm = (298 + w - 270) / 2, wx = narrow ? cxm + 20 : Math.min(w / 2 - 50, cxm), lx = narrow ? wx - 150 : wx + 170;
     const pod = this.add.graphics(); pod.fillStyle(AR_INK, 1); pod.fillRoundedRect(wx - 92, gy - 40, 184, 48, 10); pod.fillStyle(AR_GOLD, 1); pod.fillRoundedRect(wx - 87, gy - 36, 174, 40, 8);
-    arAvatar(this, wx - 62, gy - 16, 15, W); { const t = txt(this, wx - 40, gy - 15, W.name, 22, '#1c1420', 0).setOrigin(0, 0.5); if (t.width > 118) t.setScale(Math.max(0.62, 118 / t.width)); if (t.width * t.scaleX > 118) t.setText(W.name.slice(0, 12) + '…'); }
-    const ws = heroSprite(this, wx, gy - 38, W.hero, W.pre || W.hero, CS * 1.15, '_super');
-    this.time.addEvent({ delay: 1800, loop: true, callback: () => { if (ws.active) ws.play(ws.heroPre + '_super'); } });
-    const cr = this.add.image(wx - 2, gy - 284, 'zcrown').setScale(0.5).setAngle(-6);
-    this.tweens.add({ targets: cr, y: cr.y - 8, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
+    arAvatar(this, wx - 62, gy - 16, 15, W); fitText(txt(this, wx - 40, gy - 15, '', 22, '#1c1420', 0).setOrigin(0, 0.5), 120, { full: W.name, ellipsis: true, minSize: 15 });
+    // a victory pose once, then idle with the crown on the head
+    const ws = this.winner = heroSprite(this, wx, gy - 38, W.hero, W.pre || W.hero, CS * 1.15, '_super').setDepth(2);
+    this.events.on('update', () => { if (ws.active && !ws.anims.isPlaying) ws.play(ws.heroPre + '_idle'); });
+    winnerCrown(this, ws, { delay: 650 });
     this.loser = heroSprite(this, lx, gy, Lp.hero, Lp.pre || Lp.hero, CS * (narrow ? 0.75 : 0.85)).setFlipX(!narrow);
-    arAvatar(this, lx + (narrow ? -50 : 54), gy - 30, 16, Lp); txt(this, lx + (narrow ? -50 : 54), gy + 2, Lp.name.length > 12 ? Lp.name.slice(0, 11) + '…' : Lp.name, 14, '#ffffff', 4);
-    this.bubbleAt = [win ? lx : wx, win ? gy - 242 : gy - 300];
+    const lnx = lx + (narrow ? -50 : 54);
+    arAvatar(this, lnx, gy - 30, 16, Lp); fitText(txt(this, lnx, gy + 2, '', 14, '#ffffff', 4), 124, { full: Lp.name, ellipsis: true, minSize: 12 });
+    this.bubbleSpr = win ? this.loser : ws; this.bubbleUp = win ? 38 : 72;   // over the other hero's head, or over the winner's crown
     // rewards: diamonds into the common wallet + a simple win counter
     const rx = 28, ry = 150 + top, rw = 270, rh = 176, rew = d.reward || { dia: 0 };
     arPanel(this, rx, ry, rw, rh, AR_GOLD, AR_PANEL, 0.95, 20);
     txt(this, rx + rw / 2, ry + 26, 'Нагороди', 24, '#ffd23f', 6);
     this.add.image(rx + 40, ry + 72, 'diamond').setScale(0.4);
-    txt(this, rx + 70, ry + 72, rew.dia > 0 ? `+${rew.dia} ${rew.dia === 1 ? 'діамант' : rew.dia < 5 ? 'діаманти' : 'діамантів'}` : 'Без діамантів', 20, '#9ff6ff', 5).setOrigin(0, 0.5);
-    if (rew.capped) txt(this, rx + 70, ry + 96, 'Ліміт на сьогодні вичерпано', 13, '#ffe9a0', 4).setOrigin(0, 0.5);
+    fitText(txt(this, rx + 70, ry + 72, rew.dia > 0 ? `+${rew.dia} ${rew.dia === 1 ? 'діамант' : rew.dia < 5 ? 'діаманти' : 'діамантів'}` : 'Без діамантів', 20, '#9ff6ff', 5).setOrigin(0, 0.5), rw - 80);
+    if (rew.capped) fitText(txt(this, rx + 70, ry + 96, 'Ліміт на сьогодні вичерпано', 13, '#ffe9a0', 4).setOrigin(0, 0.5), rw - 80);
     this.add.image(rx + 40, ry + 134, 'trophy').setScale(0.42);
     txt(this, rx + 70, ry + 124, 'Перемог на арені', 15, '#c9c0dc', 4).setOrigin(0, 0.5);
     txt(this, rx + 70, ry + 146, String(PROG.arenaWins || 0), 22, '#ffffff', 5).setOrigin(0, 0.5);
@@ -854,18 +951,18 @@ class ArenaResult extends Phaser.Scene {
     const d = this.d;
     if (d.mode !== 'net') { this.scene.start('arenaMatch', { ...d, opp: { ...d.opp, hero: botHero(d.me.hero) } }); return; }
     if (this.meRematch) return; this.meRematch = true; NET.send({ t: 'rematch' });
-    this.rem.t.setText('Чекаємо…'); this.rem.setEnabled(false); this.rem.setAlpha(1);
+    this.rem.setLabel('Чекаємо…'); this.rem.setEnabled(false); this.rem.setAlpha(1);
   }
   netMsg(m) {
     if (m.t === 'rematch' && m.s !== this.d.slot && !this.oppRematch) {   // the other player wants a rematch: canned bubble, no free text
-      this.oppRematch = true; const [x, y] = this.bubbleAt;
+      this.oppRematch = true; const hd = heroHead(this, this.bubbleSpr), x = Phaser.Math.Clamp(hd.x, 90, this.scale.width - 80), y = Math.max(60, hd.y - this.bubbleUp);
       const bub = this.add.graphics(); bub.fillStyle(0xffffff, 1); bub.lineStyle(4, AR_INK, 1); bub.fillRoundedRect(x - 80, y - 20, 150, 40, 14); bub.strokeRoundedRect(x - 80, y - 20, 150, 40, 14); bub.fillTriangle(x - 10, y + 18, x + 10, y + 18, x - 2, y + 34);
-      txt(this, x - 5, y, 'Ще раз?', 20, '#1c1420', 0);
+      bub.setDepth(5); fitText(txt(this, x - 5, y, 'Ще раз?', 20, '#1c1420', 0), 136).setDepth(5);
       const bd = this.add.graphics(), bx = this.bx; bd.fillStyle(0x3fd27a, 1); bd.fillRoundedRect(bx + 4, this.badgeY - 12, 114, 24, 10); bd.lineStyle(3, AR_INK, 1); bd.strokeRoundedRect(bx + 4, this.badgeY - 12, 114, 24, 10);
-      const nm = this.d.opp.name; txt(this, bx + 61, this.badgeY, (nm.length > 9 ? nm.slice(0, 8) + '…' : nm) + ' ✓', 13, '#1c1420', 0);
+      fitText(txt(this, bx + 61, this.badgeY, '', 13, '#1c1420', 0), 104, { full: this.d.opp.name, ellipsis: true, minSize: 11, fmt: s => s + ' ✓' });
       SFX.play('ready');
     } else if (m.t === 'gone') {
-      this.rem.t.setText('Реванш'); this.rem.setEnabled(false); arToast(this, 'Суперник вийшов', '#ffe9a0', 470);
+      this.rem.setLabel('Реванш'); this.rem.setEnabled(false); arToast(this, 'Суперник вийшов', '#ffe9a0', 470);
     } else if (m.t === 'room' && m.state === 'countdown') {
       NET.handler = null; this.scene.start('arenaLobby', { room: m.id, lvl: this.d.lvl, hero: this.d.me.hero, connected: true, first: m });
     }
@@ -902,7 +999,7 @@ class ArenaMenu extends Phaser.Scene {
     ARENAS.forEach((a, i) => {
       const x = x0 + i * (cw + gap), g = this.add.graphics(), b = this.add.graphics();
       thumbImg(this, a.lvl, x + cw / 2, cy + 6 + (chh - 12) / 2, cw - 12, chh - 12, 10);
-      const nm = txt(this, x + cw / 2, cy + chh + 8, a.name, Math.min(19, cw / 8.5), '#ffffff', 5), bs = txt(this, x + cw / 2, cy + chh + 28, a.boss, 13, '#ffe9a0', 4);
+      const nm = fitText(txt(this, x + cw / 2, cy + chh + 8, a.name, Math.min(19, cw / 8.5), '#ffffff', 5), cw - 10, { minSize: 10 }), bs = fitText(txt(this, x + cw / 2, cy + chh + 28, a.boss, 13, '#ffe9a0', 4), cw - 10, { minSize: 9 });
       const ck = this.add.circle(x + cw - 10, cy + 8, 15, AR_GOLD).setStrokeStyle(4, AR_INK), ct = txt(this, x + cw - 10, cy + 9, '✓', 18, '#1c1420', 0);
       g.setDepth(-1); const card = { a, x, g, b, nm, ck, ct };
       this.add.zone(x + cw / 2, cy + (chh + 38) / 2, cw, chh + 38).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.sel = a.lvl; store.set('arenaLvl', a.lvl); this.drawCards(); });
@@ -915,7 +1012,7 @@ class ArenaMenu extends Phaser.Scene {
     this.heroCards = HEROES.map((h, i) => {
       const x = hx0 + i * sp, ring = this.add.ellipse(x, gy, Math.min(112, sp - 8), 22, 0xffffff, 0.25);
       const s = heroSprite(this, x, gy, h.id, skinPre(h.id), CS * 0.85);
-      const nm = txt(this, x, 328 + top * 0.5, h.name, 21, h.col, 6), su = txt(this, x, 349 + top * 0.5, h.superName, 12, '#ffffff', 4);
+      const nm = fitText(txt(this, x, 328 + top * 0.5, h.name, 21, h.col, 6), (sp - 6) / 1.12), su = fitText(txt(this, x, 349 + top * 0.5, h.superName, 12, '#ffffff', 4), sp - 6, { minSize: 9 });
       this.add.zone(x, gy - 90, sp, 210).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.hero = h.id; store.set('hero', h.id); this.drawHeroes(); });
       return { h, x, ring, s, nm };
     });
@@ -926,7 +1023,7 @@ class ArenaMenu extends Phaser.Scene {
     const plane = (sc, x, y) => { const g = sc.add.graphics(); g.fillStyle(AR_INK, 1); g.fillTriangle(x - 14, y + 2, x + 16, y - 12, x + 4, y + 14); g.fillStyle(0x4aa8f0, 1); g.fillTriangle(x - 9, y + 1, x + 12, y - 9, x + 3, y + 9); return g; };
     const online = API.on() && !!ME;
     this.invB = arBtn(this, bx, 318, 'Запросити друга', () => this.invite(), { w: bw, h: 64, size: bw < 260 ? 21 : 25, icon: plane });
-    txt(this, bx, 362, 'Надішли посилання в Telegram', 14, '#ffe9a0', 4);
+    fitText(txt(this, bx, 362, 'Надішли посилання в Telegram', 14, '#ffe9a0', 4), panelW - 20);
     this.quickB = arBtn(this, bx, 412, 'Швидка гра', () => this.quick(), { w: bw, h: 54, size: 24, fill: 0x7fd0ff });
     arBtn(this, bx, 476, 'Тренування з ботом', () => this.vsBot(), { w: bw, h: 54, size: bw < 260 ? 19 : 22, fill: 0xc9c0dc });
     if (!online) { this.invB.setEnabled(false); this.quickB.setEnabled(false); }
@@ -945,7 +1042,7 @@ class ArenaMenu extends Phaser.Scene {
   drawHeroes() {
     for (const c of this.heroCards) {
       const on = c.h.id === this.hero;
-      c.ring.setFillStyle(on ? AR_GOLD : 0xffffff, on ? 0.75 : 0.25); c.s.setScale(CS * (on ? 0.95 : 0.85)); c.nm.setScale(on ? 1.12 : 1);
+      c.ring.setFillStyle(on ? AR_GOLD : 0xffffff, on ? 0.75 : 0.25); c.s.setScale(CS * (on ? 0.95 : 0.85)); c.nm.setScale((c.nmS || (c.nmS = c.nm.scaleX)) * (on ? 1.12 : 1));
       if (on && !c.on) { c.s.play(c.s.heroPre + '_attack'); c.s.once('animationcomplete', () => c.s.active && c.s.play(c.s.heroPre + '_idle')); }
       c.on = on;
     }
@@ -957,12 +1054,12 @@ class ArenaMenu extends Phaser.Scene {
     this.time.delayedCall(220, () => this.scene.start('arenaMatch', { mode: 'bot', lvl: this.sel, slot: 0, mir: false, me: this.me(), opp: { name: 'Бот', hero: oh, pre: oh, bot: true } }));
   }
   invite() {
-    if (this.busy) return; this.busy = true; this.invB.t.setText('Створюю…');
+    if (this.busy) return; this.busy = true; this.invB.setLabel('Створюю…');
     API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: this.sel, hero: this.hero }) }).then(r => {
       this.busy = false; if (!this.sys.isActive()) return;
       arenaInvite(r.room);
       this.scene.start('arenaLobby', { room: r.room, lvl: this.sel, hero: this.hero, host: true });
-    }).catch(() => { this.busy = false; if (this.sys.isActive()) { this.invB.t.setText('Запросити друга'); arToast(this, 'Немає звʼязку з сервером', '#ff9a8a'); } });
+    }).catch(() => { this.busy = false; if (this.sys.isActive()) { this.invB.setLabel('Запросити друга'); arToast(this, 'Немає звʼязку з сервером', '#ff9a8a'); } });
   }
   quick() { this.scene.start('arenaLobby', { quick: true, lvl: this.sel, hero: this.hero }); }
   update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
@@ -1041,7 +1138,7 @@ ArenaMatch.prototype.netMsg = function (m) {
 ArenaMatch.prototype.showWait = function (s, secs) {
   this.hideWait(); const w = this.scale.width, objs = this.waitOv = [];
   objs.push(this.add.rectangle(0, 0, w, H, AR_INK, 0.55).setOrigin(0));
-  objs.push(txt(this, w / 2, H / 2 - 40, s, 36, '#ffd23f', 10));
+  objs.push(fitText(txt(this, w / 2, H / 2 - 40, s, 36, '#ffd23f', 10), w - 40));
   const t = txt(this, w / 2, H / 2 + 14, '', 24, '#ffffff', 7); objs.push(t);
   const end = Date.now() + secs * 1000, upd = () => { if (!t.active) return; t.setText(Math.max(0, Math.ceil((end - Date.now()) / 1000)) + ' с'); this.time.delayedCall(250, upd); }; upd();
   objs.forEach(o => o.setScrollFactor(0).setDepth(140));
@@ -1063,14 +1160,18 @@ class ArenaLobby extends Phaser.Scene {
     this.add.rectangle(0, 0, w, H, AR_INK, 0.35).setOrigin(0);
     txt(this, 30, 40, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
     this.add.zone(44, 40, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.leave());
-    txt(this, w / 2, 40, d.quick || (d.first && d.first.quick) ? 'ШВИДКА ГРА' : 'КІМНАТА АРЕНИ', 38, '#ffd23f', 10);
-    const A = arenaOf(this.lvl), ax = w / 2 - 150, ay = 70;
-    arPanel(this, ax, ay, 300, 62, AR_GOLD, AR_PANEL, 0.95, 14, 4);
+    fitText(txt(this, w / 2, 40, d.quick || (d.first && d.first.quick) ? 'ШВИДКА ГРА' : 'КІМНАТА АРЕНИ', 38, '#ffd23f', 10), w - 220);
+    // arena panel: grows to fit the arena name (never cut), shrinks the font only if it would not fit the screen
+    const A = arenaOf(this.lvl), ay = 70;
+    const an = txt(this, 0, ay + 22, 'Арена: ' + A.name, 20, '#ffffff', 5).setOrigin(0, 0.5), ar = txt(this, 0, ay + 44, '3 раунди · до 2 перемог', 14, '#ffe9a0', 4).setOrigin(0, 0.5);
+    const maxTw = Math.min(w - 200, 560) - 116; fitText(an, maxTw, { minSize: 13 }); fitText(ar, maxTw, { minSize: 10 });
+    const tw = Math.max(an.width * an.scaleX, ar.width * ar.scaleX), pw = Math.max(300, 100 + tw + 16), ax = w / 2 - pw / 2;
+    arPanel(this, ax, ay, pw, 62, AR_GOLD, AR_PANEL, 0.95, 14, 4); an.setDepth(1); ar.setDepth(1);
     thumbImg(this, this.lvl, ax + 50, ay + 31, 80, 46, 8);
-    txt(this, ax + 100, ay + 22, 'Арена: ' + A.name, 20, '#ffffff', 5).setOrigin(0, 0.5);
-    txt(this, ax + 100, ay + 44, '3 раунди · до 2 перемог', 14, '#ffe9a0', 4).setOrigin(0, 0.5);
+    an.setX(ax + 100); ar.setX(ax + 100);
     this.vs = txt(this, w / 2, 214, 'VS', 64, '#ff3d5a', 12);
-    this.status = txt(this, w / 2, 340, '', 20, '#ffffff', 6);
+    // between the two cards (210 px): long statuses wrap into lines instead of running over the cards
+    this.status = txt(this, w / 2, 340, '', 20, '#ffffff', 6).setWordWrapWidth(196, true);
     this.codeT = txt(this, 26, H - 24, '', 15, '#c9c0dc', 4).setOrigin(0, 0.5);
     arBtn(this, w - 104, H - 34, 'Вийти', () => this.leave(), { w: 160, h: 44, size: 20, fill: 0xc9c0dc });
     NET.handler = m => this.onNet(m);
@@ -1094,7 +1195,7 @@ class ArenaLobby extends Phaser.Scene {
     const w = this.scale.width, o = this.offer = [];
     o.push(this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive().setDepth(50));
     o.push(arPanel(this, w / 2 - 250, 150, 500, 230, AR_GOLD).setDepth(51));
-    o.push(txt(this, w / 2, 200, 'Суперника не знайдено', 30, '#ffd23f', 8).setDepth(52), txt(this, w / 2, 240, 'Зіграєш з ботом?', 24, '#ffffff', 6).setDepth(52));
+    o.push(fitText(txt(this, w / 2, 200, 'Суперника не знайдено', 30, '#ffd23f', 8), 460).setDepth(52), fitText(txt(this, w / 2, 240, 'Зіграєш з ботом?', 24, '#ffffff', 6), 460).setDepth(52));
     o.push(arBtn(this, w / 2 - 115, 320, 'З ботом', () => { NET.close(); const oh = botHero(this.hero); this.scene.start('arenaMatch', { mode: 'bot', lvl: this.lvl, slot: 0, mir: false, me: { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id }, opp: { name: 'Бот', hero: oh, pre: oh, bot: true } }); }, { w: 200, h: 56, size: 24 }).setDepth(52));
     o.push(arBtn(this, w / 2 + 115, 320, 'Чекати ще', () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52));
   }
@@ -1131,19 +1232,19 @@ class ArenaLobby extends Phaser.Scene {
     const add = o => { this.cards.push(o); return o; }, ready = pl && pl.ready;
     add(arPanel(this, cx - cw / 2, cy, cw, ch, ready ? 0x3fd27a : AR_GOLD, AR_PANEL, 0.95, 22));
     if (!pl) {   // the empty seat: waiting for the friend / searching
-      add(txt(this, cx, cy + ch / 2 - 30, quick || this.d.quick ? 'Шукаємо…' : 'Чекаємо друга…', 22, '#c9c0dc', 5));
+      add(fitText(txt(this, cx, cy + ch / 2 - 30, quick || this.d.quick ? 'Шукаємо…' : 'Чекаємо друга…', 22, '#c9c0dc', 5), cw - 30));
       const sp = add(this.add.graphics()); sp.lineStyle(6, AR_GOLD, 1); sp.beginPath(); sp.arc(0, 0, 22, 0, Math.PI * 1.4); sp.strokePath(); sp.setPosition(cx, cy + ch / 2 + 30);
       this.tweens.add({ targets: sp, angle: 360, repeat: -1, duration: 900 });
       if (!(quick || this.d.quick) && this.info) add(arBtn(this, cx, cy + ch - 40, 'Надіслати ще раз', () => arenaInvite(this.info.id), { w: Math.min(230, cw - 30), h: 46, size: 18, fill: 0x7fd0ff }));
       return;
     }
-    const h = heroOf(pl.hero), nm = pl.name.length > 14 ? pl.name.slice(0, 13) + '…' : pl.name;
+    const h = heroOf(pl.hero), nmW = cw - 84 - 16;
     arAvatar(this, cx - cw / 2 + 46, cy + 42, 26, pl).forEach(add);
-    add(txt(this, cx - cw / 2 + 84, cy + 32, nm, 24, '#ffffff', 6).setOrigin(0, 0.5));
-    add(txt(this, cx - cw / 2 + 84, cy + 56, mine ? 'Ти' : quick ? 'Суперник' : 'Друг з Telegram', 13, '#c9c0dc', 4).setOrigin(0, 0.5));
+    add(fitText(txt(this, cx - cw / 2 + 84, cy + 32, '', 24, '#ffffff', 6).setOrigin(0, 0.5), nmW, { full: pl.name || '?', ellipsis: true, minSize: 18 }));
+    add(fitText(txt(this, cx - cw / 2 + 84, cy + 56, mine ? 'Ти' : quick ? 'Суперник' : 'Друг з Telegram', 13, '#c9c0dc', 4).setOrigin(0, 0.5), nmW));
     const g = add(this.add.graphics()); g.fillStyle(0xffffff, 0.12); g.fillEllipse(cx, cy + 232, 170, 28);
     add(heroSprite(this, cx, cy + 236, pl.hero, pl.pre || pl.hero, CS * 0.98).setFlipX(!mine));
-    add(txt(this, cx, cy + 254, h.name, 24, h.col, 6));
+    add(fitText(txt(this, cx, cy + 254, h.name, 24, h.col, 6), cw - 100));
     const sw = 200, sy = cy + ch - 30, state = this.info && this.info.state;
     if (mine && !ready && state === 'lobby') {   // pick another hero, then «Готовий»
       for (const dir of [-1, 1]) {
@@ -1157,7 +1258,7 @@ class ArenaLobby extends Phaser.Scene {
     const sg = add(this.add.graphics());
     sg.fillStyle(AR_INK, 1); sg.fillRoundedRect(cx - sw / 2, sy - 18, sw, 38, 14);
     sg.fillStyle(ready ? 0x3fd27a : 0x6a6280, 1); sg.fillRoundedRect(cx - sw / 2 + 3, sy - 15, sw - 6, 32, 11);
-    add(txt(this, cx, sy + 1, ready ? '✓ Готовий!' : pl.on === false ? 'Не в мережі' : 'Обирає героя…', 19, ready ? '#1c1420' : '#ffffff', ready ? 0 : 4));
+    add(fitText(txt(this, cx, sy + 1, ready ? '✓ Готовий!' : pl.on === false ? 'Не в мережі' : 'Обирає героя…', 19, ready ? '#1c1420' : '#ffffff', ready ? 0 : 4), sw - 20));
   }
   showCount(n) {
     const w = this.scale.width; this.hideCount(); const o = this.cdObjs = [];
