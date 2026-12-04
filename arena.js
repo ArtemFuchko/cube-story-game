@@ -1213,16 +1213,17 @@ class ArenaLobby extends Phaser.Scene {
     this.add.rectangle(0, 0, w, H, AR_INK, 0.35).setOrigin(0);
     txt(this, 30, 40, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
     this.add.zone(44, 40, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.leave());
-    fitText(txt(this, w / 2, 40, d.quick || (d.first && d.first.quick) ? 'ШВИДКА ГРА' : 'КІМНАТА АРЕНИ', 38, '#ffd23f', 10), w - 220);
+    fitText(txt(this, w / 2, 40, d.coop ? (d.quick || (d.first && d.first.quick) ? 'ШВИДКА ГРА РАЗОМ' : 'ГРАЄМО РАЗОМ') : d.quick || (d.first && d.first.quick) ? 'ШВИДКА ГРА' : 'КІМНАТА АРЕНИ', 38, '#ffd23f', 10), w - 220);
     // arena panel: grows to fit the arena name (never cut), shrinks the font only if it would not fit the screen
     const A = arenaOf(this.lvl), ay = 70;
-    const an = txt(this, 0, ay + 22, 'Арена: ' + A.name, 20, '#ffffff', 5).setOrigin(0, 0.5), ar = txt(this, 0, ay + 44, '3 раунди · до 2 перемог', 14, '#ffe9a0', 4).setOrigin(0, 0.5);
+    const LVn = (LEVELS.find(l => l.id === this.lvl) || LEVELS[0]).name;
+    const an = txt(this, 0, ay + 22, d.coop ? 'Рівень: ' + LVn : 'Арена: ' + A.name, 20, '#ffffff', 5).setOrigin(0, 0.5), ar = txt(this, 0, ay + 44, d.coop ? 'проходите вдвох' : '3 раунди · до 2 перемог', 14, '#ffe9a0', 4).setOrigin(0, 0.5);
     const maxTw = Math.min(w - 200, 560) - 116; fitText(an, maxTw, { minSize: 13 }); fitText(ar, maxTw, { minSize: 10 });
     const tw = Math.max(an.width * an.scaleX, ar.width * ar.scaleX), pw = Math.max(300, 100 + tw + 16), ax = w / 2 - pw / 2;
     arPanel(this, ax, ay, pw, 62, AR_GOLD, AR_PANEL, 0.95, 14, 4); an.setDepth(1); ar.setDepth(1);
     thumbImg(this, this.lvl, ax + 50, ay + 31, 80, 46, 8);
     an.setX(ax + 100); ar.setX(ax + 100);
-    this.vs = txt(this, w / 2, 214, 'VS', 64, '#ff3d5a', 12);
+    this.vs = d.coop ? txt(this, w / 2, 214, 'РАЗОМ', 40, '#7ddc5a', 10) : txt(this, w / 2, 214, 'VS', 64, '#ff3d5a', 12);
     // between the two cards (210 px): long statuses wrap into lines instead of running over the cards
     this.status = txt(this, w / 2, 340, '', 20, '#ffffff', 6).setWordWrapWidth(196, true);
     this.codeT = txt(this, 26, H - 24, '', 15, '#c9c0dc', 4).setOrigin(0, 0.5);
@@ -1232,7 +1233,7 @@ class ArenaLobby extends Phaser.Scene {
     if (d.connected) { if (d.first) this.onNet(d.first); NET.flushPending(); }
     else {
       const pre = skinPre(this.hero);
-      if (d.quick) { NET.connect({ quick: true, arena: this.lvl, hero: this.hero, pre }); this.searching(); }
+      if (d.quick) { NET.connect({ quick: true, arena: this.lvl, hero: this.hero, pre, mode: d.coop ? 'coop' : undefined }); this.searching(); }
       else { NET.connect({ room: d.room, hero: this.hero, pre }); this.status.setText('Підключення…'); }
     }
     this.drawCards();
@@ -1240,25 +1241,26 @@ class ArenaLobby extends Phaser.Scene {
     this.scale.on('resize', onResize); this.events.once('shutdown', () => { this.scale.off('resize', onResize); if (NET.handler && !this.started) NET.handler = null; });
   }
   searching() {
-    this.searchT = Date.now(); this.status.setText('Шукаємо суперника…');
-    const dots = () => { if (!this.status.active || this.info || this.started) return; const s = Math.floor((Date.now() - this.searchT) / 1000); this.status.setText('Шукаємо суперника… ' + s + ' с'); if (s >= 20 && !this.offer) this.botOffer(); this.time.delayedCall(500, dots); };
+    this.searchT = Date.now(); this.status.setText(this.d.coop ? 'Шукаємо напарника…' : 'Шукаємо суперника…');
+    const dots = () => { if (!this.status.active || this.info || this.started) return; const s = Math.floor((Date.now() - this.searchT) / 1000); this.status.setText((this.d.coop ? 'Шукаємо напарника… ' : 'Шукаємо суперника… ') + s + ' с'); if (s >= 20 && !this.offer) this.botOffer(); this.time.delayedCall(500, dots); };
     dots();
   }
   botOffer() {
     const w = this.scale.width, o = this.offer = [];
     o.push(this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive().setDepth(50));
     o.push(arPanel(this, w / 2 - 250, 150, 500, 230, AR_GOLD).setDepth(51));
-    o.push(fitText(txt(this, w / 2, 200, 'Суперника не знайдено', 30, '#ffd23f', 8), 460).setDepth(52), fitText(txt(this, w / 2, 240, 'Зіграєш з ботом?', 24, '#ffffff', 6), 460).setDepth(52));
+    o.push(fitText(txt(this, w / 2, 200, this.d.coop ? 'Напарника не знайдено' : 'Суперника не знайдено', 30, '#ffd23f', 8), 460).setDepth(52), fitText(txt(this, w / 2, 240, this.d.coop ? 'Пройдеш рівень сам?' : 'Зіграєш з ботом?', 24, '#ffffff', 6), 460).setDepth(52));
+    if (this.d.coop) { o.push(arBtn(this, w / 2 - 115, 320, 'Грати сам', () => { NET.close(); this.scene.start('game', { hero: this.hero, level: this.lvl }); }, { w: 200, h: 56, size: 22 }).setDepth(52)); o.push(arBtn(this, w / 2 + 115, 320, 'Чекати ще', () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52)); return; }
     o.push(arBtn(this, w / 2 - 115, 320, 'З ботом', () => { NET.close(); const oh = botHero(this.hero); this.scene.start('arenaMatch', { mode: 'bot', lvl: this.lvl, slot: 0, mir: false, me: { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id }, opp: { name: 'Бот', hero: oh, pre: oh, bot: true } }); }, { w: 200, h: 56, size: 24 }).setDepth(52));
     o.push(arBtn(this, w / 2 + 115, 320, 'Чекати ще', () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52));
   }
   fail(s) { this.status.setText(s).setColor('#ff9a8a'); NET.close(); }
-  leave() { if (this.leaving) return; this.leaving = true; SFX.play('click'); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); this.scene.start('arenaMenu'); }
+  leave() { if (this.leaving) return; this.leaving = true; SFX.play('click'); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); this.scene.start(this.d.coop ? 'map' : 'arenaMenu', { hero: this.hero }); }
   onNet(m) {
     if (!this.sys || !this.sys.settings || this.started) return;
     switch (m.t) {
       case 'room':
-        if (m.arena && m.arena !== this.lvl) { this.started = true; NET.handler = null; this.scene.restart({ ...this.d, connected: true, first: m }); return; }
+        if ((m.arena && m.arena !== this.lvl) || !!m.coop !== !!this.d.coop) { this.started = true; this.d.coop = !!m.coop; NET.handler = null; this.scene.restart({ ...this.d, connected: true, first: m }); return; }
         this.info = m; this.slot = m.you; if (this.offer) { this.offer.forEach(x => x.destroy()); this.offer = null; }
         this.codeT.setText(m.quick ? '' : 'Кімната ' + m.id);
         if (m.state === 'countdown') this.showCount(3); else this.hideCount();
@@ -1267,7 +1269,7 @@ class ArenaLobby extends Phaser.Scene {
       case 'count': this.showCount(m.n); break;
       case 'queue': break;
       case 'start': this.go(m); break;
-      case 'gone': this.status.setText('Друг вийшов з кімнати'); this.time.delayedCall(1600, () => this.sys.isActive() && this.scene.start('arenaMenu')); break;
+      case 'gone': this.status.setText('Друг вийшов з кімнати'); this.time.delayedCall(1600, () => this.sys.isActive() && this.scene.start(this.d.coop ? 'map' : 'arenaMenu', { hero: this.hero })); break;
       case 'err': this.fail(m.e === 'nf' ? 'Кімнату не знайдено. Попроси нове запрошення' : m.e === 'full' ? 'У кімнаті вже двоє гравців' : m.e === 'auth' ? 'Не вдалося увійти' : 'Сервер зайнятий, спробуй пізніше'); break;
       case 'net': if (m.dead) this.fail('Немає звʼязку з сервером'); else if (!m.on) this.status.setText('Підключення…'); break;
     }
@@ -1331,6 +1333,7 @@ class ArenaLobby extends Phaser.Scene {
     NET.handler = null;   // the match scene picks up the queued messages
     const pl = (p, mine) => ({ name: p.name, hero: p.hero, pre: p.pre || p.hero, id: p.id });
     this.cameras.main.fadeOut(200);
+    if (info.coop) { store.set('hero', me.hero); this.time.delayedCall(210, () => this.scene.start('game', { hero: me.hero, level: info.arena, coop: { slot, room: info.id, partner: pl(op, false) } })); return; }
     this.time.delayedCall(210, () => this.scene.start('arenaMatch', { mode: 'net', lvl: info.arena, slot, mir: slot === 1, me: pl(me, true), opp: pl(op, false), room: info.id, quick: info.quick }));
   }
   update() { this.bg.forEach((b, i) => b.tilePositionX = 60 * (i + 1) + this.time.now * 0.004 * (i + 1)); }
@@ -1359,8 +1362,8 @@ const ARINV = {
     const top = this.topScene(), k = top && top.scene.key;
     if (k === 'arenaMatch' || k === 'arenaLobby' || k === 'arenaPause' || this.modal) return false;
     const AN = ['Зомбі-село', 'Острів', 'Печера', 'Незер', 'Замок'];
-    const d = this.el(`<div style="font-size:42px">⚔️</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${this.esc(iv.name)} кличе тебе на Арену!</div>` +
-      `<div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">Арена: ${AN[(iv.arena || 1) - 1] || ''}</div>` + this.btn('Грати!', '#ffd23f', 'go') + this.btn('Ні', '#c9c0dc', 'no'));
+    const d = this.el(`<div style="font-size:42px">${iv.coop ? '🤝' : '⚔️'}</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${this.esc(iv.name)} ${iv.coop ? 'кличе тебе пройти рівень разом!' : 'кличе тебе на Арену!'}</div>` +
+      `<div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">${iv.coop ? 'Рівень' : 'Арена'}: ${AN[(iv.arena || 1) - 1] || ''}</div>` + this.btn('Грати!', '#ffd23f', 'go') + this.btn('Ні', '#c9c0dc', 'no'));
     try { SFX.play('check'); } catch (e) {}
     d.querySelector('[data-b=no]').onclick = () => this.close();
     d.querySelector('[data-b=go]').onclick = () => {

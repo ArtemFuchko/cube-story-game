@@ -17,6 +17,7 @@ type roomReq struct {
 	Arena int    `json:"arena"`
 	Hero  string `json:"hero"`
 	Pre   string `json:"pre"`
+	Mode  string `json:"mode"`
 }
 
 // POST /api/arena/room: an invite room; the link t.me/<bot>/game?startapp=arena_<room> opens it for a friend.
@@ -30,7 +31,7 @@ func (s *Server) handleArenaRoom(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": "bad request"})
 		return
 	}
-	room := s.hub.CreateRoom(d.User, q.Arena, q.Hero, q.Pre)
+	room := s.hub.CreateRoom(d.User, q.Arena, q.Hero, q.Pre, q.Mode == "coop")
 	if room == nil {
 		writeJSON(w, 503, map[string]string{"error": "busy"})
 		return
@@ -104,7 +105,7 @@ func (s *Server) handleArenaWS(w http.ResponseWriter, r *http.Request) {
 		if arenaCols[arena] == [2]int{} {
 			arena = 1
 		}
-		c.quick.arena, c.quick.hero, c.quick.pre = arena, hero, validSkin(hero, first.Pre)
+		c.quick.arena, c.quick.hero, c.quick.pre, c.quick.coop = arena, hero, validSkin(hero, first.Pre), first.Mode == "coop"
 		s.hub.Enqueue(c)
 		defer s.hub.Dequeue(c)
 	} else {

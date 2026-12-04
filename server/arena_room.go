@@ -31,6 +31,7 @@ type arClient struct {
 	quick struct {
 		arena     int
 		hero, pre string
+		coop      bool
 	}
 	// rate limit: token bucket, 40 msg/s, burst 80
 	tokens float64
@@ -117,6 +118,7 @@ type Room struct {
 	id      string
 	arena   int
 	quick   bool
+	coop    bool  // co-op: a campaign level together, the server only relays
 	owner   int64 // who created the room (friend invites)
 	hub     *Hub
 	in      chan roomEv
@@ -152,7 +154,7 @@ func (r *Room) info(now time.Time) {
 			}
 			ps = append(ps, msg{"id": p.id, "name": p.name, "hero": p.hero, "pre": p.pre, "ready": p.ready, "on": p.online(now, false)})
 		}
-		r.send(s, msg{"t": "room", "id": r.id, "arena": r.arena, "quick": r.quick, "state": r.state, "you": s, "players": ps})
+		r.send(s, msg{"t": "room", "id": r.id, "arena": r.arena, "quick": r.quick, "coop": r.coop, "state": r.state, "you": s, "players": ps})
 	}
 }
 
@@ -219,7 +221,9 @@ func (r *Room) handle(ev roomEv, now time.Time) {
 		if r.state == "match" && r.paused && r.waitS == ev.slot {
 			r.resume()
 		}
-		if r.state == "match" { // tell the returning player where things stand
+		if r.state == "match" && r.coop {
+			r.send(ev.slot, msg{"t": "start", "arena": r.arena, "you": ev.slot, "coop": true, "resume": true})
+		} else if r.state == "match" { // tell the returning player where things stand
 			r.send(ev.slot, msg{"t": "start", "arena": r.arena, "you": ev.slot, "resume": true})
 			r.send(ev.slot, msg{"t": "round", "n": r.ref.round, "wins": r.ref.wins, "hp": r.ref.hp, "sup": r.ref.sup})
 			if r.ref.phase == "fight" {
@@ -251,16 +255,20 @@ func (r *Room) onMsg(s int, m inMsg, now time.Time) {
 	}
 	p.lastMsg = now
 	switch m.T {
+	case "c":
+		if r.coop && r.state == "match" && len(m.D) > 0 && len(m.D) < 3000 {
+			r.send(1-s, msg{"t": "c", "d": m.D})
+		}
 	case "s":
-		if r.state == "match" && !r.paused && r.ref.State(s, m) {
+		if r.ref != nil && r.state == "match" && !r.paused && r.ref.State(s, m) {
 			r.send(1-s, msg{"t": "o", "x": round1(m.X), "y": round1(m.Y), "vx": round1(m.VX), "a": clampInt(m.A, 0, 7), "f": sign(m.F), "l": clampInt(m.L, 0, 1), "n": clampInt(m.N, 0, 99)})
 		}
 	case "hit":
-		if r.state == "match" && !r.paused {
+		if r.ref != nil && r.state == "match" && !r.paused {
 			r.ref.Hit(s, m.K)
 		}
 	case "sup":
-		if r.state == "match" && !r.paused {
+		if r.ref != nil && r.state == "match" && !r.paused {
 			r.ref.Super(s, m)
 		}
 	case "bg":
@@ -306,6 +314,11 @@ func (r *Room) leave(s int, now time.Time) {
 	switch r.state {
 	case "match":
 		p.left = true
+		if r.coop {
+			r.send(1-s, msg{"t": "gone", "s": s})
+			r.state, r.start = "end", now
+			return
+		}
 		r.ref.Forfeit(s)
 	case "lobby", "countdown":
 		if s == 1 && !r.quick { // a friend leaves: the host keeps the room
@@ -343,6 +356,12 @@ func (r *Room) startMatch(now time.Time) {
 	r.state, r.paused, r.start = "match", false, now
 	for _, p := range r.p {
 		p.lastMsg, p.rematch = now, false
+	}
+	if r.coop {
+		for s := 0; s < 2; s++ {
+			r.send(s, msg{"t": "start", "arena": r.arena, "you": s, "coop": true})
+		}
+		return
 	}
 	r.ref = NewReferee(r.arena, [2]string{r.p[0].hero, r.p[1].hero}, now.UnixNano(), r.emitRef)
 	for s := 0; s < 2; s++ {
@@ -432,7 +451,12 @@ func (r *Room) step(now time.Time) {
 				r.resume()
 			} else if now.Sub(r.waitT) > reconnectWait {
 				r.p[r.waitS].left = true
-				r.ref.Forfeit(r.waitS)
+				if r.coop {
+					r.send(1-r.waitS, msg{"t": "gone", "s": r.waitS})
+					r.state = "end"
+				} else {
+					r.ref.Forfeit(r.waitS)
+				}
 			}
 			return
 		}
@@ -442,7 +466,9 @@ func (r *Room) step(now time.Time) {
 				return
 			}
 		}
-		r.ref.Tick(dt)
+		if r.ref != nil {
+			r.ref.Tick(dt)
+		}
 	case "end":
 		on := 0
 		for _, p := range r.p {
@@ -506,13 +532,14 @@ func (h *Hub) newRoomLocked(arena int, quick bool) *Room {
 }
 
 // CreateRoom makes an invite room with the host in slot 0 (not connected yet).
-func (h *Hub) CreateRoom(u TgUser, arena int, hero, pre string) *Room {
+func (h *Hub) CreateRoom(u TgUser, arena int, hero, pre string, coop bool) *Room {
 	h.mu.Lock()
 	r := h.newRoomLocked(arena, false)
 	h.mu.Unlock()
 	if r == nil {
 		return nil
 	}
+	r.coop = coop
 	r.p[0] = &arPlayer{id: u.ID, name: displayName(u), hero: hero, pre: validSkin(hero, pre)}
 	r.owner = u.ID
 	go r.run()
@@ -520,14 +547,14 @@ func (h *Hub) CreateRoom(u TgUser, arena int, hero, pre string) *Room {
 }
 
 // RoomInfo: arena and owner of a friend room still open (0, 0 if none)
-func (h *Hub) RoomInfo(id string) (int, int64) {
+func (h *Hub) RoomInfo(id string) (int, int64, bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	r := h.rooms[id]
 	if r == nil || r.quick {
-		return 0, 0
+		return 0, 0, false
 	}
-	return r.arena, r.owner
+	return r.arena, r.owner, r.coop
 }
 
 func (h *Hub) Room(id string) *Room {
@@ -570,7 +597,7 @@ func (h *Hub) Enqueue(c *arClient) {
 		if now.Sub(w.since) > quickWaitMax || w.c == c {
 			continue
 		}
-		if mate == nil && w.c.user.ID != c.user.ID {
+		if mate == nil && w.c.user.ID != c.user.ID && w.c.quick.coop == c.quick.coop {
 			mate = w
 			continue
 		}
@@ -589,6 +616,7 @@ func (h *Hub) Enqueue(c *arClient) {
 		c.push(msg{"t": "err", "e": "busy"})
 		return
 	}
+	r.coop = c.quick.coop
 	for s, cl := range []*arClient{mate.c, c} {
 		r.p[s] = &arPlayer{id: cl.user.ID, name: firstName(cl.user), hero: cl.quick.hero, pre: cl.quick.pre, ready: true, c: cl, lastMsg: now}
 		cl.setRoom(r, s)

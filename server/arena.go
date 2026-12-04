@@ -56,23 +56,25 @@ func validSkin(hero, pre string) string {
 
 // inMsg is every message a client may send; unknown fields are ignored.
 type inMsg struct {
-	T     string  `json:"t"`
-	Init  string  `json:"init,omitempty"`
-	Room  string  `json:"room,omitempty"`
-	Quick bool    `json:"quick,omitempty"`
-	Arena int     `json:"arena,omitempty"`
-	Hero  string  `json:"hero,omitempty"`
-	Pre   string  `json:"pre,omitempty"`
-	On    bool    `json:"on,omitempty"`
-	X     float64 `json:"x"`
-	Y     float64 `json:"y"`
-	VX    float64 `json:"vx"`
-	A     int     `json:"a"`
-	F     int     `json:"f"`
-	L     int     `json:"l"`
-	N     int     `json:"n"`
-	K     string  `json:"k,omitempty"`
-	C     float64 `json:"c,omitempty"`
+	T     string          `json:"t"`
+	Init  string          `json:"init,omitempty"`
+	Room  string          `json:"room,omitempty"`
+	Quick bool            `json:"quick,omitempty"`
+	Arena int             `json:"arena,omitempty"`
+	Hero  string          `json:"hero,omitempty"`
+	Pre   string          `json:"pre,omitempty"`
+	On    bool            `json:"on,omitempty"`
+	X     float64         `json:"x"`
+	Y     float64         `json:"y"`
+	VX    float64         `json:"vx"`
+	A     int             `json:"a"`
+	F     int             `json:"f"`
+	L     int             `json:"l"`
+	N     int             `json:"n"`
+	K     string          `json:"k,omitempty"`
+	C     float64         `json:"c,omitempty"`
+	Mode  string          `json:"mode,omitempty"` // "coop": play a campaign level together
+	D     json.RawMessage `json:"d,omitempty"`    // co-op payload, relayed to the partner as is
 }
 
 type msg = map[string]any

@@ -12,7 +12,7 @@ func TestPresenceInvites(t *testing.T) {
 	e := newShopEnv(t, 0)
 	a, b, c := TgUser{ID: 11, FirstName: "Артем"}, TgUser{ID: 22, FirstName: "Сава"}, TgUser{ID: 33, FirstName: "Чужий"}
 	e.srv.store.Link(11, 22)
-	room := e.srv.hub.CreateRoom(a, 1, "sava", "sava")
+	room := e.srv.hub.CreateRoom(a, 1, "sava", "sava", false)
 	// b is online
 	if w := e.api("POST", "/api/presence", b, "{}"); w.Code != 200 {
 		t.Fatalf("presence %d", w.Code)

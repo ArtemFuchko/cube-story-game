@@ -975,6 +975,7 @@ class WorldMap extends Phaser.Scene {
     if (API.on()) button(this, w - 130, H - 52, '🏆\uFE0E Рекорди', () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[this.selI].id, hero: this.heroId, from: 'map' }); }, 220);
     else txt(this, w - 20, H - 40, 'Таблиця рекордів скоро', 18, '#ffe9a0', 5).setOrigin(1, 0.5);
     this.playB = button(this, Math.min(w / 2, w - 390), H - 52, 'Грати ▶\uFE0E', () => { SFX.play('click'); this.play(); }, 200);
+    if (API.on() && typeof COOP !== 'undefined') button(this, 130, H - 52, '🤝\uFE0E Разом', () => { SFX.play('click'); COOP.menu(this, LEVELS[this.selI].id, this.heroId); }, 200);
     const cur = pts[this.selI];
     this.hero = heroSprite(this, cur.x + 70, cur.y + 46, this.heroId, skinPre(this.heroId), CS * 0.8);
     this.select(this.selI, true);
@@ -1011,7 +1012,7 @@ class WorldMap extends Phaser.Scene {
 class Game extends Phaser.Scene {
   constructor() { super('game'); }
   init(d) {
-    this.heroId = d.hero || 'sava'; this.levelId = d.level || 1; this.bannerN = 0;
+    this.heroId = d.hero || 'sava'; this.levelId = d.level || 1; this.bannerN = 0; this.coop = d.coop || null; this.ko = false;
     // the scene object is reused between runs: clear per-run state so a quit mid-boss or a replay starts clean
     this.bossOn = false; this.king = null; this.bossUI = null; this.arenaWalls = null; this.wallCol = null; this.pillars = [];
     this.floorTiles = []; this.fireSpawners = []; this.miniShocks = []; this.shocks = []; this.summoned = []; this.respawning = false; this.endX = 0; this.goal = null; this.chicken = null;
@@ -1041,10 +1042,10 @@ class Game extends Phaser.Scene {
     this.mobs = this.physics.add.group(); this.dias = this.physics.add.staticGroup(); this.checks = []; this.chests = this.physics.add.staticGroup();
     this.totalGems = L.ents.filter(e => e.type === 'd').length;
     let start = { x: 3 * TILE, y: 9 * TILE };
-    for (const e of L.ents) {
+    for (const [ei, e] of L.ents.entries()) {
       const x = e.x * TILE + TILE / 2, y = e.row * TILE;
       if (e.type === 'start') start = { x, y };
-      else if (e.type === 'd') { const d = this.dias.create(x, y + TILE / 2, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); this.tweens.add({ targets: d, y: d.y - 6, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' }); }
+      else if (e.type === 'd') { const d = this.dias.create(x, y + TILE / 2, 'diamond').setScale(0.42); d.eid = ei; d.body.setCircle(26, 14, 14); this.tweens.add({ targets: d, y: d.y - 6, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' }); }
       else if (e.type === 'check') { const f = this.add.sprite(x, y, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2); this.checks.push({ x, y, f, on: false }); }
       else if (e.type === 'end') {
         this.endX = x;
@@ -1059,9 +1060,9 @@ class Game extends Phaser.Scene {
       else if (e.type === 'lavagolem') this.spawnGolem(x, y);
       else if (e.type === 'dknight') this.spawnDK(x, y);
       else if (e.type === 'fireb') (this.fireSpawners = this.fireSpawners || []).push({ x, y: (e.row + 1) * TILE + 6, t: 1200 + Math.random() * 1200, state: 'idle' });
-      else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; }
+      else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; c.eid = ei; }
       else if (e.type === 'king') this.spawnKing(x, y);
-      else if (MOBS[e.type]) this.spawnMob(e.type, x, y);
+      else if (MOBS[e.type]) { const m = this.spawnMob(e.type, x, y); if (m) m.cid = ei; }
     }
     this.spawn = { ...start };
     // hero
@@ -1071,7 +1072,7 @@ class Game extends Phaser.Scene {
     p.play(this.ak + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0; p.low = null; p.slideT = 0; p.slideCd = 0;
     this.physics.add.collider(p, this.solids);
     this.physics.add.collider(this.mobs, this.solids, null, m => !m.noCollide);
-    this.physics.add.overlap(p, this.dias, (pl, d) => { d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
+    this.physics.add.overlap(p, this.dias, (pl, d) => { if (this.coop && d.eid != null) COOP.send({ k: 'g', i: d.eid }); d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
     this.physics.add.overlap(p, this.hazards, () => this.fallOut(true));
     this.physics.add.overlap(p, this.chests, (pl, c) => this.openChest(c));
     p.shieldT = 0; p.speedT = 0; this.shieldRing = this.add.circle(0, 0, 70, 0x7af6ff, 0.18).setStrokeStyle(5, 0x7af6ff, 0.9).setDepth(11).setVisible(false);
@@ -1097,6 +1098,7 @@ class Game extends Phaser.Scene {
     SFX.playMusic(this, LV.music);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pauseGame());
     this.game.events.on('hidden', this.autoPause, this); this.events.once('shutdown', () => this.game.events.off('hidden', this.autoPause, this));
+    if (this.coop && typeof COOP !== 'undefined') COOP.setup(this);
   }
   spawnMob(type, x, y) {
     const M = MOBS[type], m = this.mobs.create(x, y - 4, M.tex).setOrigin(0.5, 1).setScale(CS).setDepth(8);
@@ -1242,6 +1244,7 @@ class Game extends Phaser.Scene {
     this.updateMobs(dt);
     this.updateFire(dt, time);
     this.updateBoss(dt, time);
+    if (this.coop) COOP.update(this, time, dt);
   }
   updateMobs(dt) {
     const cam = this.cameras.main, vx0 = cam.scrollX - 200, vx1 = cam.scrollX + this.scale.width + 200;
@@ -1479,7 +1482,7 @@ class Game extends Phaser.Scene {
     if (this.graced(m)) return;
     if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
     SFX.play('hit');
-    if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
+    if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; if (this.coop && !this.remoteHit) COOP.send({ k: 'bd', n }); this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
     m.hp -= n; m.stun = 260; if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
     if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint());
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
@@ -1487,6 +1490,7 @@ class Game extends Phaser.Scene {
     if (m.hp <= 0) this.kill(m, dir);
   }
   kill(m, dir) {
+    if (this.coop && m.cid != null && !this.remoteHit) COOP.send({ k: 'kill', i: m.cid, d: dir });
     SFX.play('kill'); this.tweens.killTweensOf(m); if (m.shadowG) m.shadowG.destroy(); m.swinging = false;
     m.alive = false; m.body.enable = false; m.anims.stop();
     this.tweens.add({ targets: m, angle: 90 * dir, alpha: 0, y: m.y - 30, duration: 450, onComplete: () => m.destroy() });
@@ -1665,6 +1669,7 @@ class Game extends Phaser.Scene {
     this.time.delayedCall(6000, () => { if (ball.active) { targets.forEach(strike); ball.destroy(); } });
   }
   openChest(c) {
+    if (this.coop && !this.remoteHit && c.eid != null && !c.opened) COOP.send({ k: 'ch', i: c.eid });
     if (c.opened) return; if (c.secret) return this.openSecret(c); c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');
     this.sparkle(c.x, c.y - 20); this.tweens.add({ targets: c, scale: 0.9, yoyo: true, duration: 140 });
     const p = this.player, opts = ['shield', 'speed']; if (this.hearts < HEARTS) opts.push('heart', 'heart');
@@ -2337,7 +2342,7 @@ class Game extends Phaser.Scene {
     if (p.shieldT > 0) { p.shieldT = 0; this.shieldRing.setVisible(false); p.inv = 900; SFX.play('check'); this.cameras.main.flash(150, 120, 240, 255); this.banner('Щит врятував!', 22); return; }
     this.lost++; SFX.play('hurt'); this.hearts--; this.hud(); p.inv = 1300; p.hurtT = 350; p.attacking = 0; p.superT = 0; if (p.low) p.low = 'crawl';
     p.setVelocity(dir * 260, -380); this.cameras.main.shake(150, 0.006);
-    if (this.hearts <= 0) this.respawn(true);
+    if (this.hearts <= 0) { if (this.coop && COOP.partnerHere(this)) COOP.knockOut(this); else this.respawn(true); }
   }
   fallOut(hazard) {
     const p = this.player; if (this.respawning) return; this.respawning = true; SFX.play('fall');
@@ -2361,6 +2366,7 @@ class Game extends Phaser.Scene {
     this.tweens.add({ targets: t, alpha: 1, y: 100 + off, duration: 250, hold: 1100, yoyo: true, onComplete: () => { t.destroy(); this.bannerN = Math.max(0, this.bannerN - 1); } });
   }
   win() {
+    if (this.coop && !this.remoteHit) COOP.send({ k: 'fin' });
     this.won = true; const w = this.scale.width, p = this.player; SFX.stopMusic(); SFX.play('win');
     p.play(this.ak + '_idle');
     const lid = this.levelId, bk = 'best' + lid, best = +(store.get(bk) || 0); if (this.gems > best) store.set(bk, this.gems);
@@ -2393,21 +2399,22 @@ class Game extends Phaser.Scene {
       this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => k < stars && SFX.play('gem') });
     }
     const bw = Math.min(230, (w - 60) / 3);
-    const b1 = button(this, w / 2 - bw - 12, 395, 'Ще раз', () => this.scene.restart({ hero: this.heroId }), bw),
+    const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, 'Меню', () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('menu'); }, bw)
+        : button(this, w / 2 - bw - 12, 395, 'Ще раз', () => this.scene.restart({ hero: this.heroId }), bw),
       b2 = lid === 5 ? button(this, w / 2, 395, 'Фінал ▶\uFE0E', () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId }); }, bw)
-        : button(this, w / 2, 395, 'Карта', () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw),
+        : button(this, w / 2, 395, 'Карта', () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
       b3 = button(this, w / 2 + bw + 12, 395, 'Поділитися', () => shareGame(this, this.L.name), bw);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
     if (API.on()) button(this, w / 2, 470, '🏆\uFE0E Рекорди друзів', () => { SFX.stopMusic(); this.scene.start('records', { level: lid, hero: this.heroId, from: 'game' }); }, 300).setScrollFactor(0).setDepth(121);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
   }
-  autoPause() { if (this.scene.isActive()) this.pauseGame(); }
+  autoPause() { if (this.scene.isActive() && !this.coop) this.pauseGame(); }
   pauseGame() {
     if (this.won || this.scene.isPaused()) return; SFX.play('click');
     try { this.music && this.music.pause(); SFX.music && SFX.music.pause(); } catch (e) {}
     this.scene.pause(); this.scene.launch('pause', { from: 'game' });
   }
-  toMenu() { STATS.levelEnd(this, 'quit'); SFX.stopMusic(); this.scene.stop('pause'); this.scene.start('menu'); }
+  toMenu() { STATS.levelEnd(this, 'quit'); SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.stop('pause'); this.scene.start('menu'); }
 }
 
 // ---------------- leaderboard ----------------

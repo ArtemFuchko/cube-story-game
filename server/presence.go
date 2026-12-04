@@ -27,6 +27,7 @@ type Invite struct {
 	Name  string `json:"name"`
 	Room  string `json:"room"`
 	Arena int    `json:"arena"`
+	Coop  bool   `json:"coop,omitempty"`
 	At    int64  `json:"at"`
 }
 
@@ -158,7 +159,7 @@ func (s *Server) handleArenaInvite(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 403, map[string]string{"error": "not friends"})
 		return
 	}
-	arena, owner := s.hub.RoomInfo(q.Room)
+	arena, owner, coop := s.hub.RoomInfo(q.Room)
 	if owner != d.User.ID {
 		writeJSON(w, 404, map[string]string{"error": "no room"})
 		return
@@ -166,13 +167,17 @@ func (s *Server) handleArenaInvite(w http.ResponseWriter, r *http.Request) {
 	now := s.now()
 	name := displayName(d.User)
 	if s.presence.Online(q.To, now) {
-		s.presence.Add(q.To, Invite{From: d.User.ID, Name: name, Room: q.Room, Arena: arena, At: now.UnixMilli()})
+		s.presence.Add(q.To, Invite{From: d.User.ID, Name: name, Room: q.Room, Arena: arena, Coop: coop, At: now.UnixMilli()})
 		writeJSON(w, 200, map[string]any{"sent": "game"})
 		return
 	}
 	// not in the game: a bot message with the room link (works if the friend has started the bot)
 	link := fmt.Sprintf("%s?startapp=arena_%s", gameLink, q.Room)
-	s.send(q.To, fmt.Sprintf("⚔️ <b>%s</b> кличе тебе на бій на Арені!", html.EscapeString(name)),
+	text := fmt.Sprintf("⚔️ <b>%s</b> кличе тебе на бій на Арені!", html.EscapeString(name))
+	if coop {
+		text = fmt.Sprintf("🤝 <b>%s</b> кличе тебе пройти рівень разом!", html.EscapeString(name))
+	}
+	s.send(q.To, text,
 		map[string]any{"inline_keyboard": [][]map[string]string{{{"text": "Зайти в кімнату", "url": link}}}})
 	writeJSON(w, 200, map[string]any{"sent": "bot"})
 }
