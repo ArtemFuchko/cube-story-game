@@ -1,0 +1,42 @@
+# Тести і деплой бекенду на VPS при кожному push у server/.
+# Ключ DEPLOY_KEY на сервері обмежений: він може лише запустити ~/deploy.sh.
+name: Deploy server
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/deploy-server.yml']
+  workflow_dispatch:
+
+concurrency: deploy-server
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - run: go vet ./... && go test ./...
+        working-directory: server
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          echo "176.103.48.121 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDltRI4w/O5MF5cZ6ZF4Jn8DmD32ua1kT/AUQZ20m87f" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes artem@176.103.48.121
+      - name: Health check
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsS https://176-103-48-121.sslip.io/api/health && exit 0
+            sleep 10
+          done
+          exit 1
