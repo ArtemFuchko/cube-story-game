@@ -6,7 +6,7 @@ services:
     environment:
       ALLOWED_ORIGIN: https://artemfuchko.github.io
     volumes:
-      - ./data:/data
+      - game_data:/data         # named volume: gets the image's /data owner (app), unlike a bind mount
 
   caddy:
     image: caddy:2
@@ -24,5 +24,6 @@ services:
       - leaderboard
 
 volumes:
+  game_data:
   caddy_data:
   caddy_config:
