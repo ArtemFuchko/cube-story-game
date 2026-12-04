@@ -662,7 +662,7 @@ class Menu extends Phaser.Scene {
     this.cards = HEROES.map((h, i) => {
       const ring = this.add.ellipse(0, y, 150, 30, 0xffffff, h.id === last ? 0.55 : 0.25);
       const spr = heroSprite(this, 0, y, h.id, skinPre(h.id), CS * 1.25); this.heroSprites[h.id] = spr;
-      const nm = fitText(txt(this, 0, y - 205, '', 32, h.col, 8), SP - 78, { full: playerName(), ellipsis: true, minSize: 22 }), sup = txt(this, 0, y - 172, h.superName, 17, '#ffffff', 5);
+      const nm = fitText(txt(this, 0, y - 205, '', 32, h.col, 8), SP - 78, { full: h.name, ellipsis: true, minSize: 22 }), sup = txt(this, 0, y - 172, h.superName, 17, '#ffffff', 5);
       const card = { h, ring, spr, nm, sup };
       // wardrobe: a hanger next to the name, only for heroes that have skins (on top of the carousel for input)
       if (SKINS[h.id]) {
