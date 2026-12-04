@@ -500,6 +500,7 @@ class ArenaMatch extends Phaser.Scene {
     }
     for (const e of L.ents) if (e.type === 'mast') { const x = e.x * TILE + TILE / 2; this.add.image(this.mir ? geo.M - x : x, e.row * TILE, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1).setFlipX(this.mir); }
     this.dispSolid = (dc, r) => { const sc = Phaser.Math.Clamp(this.mir ? M - dc : dc, 0, L.W - 1), c = L.grid[r] && L.grid[r][sc]; return isSolid(c); };
+    solidEdges(this, this.lvl, (dc, r) => dc >= geo.c0 - 15 && dc <= geo.c1 + 15 && this.dispSolid(dc, r) && L.grid[r][Phaser.Math.Clamp(this.mir ? M - dc : dc, 0, L.W - 1)], geo.c0 - 15, geo.c1 + 15);
     // spawn points: on the floor, away from low platforms (a hero standing under one would be stuck in it)
     const free = x => { for (let dc = Math.floor((x - 22) / TILE); dc <= Math.floor((x + 22) / TILE); dc++) for (let r = 5; r <= 8; r++) if (this.dispSolid(dc, r)) return false; return true; };
     const find = (x, dir) => { for (let i = 0; i < 40; i++) { const xx = x + dir * i * 12; if (free(xx)) return xx; const yy = x - dir * i * 12; if (free(yy)) return yy; } return x; };

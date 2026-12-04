@@ -489,6 +489,33 @@ const LVL = {
   5: { build: buildLevel5, bg: [['k5_sky', 0, 0.03], ['k5_hall', 0, 0.25]], tiles: { '#': ['k5_stonetop', 'k5_stone'], '=': 'k5_balcony', S: 'k5_stone', D: 'k5_carpet', H: 'k5_stone', C: 'k5_stone', K: 'k5_spikes' },
     water: ['tile_water', 'water'], music: 'music_level5', goal: 'secret', winText: 'Замок звільнено!' },
 };
+// readability: the backdrop is pushed back (tint per bg layer + a flat haze over it) and solid tiles get a crisp outline
+// and a light «lip» on every walkable top, so kids can tell at a glance what they can stand on or bump into
+const LOOK = {
+  1: { tint: [0xffffff, 0xe4ecf4, 0xd4dce8], haze: [0xe8f4ff, 0.16], lip: [0xd8ff9a, 0.9] },
+  2: { tint: [0xffffff, 0xe8eef4, 0xd8e0e8], haze: [0xf0f8ff, 0.16], lip: [0xfff4c0, 0.9] },
+  3: { tint: [0x8a8e9c, 0x6a6e80], haze: [0x05060c, 0.34], lip: [0xb8f07a, 0.95] },
+  4: { tint: [0xb08a80, 0x9a6a60, 0x7a4a46], haze: [0x2a0604, 0.34], lip: [0xffc070, 0.95] },
+  5: { tint: [0xa0a4c0, 0x7a80a0], haze: [0x0c1230, 0.32], lip: [0xe4ecff, 0.95] },
+};
+const EDGE_INK = 0x14101c;
+// one static graphics per scene: dark outline on every exposed tile edge, a bright lip on exposed tops and a soft shadow under
+// overhangs. solidAt(col,row) works in display columns and returns the grid char (falsy = empty); spikes get no lip; drawn once, no per-frame cost beyond one batched draw
+function solidEdges(scene, lvl, solidAt, c0, c1) {
+  const lk = LOOK[lvl] || LOOK[1], g = scene.add.graphics().setDepth(0.5), T = TILE;
+  for (let r = 0; r < ROWS; r++) for (let c = c0; c <= c1; c++) {
+    const ch = solidAt(c, r); if (!ch) continue;
+    const x = c * T, y = r * T, up = r > 0 && solidAt(c, r - 1), dn = r < ROWS - 1 && solidAt(c, r + 1), lf = solidAt(c - 1, r), rt = solidAt(c + 1, r);
+    if (!dn && r < ROWS - 1) { g.fillStyle(0x000000, 0.28); g.fillRect(x, y + T, T, 10); g.fillStyle(0x000000, 0.14); g.fillRect(x, y + T + 10, T, 8); }
+    g.fillStyle(EDGE_INK, 1);
+    if (!up) g.fillRect(x - (lf ? 0 : 3), y - 3, T + (lf ? 0 : 3) + (rt ? 0 : 3), 4);
+    if (!dn) g.fillRect(x - (lf ? 0 : 3), y + T - 1, T + (lf ? 0 : 3) + (rt ? 0 : 3), 4);
+    if (!lf) g.fillRect(x - 3, y, 4, T);
+    if (!rt) g.fillRect(x + T - 1, y, 4, T);
+    if (!up && ch !== 'K') { g.fillStyle(lk.lip[0], lk.lip[1]); g.fillRect(x + (lf ? 0 : 1), y + 1, T - (lf ? 0 : 1) - (rt ? 0 : 1), 4); g.fillStyle(0xffffff, 0.22); g.fillRect(x + (lf ? 0 : 1), y + 5, T - (lf ? 0 : 1) - (rt ? 0 : 1), 3); }
+  }
+  return g;
+}
 
 // ---------------- boot ----------------
 class Boot extends Phaser.Scene {
@@ -565,15 +592,22 @@ function button(scene, x, y, label, cb, w = 240) {
 }
 function bgLayers(scene, lvl = 1) {
   const w = scene.scale.width;
-  return (LVL[lvl] || LVL[1]).bg.map(([k, y, par]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0).setScrollFactor(0); t.par = par; return t; });
+  const lk = LOOK[lvl] || LOOK[1];
+  const ls = (LVL[lvl] || LVL[1]).bg.map(([k, y, par], i) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0).setScrollFactor(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); return t; });
+  // flat haze in the level's atmosphere colour between the backdrop and the play layer (wide enough for any resize)
+  scene.add.rectangle(-200, 0, 6000, H, lk.haze[0], lk.haze[1]).setOrigin(0).setScrollFactor(0);
+  return ls;
 }
 // One level's own backdrop (its parallax layers from LVL[].bg + optional rows of its ground tiles) in a container,
 // so menus can show and crossfade it. opts: { ground: rows of ground tiles at the bottom (0 = none), depth }.
 function drawLevelBackdrop(scene, lvl = 1, opts = {}) {
   const w = scene.scale.width, L = LVL[lvl] || LVL[1], c = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100);
-  c.layers = L.bg.filter(([k]) => scene.textures.exists(k)).map(([k, y, par]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; c.add(t); return t; });
+  const lk = LOOK[lvl] || LOOK[1];
+  c.layers = L.bg.map((b, i) => [...b, i]).filter(([k]) => scene.textures.exists(k)).map(([k, y, par, i]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); c.add(t); return t; });
+  c.add(scene.add.rectangle(-200, 0, w + 400, H, lk.haze[0], lk.haze[1]).setOrigin(0));   // same recess as in play
   const rows = opts.ground || 0, T = L.tiles['#'];
   for (let r = 0; r < rows; r++) for (let x = 0; x < w + TILE; x += TILE) c.add(scene.add.image(x, H - TILE * (rows - r), r === 0 ? T[0] : T[1]).setOrigin(0).setDisplaySize(TILE, TILE));
+  if (rows) { const y = H - TILE * rows; c.add(scene.add.rectangle(0, y - 3, w + TILE, 4, EDGE_INK).setOrigin(0)); c.add(scene.add.rectangle(0, y + 1, w + TILE, 4, lk.lip[0], lk.lip[1]).setOrigin(0)); }
   c.lvl = lvl; return c;
 }
 // A menu backdrop that follows the selected level: set(lvl) crossfades to that level's backdrop (~350 ms) and destroys
@@ -981,6 +1015,7 @@ class Game extends Phaser.Scene {
         if (top) { const hz = this.hazards.create(px + TILE / 2, py + TILE / 2 + 22, null).setVisible(false); hz.body.setSize(TILE, TILE); hz.kind = c; }
       }
     }
+    solidEdges(this, this.levelId, (c, r) => c >= 0 && c < L.W && isSolid(L.grid[r][c]) && L.grid[r][c], 0, L.W - 1);
     // entities
     this.mobs = this.physics.add.group(); this.dias = this.physics.add.staticGroup(); this.checks = []; this.chests = this.physics.add.staticGroup();
     this.totalGems = L.ents.filter(e => e.type === 'd').length;
