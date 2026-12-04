@@ -29,6 +29,9 @@ type Config struct {
 	EventsPath    string
 	StatsPassword string
 	StatsUser     string
+	ShopPath      string // purchases, see shop.go
+	PublicURL     string // https://<domain>: if set, the bot webhook is registered on start
+	AdminID       int64  // Telegram id of the admin (support relay, /refund, /sales); 0 = off
 }
 
 func configFromEnv() Config {
@@ -42,7 +45,10 @@ func configFromEnv() Config {
 		EventsPath:    envOr("EVENTS_PATH", "/data/events.jsonl"),
 		StatsPassword: os.Getenv("STATS_PASSWORD"),
 		StatsUser:     os.Getenv("STATS_USER"),
+		ShopPath:      envOr("SHOP_PATH", "/data/shop.json"),
+		PublicURL:     os.Getenv("PUBLIC_URL"),
 	}
+	c.AdminID, _ = strconv.ParseInt(os.Getenv("ADMIN_ID"), 10, 64)
 	if h, err := strconv.Atoi(os.Getenv("INITDATA_MAX_AGE_HOURS")); err == nil && h > 0 {
 		c.MaxAge = time.Duration(h) * time.Hour
 	}
@@ -65,10 +71,11 @@ type Server struct {
 	tgAPI  string // https://api.telegram.org, overridable in tests
 	http   *http.Client
 	avMu   sync.Mutex
+	shop   *ShopStore
 }
 
 func NewServer(cfg Config, st *Store) *Server {
-	return &Server{cfg: cfg, store: st, events: &EventLog{path: cfg.EventsPath}, guard: &loginGuard{fail: map[string][]time.Time{}}, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}}
+	return &Server{cfg: cfg, store: st, events: &EventLog{path: cfg.EventsPath}, guard: &loginGuard{fail: map[string][]time.Time{}}, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}, shop: &ShopStore{db: newShopDB()}}
 }
 
 func (s *Server) Routes() http.Handler {
@@ -79,6 +86,10 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/leaderboard", s.handleLeaderboard)
 	mux.HandleFunc("GET /api/avatar/{id}", s.handleAvatar)
 	mux.HandleFunc("POST /api/event", s.handleEvent)
+	mux.HandleFunc("GET /api/shop/owned", s.handleShopOwned)
+	mux.HandleFunc("POST /api/shop/invoice", s.handleShopInvoice)
+	mux.HandleFunc("POST /tg/webhook", s.handleWebhook)
+	mux.HandleFunc("GET /privacy", s.handlePrivacy)
 	mux.HandleFunc("GET /api/stats", s.handleStatsAPI)
 	mux.HandleFunc("POST /api/stats/login", s.handleStatsLogin)
 	mux.HandleFunc("POST /api/stats/logout", s.handleStatsLogout)
@@ -302,6 +313,22 @@ func main() {
 		log.Fatalf("open store: %v", err)
 	}
 	srv := NewServer(cfg, st)
+	if srv.shop, err = OpenShopStore(cfg.ShopPath); err != nil {
+		log.Fatalf("open shop: %v", err)
+	}
+	go func() { // webhook for payments and bot commands; retried while Telegram is unreachable
+		for i := 0; i < 5; i++ {
+			err := srv.setupBot()
+			if err == nil {
+				if cfg.PublicURL != "" {
+					log.Printf("bot webhook set to %s/tg/webhook", cfg.PublicURL)
+				}
+				return
+			}
+			log.Printf("bot setup: %v", err)
+			time.Sleep(time.Duration(i+1) * 10 * time.Second)
+		}
+	}()
 	log.Printf("leaderboard listening on %s (origin %s)", cfg.Addr, cfg.AllowedOrigin)
 	hs := &http.Server{Addr: cfg.Addr, Handler: srv.Routes(), ReadHeaderTimeout: 10 * time.Second}
 	log.Fatal(hs.ListenAndServe())

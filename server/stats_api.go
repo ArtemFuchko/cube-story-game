@@ -8,6 +8,7 @@ import (
 // JSON shape of GET /api/stats. Times are ISO 8601 (UTC), durations are milliseconds.
 
 type StatsJSON struct {
+	Shop         *ShopSummary  `json:"shop,omitempty"` // purchases for Stars (shop.go), filled by handleStatsAPI
 	Now          time.Time     `json:"now"`
 	TZ           string        `json:"tz"`
 	MaxLevel     int           `json:"maxLevel"`

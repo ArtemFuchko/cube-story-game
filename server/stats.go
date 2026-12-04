@@ -439,5 +439,7 @@ func (s *Server) handleStatsAPI(w http.ResponseWriter, r *http.Request) {
 		loc = time.UTC
 	}
 	v := BuildStats(evs, players, s.now(), loc)
-	writeJSON(w, http.StatusOK, v.JSON())
+	out, shop := v.JSON(), s.shop.Summary()
+	out.Shop = &shop
+	writeJSON(w, http.StatusOK, out)
 }

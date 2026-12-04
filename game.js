@@ -101,7 +101,7 @@ const SKINS = {
 };
 const SKIN_PRE_RE = /^(sava_gold|ilya_light|alisa_star)_/;
 const SECRET_PRE = { sava: 'sava_gold', ilya: 'ilya_light', alisa: 'alisa_star' };
-const skinOpen = sk => !sk.secret || PROG.secretSkins;
+const skinOpen = sk => !sk.secret || PROG.secretSkins || SHOP.owned.has(sk.pre);   // finale unlocks all, or bought in the shop
 function skinPre(hero) { const sk = (SKINS[hero] || []).find(k => k.id === (PROG.skins[hero] || 'base')); return sk && skinOpen(sk) ? sk.pre : hero; }
 function setSkin(hero, id) { PROG.skins[hero] = id; PROG.skinsT = Date.now(); saveProg(); }
 const HERO_ANIMS = ['idle', 'run', 'jump', 'attack', 'hurt', 'super', 'slide', 'crawl'];
@@ -195,6 +195,36 @@ const API = {
   abs(u) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
 };
 API.hello();
+// ---------------- skin shop for Telegram Stars (server/shop.go: catalog, prices, purchases) ----------------
+// The server is the source of truth: `owned` is replaced on every sync (refunds revoke), the local copy is only a cache.
+const SHOP = {
+  items: {},
+  owned: new Set((() => { try { return JSON.parse(store.get('bought') || '[]'); } catch (e) { return []; } })()),
+  on() { try { return API.on() && !!ME && !!tg.openInvoice && tg.isVersionAtLeast('6.1'); } catch (e) { return false; } },
+  price(id) { const it = this.items[id]; return (it && it.price) || 0; },
+  canBuy(id) { return this.on() && this.price(id) > 0 && !this.owned.has(id); },
+  async sync() {
+    if (!API.on() || !ME) return false;
+    try {
+      const r = await API.call('/api/shop/owned'), before = [...this.owned].sort().join();
+      this.items = {}; for (const it of r.items || []) this.items[it.id] = it;
+      this.owned = new Set(r.owned || []); store.set('bought', JSON.stringify([...this.owned]));
+      return before !== [...this.owned].sort().join();
+    } catch (e) { return false; }
+  },
+  // done(result): 'paid' | 'slow' (paid, server not confirmed yet) | 'cancelled' | 'failed' | 'error'
+  buy(id, done) {
+    const confirm = () => { let n = 0; const poll = () => this.sync().then(() => { if (this.owned.has(id)) done('paid'); else if (++n < 15) setTimeout(poll, 1000); else done('slow'); }); poll(); };
+    API.call('/api/shop/invoice', { method: 'POST', body: JSON.stringify({ item: id }) }).then(r => {
+      tg.openInvoice(r.link, st => st === 'paid' || st === 'pending' ? confirm() : done(st === 'cancelled' ? 'cancelled' : 'failed'));
+    }).catch(e => /409/.test(e.message) ? confirm() : done('error'));
+  },
+};
+SHOP.sync().then(changed => {   // refresh the menu if purchases or prices arrived after it was drawn
+  const m = typeof game !== 'undefined' && game.scene.getScene('menu');
+  if (!m || !m.scene.isActive()) return;
+  if (m.wardrobe) { if (!m.buying) m.openWardrobe(m.wardrobeHero); } else if (changed) m.scene.restart({ idx: m.idx });
+});
 // ---------------- own analytics (server/events.go, page /stats) ----------------
 const STATS = {
   sid: (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24), aid: 0, cur: null, q: [],
@@ -628,45 +658,91 @@ class Menu extends Phaser.Scene {
   }
   update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; if (this.cards) this.layoutCards(); }
   openWardrobe(h) {
-    this.closeWardrobe();
+    this.closeWardrobe(); this.wardrobeHero = h;
     const w = this.scale.width, skins = SKINS[h.id]; if (!skins) return;
     const objs = this.wardrobe = [];
+    const shop = skins.some(sk => !skinOpen(sk) && SHOP.canBuy(sk.pre));   // at least one skin can be bought right now
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.72).setOrigin(0).setInteractive().setDepth(200);
-    ov.on('pointerdown', () => this.closeWardrobe()); objs.push(ov);
-    const cw = 210, ch = 300, gap = 30, tw = skins.length * cw + (skins.length - 1) * gap, py = 290;
+    ov.on('pointerdown', () => { if (!this.buying) this.closeWardrobe(); }); objs.push(ov);
+    const cw = 210, ch = shop ? 320 : 300, gap = 30, tw = skins.length * cw + (skins.length - 1) * gap, py = shop ? 292 : 290;
+    const pTop = shop ? 50 : 60, pH = shop ? 470 : 440;
     const panel = this.add.graphics().setDepth(201);
-    panel.fillStyle(0x2c2238, 0.97); panel.fillRoundedRect(w / 2 - tw / 2 - 30, 60, tw + 60, 440, 22); panel.lineStyle(5, 0xffd23f, 1); panel.strokeRoundedRect(w / 2 - tw / 2 - 30, 60, tw + 60, 440, 22);
-    const pz = this.add.zone(w / 2, 280, tw + 60, 440).setInteractive().setDepth(201); pz.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
-    objs.push(panel, pz, txt(this, w / 2, 98, 'Скіни: ' + h.name, 32, h.col, 8).setDepth(202));
+    panel.fillStyle(0x2c2238, 0.97); panel.fillRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22); panel.lineStyle(5, 0xffd23f, 1); panel.strokeRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22);
+    const pz = this.add.zone(w / 2, pTop + pH / 2, tw + 60, pH).setInteractive().setDepth(201); pz.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
+    objs.push(panel, pz, txt(this, w / 2, pTop + 38, 'Скіни: ' + h.name, 32, h.col, 8).setDepth(202));
+    if (shop) objs.push(txt(this, w / 2, pTop + pH - 32, 'Або відкрий безкоштовно: переможи Темного лицаря', 16, '#c9bede', 5).setDepth(202));
     const cx0 = w / 2 - tw / 2 + cw / 2;
     skins.forEach((sk, i) => {
-      const cx = cx0 + i * (cw + gap), open = skinOpen(sk), sel = skinPre(h.id) === sk.pre;
+      const cx = cx0 + i * (cw + gap), open = skinOpen(sk), sel = skinPre(h.id) === sk.pre, buy = !open && SHOP.canBuy(sk.pre);
       const g = this.add.graphics().setDepth(202);
       g.fillStyle(sel ? 0x5a4520 : 0x3a2e4a, 1); g.fillRoundedRect(cx - cw / 2, py - ch / 2, cw, ch, 16);
-      g.lineStyle(sel ? 6 : 3, sel ? 0xffd23f : 0x8a7aa0, 1); g.strokeRoundedRect(cx - cw / 2, py - ch / 2, cw, ch, 16);
-      g.fillStyle(0xffffff, 0.12); g.fillEllipse(cx, py + 70, 140, 24);
+      g.lineStyle(sel ? 6 : 3, sel ? 0xffd23f : buy ? 0xb89a3a : 0x8a7aa0, 1); g.strokeRoundedRect(cx - cw / 2, py - ch / 2, cw, ch, 16);
+      g.fillStyle(0xffffff, 0.12); g.fillEllipse(cx, py + (buy ? 60 : 70), 140, 24);
       objs.push(g);
-      const spr = this.add.sprite(cx, py + 72, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.05).setDepth(203).play(h.id + '_idle');
+      const sy = py + (buy ? 62 : 72);
+      const spr = this.add.sprite(cx, sy, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.05).setDepth(203).play(h.id + '_idle');
       if (!open) spr.setTintFill(0x14101c);
       if (sk.pre !== h.id) ensureSkin(this, sk.pre, () => { if (spr.active) { spr.setTexture(sk.pre + '_idle'); spr.play(sk.pre + '_idle'); if (!open) spr.setTintFill(0x14101c); } });
-      objs.push(spr, txt(this, cx, py + 100, sk.name, 22, open ? '#ffffff' : '#9a90aa', 6).setDepth(203));
-      if (!open) objs.push(this.add.image(cx, py - 20, 'lock').setDepth(204), txt(this, cx, py + 128, 'Переможи Темного лицаря', 15, '#ffd23f', 4).setDepth(203));
+      objs.push(spr, txt(this, cx, py + (buy ? 90 : 100), sk.name, 22, open ? '#ffffff' : '#9a90aa', 6).setDepth(203));
+      if (buy) objs.push(this.add.image(cx, py - 34, 'lock').setDepth(204), ...this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)), ...this.buyButton(cx, py + 132, h, sk, spr));
+      else if (!open) objs.push(this.add.image(cx, py - 20, 'lock').setDepth(204), txt(this, cx, py + 128, 'Переможи Темного лицаря', 15, '#ffd23f', 4).setDepth(203));
       else if (sel) objs.push(txt(this, cx, py + 128, '✓ Обрано', 18, '#ffd23f', 5).setDepth(203));
       const z = this.add.zone(cx, py, cw, ch).setInteractive({ useHandCursor: open }).setDepth(205);
       z.on('pointerdown', (p, lx, ly, ev) => {
         ev && ev.stopPropagation();
+        if (this.buying) return;
         if (!open) { SFX.play('hurt'); this.tweens.add({ targets: spr, x: { from: cx - 6, to: cx + 6 }, duration: 60, yoyo: true, repeat: 2, onComplete: () => spr.setX(cx) }); return; }
-        SFX.play('click'); setSkin(h.id, sk.id);
-        const ms = this.heroSprites[h.id]; const swap = () => { if (ms.active) { ms.heroPre = sk.pre; ms.setTexture(sk.pre + '_idle'); ms.play(sk.pre + '_attack'); ms.once('animationcomplete', () => ms.play(sk.pre + '_idle')); } };
-        if (sk.pre === h.id) swap(); else ensureSkin(this, sk.pre, swap);
-        this.openWardrobe(h);
+        SFX.play('click'); this.equipSkin(h, sk); this.openWardrobe(h);
       });
       objs.push(z);
     });
-    const xb = txt(this, w / 2 + tw / 2 + 8, 82, '✕', 34, '#ffffff', 7).setDepth(206);
+    const xb = txt(this, w / 2 + tw / 2 + 8, pTop + 22, '✕', 34, '#ffffff', 7).setDepth(206);
     const xz = this.add.zone(xb.x, xb.y, 70, 70).setInteractive({ useHandCursor: true }).setDepth(206);
-    xz.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.play('click'); this.closeWardrobe(); });
+    xz.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (this.buying) return; SFX.play('click'); this.closeWardrobe(); });
     objs.push(xb, xz);
+  }
+  equipSkin(h, sk) {
+    setSkin(h.id, sk.id);
+    const ms = this.heroSprites[h.id]; const swap = () => { if (ms.active) { ms.heroPre = sk.pre; ms.setTexture(sk.pre + '_idle'); ms.play(sk.pre + '_attack'); ms.once('animationcomplete', () => ms.play(sk.pre + '_idle')); } };
+    if (sk.pre === h.id) swap(); else ensureSkin(this, sk.pre, swap);
+  }
+  // «⭐ 25»: a Telegram Stars price pill at the top of a card
+  priceTag(x, y, price) {
+    const t = this.add.text(0, 0, String(price), { fontFamily: FONT, fontSize: 24, fontStyle: '900', color: '#1c1420' }).setOrigin(0, 0.5).setDepth(207);
+    const bw = t.width + 56, g = this.add.graphics().setDepth(206);
+    g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - 17 + 4, bw, 34, 17);
+    g.fillStyle(0xfff3c0, 1); g.fillRoundedRect(x - bw / 2, y - 17, bw, 34, 17); g.lineStyle(3, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - 17, bw, 34, 17);
+    const st = this.add.star(x - bw / 2 + 22, y, 5, 6, 13, 0xffb400).setStrokeStyle(2.5, 0x1c1420).setDepth(207);
+    t.setPosition(x - bw / 2 + 40, y + 1);
+    return [g, st, t];
+  }
+  buyButton(x, y, h, sk, spr) {
+    const bw = 164, bh = 44, g = this.add.graphics().setDepth(206);
+    const draw = (col, dy) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
+    draw(0xffd23f, 0);
+    const t = this.add.text(x, y + 1, 'Купити', { fontFamily: FONT, fontSize: 24, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(207);
+    const z = this.add.zone(x, y, bw, bh + 10).setInteractive({ useHandCursor: true }).setDepth(208);
+    z.on('pointerdown', (p, lx, ly, ev) => {
+      ev && ev.stopPropagation();
+      if (this.buying) return;
+      SFX.unlock(); SFX.play('click'); this.buying = true; draw(0xc9a02a, 3); t.setText('Чекаю...').setY(y + 4);
+      SHOP.buy(sk.pre, res => {
+        this.buying = false;
+        if (!this.sys.isActive()) return;
+        if (res === 'paid') {
+          SFX.play('win'); this.equipSkin(h, sk); this.openWardrobe(h); this.cameras.main.flash(250, 255, 240, 160);
+          this.wardrobeToast('Новий скін: ' + sk.name + '!', '#ffd23f');
+          return;
+        }
+        if (this.wardrobe) this.openWardrobe(h);
+        this.wardrobeToast(res === 'cancelled' ? 'Покупку скасовано' : res === 'slow' ? 'Оплата пройшла! Скін з\'явиться за хвилинку' : 'Не вийшло оплатити. Спробуй ще раз', res === 'cancelled' ? '#ffffff' : '#ff9a8a');
+      });
+    });
+    return [g, t, z];
+  }
+  wardrobeToast(s, color) {
+    const t = txt(this, this.scale.width / 2, H / 2, s, 28, color, 9).setDepth(220).setAlpha(0);
+    this.tweens.add({ targets: t, alpha: 1, y: H / 2 - 20, duration: 220, hold: 1600, yoyo: true, onComplete: () => t.destroy() });
   }
   closeWardrobe() { if (this.wardrobe) { this.wardrobe.forEach(o => o.destroy()); this.wardrobe = null; } }
 }

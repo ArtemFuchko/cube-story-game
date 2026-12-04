@@ -1,0 +1,393 @@
+package main
+
+// In-game shop paid with Telegram Stars (currency XTR).
+//
+// Flow: the game asks POST /api/shop/invoice for an item, the server stores a pending
+// order and returns an invoice link made with createInvoiceLink. Telegram then calls
+// our webhook (/tg/webhook, see bot.go): pre_checkout_query is validated against the
+// pending order, and message.successful_payment records the purchase. The game polls
+// GET /api/shop/owned; the server is the only source of truth for what was bought.
+
+import (
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+// ---------------- catalog: the one place with items and prices ----------------
+
+const ShopCurrency = "XTR" // Telegram Stars
+
+type ShopItem struct {
+	ID          string `json:"id"`
+	Title       string `json:"title"` // invoice title, 1..32 chars
+	Description string `json:"-"`     // invoice description, 1..255 chars
+	Price       int    `json:"price"` // in Stars
+}
+
+var shopCatalog = []ShopItem{
+	{ID: "sava_gold", Title: "Золотий Сава", Description: "Скін «Золотий лицар» для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 25},
+	{ID: "ilya_light", Title: "Світлий Ілюша", Description: "Скін «Світлий плащ» для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 25},
+	{ID: "alisa_star", Title: "Зоряна Аліса", Description: "Скін «Зоряна сцена» для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 25},
+}
+
+func shopItem(id string) (ShopItem, bool) {
+	for _, it := range shopCatalog {
+		if it.ID == id {
+			return it, true
+		}
+	}
+	return ShopItem{}, false
+}
+
+const (
+	orderTTL           = 24 * time.Hour // a pending order can be paid within a day
+	maxPendingPerUser  = 10             // anti-spam for invoice creation
+	orderPruneAfter    = 7 * 24 * time.Hour
+	payloadVersion     = "v1"
+	payloadSigHexChars = 32
+)
+
+// ---------------- storage: /data/shop.json ----------------
+
+type Order struct {
+	ID      string    `json:"id"` // random nonce, part of the signed invoice payload
+	User    int64     `json:"user"`
+	Item    string    `json:"item"`
+	Amount  int       `json:"amount"`
+	Created time.Time `json:"created"`
+	Paid    bool      `json:"paid,omitempty"`
+}
+
+type Purchase struct {
+	ChargeID         string     `json:"charge_id"` // telegram_payment_charge_id, needed for refunds
+	ProviderChargeID string     `json:"provider_charge_id,omitempty"`
+	User             int64      `json:"user"`
+	Name             string     `json:"name,omitempty"`
+	Item             string     `json:"item"`
+	Amount           int        `json:"amount"`
+	Currency         string     `json:"currency"`
+	Order            string     `json:"order,omitempty"`
+	At               time.Time  `json:"at"`
+	Refunded         bool       `json:"refunded,omitempty"`
+	RefundedAt       *time.Time `json:"refunded_at,omitempty"`
+}
+
+type shopDB struct {
+	Orders    map[string]*Order    `json:"orders"`
+	Purchases map[string]*Purchase `json:"purchases"` // by charge id
+}
+
+type ShopStore struct {
+	mu   sync.Mutex
+	path string
+	db   shopDB
+}
+
+func newShopDB() shopDB {
+	return shopDB{Orders: map[string]*Order{}, Purchases: map[string]*Purchase{}}
+}
+
+// OpenShopStore loads the shop file; an empty path keeps everything in memory (tests).
+func OpenShopStore(path string) (*ShopStore, error) {
+	s := &ShopStore{path: path, db: newShopDB()}
+	if path == "" {
+		return s, nil
+	}
+	b, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return s, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(b, &s.db); err != nil {
+		return nil, err
+	}
+	if s.db.Orders == nil {
+		s.db.Orders = map[string]*Order{}
+	}
+	if s.db.Purchases == nil {
+		s.db.Purchases = map[string]*Purchase{}
+	}
+	return s, nil
+}
+
+func (s *ShopStore) saveLocked() error {
+	if s.path == "" {
+		return nil
+	}
+	b, err := json.MarshalIndent(s.db, "", " ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(s.path), 0o755); err != nil {
+		return err
+	}
+	tmp := s.path + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, s.path)
+}
+
+func randomHex(n int) string {
+	b := make([]byte, n)
+	if _, err := rand.Read(b); err != nil {
+		panic(err)
+	}
+	return hex.EncodeToString(b)
+}
+
+var errTooManyOrders = errors.New("too many pending orders")
+
+// NewOrder stores a pending order. Old unpaid orders are pruned on the way.
+func (s *ShopStore) NewOrder(user int64, it ShopItem, now time.Time) (Order, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	pending := 0
+	for id, o := range s.db.Orders {
+		if !o.Paid && now.Sub(o.Created) > orderPruneAfter {
+			delete(s.db.Orders, id)
+			continue
+		}
+		if o.User == user && !o.Paid && now.Sub(o.Created) < time.Hour {
+			pending++
+		}
+	}
+	if pending >= maxPendingPerUser {
+		return Order{}, errTooManyOrders
+	}
+	o := &Order{ID: randomHex(8), User: user, Item: it.ID, Amount: it.Price, Created: now}
+	s.db.Orders[o.ID] = o
+	return *o, s.saveLocked()
+}
+
+func (s *ShopStore) Order(id string) (Order, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	o, ok := s.db.Orders[id]
+	if !ok {
+		return Order{}, false
+	}
+	return *o, true
+}
+
+func (s *ShopStore) ownsLocked(user int64, item string) bool {
+	for _, p := range s.db.Purchases {
+		if p.User == user && p.Item == item && !p.Refunded {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *ShopStore) Owns(user int64, item string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.ownsLocked(user, item)
+}
+
+// Owned lists the items a user has bought and not been refunded, in catalog order.
+func (s *ShopStore) Owned(user int64) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []string{}
+	for _, it := range shopCatalog {
+		if s.ownsLocked(user, it.ID) {
+			out = append(out, it.ID)
+		}
+	}
+	return out
+}
+
+// RecordPayment stores a successful payment once per charge id (webhooks may be redelivered).
+func (s *ShopStore) RecordPayment(p Purchase) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, dup := s.db.Purchases[p.ChargeID]; dup {
+		return false, nil
+	}
+	cp := p
+	s.db.Purchases[p.ChargeID] = &cp
+	if o := s.db.Orders[p.Order]; o != nil {
+		o.Paid = true
+	}
+	return true, s.saveLocked()
+}
+
+func (s *ShopStore) Purchase(chargeID string) (Purchase, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.db.Purchases[chargeID]
+	if !ok {
+		return Purchase{}, false
+	}
+	return *p, true
+}
+
+// MarkRefunded revokes a purchase. Returns false if it was unknown or already refunded.
+func (s *ShopStore) MarkRefunded(chargeID string, now time.Time) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p, ok := s.db.Purchases[chargeID]
+	if !ok || p.Refunded {
+		return false, nil
+	}
+	p.Refunded, p.RefundedAt = true, &now
+	return true, s.saveLocked()
+}
+
+// Purchases returns all purchases, newest first.
+func (s *ShopStore) Purchases() []Purchase {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make([]Purchase, 0, len(s.db.Purchases))
+	for _, p := range s.db.Purchases {
+		out = append(out, *p)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].At.After(out[j].At) })
+	return out
+}
+
+// ShopSummary is what /stats can show: counts and Stars earned (refunds excluded from Stars).
+type ShopSummary struct {
+	Count    int `json:"count"`
+	Stars    int `json:"stars"`
+	Refunded int `json:"refunded"`
+	Buyers   int `json:"buyers"`
+}
+
+func (s *ShopStore) Summary() ShopSummary {
+	var sum ShopSummary
+	buyers := map[int64]bool{}
+	for _, p := range s.Purchases() {
+		if p.Refunded {
+			sum.Refunded++
+			continue
+		}
+		sum.Count++
+		sum.Stars += p.Amount
+		buyers[p.User] = true
+	}
+	sum.Buyers = len(buyers)
+	return sum
+}
+
+// ---------------- signed invoice payload ----------------
+// "v1:<user>:<item>:<order>:<sig>", sig = first 32 hex chars of HMAC-SHA256 with a key
+// derived from the bot token. Fits Telegram's 128 byte payload limit.
+
+func (s *Server) derivedKey(purpose string) []byte {
+	m := hmac.New(sha256.New, []byte(s.cfg.BotToken))
+	m.Write([]byte(purpose))
+	return m.Sum(nil)
+}
+
+func (s *Server) payloadSig(body string) string {
+	m := hmac.New(sha256.New, s.derivedKey("shop-payload"))
+	m.Write([]byte(body))
+	return hex.EncodeToString(m.Sum(nil))[:payloadSigHexChars]
+}
+
+func (s *Server) signPayload(o Order) string {
+	body := fmt.Sprintf("%s:%d:%s:%s", payloadVersion, o.User, o.Item, o.ID)
+	return body + ":" + s.payloadSig(body)
+}
+
+type payloadData struct {
+	User  int64
+	Item  string
+	Order string
+}
+
+var errBadPayload = errors.New("bad payload")
+
+func (s *Server) parsePayload(p string) (payloadData, error) {
+	parts := strings.Split(p, ":")
+	if len(parts) != 5 || parts[0] != payloadVersion {
+		return payloadData{}, errBadPayload
+	}
+	body := strings.Join(parts[:4], ":")
+	if !hmac.Equal([]byte(parts[4]), []byte(s.payloadSig(body))) {
+		return payloadData{}, errBadPayload
+	}
+	uid, err := strconv.ParseInt(parts[1], 10, 64)
+	if err != nil {
+		return payloadData{}, errBadPayload
+	}
+	return payloadData{User: uid, Item: parts[2], Order: parts[3]}, nil
+}
+
+// ---------------- HTTP: /api/shop/* ----------------
+
+func (s *Server) handleShopOwned(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, 200, map[string]any{"owned": s.shop.Owned(d.User.ID), "items": shopCatalog, "currency": ShopCurrency})
+}
+
+func (s *Server) handleShopInvoice(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	var q struct {
+		Item string `json:"item"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&q); err != nil {
+		writeJSON(w, 400, map[string]string{"error": "bad json"})
+		return
+	}
+	it, ok := shopItem(q.Item)
+	if !ok {
+		writeJSON(w, 400, map[string]string{"error": "unknown item"})
+		return
+	}
+	if s.shop.Owns(d.User.ID, it.ID) {
+		writeJSON(w, 409, map[string]string{"error": "already owned"})
+		return
+	}
+	o, err := s.shop.NewOrder(d.User.ID, it, s.now())
+	if errors.Is(err, errTooManyOrders) {
+		writeJSON(w, 429, map[string]string{"error": "too many orders"})
+		return
+	}
+	if err != nil {
+		log.Printf("shop order: %v", err)
+		writeJSON(w, 500, map[string]string{"error": "store"})
+		return
+	}
+	var link string
+	err = s.tgCall("createInvoiceLink", map[string]any{
+		"title":          it.Title,
+		"description":    it.Description,
+		"payload":        s.signPayload(o),
+		"provider_token": "", // empty for Telegram Stars
+		"currency":       ShopCurrency,
+		"prices":         []map[string]any{{"label": it.Title, "amount": it.Price}},
+	}, &link)
+	if err != nil || link == "" {
+		log.Printf("createInvoiceLink: %v", err)
+		writeJSON(w, 502, map[string]string{"error": "telegram"})
+		return
+	}
+	writeJSON(w, 200, map[string]any{"link": link, "item": it.ID, "price": it.Price})
+}

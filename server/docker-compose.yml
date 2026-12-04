@@ -5,6 +5,7 @@ services:
     env_file: .env            # BOT_TOKEN lives only here, on the server
     environment:
       ALLOWED_ORIGIN: https://artemfuchko.github.io
+      PUBLIC_URL: https://${DOMAIN}   # bot webhook (payments, commands) is registered here on start
     volumes:
       - game_data:/data         # named volume: gets the image's /data owner (app), unlike a bind mount
 
