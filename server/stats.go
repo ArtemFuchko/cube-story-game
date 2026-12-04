@@ -343,9 +343,13 @@ func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	_, pass, ok := r.BasicAuth()
-	a, b := sha256.Sum256([]byte(pass)), sha256.Sum256([]byte(s.cfg.StatsPassword))
-	if !ok || subtle.ConstantTimeCompare(a[:], b[:]) != 1 {
+	user, pass, ok := r.BasicAuth()
+	same := func(x, y string) bool {
+		a, b := sha256.Sum256([]byte(x)), sha256.Sum256([]byte(y))
+		return subtle.ConstantTimeCompare(a[:], b[:]) == 1
+	}
+	userOK := s.cfg.StatsUser == "" || same(user, s.cfg.StatsUser)
+	if !ok || !same(pass, s.cfg.StatsPassword) || !userOK {
 		w.Header().Set("WWW-Authenticate", `Basic realm="stats", charset="UTF-8"`)
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return

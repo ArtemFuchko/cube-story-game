@@ -28,6 +28,7 @@ type Config struct {
 	MaxAge        time.Duration
 	EventsPath    string
 	StatsPassword string
+	StatsUser     string
 }
 
 func configFromEnv() Config {
@@ -40,6 +41,7 @@ func configFromEnv() Config {
 		MaxAge:        24 * time.Hour,
 		EventsPath:    envOr("EVENTS_PATH", "/data/events.jsonl"),
 		StatsPassword: os.Getenv("STATS_PASSWORD"),
+		StatsUser:     os.Getenv("STATS_USER"),
 	}
 	if h, err := strconv.Atoi(os.Getenv("INITDATA_MAX_AGE_HOURS")); err == nil && h > 0 {
 		c.MaxAge = time.Duration(h) * time.Hour

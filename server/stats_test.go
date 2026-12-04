@@ -14,7 +14,7 @@ import (
 func TestEventsAndStats(t *testing.T) {
 	dir := t.TempDir()
 	st, _ := OpenStore(filepath.Join(dir, "db.json"))
-	srv := NewServer(Config{BotToken: testToken, AllowedOrigin: "*", MaxAge: time.Hour, EventsPath: filepath.Join(dir, "ev.jsonl"), StatsPassword: "pw"}, st)
+	srv := NewServer(Config{BotToken: testToken, AllowedOrigin: "*", MaxAge: time.Hour, EventsPath: filepath.Join(dir, "ev.jsonl"), StatsPassword: "pw", StatsUser: "Artem"}, st)
 	ts := httptest.NewServer(srv.Routes())
 	defer ts.Close()
 	init := makeInitData(t, TgUser{ID: 7, FirstName: "Сава", Username: "sava"}, "", time.Now())
@@ -61,7 +61,11 @@ func TestEventsAndStats(t *testing.T) {
 		t.Fatalf("want 401, got %d", resp.StatusCode)
 	}
 	req, _ := http.NewRequest("GET", ts.URL+"/stats", nil)
-	req.SetBasicAuth("artem", "pw")
+	req.SetBasicAuth("someone", "pw")
+	if resp, _ := http.DefaultClient.Do(req); resp.StatusCode != 401 {
+		t.Fatalf("wrong login must fail, got %d", resp.StatusCode)
+	}
+	req.SetBasicAuth("Artem", "pw")
 	resp, _ = http.DefaultClient.Do(req)
 	b, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != 200 || !strings.Contains(string(b), "@sava") || !strings.Contains(string(b), "41%") {
