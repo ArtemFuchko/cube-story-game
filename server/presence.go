@@ -2,12 +2,11 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
-	"html"
 	"io"
 	"net/http"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -28,18 +27,34 @@ type Invite struct {
 	Room  string `json:"room"`
 	Arena int    `json:"arena"`
 	Coop  bool   `json:"coop,omitempty"`
+	Type  string `json:"type,omitempty"` // "" arena/coop room invite | ask (wants to join your level) | call (come to my level) | go (accepted: join this room) | no (declined)
+	Lvl   int    `json:"lvl,omitempty"`
 	At    int64  `json:"at"`
 }
 
 type Presence struct {
 	mu      sync.Mutex
 	seen    map[int64]time.Time
+	where   map[int64]Status
 	invites map[int64][]Invite
 	seq     int64
 }
 
+// Status: what the player is doing now (sent with every ping)
+type Status struct {
+	W    string `json:"w"`    // menu | level | arena
+	Lvl  int    `json:"lvl"`  // campaign level when W == level
+	Busy bool   `json:"busy"` // already playing with someone
+}
+
 func NewPresence() *Presence {
-	return &Presence{seen: map[int64]time.Time{}, invites: map[int64][]Invite{}}
+	return &Presence{seen: map[int64]time.Time{}, where: map[int64]Status{}, invites: map[int64][]Invite{}}
+}
+
+func (p *Presence) StatusOf(id int64) Status {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.where[id]
 }
 
 func (p *Presence) Online(id int64, now time.Time) bool {
@@ -50,10 +65,11 @@ func (p *Presence) Online(id int64, now time.Time) bool {
 }
 
 // Ping marks the player online and returns (and clears) their fresh invites.
-func (p *Presence) Ping(id int64, now time.Time) []Invite {
+func (p *Presence) Ping(id int64, st Status, now time.Time) []Invite {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.seen[id] = now
+	p.where[id] = st
 	var out []Invite
 	for _, iv := range p.invites[id] {
 		if now.Sub(time.UnixMilli(iv.At)) < inviteTTL {
@@ -66,6 +82,7 @@ func (p *Presence) Ping(id int64, now time.Time) []Invite {
 		for k, t := range p.seen {
 			if now.Sub(t) > time.Hour {
 				delete(p.seen, k)
+				delete(p.where, k)
 			}
 		}
 	}
@@ -80,7 +97,7 @@ func (p *Presence) Add(to int64, iv Invite) {
 	iv.ID = p.seq
 	l := p.invites[to][:0]
 	for _, x := range p.invites[to] {
-		if x.From != iv.From {
+		if x.From != iv.From || x.Type != iv.Type {
 			l = append(l, x)
 		}
 	}
@@ -92,7 +109,15 @@ func (s *Server) handlePresence(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	inv := s.presence.Ping(d.User.ID, s.now())
+	var st Status
+	_ = json.NewDecoder(io.LimitReader(r.Body, 256)).Decode(&st)
+	if st.W != "level" && st.W != "arena" {
+		st.W = "menu"
+	}
+	if st.Lvl < 0 || st.Lvl > maxLevel {
+		st.Lvl = 0
+	}
+	inv := s.presence.Ping(d.User.ID, st, s.now())
 	if inv == nil {
 		inv = []Invite{}
 	}
@@ -103,6 +128,9 @@ type friendOut struct {
 	ID     int64  `json:"id"`
 	Name   string `json:"name"`
 	Online bool   `json:"online"`
+	W      string `json:"w,omitempty"`
+	Lvl    int    `json:"lvl,omitempty"`
+	Busy   bool   `json:"busy,omitempty"`
 }
 
 func (s *Server) handleFriends(w http.ResponseWriter, r *http.Request) {
@@ -124,6 +152,10 @@ func (s *Server) handleFriends(w http.ResponseWriter, r *http.Request) {
 	s.store.mu.Unlock()
 	for i := range out {
 		out[i].Online = s.presence.Online(out[i].ID, now)
+		if out[i].Online {
+			st := s.presence.StatusOf(out[i].ID)
+			out[i].W, out[i].Lvl, out[i].Busy = st.W, st.Lvl, st.Busy
+		}
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].Online != out[j].Online {
@@ -134,7 +166,7 @@ func (s *Server) handleFriends(w http.ResponseWriter, r *http.Request) {
 	if out == nil {
 		out = []friendOut{}
 	}
-	writeJSON(w, 200, map[string]any{"friends": out})
+	writeJSON(w, 200, map[string]any{"friends": out, "code": friendCode(d.User.ID)})
 }
 
 type inviteReq struct {
@@ -166,18 +198,148 @@ func (s *Server) handleArenaInvite(w http.ResponseWriter, r *http.Request) {
 	}
 	now := s.now()
 	name := displayName(d.User)
-	if s.presence.Online(q.To, now) {
-		s.presence.Add(q.To, Invite{From: d.User.ID, Name: name, Room: q.Room, Arena: arena, Coop: coop, At: now.UnixMilli()})
-		writeJSON(w, 200, map[string]any{"sent": "game"})
+	if !s.presence.Online(q.To, now) {
+		writeJSON(w, 409, map[string]string{"error": "offline"})
 		return
 	}
-	// not in the game: a bot message with the room link (works if the friend has started the bot)
-	link := fmt.Sprintf("%s?startapp=arena_%s", gameLink, q.Room)
-	text := fmt.Sprintf("⚔️ <b>%s</b> кличе тебе на бій на Арені!", html.EscapeString(name))
-	if coop {
-		text = fmt.Sprintf("🤝 <b>%s</b> кличе тебе пройти рівень разом!", html.EscapeString(name))
+	s.presence.Add(q.To, Invite{From: d.User.ID, Name: name, Room: q.Room, Arena: arena, Coop: coop, At: now.UnixMilli()})
+	writeJSON(w, 200, map[string]any{"sent": "game"})
+}
+
+// ---------------- joining a friend's level (drop-in co-op) and friend codes ----------------
+
+type joinReq struct {
+	To   int64  `json:"to"`
+	Type string `json:"type"` // ask | call | go | no
+	Room string `json:"room"`
+	Lvl  int    `json:"lvl"`
+}
+
+// POST /api/join: ask: «can I join your level?»; call: «come to my level» (room already made by the caller);
+// go: the answer to ask with the room to join; no: declined. Friends only, both in the game.
+func (s *Server) handleJoin(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
 	}
-	s.send(q.To, text,
-		map[string]any{"inline_keyboard": [][]map[string]string{{{"text": "Зайти в кімнату", "url": link}}}})
-	writeJSON(w, 200, map[string]any{"sent": "bot"})
+	var q joinReq
+	if err := json.NewDecoder(io.LimitReader(r.Body, 512)).Decode(&q); err != nil || q.To == 0 || q.To == d.User.ID {
+		writeJSON(w, 400, map[string]string{"error": "bad request"})
+		return
+	}
+	switch q.Type {
+	case "ask", "no":
+	case "call", "go":
+		arena, owner, coop := s.hub.RoomInfo(q.Room)
+		if owner != d.User.ID || !coop {
+			writeJSON(w, 404, map[string]string{"error": "no room"})
+			return
+		}
+		q.Lvl = arena
+	default:
+		writeJSON(w, 400, map[string]string{"error": "bad type"})
+		return
+	}
+	s.store.mu.Lock()
+	friend := s.store.db.Friends[key(d.User.ID)][key(q.To)]
+	s.store.mu.Unlock()
+	if !friend {
+		writeJSON(w, 403, map[string]string{"error": "not friends"})
+		return
+	}
+	now := s.now()
+	if !s.presence.Online(q.To, now) {
+		writeJSON(w, 409, map[string]string{"error": "offline"})
+		return
+	}
+	if q.Type == "ask" {
+		st := s.presence.StatusOf(q.To)
+		if st.W != "level" || st.Busy {
+			writeJSON(w, 409, map[string]string{"error": "busy"})
+			return
+		}
+		q.Lvl = st.Lvl
+	}
+	if q.Lvl < 0 || q.Lvl > maxLevel {
+		q.Lvl = 0
+	}
+	s.presence.Add(q.To, Invite{From: d.User.ID, Name: displayName(d.User), Type: q.Type, Room: q.Room, Lvl: q.Lvl, Coop: true, At: now.UnixMilli()})
+	writeJSON(w, 200, map[string]any{"ok": true})
+}
+
+// friendCode: a short code a kid can tell a classmate («мій код K7M2QX»); stable per player
+func friendCode(id int64) string {
+	const abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+	x := uint64(id)*2654435761 + 0x9E3779B97F4A7C15
+	b := make([]byte, 6)
+	for i := range b {
+		b[i] = abc[x%uint64(len(abc))]
+		x /= uint64(len(abc))
+	}
+	return string(b)
+}
+
+type addFriendReq struct {
+	Code string `json:"code"`
+}
+
+// POST /api/friends/add {code}: becomes friends with the player who has this code
+func (s *Server) handleAddFriend(w http.ResponseWriter, r *http.Request) {
+	d, ok := s.auth(w, r)
+	if !ok {
+		return
+	}
+	var q addFriendReq
+	if err := json.NewDecoder(io.LimitReader(r.Body, 256)).Decode(&q); err != nil {
+		writeJSON(w, 400, map[string]string{"error": "bad request"})
+		return
+	}
+	code := strings.ToUpper(strings.TrimSpace(q.Code))
+	if !s.codeGuard.allow(d.User.ID, s.now()) {
+		writeJSON(w, 429, map[string]string{"error": "slow down"})
+		return
+	}
+	var found int64
+	var name string
+	s.store.mu.Lock()
+	for k, p := range s.store.db.Players {
+		id, _ := strconv.ParseInt(k, 10, 64)
+		if id != d.User.ID && friendCode(id) == code {
+			found, name = id, displayName(p.TgUser)
+			break
+		}
+	}
+	s.store.mu.Unlock()
+	if found == 0 {
+		writeJSON(w, 404, map[string]string{"error": "no such code"})
+		return
+	}
+	s.store.Link(d.User.ID, found)
+	writeJSON(w, 200, map[string]any{"ok": true, "name": name})
+}
+
+// codeGuard: at most 10 code tries per minute per player (codes must not be guessable by brute force)
+type codeGuard struct {
+	mu sync.Mutex
+	t  map[int64][]time.Time
+}
+
+func (g *codeGuard) allow(id int64, now time.Time) bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.t == nil {
+		g.t = map[int64][]time.Time{}
+	}
+	l := g.t[id][:0]
+	for _, x := range g.t[id] {
+		if now.Sub(x) < time.Minute {
+			l = append(l, x)
+		}
+	}
+	if len(l) >= 10 {
+		g.t[id] = l
+		return false
+	}
+	g.t[id] = append(l, now)
+	return true
 }

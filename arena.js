@@ -1076,7 +1076,7 @@ class ArenaMenu extends Phaser.Scene {
     const plane = (sc, x, y) => { const g = sc.add.graphics(); g.fillStyle(AR_INK, 1); g.fillTriangle(x - 14, y + 2, x + 16, y - 12, x + 4, y + 14); g.fillStyle(0x4aa8f0, 1); g.fillTriangle(x - 9, y + 1, x + 12, y - 9, x + 3, y + 9); return g; };
     const online = API.on() && !!ME;
     this.invB = arBtn(this, bx, py + bh / 2, 'Запросити друга', () => this.invite(), { w: bw, h: bh, size: bw < 260 ? 21 : 25, icon: plane });
-    fitText(txt(this, bx, py + bh + 12, 'Надішли посилання в Telegram', 13, '#ffe9a0', 4), panelW - 20);
+    fitText(txt(this, bx, py + bh + 12, 'Поклич друга, який зараз у грі', 13, '#ffe9a0', 4), panelW - 20);
     this.quickB = arBtn(this, bx, py + bh * 1.5 + 26, 'Швидка гра', () => this.quick(), { w: bw, h: bh, size: 24, fill: 0x7fd0ff });
     arBtn(this, bx, py + bh * 2.5 + 34, 'Тренування з ботом', () => this.vsBot(), { w: bw, h: bh, size: bw < 260 ? 19 : 22, fill: 0xc9c0dc });
     if (!online) { this.invB.setEnabled(false); this.quickB.setEnabled(false); }
@@ -1110,7 +1110,6 @@ class ArenaMenu extends Phaser.Scene {
     if (this.busy) return; this.busy = true; this.invB.setLabel('Створюю…');
     API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: this.sel, hero: this.hero }) }).then(r => {
       this.busy = false; if (!this.sys.isActive()) return;
-      arenaInvite(r.room);
       this.scene.start('arenaLobby', { room: r.room, lvl: this.sel, hero: this.hero, host: true });
     }).catch(() => { this.busy = false; if (this.sys.isActive()) { this.invB.setLabel('Запросити друга'); arToast(this, 'Немає звʼязку з сервером', '#ff9a8a'); } });
   }
@@ -1292,8 +1291,7 @@ class ArenaLobby extends Phaser.Scene {
       const sp = add(this.add.graphics()); sp.lineStyle(6, AR_GOLD, 1); sp.beginPath(); sp.arc(0, 0, 22, 0, Math.PI * 1.4); sp.strokePath(); sp.setPosition(cx, cy + ch / 2 + 6);
       this.tweens.add({ targets: sp, angle: 360, repeat: -1, duration: 900 });
       if (!(quick || this.d.quick) && this.info) {
-        add(arBtn(this, cx, cy + ch - 96, 'Друзі в грі', () => ARINV.friends(this.info.id), { w: Math.min(230, cw - 30), h: 46, size: 18, fill: AR_GOLD }));
-        add(arBtn(this, cx, cy + ch - 40, 'Надіслати ще раз', () => arenaInvite(this.info.id), { w: Math.min(230, cw - 30), h: 46, size: 18, fill: 0x7fd0ff }));
+        add(arBtn(this, cx, cy + ch - 46, 'Покликати друга', () => ARINV.friends(this.info.id), { w: Math.min(230, cw - 30), h: 50, size: 19, fill: AR_GOLD }));
       }
       return;
     }
@@ -1359,6 +1357,7 @@ const ARINV = {
   esc(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); },
   topScene() { const s = game.scene.getScenes(true); return s.length ? s[s.length - 1] : null; },
   show(iv) {
+    if (iv.type) return JOIN.onInvite(iv);
     const top = this.topScene(), k = top && top.scene.key;
     if (k === 'arenaMatch' || k === 'arenaLobby' || k === 'arenaPause' || this.modal) return false;
     const AN = ['Зомбі-село', 'Острів', 'Печера', 'Незер', 'Замок'];
@@ -1376,7 +1375,9 @@ const ARINV = {
   async ping() {
     if (!API.on() || this.busy || document.visibilityState === 'hidden' || !(tg && tg.initData)) return;
     this.busy = true;
-    try { const r = await API.call('/api/presence', { method: 'POST', body: '{}' }); for (const iv of (r && r.invites) || []) if (this.show(iv)) break; } catch (e) {}
+    const top = this.topScene(), k = top ? top.scene.key : '', gs = k === 'game' || k === 'pause' ? game.scene.getScene('game') : null;
+    const st = gs ? { w: 'level', lvl: gs.levelId, busy: !!gs.coop || !!JOIN.pending } : /^arena/.test(k) ? { w: 'arena', busy: true } : { w: 'menu' };
+    try { const r = await API.call('/api/presence', { method: 'POST', body: JSON.stringify(st) }); for (const iv of (r && r.invites) || []) if (this.show(iv)) break; } catch (e) {}
     this.busy = false;
   },
   async friends(room) {
@@ -1385,15 +1386,15 @@ const ARINV = {
     const list = d.querySelector('[data-l]');
     let fr = [];
     try { fr = (await API.call('/api/friends')).friends || []; } catch (e) { list.textContent = 'Немає звʼязку з сервером'; return; }
-    if (!fr.length) { list.innerHTML = 'Поки немає друзів у грі.<br>Надішли запрошення в Telegram: після першої гри разом друг з’явиться тут.'; return; }
+    if (!fr.length) { list.innerHTML = 'Поки немає друзів.<br>Додай друга за кодом у меню «Друзі» або зіграй з кимось у Швидкій грі.'; return; }
     list.innerHTML = fr.map(f => `<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left">` +
       `<span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
-      `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${f.online ? 'у грі зараз' : 'не в грі: прийде повідомлення в Telegram'}</span></span>` +
-      `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:${f.online ? '#ffd23f' : '#7fd0ff'};color:#1c1420;cursor:pointer">Запросити</button></div>`).join('');
+      `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${!f.online ? 'не в грі' : f.busy ? 'вже грає з кимось' : 'у грі зараз'}</span></span>` +
+      (f.online && !f.busy ? `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">Покликати</button>` : '') + '</div>').join('');
     list.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
       b.disabled = true; b.textContent = '…';
-      try { const r = await API.call('/api/arena/invite', { method: 'POST', body: JSON.stringify({ to: +b.dataset.id, room }) }); b.textContent = r.sent === 'game' ? 'Надіслано ✓' : 'В Telegram ✓'; }
-      catch (e) { b.textContent = 'Не вдалося'; b.disabled = false; }
+      try { await API.call('/api/arena/invite', { method: 'POST', body: JSON.stringify({ to: +b.dataset.id, room }) }); b.textContent = 'Надіслано ✓'; }
+      catch (e) { b.textContent = 'Вже не в грі'; }
     });
   },
 };

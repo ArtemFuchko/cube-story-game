@@ -13,7 +13,7 @@ const COOP = {
     const L = LEVELS.find(l => l.id === lvl) || LEVELS[0];
     const d = ARINV.el(`<div style="font-size:40px">🤝</div><div style="font-size:24px;color:#ffd23f;margin:4px 0">Граємо разом</div>` +
       `<div style="font-size:16px;color:#c9c0dc;margin-bottom:12px">Рівень: ${ARINV.esc(L.name)}. Ви проходите його вдвох, кожен на своєму телефоні.</div>` +
-      ARINV.btn('Запросити друга', '#ffd23f', 'inv') + ARINV.btn('Швидка гра', '#7fd0ff', 'quick') + '<br>' + ARINV.btn('Закрити', '#c9c0dc', 'x'));
+      ARINV.btn('Покликати друга', '#ffd23f', 'inv') + ARINV.btn('Швидка гра', '#7fd0ff', 'quick') + '<br>' + ARINV.btn('Закрити', '#c9c0dc', 'x'));
     d.querySelector('[data-b=x]').onclick = () => ARINV.close();
     if (!(tg && tg.initData)) { d.querySelector('[data-b=inv]').disabled = d.querySelector('[data-b=quick]').disabled = true; d.querySelector('div > div:nth-child(3)').textContent = 'Гра разом працює лише в Telegram'; return; }
     d.querySelector('[data-b=quick]').onclick = () => { ARINV.close(); scene.scene.start('arenaLobby', { quick: true, coop: true, lvl, hero }); };
@@ -21,7 +21,7 @@ const COOP = {
       e.target.disabled = true; e.target.textContent = 'Створюю…';
       try {
         const r = await API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: lvl, hero, pre: skinPre(hero), mode: 'coop' }) });
-        ARINV.close(); coopInvite(r.room);
+        ARINV.close();
         scene.scene.start('arenaLobby', { room: r.room, lvl, hero, host: true, coop: true });
       } catch (er) { e.target.textContent = 'Не вдалося, ще раз'; e.target.disabled = false; }
     };
@@ -123,7 +123,7 @@ const COOP = {
     sc.remoteHit = true;
     try {
       switch (d.k) {
-        case 'st': c.tgt = d; if (!c.seen) { c.seen = true; sc.partner.setPosition(d.x, d.y); } break;
+        case 'st': c.tgt = d; if (!c.seen) { c.seen = true; sc.partner.setPosition(d.x, d.y); if (c.dropIn) { p.setPosition(d.x - 50, d.y - 20); p.setVelocity(0, 0); sc.spawn = { x: d.x - 50, y: d.y }; sc.banner('Ти з другом!', 24); } } break;
         case 'kill': { const m = sc.mobs.getChildren().find(x => x.cid === d.i && x.alive); if (m) sc.kill(m, d.d || 1); break; }
         case 'bd': { const k = sc.king; if (k && k.alive && sc.bossOn) sc.damage(k, d.n || 1, 1); break; }
         case 'g': { const dd = sc.dias.getChildren().find(x => x.eid === d.i); if (dd) { sc.sparkle(dd.x, dd.y); dd.destroy(); } break; }
@@ -147,8 +147,116 @@ const COOP = {
   leave(sc) { NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); },
 };
 
-function coopInvite(room) {
-  const url = GAME_LINK + '?startapp=arena_' + room, text = 'Пройдімо рівень разом у «Кубічних історіях»! Натисни, щоб зайти в мою кімнату';
-  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
-  try { if (navigator.share) { navigator.share({ title: 'Кубічні історії', text, url }).catch(() => {}); return; } } catch (e) {}
-}
+// ---------------- joining a friend who is already playing a level (drop-in) ----------------
+// ask: I ask to join a friend's level -> they see «Додати Артема?»; yes -> they make a co-op room, keep playing,
+// and send «go» with the room; I connect and appear next to them. call: from the pause menu I call a friend
+// to my level (room made first); they accept and join the same way.
+const JOIN = {
+  pending: null,
+  gameScene() { const g = game.scene.getScene('game'); return g && (g.sys.isActive() || g.sys.isPaused()) ? g : null; },
+  async post(body) { return API.call('/api/join', { method: 'POST', body: JSON.stringify(body) }); },
+  onInvite(iv) {
+    const AN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
+    if (iv.type === 'no') { if (this.pending && this.pending.to === iv.from) { this.pending = null; ARINV.el(`<div style="font-size:20px">${ARINV.esc(iv.name)} зараз не може грати разом</div>` + ARINV.btn('Добре', '#ffd23f', 'x')).querySelector('[data-b=x]').onclick = () => ARINV.close(); } return true; }
+    if (iv.type === 'go') { if (this.pending && this.pending.to === iv.from) this.joinRoom(iv.room, iv.name); return true; }
+    const top = ARINV.topScene(), k = top && top.scene.key;
+    if (/^arena/.test(k) || ARINV.modal) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return false; }
+    if (iv.type === 'ask') {
+      const gs = this.gameScene();
+      if (!gs || gs.coop || gs.won) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return true; }
+      const d = ARINV.el(`<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 12px">Додати ${ARINV.esc(iv.name)}?</div>` + ARINV.btn('Так', '#ffd23f', 'yes') + ARINV.btn('Ні', '#c9c0dc', 'no'));
+      try { SFX.play('check'); } catch (e) {}
+      d.querySelector('[data-b=no]').onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
+      d.querySelector('[data-b=yes]').onclick = async () => {
+        ARINV.close();
+        try { const room = await this.hostRoom(gs); await this.post({ to: iv.from, type: 'go', room }); gs.banner('Чекаємо ' + iv.name + '…', 20); } catch (e) { gs.banner('Не вдалося зʼєднатись', 20); }
+      };
+      return true;
+    }
+    if (iv.type === 'call') {
+      const d = ARINV.el(`<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${ARINV.esc(iv.name)} кличе тебе пройти рівень разом!</div><div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">Рівень: ${ARINV.esc(AN(iv.lvl))}</div>` + ARINV.btn('Грати!', '#ffd23f', 'yes') + ARINV.btn('Ні', '#c9c0dc', 'no'));
+      try { SFX.play('check'); } catch (e) {}
+      d.querySelector('[data-b=no]').onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
+      d.querySelector('[data-b=yes]').onclick = () => this.joinRoom(iv.room, iv.name);
+      return true;
+    }
+    return false;
+  },
+  // the player in the level makes a co-op room, connects and keeps playing; the partner appears when they arrive
+  async hostRoom(gs) {
+    if (gs.coopRoom) return gs.coopRoom;
+    const r = await API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: gs.levelId, hero: gs.heroId, pre: skinPre(gs.heroId), mode: 'coop' }) });
+    gs.coopRoom = r.room; let info = null;
+    NET.handler = m => {
+      if (!gs.sys || gs.coop) return;
+      if (m.t === 'room') { info = m; NET.send({ t: 'ready', on: true }); }
+      if (m.t === 'start' && m.coop && info) { gs.coop = { slot: m.you, room: r.room, partner: info.players[1 - m.you] || { name: 'Друг', hero: 'sava' } }; COOP.setup(gs); }
+    };
+    NET.connect({ room: r.room, hero: gs.heroId, pre: skinPre(gs.heroId) });
+    gs.events.once('shutdown', () => { if (!gs.coop) NET.close(); gs.coopRoom = null; });
+    return r.room;
+  },
+  // join a friend's room straight into their level
+  joinRoom(room, name) {
+    this.pending = null;
+    const hero = store.get('hero') || 'sava', d = ARINV.el(`<div style="font-size:22px;color:#ffd23f">Приєднуюсь до ${ARINV.esc(name || 'друга')}…</div>` + ARINV.btn('Скасувати', '#c9c0dc', 'x'));
+    d.querySelector('[data-b=x]').onclick = () => { ARINV.close(); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); };
+    let info = null;
+    NET.handler = m => {
+      if (m.t === 'room') { info = m; NET.send({ t: 'ready', on: true }); }
+      if (m.t === 'start' && m.coop && info) {
+        ARINV.close(); try { SFX.stopMusic(); } catch (e) {}
+        const me = info.players[m.you] || { hero };
+        game.scene.getScenes(true).forEach(s => s.scene.stop()); game.scene.stop('pause');
+        NET.handler = null;
+        game.scene.start('game', { hero: me.hero || hero, level: m.arena, coop: { slot: m.you, room, partner: info.players[1 - m.you] || { name: name, hero: 'sava' }, dropIn: true } });
+      }
+      if (m.t === 'err' || m.t === 'gone') { const dd = ARINV.el('<div style="font-size:20px">Не вдалося приєднатись</div>' + ARINV.btn('Добре', '#ffd23f', 'x')); dd.querySelector('[data-b=x]').onclick = () => ARINV.close(); NET.close(); }
+    };
+    NET.connect({ room, hero, pre: skinPre(hero) });
+  },
+  async ask(f) {
+    try { await this.post({ to: f.id, type: 'ask' }); } catch (e) { return false; }
+    this.pending = { to: f.id, t: Date.now() };
+    const d = ARINV.el(`<div style="font-size:20px;color:#ffd23f">Чекаємо, поки ${ARINV.esc(f.name)} відповість…</div>` + ARINV.btn('Скасувати', '#c9c0dc', 'x'));
+    d.querySelector('[data-b=x]').onclick = () => { this.pending = null; ARINV.close(); };
+    setTimeout(() => { if (this.pending && this.pending.to === f.id && Date.now() - this.pending.t > 59000) { this.pending = null; ARINV.close(); } }, 60000);
+    return true;
+  },
+  async call(f, gs) { const room = await this.hostRoom(gs); await this.post({ to: f.id, type: 'call', room }); },
+};
+
+// ---------------- «Друзі»: who is online, join them, call them, add a friend by code ----------------
+const FRIENDS = {
+  async open(gs) {
+    const LN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
+    const d = ARINV.el('<div style="font-size:24px;color:#ffd23f;margin-bottom:6px">Друзі</div><div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div>' +
+      '<div data-add style="margin-top:12px;font-size:15px;color:#c9c0dc"></div><div style="margin-top:8px">' + ARINV.btn('Закрити', '#c9c0dc', 'x') + '</div>');
+    d.querySelector('[data-b=x]').onclick = () => ARINV.close();
+    const list = d.querySelector('[data-l]'), add = d.querySelector('[data-add]');
+    let r; try { r = await API.call('/api/friends'); } catch (e) { list.textContent = 'Немає звʼязку з сервером'; return; }
+    const fr = r.friends || [];
+    add.innerHTML = `Твій код: <b style="color:#fff;font-size:20px;letter-spacing:2px">${ARINV.esc(r.code || '')}</b><br>Скажи його другу, або впиши код друга:<br>` +
+      `<input data-code maxlength="6" style="font:900 18px Rubik,Arial,sans-serif;width:120px;text-transform:uppercase;text-align:center;border:3px solid #1c1420;border-radius:10px;padding:6px;margin:6px" placeholder="КОД">` +
+      `<button data-addb style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:7px 12px;background:#7ddc5a;color:#1c1420">Додати</button><div data-msg style="margin-top:4px"></div>`;
+    add.querySelector('[data-addb]').onclick = async () => {
+      const code = add.querySelector('[data-code]').value.trim(), msg = add.querySelector('[data-msg]');
+      try { const x = await API.call('/api/friends/add', { method: 'POST', body: JSON.stringify({ code }) }); msg.innerHTML = '<span style="color:#9ff09a">Тепер ви друзі з ' + ARINV.esc(x.name) + '!</span>'; setTimeout(() => this.open(gs), 1200); }
+      catch (e) { msg.innerHTML = '<span style="color:#ff9a8a">Такого коду немає</span>'; }
+    };
+    if (!fr.length) { list.innerHTML = 'Поки немає друзів. Додай друга за кодом або зіграй з кимось у Швидкій грі.'; return; }
+    list.innerHTML = fr.map(f => {
+      const st = !f.online ? 'не в грі' : f.busy ? 'вже грає з кимось' : f.w === 'level' ? 'проходить ' + LN(f.lvl) : f.w === 'arena' ? 'на Арені' : 'у меню';
+      const can = f.online && !f.busy && (gs ? !gs.coop : f.w === 'level');
+      const label = gs ? 'Покликати' : 'Приєднатись';
+      return `<div style="display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
+        `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${st}</span></span>` +
+        (can ? `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">${label}</button>` : '') + '</div>';
+    }).join('');
+    list.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
+      const f = fr.find(x => x.id === +b.dataset.id); b.disabled = true; b.textContent = '…';
+      if (gs) { try { await JOIN.call(f, gs); b.textContent = 'Покликано ✓'; } catch (e) { b.textContent = 'Не вдалося'; } }
+      else if (!(await JOIN.ask(f))) { b.textContent = 'Вже не в грі'; }
+    });
+  },
+};

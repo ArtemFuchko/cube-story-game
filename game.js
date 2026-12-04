@@ -729,6 +729,7 @@ class Menu extends Phaser.Scene {
       const z = this.add.zone(sx, sy, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
       z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.toggle(); draw(); if (SFX.on) { SFX.play('click'); SFX.playMusic(this, 'music_menu'); } });
     }
+    if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112, H - 46, 'Друзі', () => { if (this.picked || this.wardrobe) return; SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff });
     // «Арена» (PvP, arena.js): all arenas are open from the start
     if (typeof arBtn === 'function') this.arenaBtn = arBtn(this, w - 112, H - 46, 'Арена', () => { if (this.picked || this.wardrobe) return; this.picked = true; store.set('hero', HEROES[this.idx].id); this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
   }
@@ -2558,6 +2559,7 @@ class Pause extends Phaser.Scene {
       const gs = this.scene.get('game'); gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 300);
     const main = [title, button(this, w / 2, 230, 'Продовжити', resume, 300), snd, cb,
       button(this, w / 2, 440, 'Меню', () => show(true), 300)];
+    { const gs = this.scene.get('game'); if (typeof FRIENDS !== 'undefined' && API.on() && gs && !gs.coop) main.push(button(this, w - 150, H - 50, 'Покликати друга', () => { SFX.play('click'); FRIENDS.open(gs); }, 260)); }
     // «are you sure?» before leaving the level: «Ні» goes back to the pause menu, «Так» exits as before
     const pg = this.add.graphics(); pg.fillStyle(0x2c2238, 0.97); pg.fillRoundedRect(w / 2 - 240, 170, 480, 230, 22); pg.lineStyle(5, 0xffd23f, 1); pg.strokeRoundedRect(w / 2 - 240, 170, 480, 230, 22);
     const conf = [pg, txt(this, w / 2, 235, 'Вийти?', 44, '#ffd23f', 10),

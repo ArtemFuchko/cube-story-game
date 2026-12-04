@@ -43,11 +43,55 @@ func TestPresenceInvites(t *testing.T) {
 	if w := e.api("POST", "/api/presence", b, "{}"); strings.Contains(w.Body.String(), room.id) {
 		t.Fatal("invite delivered twice")
 	}
-	// offline friend: bot message
+	// offline friend: no Telegram message any more, just «offline»
 	e.tg.reset()
 	e.srv.presence.seen[22] = time.Now().Add(-time.Minute)
-	if w := e.api("POST", "/api/arena/invite", a, `{"to":22,"room":"`+room.id+`"}`); !strings.Contains(w.Body.String(), "bot") || len(e.tg.find("sendMessage")) != 1 {
-		t.Fatalf("offline invite %s", w.Body.String())
+	if w := e.api("POST", "/api/arena/invite", a, `{"to":22,"room":"`+room.id+`"}`); w.Code != 409 || len(e.tg.find("sendMessage")) != 0 {
+		t.Fatalf("offline invite %d %s", w.Code, w.Body.String())
 	}
 	_ = httptest.NewRecorder
+}
+
+func TestJoinFriendLevel(t *testing.T) {
+	e := newShopEnv(t, 0)
+	a, b := TgUser{ID: 11, FirstName: "Артем"}, TgUser{ID: 22, FirstName: "Сава"}
+	e.srv.store.Link(11, 22)
+	e.api("POST", "/api/presence", a, `{"w":"menu"}`)
+	e.api("POST", "/api/presence", b, `{"w":"level","lvl":3}`)
+	w := e.api("GET", "/api/friends", a, "")
+	if !strings.Contains(w.Body.String(), `"w":"level"`) || !strings.Contains(w.Body.String(), `"lvl":3`) || !strings.Contains(w.Body.String(), `"code":"`) {
+		t.Fatalf("friends status %s", w.Body.String())
+	}
+	if w := e.api("POST", "/api/join", a, `{"to":22,"type":"ask"}`); w.Code != 200 {
+		t.Fatalf("ask %d %s", w.Code, w.Body.String())
+	}
+	w = e.api("POST", "/api/presence", b, `{"w":"level","lvl":3}`)
+	if !strings.Contains(w.Body.String(), `"type":"ask"`) || !strings.Contains(w.Body.String(), `"lvl":3`) {
+		t.Fatalf("ask not delivered %s", w.Body.String())
+	}
+	room := e.srv.hub.CreateRoom(b, 3, "ilya", "ilya", true)
+	if w := e.api("POST", "/api/join", b, `{"to":11,"type":"go","room":"`+room.id+`"}`); w.Code != 200 {
+		t.Fatalf("go %d", w.Code)
+	}
+	w = e.api("POST", "/api/presence", a, `{"w":"menu"}`)
+	if !strings.Contains(w.Body.String(), `"type":"go"`) || !strings.Contains(w.Body.String(), room.id) {
+		t.Fatalf("go not delivered %s", w.Body.String())
+	}
+	// busy friend cannot be asked
+	e.api("POST", "/api/presence", b, `{"w":"level","lvl":3,"busy":true}`)
+	if w := e.api("POST", "/api/join", a, `{"to":22,"type":"ask"}`); w.Code != 409 {
+		t.Fatalf("busy ask %d", w.Code)
+	}
+	// friend codes
+	c := TgUser{ID: 33, FirstName: "Новий"}
+	e.api("POST", "/api/presence", c, `{}`)
+	e.srv.store.mu.Lock()
+	e.srv.store.db.Players[key(22)] = &Player{TgUser: b}
+	e.srv.store.mu.Unlock()
+	if w := e.api("POST", "/api/friends/add", c, `{"code":"`+friendCode(22)+`"}`); w.Code != 200 {
+		t.Fatalf("add by code %d %s", w.Code, w.Body.String())
+	}
+	if w := e.api("POST", "/api/friends/add", c, `{"code":"ZZZZZZ"}`); w.Code != 404 {
+		t.Fatalf("bad code %d", w.Code)
+	}
 }
