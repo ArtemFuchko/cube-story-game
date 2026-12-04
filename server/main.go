@@ -26,6 +26,8 @@ type Config struct {
 	AllowedOrigin string
 	Addr          string
 	MaxAge        time.Duration
+	EventsPath    string
+	StatsPassword string
 }
 
 func configFromEnv() Config {
@@ -36,6 +38,8 @@ func configFromEnv() Config {
 		AllowedOrigin: envOr("ALLOWED_ORIGIN", "https://artemfuchko.github.io"),
 		Addr:          envOr("ADDR", ":8080"),
 		MaxAge:        24 * time.Hour,
+		EventsPath:    envOr("EVENTS_PATH", "/data/events.jsonl"),
+		StatsPassword: os.Getenv("STATS_PASSWORD"),
 	}
 	if h, err := strconv.Atoi(os.Getenv("INITDATA_MAX_AGE_HOURS")); err == nil && h > 0 {
 		c.MaxAge = time.Duration(h) * time.Hour
@@ -51,16 +55,17 @@ func envOr(k, d string) string {
 }
 
 type Server struct {
-	cfg   Config
-	store *Store
-	now   func() time.Time
-	tgAPI string // https://api.telegram.org, overridable in tests
-	http  *http.Client
-	avMu  sync.Mutex
+	cfg    Config
+	store  *Store
+	events *EventLog
+	now    func() time.Time
+	tgAPI  string // https://api.telegram.org, overridable in tests
+	http   *http.Client
+	avMu   sync.Mutex
 }
 
 func NewServer(cfg Config, st *Store) *Server {
-	return &Server{cfg: cfg, store: st, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}}
+	return &Server{cfg: cfg, store: st, events: &EventLog{path: cfg.EventsPath}, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}}
 }
 
 func (s *Server) Routes() http.Handler {
@@ -70,6 +75,8 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/score", s.handleScore)
 	mux.HandleFunc("GET /api/leaderboard", s.handleLeaderboard)
 	mux.HandleFunc("GET /api/avatar/{id}", s.handleAvatar)
+	mux.HandleFunc("POST /api/event", s.handleEvent)
+	mux.HandleFunc("GET /stats", s.handleStats)
 	return s.cors(mux)
 }
 

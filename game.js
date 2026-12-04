@@ -194,6 +194,33 @@ const API = {
   abs(u) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
 };
 API.hello();
+// ---------------- own analytics (server/events.go, page /stats) ----------------
+const STATS = {
+  sid: (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24), aid: 0, cur: null, q: [],
+  active: 0, mark: Date.now(), visible: true,
+  sms() { return Math.round(this.active + (this.visible ? Date.now() - this.mark : 0)); },
+  push(e, beacon) { if (!API.on()) return; e.sid = this.sid; e.sms = this.sms(); this.q.push(e); this.flush(beacon); },
+  flush(beacon) {
+    if (!this.q.length) return;
+    const body = JSON.stringify({ init: (tg && tg.initData) || '', events: this.q.splice(0, 30) }), url = API_URL + '/api/event';
+    try { if (beacon && navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
+    try { fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'text/plain' }, keepalive: true }).catch(() => {}); } catch (e) {}
+  },
+  snapOf(sc) { const prog = sc.endX > 0 ? Math.round(Math.min(1, (sc.maxX || 0) / sc.endX) * 100) : 0; return { ms: Math.round(sc.elapsed || 0), progress: Math.max(0, Math.min(100, prog)), deaths: sc.deaths || 0 }; },
+  levelStart(sc) { this.cur = sc; sc.statAid = ++this.aid; this.push({ type: 'level_start', aid: sc.statAid, level: sc.levelId, hero: sc.heroId }); },
+  levelEnd(sc, result) {
+    if (this.cur !== sc || !sc.statAid) return; this.cur = null;
+    this.push({ type: 'level_end', aid: sc.statAid, level: sc.levelId, hero: sc.heroId, result, ...this.snapOf(sc) }); sc.statAid = 0;
+  },
+  snap(beacon) { const sc = this.cur, e = { type: 'snap' }; if (sc && sc.statAid) Object.assign(e, { aid: sc.statAid, level: sc.levelId }, this.snapOf(sc)); this.push(e, beacon); },
+};
+STATS.push({ type: 'session_start' });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { if (STATS.visible) { STATS.active += Date.now() - STATS.mark; STATS.visible = false; } STATS.snap(true); }
+  else if (!STATS.visible) { STATS.visible = true; STATS.mark = Date.now(); }
+});
+window.addEventListener('pagehide', () => STATS.snap(true));
+setInterval(() => { if (STATS.visible && STATS.cur) STATS.snap(false); }, 60000); // heartbeat while a level is being played
 function inviteFriend(scene) {
   const text = 'Грай зі мною в «Кубічні історії»! Хто швидше пройде рівень?';
   try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(inviteLink()) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
@@ -693,7 +720,7 @@ class Game extends Phaser.Scene {
     // camera
     const cam = this.cameras.main; cam.setBounds(0, 0, L.W * TILE, WORLD_H); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
-    this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0; this.elapsed = 0;
+    this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0; this.elapsed = 0; this.deaths = 0; this.maxX = 0; STATS.levelStart(this);
     this.buildUI();
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X,C,Z') : null;
     this.q = {};
@@ -795,6 +822,7 @@ class Game extends Phaser.Scene {
     if (!this.won && dt > 0) { this.elapsed += Math.min(dt, 250); if (this.clockTxt && Math.floor(this.elapsed / 1000) !== this.clockSec) { this.clockSec = Math.floor(this.elapsed / 1000); this.clockTxt.setText('⏱\uFE0E ' + fmtTime(this.elapsed)); } }
     this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par);
     const p = this.player; if (!p.active) return;
+    if (p.x > this.maxX) this.maxX = p.x;
     const T = this.readTouch(), K = this.keys;
     const kd = k => K && K[k] && K[k].isDown;
     const left = T.left || kd('LEFT') || kd('A'), right = T.right || kd('RIGHT') || kd('D');
@@ -1824,7 +1852,7 @@ class Game extends Phaser.Scene {
   }
   respawn(dead) {
     const p = this.player; this.respawning = false;
-    if (dead) { this.hearts = HEARTS; this.banner('Спробуй ще раз!', 26); }
+    if (dead) { this.hearts = HEARTS; this.deaths++; this.banner('Спробуй ще раз!', 26); }
     this.hud();
     this.cameras.main.flash(250, 255, 255, 255);
     if (this.bossOn) this.resetArena();
@@ -1846,7 +1874,7 @@ class Game extends Phaser.Scene {
     if (newRec) PROG.times[lid] = tms;
     const medal = medalTier(tms, this.LV.medalTimes || MEDAL_TIMES); if (medal > (PROG.medals[lid] || 0)) PROG.medals[lid] = medal;
     PROG.stars[lid] = Math.max(PROG.stars[lid] || 0, stars); PROG.unlocked = Math.max(PROG.unlocked, lid + 1); PROG.wallet += this.gems; saveProg();
-    API.submit(lid, tms, this.gems, stars);
+    API.submit(lid, tms, this.gems, stars); STATS.levelEnd(this, 'win');
     if (this.chicken) { this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 }); }
     else if (this.goal) this.tweens.add({ targets: this.goal, y: this.goal.y - 12, angle: 4, yoyo: true, repeat: 5, duration: 260 });
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.55).setOrigin(0).setScrollFactor(0).setDepth(120);
@@ -1884,7 +1912,7 @@ class Game extends Phaser.Scene {
     try { this.music && this.music.pause(); SFX.music && SFX.music.pause(); } catch (e) {}
     this.scene.pause(); this.scene.launch('pause', { from: 'game' });
   }
-  toMenu() { SFX.stopMusic(); this.scene.stop('pause'); this.scene.start('menu'); }
+  toMenu() { STATS.levelEnd(this, 'quit'); SFX.stopMusic(); this.scene.stop('pause'); this.scene.start('menu'); }
 }
 
 // ---------------- leaderboard ----------------
