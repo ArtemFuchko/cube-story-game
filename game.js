@@ -109,7 +109,7 @@ function makeHeroAnims(scene, pre) {
   const an = scene.anims, A = (key, tex, rate, rep = -1, frames) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
   A(pre + '_idle', pre + '_idle', 5); A(pre + '_run', pre + '_run', 14);
   A(pre + '_up', pre + '_jump', 1, 0, [0]); A(pre + '_down', pre + '_jump', 1, 0, [1]);
-  A(pre + '_attack', pre + '_attack', /^sasha/.test(pre) ? 22 : 18, 0); A(pre + '_hurt', pre + '_hurt', 1, 0);
+  A(pre + '_attack', pre + '_attack', 18, 0); A(pre + '_hurt', pre + '_hurt', 1, 0);
   A(pre + '_super', pre + '_super', 5, 0);
   A(pre + '_slide', pre + '_slide', 10, 0); A(pre + '_crawl', pre + '_crawl', 7);
 }
@@ -1189,9 +1189,9 @@ class Game extends Phaser.Scene {
     }
   }
   breakArrow(a) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
-  swing() { SFX.play('swing'); const p = this.player; p.attacking = p.atkDur = this.heroId === 'sasha' ? 210 : 260; p.scanned = false; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
+  swing() { SFX.play('swing'); const p = this.player; p.attacking = p.atkDur = 260; p.scanned = false; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
   hitScan() {
-    const p = this.player, reach = this.heroId === 'ilya' ? 120 : this.heroId === 'sasha' ? 105 : 100;
+    const p = this.player, reach = 100;
     const r = new Phaser.Geom.Rectangle(p.facing > 0 ? p.x - 10 : p.x - reach, p.y - 130, reach + 10, 130);
     for (const c of this.chests.getChildren()) if (!c.opened && Phaser.Geom.Intersects.RectangleToRectangle(r, c.getBounds())) this.openChest(c);
     for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Phaser.Geom.Intersects.RectangleToRectangle(r, a.getBounds())) { this.sparkle(a.x, a.y); SFX.play('hit'); this.breakArrow(a); }
@@ -1328,40 +1328,28 @@ class Game extends Phaser.Scene {
       });
     }
   }
-  // «Знак Зоро»: a big glowing Z cut into the air in front of Sasha; every enemy a stroke crosses takes 3 (bosses too, like the other supers)
+  // «Знак Зоро»: a shining crescent wave flies forward across the screen; like the other supers it hits every enemy in view for 3 (bosses too)
   zoroSlash(p) {
-    const f = p.facing, x0 = p.x + f * 30, x1 = p.x + f * 430, yT = p.y - 250, yB = p.y - 12;
-    const pts = [[x0, yT], [x1, yT], [x0, yB], [x1, yB]].map(([x, y]) => new Phaser.Math.Vector2(x, y));
-    const segs = [0, 1, 2].map(k => new Phaser.Geom.Line(pts[k].x, pts[k].y, pts[k + 1].x, pts[k + 1].y));
-    const glow = this.add.graphics().setDepth(21), core = this.add.graphics().setDepth(22), hit = new Set();
-    const st = { t: 0 }, SEG = 110, T0 = 140;
-    const draw = () => {
-      glow.clear(); core.clear();
-      const done = st.t / SEG;   // 0..3 strokes drawn
-      const path = [pts[0]];
-      for (let k = 0; k < 3; k++) { if (done <= k) break; const u = Math.min(1, done - k); path.push(new Phaser.Math.Vector2(Phaser.Math.Linear(pts[k].x, pts[k + 1].x, u), Phaser.Math.Linear(pts[k].y, pts[k + 1].y, u))); }
-      if (path.length < 2) return;
-      glow.lineStyle(36, 0xffc23a, 0.3); glow.strokePoints(path, false); glow.lineStyle(22, 0xb8640a, 0.85); glow.strokePoints(path, false);
-      glow.lineStyle(15, 0xffd23f, 1); glow.strokePoints(path, false);
-      core.lineStyle(6, 0xffffff, 1); core.strokePoints(path, false);
-      const tip = path[path.length - 1]; core.fillStyle(0xffffff, 1); core.fillCircle(tip.x, tip.y, 9);
-    };
-    const strike = k => {
-      const L = segs[k];
-      for (const m of this.mobs.getChildren()) {
-        if (!m.alive || m.hidden || hit.has(m) || !m.body || m.body.enable === false) continue;
-        const b = m.body, r = new Phaser.Geom.Rectangle(b.x - 14, b.y - 14, b.width + 28, b.height + 28);
-        if (Phaser.Geom.Intersects.LineToRectangle(L, r)) { hit.add(m); this.damage(m, 3, f); }
-      }
-      for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Phaser.Geom.Intersects.LineToRectangle(L, a.getBounds())) this.breakArrow(a);
-      for (const c of this.chests.getChildren()) if (!c.opened && !c.secret && Phaser.Geom.Intersects.LineToRectangle(L, c.getBounds())) this.openChest(c);
-    };
-    this.tweens.add({ targets: st, t: SEG * 3, delay: T0, duration: SEG * 3, onUpdate: draw,
-      onComplete: () => { draw(); this.cameras.main.shake(200, 0.008);
-        this.tweens.add({ targets: [glow, core], alpha: 0, delay: 220, duration: 380, onComplete: () => { glow.destroy(); core.destroy(); } }); } });
-    for (let k = 0; k < 3; k++) this.time.delayedCall(T0 + SEG * (k + 0.9), () => strike(k));
-    // a few sparks flying off the corners of the Z
-    this.time.delayedCall(T0 + SEG * 3, () => pts.forEach(v => this.sparkle(v.x, v.y)));
+    const f = p.facing || 1, cam = this.cameras.main, vw = this.scale.width, y = p.y - 110, x0 = p.x + f * 40;
+    const xEnd = f > 0 ? cam.scrollX + vw + 160 : cam.scrollX - 160, dur = Math.max(380, Math.abs(xEnd - x0) * 0.75);
+    const wave = this.add.graphics().setDepth(21).setBlendMode('ADD');
+    const arc = (r, w, col, a) => { wave.lineStyle(w, col, a); wave.beginPath(); wave.arc(0, 0, r, -1.15, 1.15, false); wave.strokePath(); };
+    arc(118, 46, 0xffc23a, 0.25); arc(118, 26, 0xffb020, 0.6); arc(116, 14, 0xffe27a, 1); arc(114, 5, 0xffffff, 1);
+    arc(84, 10, 0xffe27a, 0.55); arc(84, 3, 0xffffff, 0.8);
+    wave.setPosition(x0, y).setScale(0.35 * f, 0.35);
+    const targets = this.mobs.getChildren().filter(m => m.alive && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
+    const strike = m => { if (hit.has(m) || !m.alive) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); };
+    targets.filter(m => (m.x - x0) * f < 0).forEach(m => this.time.delayedCall(120, () => strike(m))); // enemies behind get the shockwave
+    let last = 0;
+    this.tweens.add({ targets: wave, x: xEnd, scaleX: 1.15 * f, scaleY: 1.15, duration: dur, delay: 120, ease: 'Sine.in',
+      onUpdate: () => {
+        for (const m of targets) if ((m.x - wave.x) * f <= 0) strike(m);
+        for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && Math.abs(a.x - wave.x) < 60 && Math.abs(a.y - y) < 160) this.breakArrow(a);
+        for (const c of this.chests.getChildren()) if (!c.opened && !c.secret && Math.abs(c.x - wave.x) < 50) this.openChest(c);
+        const now = this.time.now; if (now - last > 45) { last = now; const sp = this.add.star(wave.x - f * 30, y + Phaser.Math.Between(-90, 90), 4, 3, 10, Phaser.Math.RND.pick([0xffffff, 0xffe27a, 0xffc23a])).setDepth(20).setBlendMode('ADD'); this.tweens.add({ targets: sp, alpha: 0, scale: 0.2, angle: 180, duration: 420, onComplete: () => sp.destroy() }); }
+      },
+      onComplete: () => { targets.forEach(strike); this.tweens.add({ targets: wave, alpha: 0, duration: 150, onComplete: () => wave.destroy() }); } });
+    this.cameras.main.shake(180, 0.006);
   }
   openChest(c) {
     if (c.opened) return; if (c.secret) return this.openSecret(c); c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');
