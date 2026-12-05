@@ -2623,23 +2623,34 @@ class Game extends Phaser.Scene {
 // ---------------- leaderboard ----------------
 class Records extends Phaser.Scene {
   constructor() { super('records'); }
-  init(d) { this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || store.get('lbScope') || 'friends'; }
+  init(d) { this.listCam = null; this.listObjs = null; this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || store.get('lbScope') || 'friends'; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');
     this.bg = bgLayers(this);
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.45).setOrigin(0);
-    txt(this, w / 2, 40 + top, tr('РЕКОРДИ'), 42, '#ffd23f', 10);
+    txt(this, w / 2, 36 + top, tr('РЕКОРДИ'), 40, '#ffd23f', 10);
     const back = txt(this, 30, 40 + top, '◀\uFE0E', 34, '#ffffff', 7).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
     back.on('pointerdown', () => { SFX.play('click'); this.scene.start('map', { hero: this.heroId }); });
-    // level tabs
-    const ready = LEVELS.filter(L => L.ready), tw = Math.min(190, (w - 140) / ready.length);
-    ready.forEach((L, i) => {
-      const x = w / 2 + (i - (ready.length - 1) / 2) * (tw + 8), on = L.id === this.level;
-      const r = this.add.rectangle(x, 92 + top, tw, 38, on ? 0xffd23f : 0x3a2a50, on ? 1 : 0.85).setStrokeStyle(3, 0x1c1420).setInteractive({ useHandCursor: true });
-      txt(this, x, 92 + top, L.name, 18, on ? '#1c1420' : '#ffffff', on ? 0 : 4);
+    // level tabs: the 5 levels of one world, ◀ ▶ switch worlds
+    const li = Math.max(0, LEVELS.findIndex(L => L.id === this.level)), wi = Math.floor(li / 5), pages = Math.ceil(LEVELS.length / 5);
+    const lv = LEVELS.slice(wi * 5, wi * 5 + 5), si = sideInset(), aw = 46, tw = Math.min(180, (w - 2 * si - 2 * aw - 40) / lv.length - 8);
+    if (pages > 1) txt(this, w / 2, 70 + top, tr('Світ {0}: {1}', wi + 1, (WORLDS[wi] || {}).name || ''), 16, '#ffe9a0', 4);
+    lv.forEach((L, i) => {
+      const x = w / 2 + (i - (lv.length - 1) / 2) * (tw + 8), on = L.id === this.level;
+      const r = this.add.rectangle(x, 100 + top, tw, 38, on ? 0xffd23f : 0x3a2a50, on ? 1 : 0.85).setStrokeStyle(3, 0x1c1420).setInteractive({ useHandCursor: true });
+      fitW(txt(this, x, 100 + top, L.name, 17, on ? '#1c1420' : '#ffffff', on ? 0 : 4), tw - 10);
       r.on('pointerdown', () => { if (!on) { SFX.play('click'); this.scene.restart({ level: L.id, hero: this.heroId, scope: this.scope }); } });
     });
+    const half = (lv.length * (tw + 8)) / 2 + aw / 2 + 4;
+    const arrow = (dir) => { const nw = wi + dir; if (nw < 0 || nw >= pages) return; const x = w / 2 + dir * half;
+      const c = this.add.circle(x, 100 + top, 20, 0x1c1420, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setInteractive({ useHandCursor: true }); txt(this, x + dir, 100 + top, dir > 0 ? '▶\uFE0E' : '◀\uFE0E', 18, '#ffffff', 0);
+      c.on('pointerdown', () => { SFX.play('click'); this.scene.restart({ level: LEVELS[nw * 5].id, hero: this.heroId, scope: this.scope }); }); };
+    arrow(-1); arrow(1);
+    // swipe left/right switches the world
+    this.input.on('pointerdown', p => { this.hsw = { x: p.x, y: p.y }; });
+    this.input.on('pointerup', p => { const s0 = this.hsw; this.hsw = null; if (!s0) return; const dx = p.x - s0.x, dy = p.y - s0.y; if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const nw = wi + (dx < 0 ? 1 : -1); if (nw < 0 || nw >= pages) return; SFX.play('click'); this.scene.restart({ level: LEVELS[nw * 5].id, hero: this.heroId, scope: this.scope }); });
     // scope toggle
     [['friends', tr('Друзі')], ['all', tr('Усі')]].forEach(([k, label], i) => {
       const x = w - 150 + i * 92, on = this.scope === k;
@@ -2647,7 +2658,7 @@ class Records extends Phaser.Scene {
       txt(this, x, 40 + top, label, 17, on ? '#1c1420' : '#ffffff', on ? 0 : 4);
       r.on('pointerdown', () => { if (!on) { SFX.play('click'); store.set('lbScope', k); this.scene.restart({ level: this.level, hero: this.heroId, scope: k }); } });
     });
-    this.listTop = 126 + top;
+    this.listTop = 134 + top;
     this.status = txt(this, w / 2, H / 2, tr('Завантаження…'), 24, '#ffffff', 6);
     button(this, w / 2, H - 40, tr('🤝\uFE0E Запросити друга'), () => { SFX.play('click'); inviteFriend(this); }, 300);
     makeMedalTexture(this);
@@ -2663,7 +2674,9 @@ class Records extends Phaser.Scene {
       return;
     }
     this.status.setVisible(false);
-    const rows = entries.slice(0, maxRows), cw = Math.min(760, w - 40), x0 = w / 2 - cw / 2, pal = [0xff7fd0, 0x7fd0ff, 0xffb02a, 0x8be36a, 0xc59bff, 0xff8a5a];
+    const rows = entries, cw = Math.min(760, w - 40), x0 = w / 2 - cw / 2, pal = [0xff7fd0, 0x7fd0ff, 0xffb02a, 0x8be36a, 0xc59bff, 0xff8a5a];
+    // every row goes on its own camera below the tabs, so the list scrolls with a finger drag
+    const before = new Set(this.children.list);
     rows.forEach((e, i) => {
       const y = this.listTop + i * rowH + rowH / 2;
       const bg = this.add.rectangle(w / 2, y, cw, rowH - 4, e.me ? 0xffd23f : 0x1c1420, e.me ? 0.9 : 0.55).setStrokeStyle(2, e.me ? 0x1c1420 : 0x5a4a6e);
@@ -2678,8 +2691,18 @@ class Records extends Phaser.Scene {
       const LVr = LVL[this.level] || {}, tier = medalTier(e.time_ms || 0, LVr.medalTimes || MEDAL_TIMES);
       txt(this, x0 + cw - 150, y, fmtTime(e.time_ms), 20, e.me ? '#1c1420' : '#ffe9a0', st);
       if (tier && MEDALS[tier] && this.textures.exists(MEDALS[tier].key)) this.add.image(x0 + cw - 96, y, MEDALS[tier].key).setScale(0.36);
-      for (let k = 0; k < 3; k++) this.add.star(x0 + cw - 62 + k * 20, y, 5, 4, 9, k < (e.stars || 0) ? 0xffd23f : 0x3a3048).setStrokeStyle(2, 0x1c1420);
+      for (let k = 0; k < 3; k++) this.add.star(x0 + cw - 62 + k * 20, y, 5, 4, 9, k < (e.stars || 0) ? (e.me ? 0xff8a1f : 0xffd23f) : 0x3a3048).setStrokeStyle(2, 0x1c1420);
     });
+    const listObjs = this.listObjs = this.children.list.filter(o => !before.has(o)), vh = H - 76 - this.listTop;
+    const cam = this.listCam = this.cameras.add(0, this.listTop, w, vh).setScroll(0, this.listTop);
+    cam.ignore(this.children.list.filter(o => !listObjs.includes(o))); this.cameras.main.ignore(listObjs);
+    const max = Math.max(0, rows.length * rowH - vh); let sc = 0, d = null;
+    if (max > 0) {
+      this.input.on('pointerdown', p => { if (p.y > this.listTop && p.y < this.listTop + vh) d = { y: p.y, s: sc }; });
+      this.input.on('pointermove', p => { if (!d || !p.isDown) return; sc = Phaser.Math.Clamp(d.s - (p.y - d.y), 0, max); cam.setScroll(0, this.listTop + sc); });
+      this.input.on('pointerup', () => { d = null; });
+      this.input.on('wheel', (p, o, dx, dy) => { sc = Phaser.Math.Clamp(sc + dy, 0, max); cam.setScroll(0, this.listTop + sc); });
+    }
   }
   loadAvatar(e, x, y, placeholder) {
     const url = API.abs(e.avatar) || API.abs(e.photo); if (!url) return;
@@ -2688,7 +2711,8 @@ class Records extends Phaser.Scene {
       if (!this.sys || !this.sys.isActive() || !this.textures.exists(key)) return;
       const img = this.add.image(x, y, key); const s = 32 / Math.max(1, Math.min(img.width, img.height)); img.setScale(s);
       const m = this.make.graphics({ add: false }); m.fillStyle(0xffffff); m.fillCircle(x, y, 16); img.setMask(m.createGeometryMask());
-      this.add.circle(x, y, 16).setStrokeStyle(3, 0x1c1420); placeholder.forEach(o => o.setVisible(false));
+      const ring = this.add.circle(x, y, 16).setStrokeStyle(3, 0x1c1420); placeholder.forEach(o => o.setVisible(false));
+      if (this.listCam) { this.cameras.main.ignore([img, ring]); this.listObjs.push(img, ring); }
     };
     if (this.textures.exists(key)) return place();
     this.load.setCORS('anonymous');
