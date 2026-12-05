@@ -256,7 +256,7 @@ class ArenaRef {
   }
   castSuper(s, m) {
     if (this.sup[s] < SUPER_MAX) return;
-    this.sup[s] = 0; const h = this.heroes[s], tgt = this.st[1 - s], f = m.f < 0 ? -1 : 1;
+    this.sup[s] = 0; this.inv[s] = Math.max(this.inv[s], this.clock + 1000); const h = this.heroes[s], tgt = this.st[1 - s], f = m.f < 0 ? -1 : 1;
     const sp = { s, h, x: m.x, y: m.y, f, at: this.clock, done: false };
     if (h === 'ilya') sp.tx = tgt ? tgt.x : m.x + f * 200;
     this.sups.push(sp);
@@ -690,7 +690,7 @@ class ArenaMatch extends Phaser.Scene {
       case 'tm': this.left = m.left; this.showTimer(); break;
       case 'gold': this.gold = true; this.showTimer(); this.banner(tr('Золотий удар!'), 46); SFX.play('ready'); break;
       case 'hp': this.onHp(m); break;
-      case 'sup': this.sup = m.sup || this.sup; this.hud(); this.superFx(m); break;
+      case 'sup': this.sup = m.sup || this.sup; if (m.s != null) this.invUntil[m.s] = Math.max(this.invUntil[m.s], this.time.now + 1000); this.hud(); this.superFx(m); break;
       case 'hz': this.hazardFx(m); break;
       case 'slow': { const F = this.F[m.tgt]; if (F) { F.slowT = 2000; this.pop(F, tr('Павутиння!'), '#ffffff'); } break; }
       case 'rend': this.roundEnd(m); break;

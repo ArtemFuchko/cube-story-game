@@ -478,3 +478,14 @@ func TestArenaEvents(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestRefereeSuperCasterInvulnerable(t *testing.T) {
+	r, _ := fight(t, 6000, 6080)
+	r.sup[1] = arSuperMax
+	if !r.Super(1, inMsg{X: 6080, Y: arG, F: -1}) {
+		t.Fatal("super must start")
+	}
+	if r.Hit(0, "atk") || r.hp[1] != arHP {
+		t.Fatalf("caster must not be hurt during the super, hp %v", r.hp)
+	}
+}

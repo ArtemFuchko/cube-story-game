@@ -257,6 +257,7 @@ func (r *Referee) Super(s int, m inMsg) bool {
 		f = 1
 	}
 	r.sup[s] = 0
+	r.inv[s] = max(r.inv[s], r.clock+arSuperInvMS) // the caster can't be hurt during the super (650 ms) + 350 ms grace, same as in levels
 	sp := &arSuperT{s: s, h: r.heroes[s], x: x, y: y, f: f, at: r.clock}
 	out := msg{"t": "sup", "s": s, "h": sp.h, "x": round1(x), "y": round1(y), "f": f, "sup": r.sup}
 	if sp.h == "ilya" {
@@ -272,6 +273,9 @@ func (r *Referee) Super(s int, m inMsg) bool {
 }
 
 // superHit: nil = not yet, false = missed (finished), true = hit. Keep in sync with ArenaRef.superHit.
+// arSuperInvMS: invulnerability of the caster after starting a super.
+const arSuperInvMS = 1000
+
 func (r *Referee) superHit(sp *arSuperT, el int64) *bool {
 	t, ok := r.latest(1 - sp.s)
 	if !ok {
