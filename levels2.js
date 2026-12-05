@@ -27,7 +27,7 @@ function loadWorldArt(scene, ids, done) {
 }
 
 // the Game scene object is reused between runs: forget everything a mode put on it
-const MODE_KEYS = ['dark', 'coneG', 'hideTag', 'bushTips', 'hidT', 'wasHidden', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
+const MODE_KEYS = ['dark', 'coneG', 'stealthG', 'wasHidden', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
   'lavaStart', 'shore', 'riding', 'boardOn', 'onBoard', 'surfY', 'surfV', 'surfVY', 'board', 'surfRock', 'pillars2', 'flying', 'flyV', 'flyX', 'mount', 'tclouds', 'stormT', 'bossSeen', 'shots', 'mode', 'tileAt',
   'iceT', 'cracks', 'duckT', 'orbs', 'orbCd', 'flourishT', 'flourishUntil', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
 function resetModeState(sc) { for (const k of MODE_KEYS) sc[k] = undefined; }
@@ -694,6 +694,7 @@ MOBS.sguard = { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 2, speed: 4
     const free = c => g[fr] && isSolid(g[fr][c]) && !isSolid((g[fr - 1] || [])[c]) && !isSolid((g[fr - 2] || [])[c]);
     let a = c0, b = c0; while (a > c0 - R && free(a - 1)) a--; while (b < c0 + R && free(b + 1)) b++;
     m.minX = a * TILE + 30; m.maxX = (b + 1) * TILE - 30;
+    m.warnT = 0; if (sc.guards.length === 1) m.speed *= 0.6;   // the first guard is slow: a calm place to learn
   },
   upd(sc, m, dt) {
     if (m.waitT > 0) { m.waitT -= dt; m.setVelocityX(0); m.anims.pause(); return; }
@@ -715,29 +716,43 @@ EXT_ENTS.hide = (sc, x, y) => {
     for (let k = 0; k < 7; k++) { g.fillStyle(k % 2 ? 0x4fa84a : 0x22602a, 1); g.fillRect(bx + 4 + Math.floor(h(k) * 4) * 9, by + 4 + Math.floor(h(k + 9) * 4) * 9, 9, 9); }
     g.fillStyle(0x6ac85a, 0.8); g.fillRect(bx, by, C, 5);
   }
-  (sc.hides = sc.hides || []).push({ x, w, y });
+  (sc.hides = sc.hides || []).push({ x, w, y, g });
 };
 MODES.stealth = {
-  // a lighter night: the guards' torches are the bright thing on screen, so it's clear where NOT to stand;
-  // the bushes glow softly and say «сховайся тут», the hero shows 🌿 while hidden
+  // no words, only signs (players from 5 years old):
+  //  hide spots glow green, a bouncing ⬇ marks the next one; hidden = bush rustles, hero see-through, a closed eye over him
+  //  watchers: calm (yellow beam) → «?» + orange beam + ding, half a second to get away → «!» red, the hero spins back to the flag
+  // reusable for later stealth levels in other styles (watchers: guards / cameras / searchlights, hide spots: bushes / barrels)
   create(sc) {
-    sc.seen = 0; sc.hidT = 0; lightTexture(sc); const w = sc.scale.width;
+    sc.seen = 0; lightTexture(sc); const w = sc.scale.width;
     sc.dark = sc.add.renderTexture(0, 0, w + 4, H).setOrigin(0).setScrollFactor(0).setDepth(50);
     sc.lightImg = sc.make.image({ key: W_LIGHT, add: false }).setOrigin(0.5);
     sc.coneG = sc.make.graphics({ add: false });
-    sc.hideTag = txt(sc, 0, 0, tr('🌿 Тебе не видно'), 18, '#9ff09a', 5).setDepth(60).setAlpha(0);
-    sc.banner(tr('Вартові з ліхтариками! Не стій у світлі, ховайся в кущах 🌿'), 22);
-    sc.bushTips = (sc.hides || []).map(h => txt(sc, h.x, h.y - 150, tr('🌿 Сховайся тут'), 16, '#c8ffb0', 5).setDepth(60));
+    sc.stealthG = sc.add.graphics().setDepth(60);   // icons: arrow, closed eye, «?», «!»
   },
   update(sc, dt, time) {
-    const p = sc.player, cam = sc.cameras.main, rt = sc.dark, w = sc.scale.width; sc.seen = Math.max(0, sc.seen - dt);
+    const p = sc.player, cam = sc.cameras.main, rt = sc.dark, w = sc.scale.width, G = sc.stealthG; sc.seen = Math.max(0, sc.seen - dt);
     const hidden = (sc.hides || []).some(h => Math.abs(p.x - h.x) < h.w - 6) && (p.body.blocked.down || p.body.touching.down);
     p.setAlpha(hidden ? 0.45 : p.alpha);
     if (hidden && !sc.wasHidden) SFX.tone(500, 800, 0.08, 'sine', 0.04);
     sc.wasHidden = hidden;
-    sc.hideTag.setPosition(p.x, p.y - 200).setAlpha(Phaser.Math.Linear(sc.hideTag.alpha, hidden ? 1 : 0, 0.2));
-    (sc.bushTips || []).forEach((t, k) => { const h = sc.hides[k]; t.setAlpha(Math.abs(p.x - h.x) < 520 && !hidden ? 0.75 + 0.25 * Math.sin(time / 200) : 0); });
-    // darkness, a light round the hero, the bushes and every guard, and the torch cones cut out of it
+    G.clear();
+    // hide spots: soft green glow; the hidden one rustles; a bouncing arrow over the next one ahead
+    let next = null;
+    for (const h of sc.hides || []) {
+      const inIt = hidden && Math.abs(p.x - h.x) < h.w - 6;
+      h.g.x = inIt ? Math.sin(time / 45) * 2.5 : 0;
+      G.fillStyle(0x7dff6a, 0.12 + 0.08 * Math.sin(time / 260)); G.fillEllipse(h.x, h.y - 44, 190, 120);
+      if (!next && h.x > p.x - 20 && h.x - p.x < 700) next = h;
+    }
+    if (next && !hidden) { const ay = next.y - 150 + Math.sin(time / 160) * 10, ax = next.x;
+      G.fillStyle(0x1c1420, 1); G.fillTriangle(ax - 26, ay - 6, ax + 26, ay - 6, ax, ay + 26); G.fillRect(ax - 12, ay - 36, 24, 34);
+      G.fillStyle(0x7dff6a, 1); G.fillTriangle(ax - 19, ay - 2, ax + 19, ay - 2, ax, ay + 18); G.fillRect(ax - 7, ay - 31, 14, 31); }
+    if (hidden) { const ex = p.x, ey = p.y - 205;   // closed eye
+      G.fillStyle(0x1c1420, 0.85); G.fillCircle(ex, ey, 26);
+      G.lineStyle(6, 0x9ff09a, 1); G.beginPath(); G.arc(ex, ey - 6, 16, 0.25, Math.PI - 0.25, false); G.strokePath();
+      for (const k of [-1, 0, 1]) G.lineBetween(ex + k * 10, ey + 8, ex + k * 13, ey + 16); }
+    // darkness with the lights cut out
     if (rt) {
       rt.clear(); rt.fill(0x081030, 0.62);
       const li = sc.lightImg, put = (x, y, r) => { const sx = x - cam.scrollX, sy = y - cam.scrollY; if (sx < -r || sx > w + r) return; li.setScale(r * 2 / 256); rt.erase(li, sx, sy); };
@@ -754,14 +769,23 @@ MODES.stealth = {
       m.cone.clear(); if (!m.alive || !m.active) continue;
       m.cone.setDepth(51);
       const dir = m.flipX ? -1 : 1, x0 = m.x + dir * 24, y0 = m.y - 96, L = 270;
-      const alert = sc.seen > 0;
-      // a bright torch beam: a strong core and a soft edge
-      m.cone.fillStyle(alert ? 0xff5a4a : 0xfff0a0, 0.28); m.cone.fillTriangle(x0, y0, x0 + dir * L, y0 - 110, x0 + dir * L, y0 + 96);
-      m.cone.fillStyle(alert ? 0xff8a7a : 0xfff6c0, 0.3); m.cone.fillTriangle(x0, y0, x0 + dir * L, y0 - 60, x0 + dir * L, y0 + 46);
-      m.cone.fillStyle(0xffffff, 1); m.cone.fillCircle(x0, y0, 9); m.cone.fillStyle(0xffd23f, 1); m.cone.fillCircle(x0, y0, 6);
       const dx = (p.x - x0) * dir, py = p.y - 60;
-      if (!hidden && sc.seen <= 0 && !sc.respawning && p.inv <= 0 && dx > 0 && dx < L && py > y0 - 110 * dx / L - 10 && py < y0 + 96 * dx / L + 10) {
-        sc.seen = 2500; m.waitT = 900; SFX.play('ready'); sc.cameras.main.flash(200, 255, 80, 60); sc.banner(tr('Тебе помітили! Ховайся в кущах 🌿'), 26);
+      const inBeam = !hidden && !sc.respawning && p.inv <= 0 && dx > 0 && dx < L && py > y0 - 110 * dx / L - 10 && py < y0 + 96 * dx / L + 10;
+      // calm → warning («?», half a second to get away) → caught («!»)
+      if (inBeam && sc.seen <= 0) { if (m.warnT <= 0) SFX.tone(900, 1300, 0.12, 'square', 0.05); m.warnT += dt; } else m.warnT = 0;
+      const warn = m.warnT > 0, caught = sc.seen > 0 && m.caughtMe;
+      const col = caught ? 0xff4a3a : warn ? 0xffa030 : 0xfff0a0, core = caught ? 0xff8a7a : warn ? 0xffc070 : 0xfff6c0;
+      m.cone.fillStyle(col, 0.28); m.cone.fillTriangle(x0, y0, x0 + dir * L, y0 - 110, x0 + dir * L, y0 + 96);
+      m.cone.fillStyle(core, 0.3); m.cone.fillTriangle(x0, y0, x0 + dir * L, y0 - 60, x0 + dir * L, y0 + 46);
+      m.cone.fillStyle(0xffffff, 1); m.cone.fillCircle(x0, y0, 9); m.cone.fillStyle(0xffd23f, 1); m.cone.fillCircle(x0, y0, 6);
+      if (warn || caught) { const ix = m.x, iy = m.y - 250 - (caught ? 0 : Math.abs(Math.sin(time / 90)) * 8), c2 = caught ? 0xff3d5a : 0xffa030;
+        G.fillStyle(0x1c1420, 1); G.fillCircle(ix, iy, 30); G.fillStyle(c2, 1); G.fillCircle(ix, iy, 25); G.fillStyle(0xffffff, 1);
+        if (caught) { G.fillRect(ix - 5, iy - 16, 10, 20); G.fillCircle(ix, iy + 12, 5); }
+        else { G.lineStyle(7, 0xffffff, 1); G.beginPath(); G.arc(ix, iy - 6, 9, Math.PI, Math.PI * 2.4, false); G.strokePath(); G.fillRect(ix - 3.5, iy + 4, 7, 6); G.fillCircle(ix, iy + 15, 4.5); } }
+      if (m.warnT > 500) {
+        m.warnT = 0; sc.guards.forEach(o => o.caughtMe = false); m.caughtMe = true;
+        sc.seen = 2500; m.waitT = 900; SFX.play('ready'); sc.cameras.main.flash(200, 255, 80, 60);
+        sc.tweens.add({ targets: p, angle: 360, duration: 420, onComplete: () => p.setAngle(0) });
         sc.time.delayedCall(450, () => sc.player.active && sc.fallOut(false));
       }
     }
