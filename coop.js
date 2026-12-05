@@ -268,7 +268,7 @@ const FRIENDS = {
   },
   async open(gs) {
     const LN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
-    const d = ARINV.el(tr('<div style="position:relative;text-align:center;padding-bottom:10px;margin-bottom:10px;border-bottom:3px solid #ffd23f"><span style="font-size:26px;color:#ffd23f;line-height:44px">Друзі</span>') +
+    const d = ARINV.el(tr('<div style="position:relative;text-align:center;padding:0 54px 10px;min-width:300px;box-sizing:border-box;margin-bottom:10px;border-bottom:3px solid #ffd23f"><span style="font-size:26px;color:#ffd23f;line-height:44px">Друзі</span>') +
       '<button data-plus style="position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;font:900 28px/1 Rubik,Arial,sans-serif;border:3px solid #1c1420;background:#7ddc5a;color:#1c1420;cursor:pointer;padding:0">+</button></div>' +
       tr('<div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">') + ARINV.btn(tr('Закрити'), '#c9c0dc', 'x') + '</div>');
     const list = d.querySelector('[data-l]');
