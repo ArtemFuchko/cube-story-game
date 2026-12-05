@@ -2720,29 +2720,34 @@ class Pause extends Phaser.Scene {
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive();
     const title = txt(this, w / 2, 110, tr('ПАУЗА'), 56, '#ffd23f', 12);
     const resume = () => { SFX.play('click'); this.scene.stop(); this.scene.resume('game'); try { SFX.music && SFX.music.resume(); } catch (e) {} };
-    const snd = button(this, w / 2, 270, SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк'), () => {
+    const gs0 = this.scene.get('game'), canCall = typeof FRIENDS !== 'undefined' && API.on() && gs0 && !gs0.coop;
+    // pause: Продовжити, Покликати друга, Налаштування, Меню; the settings page holds sound, clock and controls
+    let y = canCall ? 200 : 220; const step = 72;
+    const main = [title, button(this, w / 2, y, tr('▶\uFE0E Продовжити'), resume, 340)];
+    if (canCall) main.push(button(this, w / 2, y += step, tr('🤝\uFE0E Покликати друга'), () => { SFX.play('click'); FRIENDS.open(gs0); }, 340));
+    main.push(button(this, w / 2, y += step, tr('⚙\uFE0E Налаштування'), () => page('set'), 340), button(this, w / 2, y += step, tr('🏠\uFE0E Меню'), () => page('conf'), 340));
+    // settings
+    const snd = button(this, w / 2, 200, SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк'), () => {
       SFX.toggle(); snd.list[1].setText(SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк')); snd.setScale(1);
-      if (SFX.on) { const gs = this.scene.get('game'); SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 300);
+      if (SFX.on) { const gs = this.scene.get('game'); SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 400);
     const clk = () => store.get('clock') !== '0';
-    const cb = button(this, w / 2, 340, clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'), () => {
+    const cb = button(this, w / 2, 272, clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'), () => {
       store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'));
-      const gs = this.scene.get('game'); gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 300);
+      const gs = this.scene.get('game'); gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 400);
     const ctlL = () => CTL.stick() ? tr('🕹\uFE0E Керування: джойстик') : tr('🕹\uFE0E Керування: кнопки');
-    const cc = button(this, w / 2, 410, ctlL(), () => {
+    const cc = button(this, w / 2, 344, ctlL(), () => {
       store.set('ctl', CTL.stick() ? 'buttons' : 'stick'); cc.list[1].setText(ctlL()); STATS.push({ type: 'ctl', result: CTL.stick() ? 'stick' : 'buttons' });
       const gs = this.scene.get('game'); if (gs && gs.ui) { if (gs.stickG) { gs.stickG.destroy(); gs.stickG = null; } stickSetup(gs, gs.ui, gs.btn); gs.layoutUI(); } }, 400);
-    const main = [title, button(this, w / 2, 200, tr('▶\uFE0E Продовжити'), resume, 300), snd, cb, cc,
-      button(this, w / 2, 480, tr('🏠\uFE0E Меню'), () => show(true), 300)];
-    { const gs = this.scene.get('game'); if (typeof FRIENDS !== 'undefined' && API.on() && gs && !gs.coop) main.push(button(this, w - 170 - sideInset(), H - 50, tr('🤝\uFE0E Покликати друга'), () => { SFX.play('click'); FRIENDS.open(gs); }, 260)); }
+    const set = [txt(this, w / 2, 110, tr('НАЛАШТУВАННЯ'), 46, '#ffd23f', 11), snd, cb, cc, button(this, w / 2, 430, tr('◀\uFE0E Назад'), () => page('main'), 260)];
     // «are you sure?» before leaving the level: «Ні» goes back to the pause menu, «Так» exits as before
     const pg = this.add.graphics(); pg.fillStyle(0x2c2238, 0.97); pg.fillRoundedRect(w / 2 - 240, 170, 480, 230, 22); pg.lineStyle(5, 0xffd23f, 1); pg.strokeRoundedRect(w / 2 - 240, 170, 480, 230, 22);
     const conf = [pg, txt(this, w / 2, 235, tr('Вийти?'), 44, '#ffd23f', 10),
       button(this, w / 2 - 110, 330, tr('✓ Так'), () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 190),
-      button(this, w / 2 + 110, 330, tr('✕ Ні'), () => show(false), 190)];
+      button(this, w / 2 + 110, 330, tr('✕ Ні'), () => page('main'), 190)];
     const vis = (o, on) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
-    const show = on => { SFX.play('click'); main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };
-    main.forEach(o => vis(o, true)); conf.forEach(o => vis(o, false)); this.confirm = false;
-    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.confirm ? show(false) : resume());
+    const page = (n, quiet) => { if (!quiet) SFX.play('click'); this.pg = n; main.forEach(o => vis(o, n === 'main')); set.forEach(o => vis(o, n === 'set')); conf.forEach(o => vis(o, n === 'conf')); this.confirm = n === 'conf'; };
+    page('main', true);
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pg !== 'main' ? page('main') : resume());
   }
 }
 
