@@ -38,6 +38,7 @@ type Presence struct {
 	where   map[int64]Status
 	invites map[int64][]Invite
 	seq     int64
+	asks    map[[2]int64][]time.Time // ask/call times per (from, to), for the anti-spam limit
 }
 
 // Status: what the player is doing now (sent with every ping)
@@ -48,7 +49,29 @@ type Status struct {
 }
 
 func NewPresence() *Presence {
-	return &Presence{seen: map[int64]time.Time{}, where: map[int64]Status{}, invites: map[int64][]Invite{}}
+	return &Presence{seen: map[int64]time.Time{}, where: map[int64]Status{}, invites: map[int64][]Invite{}, asks: map[[2]int64][]time.Time{}}
+}
+
+// AskAllowed: at most 3 asks/calls from one player to the same friend per 15 s (the game shows a pause after the 3rd)
+func (p *Presence) AskAllowed(from, to int64, now time.Time) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	k := [2]int64{from, to}
+	l := p.asks[k][:0]
+	for _, t := range p.asks[k] {
+		if now.Sub(t) < 15*time.Second {
+			l = append(l, t)
+		}
+	}
+	if len(l) >= 3 {
+		p.asks[k] = l
+		return false
+	}
+	p.asks[k] = append(l, now)
+	if len(p.asks) > 20000 {
+		p.asks = map[[2]int64][]time.Time{}
+	}
+	return true
 }
 
 func (p *Presence) StatusOf(id int64) Status {
@@ -259,6 +282,10 @@ func (s *Server) handleJoin(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		q.Lvl = st.Lvl
+	}
+	if (q.Type == "ask" || q.Type == "call") && !s.presence.AskAllowed(d.User.ID, q.To, now) {
+		writeJSON(w, 429, map[string]string{"error": "too many"})
+		return
 	}
 	if q.Lvl < 0 || q.Lvl > maxLevel {
 		q.Lvl = 0

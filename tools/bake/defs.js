@@ -470,3 +470,4 @@ import * as WL from '/engine/worlds2.js';
   add('w4_dragon', { w: 1600, h: 900, ox: 760, oy: 820 }, 4, (g, i) => WL.dragon(g, { x: 760, y: 820, s: 1, t: i / 4, flap: [1, 0.3, -0.5, 0.3][i] }), 0.5);
   add('w4_dragon_land', { w: 1600, h: 900, ox: 760, oy: 820 }, 2, (g, i) => WL.dragon(g, { x: 760, y: 820, s: 1, t: 0, flap: -0.3, land: 1, mouth: i }), 0.5);
 }
+add('w2_bonfire', { w: 520, h: 560, ox: 260, oy: 520 }, 4, (g, i) => WL.bonfire(g, { x: 260, y: 520, s: 1, t: i / 4 }), 0.5);

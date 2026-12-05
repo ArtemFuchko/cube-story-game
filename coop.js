@@ -153,7 +153,11 @@ const COOP = {
 // to my level (room made first); they accept and join the same way.
 const JOIN = {
   pending: null,
-  asked: {},   // friend id → when I last asked to join them (a «yes» can come after a mix-up of answers)
+  asked: {},
+  // anti-spam: 3 asks/calls to the same friend go at once, then a 15 s pause before the next 3
+  lim: {},
+  cool(id) { const L = this.lim[id]; if (!L) return 0; const r = L.until - Date.now(); if (L.until && r <= 0) { delete this.lim[id]; return 0; } return Math.max(0, r); },
+  note(id) { const L = this.lim[id] = this.lim[id] || { n: 0, until: 0 }; L.n++; if (L.n >= 3) { L.n = 0; L.until = Date.now() + 15000; } },   // friend id → when I last asked to join them (a «yes» can come after a mix-up of answers)
   gameScene() { const g = game.scene.getScene('game'); return g && (g.sys.isActive() || g.sys.isPaused()) ? g : null; },
   async post(body) { return API.call('/api/join', { method: 'POST', body: JSON.stringify(body) }); },
   onInvite(iv) {
@@ -227,14 +231,16 @@ const JOIN = {
     NET.connect({ room, hero, pre: skinPre(hero) });
   },
   async ask(f) {
+    if (this.cool(f.id)) return true;
     let r; try { r = await this.post({ to: f.id, type: 'ask' }); } catch (e) { return false; }
+    this.note(f.id);
     this.pending = { to: f.id, t: Date.now(), at: r && r.at }; this.asked[f.id] = Date.now();
     const d = ARINV.el(tr('<div style="font-size:20px;color:#ffd23f">Чекаємо, поки {0} відповість…</div>', ARINV.esc(f.name)) + ARINV.btn(tr('Скасувати'), '#c9c0dc', 'x'));
     d.querySelector('[data-b=x]').onclick = () => { this.pending = null; delete this.asked[f.id]; ARINV.close(); };
     setTimeout(() => { if (this.pending && this.pending.to === f.id && Date.now() - this.pending.t > 59000) { this.pending = null; ARINV.close(); } }, 60000);
     return true;
   },
-  async call(f, gs) { const room = await this.hostRoom(gs); await this.post({ to: f.id, type: 'call', room }); },
+  async call(f, gs) { if (this.cool(f.id)) return; const room = await this.hostRoom(gs); await this.post({ to: f.id, type: 'call', room }); this.note(f.id); },
 };
 
 // ---------------- «Друзі»: who is online, join them, call them, add a friend by code ----------------
@@ -289,19 +295,26 @@ const FRIENDS = {
         const can = f.online && !f.busy && (gs ? !gs.coop : f.w === 'level');
         return { f, st, can };
       });
-      const s2 = JSON.stringify(rows.map(x => [x.f.id, x.st, x.can]));
+      const s2 = JSON.stringify(rows.map(x => [x.f.id, x.st, x.can, JOIN.cool(x.f.id) > 0]));
       if (s2 === sig) return;   // nothing changed: keep the buttons as they are
       sig = s2;
       const label = gs ? tr('Покликати') : tr('Приєднатись');
       list.innerHTML = rows.map(({ f, st, can }) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
         `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${st}</span></span>` +
-        (can ? `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">${label}</button>` : '') + '</div>').join('');
+        (can ? (JOIN.cool(f.id) ? `<button disabled data-cool="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#b8ad8a;color:#1c1420;opacity:.85"><span class="csg-spin"></span><span data-s>${Math.ceil(JOIN.cool(f.id) / 1000)}</span></button>`
+          : `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">${label}</button>`) : '') + '</div>').join('');
       list.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
         const f = fr.find(x => x.id === +b.dataset.id); b.disabled = true; b.textContent = '…'; stop();
-        if (gs) { try { await JOIN.call(f, gs); b.textContent = tr('Покликано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); } }
+        if (gs) { try { await JOIN.call(f, gs); b.textContent = tr('Покликано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); } setTimeout(() => { if (d.isConnected) { sig = ''; load(); timer = setInterval(load, 4000); } }, 1500); }
         else if (!(await JOIN.ask(f))) { b.textContent = tr('Вже не в грі'); }
       });
     };
+    // spinner + seconds on a friend's button while the anti-spam pause runs; the button comes back when it ends
+    if (!document.getElementById('csg-spin-css')) { const st = document.createElement('style'); st.id = 'csg-spin-css'; st.textContent = '@keyframes csgspin{to{transform:rotate(360deg)}}.csg-spin{display:inline-block;width:12px;height:12px;border:3px solid #1c1420;border-top-color:transparent;border-radius:50%;animation:csgspin .8s linear infinite;vertical-align:-2px;margin-right:6px}'; document.head.appendChild(st); }
+    const tick = setInterval(() => {
+      if (!d.isConnected) return clearInterval(tick);
+      list.querySelectorAll('button[data-cool]').forEach(b => { const ms = JOIN.cool(+b.dataset.cool); if (ms > 0) b.querySelector('[data-s]').textContent = Math.ceil(ms / 1000); else { sig = ''; load(); } });
+    }, 500);
     await load();
     timer = setInterval(load, 4000);
   },

@@ -17,7 +17,7 @@ function loadArt(scene, keys, done) {
 function worldAnims(scene) {
   const A = (key, tex, rate, rep = -1, frames) => { if (!scene.textures.exists(tex)) return; const ex = scene.anims.get(key); if (ex && ex.frames.length) return; if (ex) scene.anims.remove(key); scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
   for (const k in MOBS) A(k + '_walk', MOBS[k].tex, MOBS[k].rate || 8);
-  A('w_phantom', 'w2_phantom', 8); A('w_stormking', 'w2_stormking', 7); A('w_jelly', 'w2_jelly', 6); A('w_cart', 'w3_cart', 8);
+  A('w_phantom', 'w2_phantom', 8); A('w_stormking', 'w2_stormking', 7); A('w_jelly', 'w2_jelly', 6); A('w_cart', 'w3_cart', 8); A('w_bonfire', 'w2_bonfire', 8);
   A('w_dragon', 'w4_dragon', 7); A('w_ender', 'w4_ender', 6); A('w_wings', 'w4_wings', 6);
 }
 // the world map shows the selected level's backdrop: stream the page's backgrounds, then redraw
@@ -29,7 +29,7 @@ function loadWorldArt(scene, ids, done) {
 // the Game scene object is reused between runs: forget everything a mode put on it
 const MODE_KEYS = ['dark', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
   'lavaStart', 'shore', 'riding', 'boardOn', 'onBoard', 'surfY', 'surfV', 'surfVY', 'board', 'surfRock', 'pillars2', 'flying', 'flyV', 'flyX', 'mount', 'tclouds', 'stormT', 'bossSeen', 'shots', 'mode', 'tileAt',
-  'iceT', 'cracks', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
+  'iceT', 'cracks', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
 function resetModeState(sc) { for (const k of MODE_KEYS) sc[k] = undefined; }
 
 // ---------------- builder ----------------
@@ -154,11 +154,10 @@ EXT_ENTS.zdoor = (sc, x, y, e, ei) => {
   (sc.doors = sc.doors || []).push({ x, y, d, done: false, ei });
 };
 function makeBonfire(sc, x, y) {
-  const g = sc.add.graphics().setDepth(3); g.fillStyle(0x1c1420, 1); g.fillRect(x - 48, y - 18, 96, 18); g.fillStyle(0x7a4a2a, 1); g.fillRect(x - 44, y - 15, 88, 12);
-  const fl = []; for (let i = 0; i < 3; i++) { const c = sc.add.triangle(x + (i - 1) * 22, y - 18, 0, 0, 30, 0, 15, -70, i === 1 ? 0xffd23f : 0xff8a2a).setOrigin(0.5, 1).setDepth(3); sc.tweens.add({ targets: c, scaleY: 1.25, yoyo: true, repeat: -1, duration: 200 + i * 70 }); fl.push(c); }
-  (sc.lights2 = sc.lights2 || []).push({ x, y: y - 40, r: 300, lit: true });
-  txt(sc, x, y - 150, tr('Багаття!'), 18, '#ffd23f', 5).setDepth(3);
-  return fl[1];
+  const f = sc.add.sprite(x, y + 6, 'w2_bonfire').setOrigin(0.5, 1).setScale(0.62).setDepth(3).play('w_bonfire');
+  (sc.lights2 = sc.lights2 || []).push({ x, y: y - 60, r: 300, lit: true });
+  txt(sc, x, y - 190, tr('Багаття!'), 18, '#ffd23f', 5).setDepth(3);
+  return f;
 }
 MODES.night = {
   create(sc) {
@@ -307,7 +306,7 @@ function buildLevel9() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Лавовий серфінг') };
 }
 MOBS.surfrock = { tex: 'n4_rock', body: [10, 10, 80, 80], hp: 1, speed: 0,
-  init(sc, m) { m.harmless = true; m.setOrigin(0.5, 1).setScale(1.1); m.body.setSize(80, 80).setOffset(10, 10); m.anims.stop(); sc.surfRock = m; }, upd(sc, m) { m.setVelocityX(0); } };
+  init(sc, m) { m.harmless = true; m.setOrigin(0.5, 1).setScale(1.1); m.body.setSize(80, 80).setOffset(10, 10); m.anims.stop(); sc.surfRock = m; sc.rockHome = { x: m.x, y: m.y }; }, upd(sc, m) { m.setVelocityX(0); } };
 MOBS.strider = { tex: 'w2_strider', body: [30, 20, 90, 140], hp: 2, speed: 0, rate: 8,
   init(sc, m) { m.body.setAllowGravity(false); m.noCollide = true; m.setDepth(6); m.setScale(CS * 1.4); m.rider = sc.add.sprite(m.x, m.y, 'n4_pigw_walk').setScale(CS * 0.85).setDepth(6).play('pigw_walk'); m.surfY = 10 * TILE + 34; m.y = m.surfY; },
   upd(sc, m) { const near = Math.abs(sc.player.x - m.x) < 700; m.setVelocity(near ? -70 : 0, 0); m.y = m.surfY; m.setFlipX(false); } };
@@ -346,7 +345,10 @@ MODES.surf = {
     if (!sc.boardOn && sc.surfRock && !sc.surfRock.alive) {
       sc.boardOn = true; sc.board.setVisible(true).setPosition(sc.lavaStart + 60, sc.surfY - 60).setAngle(-30);
       sc.tweens.add({ targets: sc.board, y: sc.surfY + 14, angle: 0, duration: 500, ease: 'Bounce.out' }); SFX.play('check'); sc.banner(tr('Стрибай на камінь!'), 24);
+      sc.rockBackT = 5000;
     }
+    // a new rock appears 5 s after the old one was knocked down (in case the ride did not start)
+    if (sc.boardOn && !sc.riding && sc.surfRock && !sc.surfRock.alive && (sc.rockBackT -= dt) <= 0) newSurfRock(sc);
     if (sc.boardOn && !sc.riding && !sc.won) {
       if (Math.abs(p.x - sc.board.x) < 80 && p.y > sc.surfY - 60 && p.y < sc.surfY + 30 && p.body.velocity.y >= 0) startSurf(sc);
     }
@@ -361,11 +363,16 @@ MODES.surf = {
   },
   respawn(sc) {
     clearShots(sc);
+    if (sc.spawn.x <= sc.lavaStart && sc.surfRock && !sc.surfRock.alive) { if (sc.riding) endSurf(sc); newSurfRock(sc); }
     if (sc.spawn.x > sc.lavaStart && sc.spawn.x < sc.shore) { sc.player.setPosition(sc.spawn.x, sc.surfY); startSurf(sc); }
     else if (sc.riding) endSurf(sc);
     (sc.pillars2 || []).forEach(pl => { if (pl.x > sc.player.x) pl.hit = false; });
   },
 };
+function newSurfRock(sc) {
+  sc.boardOn = false; sc.board.setVisible(false); const h = sc.rockHome;
+  const m = sc.spawnMob('surfrock', h.x, h.y); m.setAlpha(0); sc.tweens.add({ targets: m, alpha: 1, duration: 300 }); sc.puff(h.x, h.y);
+}
 function startSurf(sc) {
   sc.riding = true; sc.onBoard = true; sc.surfVY = 0; sc.surfV = 250; sc.board.setVisible(true);
   sc.player.body.setAllowGravity(false); sc.hazards.getChildren().forEach(h => h.body.enable = false);
@@ -469,7 +476,7 @@ function mountUp(sc, quiet) {
 }
 
 // ================= registry =================
-const W2 = ['w2_nsky', 'w2_sea', 'w2_kelp', 'w2_storm', 'w2_clouds', 'w2_jelly', 'w2_phantom', 'w2_stormking', 'w2_strider', 'w2_surf', 'w2_mgolem'];
+const W2 = ['w2_bonfire', 'w2_nsky', 'w2_sea', 'w2_kelp', 'w2_storm', 'w2_clouds', 'w2_jelly', 'w2_phantom', 'w2_stormking', 'w2_strider', 'w2_surf', 'w2_mgolem'];
 function defLevel(id, o) {
   LEVELS.push({ id, name: o.name, ready: true, medalTimes: o.medal });
   LVL[id] = { ...o, art: true, preload(sc) { loadArt(sc, o.lazy || W2); }, prepare(sc) { worldAnims(sc); } };

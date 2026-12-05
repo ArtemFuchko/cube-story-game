@@ -219,3 +219,35 @@ export function dragon(g, o) {
   wing(body, 140);
   g.restore();
 }
+
+// bonfire: ring of stones, crossed logs, three-layer flame (red, orange, yellow core), embers; t = animation phase 0..1
+export function bonfire(g, o) {
+  const { x, y, s = 1, t = 0 } = o; g.save(); g.translate(x, y); g.scale(s, s);
+  const ph = t * Math.PI * 2;
+  // soft light, kept inside the frame (no square edges)
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = radGrad(g, 0, -170, 0, 250, [alpha('#ff9a3a', 0.5), alpha('#ff9a3a', 0)]); g.beginPath(); g.arc(0, -170, 250, 0, Math.PI * 2); g.fill(); g.restore();
+  // teepee of logs leaning together behind the flame, plus a back log
+  const log = (x0, y0, ang, len, col) => { g.save(); g.translate(x0, y0); g.rotate(ang); B(g, 0, -15, len, 30, col, 6); S(g, 6, -10, len - 12, 7, '#9a6a3a'); B(g, len - 22, -15, 22, 30, '#e8c48a', 5); g.restore(); };
+  g.save(); g.translate(0, -34); B(g, -130, -16, 260, 34, '#5a341c', 6); S(g, -124, -10, 248, 8, '#7a4a2a'); g.restore();
+  // flame: three layers of wobbling tongues
+  const tongue = (w, h, col, k) => {
+    const pts = [[-w, -20]], n = 7;
+    for (let i = 1; i < n; i++) { const fx = -w + 2 * w * i / n, peak = Math.sin(Math.PI * i / n); pts.push([fx + Math.sin(ph * 2 + i * 1.9 + k) * w * 0.12, -20 - h * (0.35 + 0.65 * peak) * (i % 2 ? 1 : 0.72) - Math.abs(Math.sin(ph + i * 0.8 + k)) * h * 0.16]); }
+    pts.push([w, -20]); poly(g, pts); ink(g, col, 6);
+  };
+  tongue(118, 230, '#ff4a2a', 0);
+  tongue(86, 175, '#ff8a1a', 1.3);
+  tongue(50, 115, '#ffd23f', 2.6);
+  T.ell(g, 0, -34, 44, 16); ink(g, '#fff4c0', 0);
+  // teepee in front of the flame's base: four short logs leaning together, the fire shows between and above them
+  log(-150, -24, -0.78, 170, '#6a3e22'); log(150, -24, -2.36, 170, '#7a4a2a'); log(-88, -20, -1.08, 150, '#5a341c'); log(88, -20, -2.06, 150, '#6a3e22');
+  // two front logs crossed in an X, bright cut ends
+  for (const sd of [-1, 1]) { g.save(); g.translate(0, -22); g.rotate(sd * 0.28); B(g, -150, -18, 300, 38, sd < 0 ? '#7a4a2a' : '#6a3e22', 6); S(g, -144, -12, 288, 9, '#9a6a3a'); B(g, sd < 0 ? 122 : -150, -18, 28, 38, '#e8c48a', 5); S(g, (sd < 0 ? 122 : -150) + 9, -6, 10, 12, '#b08850'); g.restore(); }
+  // two more logs lying across the front
+  for (const [lx, ly, lw, col] of [[-180, -10, 210, '#6a3e22'], [-30, -4, 210, '#7a4a2a']]) { B(g, lx, ly - 36, lw, 36, col, 6); S(g, lx + 6, ly - 24, lw - 12, 7, '#9a6a3a'); B(g, lx + lw - 24, ly - 30, 24, 30, '#e8c48a', 5); S(g, lx + lw - 16, ly - 20, 8, 10, '#b08850'); }
+  // embers rising
+  const r = rng(77); for (let i = 0; i < 8; i++) { const sx = (r() - 0.5) * 170, sp = (t + r()) % 1, sy = -150 - sp * 260; g.globalAlpha = 1 - sp; S(g, sx + Math.sin(ph + i) * 18, sy, 12, 12, i % 2 ? '#ffd23f' : '#ff8a2a'); } g.globalAlpha = 1;
+  // a few stones on the sides
+  for (const [sx, sw, sh, c] of [[-232, 64, 44, '#7a7488'], [-178, 50, 32, '#8a8498'], [130, 50, 34, '#8a8498'], [172, 62, 44, '#6a6478']]) { B(g, sx, -sh, sw, sh, c, 6); S(g, sx + 6, -sh + 6, sw - 12, 8, '#a8a2b8'); }
+  g.restore();
+}

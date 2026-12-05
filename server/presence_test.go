@@ -125,3 +125,22 @@ func TestFriendRequestFromOnlineList(t *testing.T) {
 		t.Fatalf("friend still listed as stranger %s", w.Body.String())
 	}
 }
+
+func TestAskLimit(t *testing.T) {
+	p := NewPresence()
+	now := time.Unix(1000, 0)
+	for i := 0; i < 3; i++ {
+		if !p.AskAllowed(1, 2, now.Add(time.Duration(i)*time.Second)) {
+			t.Fatalf("ask %d blocked", i)
+		}
+	}
+	if p.AskAllowed(1, 2, now.Add(3*time.Second)) {
+		t.Fatal("4th ask within 15 s must wait")
+	}
+	if !p.AskAllowed(1, 3, now.Add(3*time.Second)) {
+		t.Fatal("another friend is not limited")
+	}
+	if !p.AskAllowed(1, 2, now.Add(17*time.Second)) {
+		t.Fatal("after the pause asks go again")
+	}
+}
