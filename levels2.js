@@ -485,8 +485,8 @@ MODES.fly = {
       // the hero sits in the Phantom: legs cropped off, the Phantom's body drawn in front of the hips
       if (!sc.gliding) {
         if (p.low) sc.setLowBody(false);
-        const fr = p.frame; p.setCrop(0, 0, fr.width, fr.height * 0.68);
-        sc.mount.setPosition(p.x - 30 * (p.flipX ? -1 : 1), p.y - 24).setFlipX(p.flipX).setDepth(11);
+        const fr = p.frame, SE = { c: 0.72, dx: 0, dy: -66 }; p.setCrop(0, 0, fr.width, fr.height * SE.c);
+        sc.mount.setPosition(p.x + SE.dx * (p.flipX ? -1 : 1), p.y + SE.dy).setFlipX(p.flipX).setDepth(11);
         // a little show while riding: now and then the hero does their move (sword wave, trident up, a sip of coffee…), no effect on the game
         sc.flourishT = (sc.flourishT == null ? 3000 : sc.flourishT) - dt;
         if (sc.flourishT <= 0 && p.hurtT <= 0) { sc.flourishT = Phaser.Math.Between(3500, 6000); sc.flourishUntil = time + 520; p.play(sc.ak + '_attack', true); }
