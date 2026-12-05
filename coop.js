@@ -91,11 +91,33 @@ const COOP = {
       const right = sx > w; sc.pArrow.setVisible(true).setPosition(right ? w - 40 : 40, Phaser.Math.Clamp(P.y - cam.scrollY - 80, 120, H - 160)).setScale(right ? 1 : -1, 1);
       sc.pArrowT.setText(Math.round(Math.abs(P.x - p.x) / TILE) + tr(' м')).setScale(right ? 1 : -1, 1);
     } else sc.pArrow.setVisible(false);
+    this.catchUp(sc, dt);
     // my boss fight started: pull the partner in
     if (sc.bossOn && !c.bossSent) { c.bossSent = true; this.send({ k: 'boss' }); }
   },
+  // levels that scroll by themselves (flight, glide, ride, surf): both move at the same speed, so whoever is behind
+  // (joined late, respawned at a flag) could never catch up. Far behind: hop next to the partner; a bit behind: 1.6x speed.
+  auto(sc) { const m = sc.LV && sc.LV.mode; return (m === 'fly' || m === 'glide') ? !!sc.flying : m === 'surf' ? !!sc.riding : m === 'ride'; },
+  catchUp(sc, dt) {
+    const c = sc.coop, p = sc.player, P = sc.partner; sc.catchK = 1;
+    if (!c.tgt || c.gone || c.tgt.ko || sc.won || sc.ko || sc.bossOn || !this.autoLevel(sc)) return;
+    const gap = c.tgt.x - p.x;
+    if (gap > 1100 || (gap > 300 && !this.auto(sc))) this.hopTo(sc);
+    else if (gap > 260 && this.auto(sc)) sc.catchK = 1.6;
+  },
+  autoLevel(sc) { const m = sc.LV && sc.LV.mode; return m === 'fly' || m === 'glide' || m === 'surf' || m === 'ride'; },
+  hopTo(sc) {
+    const c = sc.coop, p = sc.player; if (!c.tgt) return;
+    sc.sparkle(p.x, p.y - 60); p.setPosition(c.tgt.x - 120, Math.min(c.tgt.y, WORLD_H - 80)); p.setVelocity(0, 0); p.inv = Math.max(p.inv, 1500);
+    if (sc.mount && !sc.flying && typeof mountUp === 'function') mountUp(sc, true);
+    if (sc.flyX != null) sc.flyX = Math.max(0, p.x - 200);
+    sc.sparkle(p.x, p.y - 60); SFX.play('check');
+  },
   knockOut(sc) {
-    const p = sc.player; sc.ko = true; sc.koT = 15000;
+    const p = sc.player;
+    // a self-scrolling level leaves a knocked-out hero behind for good: get back up next to the friend instead
+    if (this.autoLevel(sc) && sc.coop.tgt && !sc.coop.tgt.ko) { sc.hearts = 3; sc.hud(); p.hurtT = 0; this.hopTo(sc); return; }
+    sc.ko = true; sc.koT = 15000;
     p.hurtT = 1e9; p.inv = 1e9; p.attacking = 0; p.superT = 0; p.setVelocity(0, 0); p.setAngle(-80); p.setTint(0x9a90ae);
     sc.koTxt = txt(sc, p.x, p.y - 150, '', 18, '#ffd23f', 5).setDepth(30);
     sc.banner(tr('Ой! Друг може тебе підняти'), 22);

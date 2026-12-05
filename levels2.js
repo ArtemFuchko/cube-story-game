@@ -27,7 +27,7 @@ function loadWorldArt(scene, ids, done) {
 }
 
 // the Game scene object is reused between runs: forget everything a mode put on it
-const MODE_KEYS = ['dark', 'coneG', 'stealthG', 'wasHidden', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
+const MODE_KEYS = ['dark', 'catchK', 'coneG', 'stealthG', 'wasHidden', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
   'lavaStart', 'shore', 'riding', 'boardOn', 'onBoard', 'surfY', 'surfV', 'surfVY', 'board', 'surfRock', 'pillars2', 'flying', 'flyV', 'flyX', 'mount', 'tclouds', 'stormT', 'bossSeen', 'shots', 'mode', 'tileAt',
   'iceT', 'cracks', 'duckT', 'orbs', 'orbCd', 'flourishT', 'flourishUntil', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
 function resetModeState(sc) { for (const k of MODE_KEYS) sc[k] = undefined; }
@@ -341,7 +341,7 @@ MODES.surf = {
     sc.surfVY += GRAV * dt / 1000;
     if (c.jump && !sc.jumpHeld && sc.onBoard) { sc.surfVY = -JUMP * 0.95; sc.onBoard = false; SFX.play('jump'); }
     if (!c.jump && sc.surfVY < -200) sc.surfVY *= 0.85;
-    p.setVelocity(sc.surfV + ((c.right ? 1 : 0) - (c.left ? 1 : 0)) * 90, sc.surfVY);
+    p.setVelocity(sc.surfV * (sc.catchK || 1) + ((c.right ? 1 : 0) - (c.left ? 1 : 0)) * 90, sc.surfVY);
     if (p.y >= sc.surfY && sc.surfVY >= 0) { p.y = sc.surfY; sc.surfVY = 0; sc.onBoard = true; p.setVelocityY(0); }
     p.facing = 1; p.setFlipX(false);
     return true;
@@ -450,7 +450,7 @@ MODES.fly = {
   move(sc, c, dt) {
     if (!sc.flying) return false;
     const p = sc.player, vx = (c.right ? 1 : 0) - (c.left ? 1 : 0), vy = (c.down ? 1 : 0) - (c.jump ? 1 : 0);
-    const base = sc.bossOn || sc.won || sc.bossSeen ? 0 : sc.flyV;
+    const base = sc.bossOn || sc.won || sc.bossSeen ? 0 : sc.flyV * (sc.catchK || 1);   // catchK: co-op catch-up
     p.setVelocity(base + vx * 240, vy * 270);
     if (p.y < 110) { p.y = 110; if (vy < 0) p.setVelocityY(0); } if (p.y > WORLD_H - 40) { p.y = WORLD_H - 40; if (vy > 0) p.setVelocityY(0); }
     if (vx) { p.facing = vx; p.setFlipX(vx < 0); } else if (!sc.bossOn) { p.facing = 1; p.setFlipX(false); }
@@ -493,7 +493,7 @@ MODES.fly = {
       } else sc.mount.setPosition(p.x - 14 * (p.flipX ? -1 : 1), p.y - 6).setFlipX(p.flipX).setDepth(11);
       if (sc.bossOn && !sc.bossSeen) { sc.bossSeen = true; cam.startFollow(p, true, 0.12, 0.1, 0, 60); }
       if (!sc.bossOn && !sc.won && !sc.bossSeen) {
-        sc.flyX = Math.min(sc.L.W * TILE - w, Math.max(sc.flyX, Math.min(sc.flyX + sc.flyV * dt / 1000, p.x - 140)));
+        sc.flyX = Math.min(sc.L.W * TILE - w, Math.max(sc.flyX, Math.min(sc.flyX + sc.flyV * (sc.catchK || 1) * dt / 1000, p.x - 140)));
         cam.scrollX = sc.flyX;
         if (p.x < sc.flyX + 50) p.x = sc.flyX + 50; if (p.x > sc.flyX + w - 70) p.x = sc.flyX + w - 70;
         sc.stormT = (sc.stormT || 2200) - dt; if (sc.stormT <= 0 && sc.LV.storm !== false) { sc.stormT = Phaser.Math.Between(1700, 2600); lightning(sc, sc.flyX + w * Phaser.Math.FloatBetween(0.45, 0.9)); }
@@ -589,7 +589,7 @@ MODES.ride = {
     if (sc.rideWait > 0) { sc.rideWait -= dt; p.setVelocityX(0); return true; }
     sc.duckT = Math.max(0, (sc.duckT || 0) - dt);   // after hitting a beam the hero stays ducked for a moment to slip under it
     if ((c.down || sc.duckT > 0) && onGround) { if (!p.low) sc.setLowBody(true); } else if (p.low && sc.headroomFree()) sc.setLowBody(false);
-    p.setVelocityX(sc.won ? 0 : sc.rideV * (p.speedT > 0 ? 1.2 : 1));
+    p.setVelocityX(sc.won ? 0 : sc.rideV * (p.speedT > 0 ? 1.2 : 1) * (sc.catchK || 1));
     if (c.jump && !sc.jumpHeld && onGround && !p.low) { p.setVelocityY(-JUMP); SFX.play('jump'); }
     if (!c.jump && p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85);
     p.facing = 1; p.setFlipX(false);
@@ -1023,7 +1023,7 @@ MODES.glide = {
     const p = sc.player, vx = (c.right ? 1 : 0) - (c.left ? 1 : 0);
     let vy = p.body.velocity.y + 620 * dt / 1000; if (c.jump && !sc.jumpHeld) { vy = -330; SFX.tone(400, 700, 0.06, 'sine', 0.05); if (sc.mount) sc.mount.play('w_wings_flap', true); } if (c.down) vy = Math.max(vy, 260);
     vy = Math.min(vy, 280);
-    p.setVelocity(sc.won ? 0 : sc.flyV + vx * 200, vy);
+    p.setVelocity(sc.won ? 0 : sc.flyV * (sc.catchK || 1) + vx * 200, vy);
     if (p.y < 110) { p.y = 110; if (vy < 0) p.setVelocityY(0); } if (p.y > WORLD_H - 30) { p.y = WORLD_H - 30; p.setVelocityY(-200); if (!sc.won) sc.hurt(1); }
     p.facing = 1; p.setFlipX(false); return true;
   },
