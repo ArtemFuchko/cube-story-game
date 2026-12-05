@@ -24,7 +24,20 @@ const MOBS = {
   zombie: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55 },
   skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 2, speed: 75 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
-  mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45 },
+  // the big mutant is a tank: hits don't push him back; near the hero he stops for a moment, gets angry (red, flailing arms) and charges 30% faster
+  mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45, upd(sc, m, dt) {
+    const p = sc.player, dx = p.x - m.x, near = Math.abs(dx) < 270 && Math.abs(p.y - m.y) < 160, far = Math.abs(dx) > 480;
+    const row = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], ground = c => row && isSolid(row[Math.floor(c / TILE)]);
+    if (m.rage > 0) { m.rage -= dt; m.setVelocityX(0); m.x += Math.sin(sc.time.now / 25) * 1.5; if (m.rage <= 0) { m.angry = true; m.play('mutant_angry'); } return; }
+    if (!m.angry && near && !m.calmT) { m.rage = 500; m.anims.pause(); if (m.preFX) { if (!m.rageFx) m.rageFx = m.preFX.addGlow(0xff3a2a, 6, 0, false, 0.1, 12); } else m.setTint(0xff8a7a); SFX.play('ready'); m.dir = Math.sign(dx) || m.dir; m.setFlipX(m.dir < 0);
+      const mk = txt(sc, m.x + 30, m.body.y - 20, '💢', 30, '#ff4a3a', 0).setDepth(14); sc.tweens.add({ targets: mk, y: mk.y - 30, alpha: 0, delay: 500, duration: 500, onComplete: () => mk.destroy() }); return; }
+    if (m.angry && far) { m.angry = false; m.clearTint(); if (m.rageFx) { m.preFX.remove(m.rageFx); m.rageFx = null; } m.play('mutant_walk'); m.calmT = 1500; }
+    if (m.calmT) { m.calmT = Math.max(0, m.calmT - dt); }
+    if (m.angry) { m.dir = Math.sign(dx) || m.dir; if (!m.preFX && !m.isTinted) m.setTint(0xff8a7a); if (Math.abs(dx) < 135 && Math.abs(p.y - m.y) < 120 && p.inv <= 0 && !sc.graced(m)) sc.hurt(Math.sign(dx) || 1); }   // the flailing arms reach further than the body
+    const ahead = m.x + m.dir * 50;
+    if (!ground(ahead) || m.body.blocked.left || m.body.blocked.right) { if (m.angry) { m.setVelocityX(0); m.setFlipX(m.dir < 0); return; } m.dir *= -1; }
+    m.setVelocityX(m.dir * m.speed * (m.angry ? 1.3 : 1)); m.setFlipX(m.dir < 0);
+  } },
   zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'zriser_rise', riseAnim: 'zriser_rise' },
   jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 70 },
   archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0 },
@@ -562,6 +575,7 @@ class Boot extends Phaser.Scene {
     A('water2', 'i2_water', 6); A('drowned_rise', 'i2_drowned_rise', 6, 0); A('cap_walk', 'i2_cap_walk', 6); A('cap_tell', 'i2_cap_tell', 8); A('raft', 'i2_raft', 2);
     if (this.textures.exists('n4_lava')) { A('lava4', 'n4_lava', 6); A('lgolem_walk', 'n4_golem_walk', 5); A('lgolem_angry', 'n4_golem_angry', 7); A('portal', 'n4_portal', 3); A('fireb', 'n4_fireball', 10); A('bubble', 'n4_bubble', 8); A('ifrit_tell', 'n4_ifrit_tell', 8); }
     if (this.textures.exists('k5_dk_walk')) { A('dk_walk', 'k5_dk_walk', 8); A('dk_aura', 'k5_dk_aura', 8); A('k5wave', 'k5_wave', 10); }
+    A('mutant_angry', 'mutant_angry', 10);
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
     // deep link from a friend's arena invite: t.me/...?startapp=arena_<room> opens the room straight away
@@ -1608,7 +1622,7 @@ class Game extends Phaser.Scene {
     if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
     SFX.play('hit');
     if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; if (this.coop && !this.remoteHit) COOP.send({ k: 'bd', n }); this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); }); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
-    m.hp -= n; m.stun = 260; if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
+    m.hp -= n; m.stun = 260; if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'mutant') { m.setVelocityX(0); m.stun = 60; } else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
     if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); });
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
     if (m.type === 'brute' && m.raising) m.stun = 0;
@@ -2456,7 +2470,7 @@ class Game extends Phaser.Scene {
     const finish = equip => { if (done) return; done = true; if (equip) { for (const h of withSecret) setSkin(h.id, SKINS[h.id].find(k => k.secret).id); const pre = skinPre(this.heroId); ensureSkin(this, pre, () => { this.ak = pre; }); SFX.play('check'); }
       objs.forEach(o => o.destroy()); c.glow && c.glow.destroy(); this.win(); };
     const bw = Math.min(230, (w - 60) / 2);
-    objs.push(button(this, w / 2 - bw / 2 - 10, 460, tr('Одягнути!'), () => finish(true), bw), button(this, w / 2 + bw / 2 + 10, 460, tr('Далі'), () => finish(false), bw));
+    objs.push(button(this, w / 2 - bw / 2 - 10, 460, tr('👕\uFE0E Одягнути!'), () => finish(true), bw), button(this, w / 2 + bw / 2 + 10, 460, tr('▶\uFE0E Далі'), () => finish(false), bw));
     objs.forEach((o, i) => { o.setScrollFactor(0).setDepth(130).setAlpha(0); this.tweens.add({ targets: o, alpha: o.type === 'Rectangle' ? 0.7 : 1, delay: 100 + i * 30, duration: 300 }); });
   }
   groundBelow(x, y) {
@@ -2527,11 +2541,11 @@ class Game extends Phaser.Scene {
       this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => k < stars && SFX.play('gem') });
     }
     const bw = Math.min(230, (w - 60) / 3);
-    const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('home'); }, bw)
-        : button(this, w / 2 - bw - 12, 395, tr('Ще раз'), () => this.scene.restart({ hero: this.heroId }), bw),
-      b2 = lid === 5 ? button(this, w / 2, 395, tr('Фінал ▶\uFE0E'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId }); }, bw)
-        : button(this, w / 2, 395, tr('Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
-      b3 = button(this, w / 2 + bw + 12, 395, tr('Поділитися'), () => shareGame(this, this.L.name), bw);
+    const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('🏠\uFE0E Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('home'); }, bw)
+        : button(this, w / 2 - bw - 12, 395, tr('↻ Ще раз'), () => this.scene.restart({ hero: this.heroId }), bw),
+      b2 = lid === 5 ? button(this, w / 2, 395, tr('🎬\uFE0E Фінал'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId }); }, bw)
+        : button(this, w / 2, 395, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
+      b3 = button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); const nx = LEVELS[LEVELS.findIndex(L => L.id === lid) + 1]; if (nx && nx.ready && nx.id <= PROG.unlocked) { store.set('mapSel', nx.id); this.scene.start('game', { hero: this.heroId, level: nx.id }); } else this.scene.start('map', { hero: this.heroId }); }, bw);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
     if (API.on()) button(this, w / 2, 470, tr('🏆\uFE0E Рекорди друзів'), () => { SFX.stopMusic(); this.scene.start('records', { level: lid, hero: this.heroId, from: 'game' }); }, 300).setScrollFactor(0).setDepth(121);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
@@ -2574,7 +2588,7 @@ class Records extends Phaser.Scene {
     });
     this.listTop = 126 + top;
     this.status = txt(this, w / 2, H / 2, tr('Завантаження…'), 24, '#ffffff', 6);
-    button(this, w / 2, H - 40, tr('Запросити друга'), () => { SFX.play('click'); inviteFriend(this); }, 300);
+    button(this, w / 2, H - 40, tr('🤝\uFE0E Запросити друга'), () => { SFX.play('click'); inviteFriend(this); }, 300);
     makeMedalTexture(this);
     API.board(this.level, this.scope).then(res => this.show((res && res.entries) || [])).catch(() => this.status.setText(tr('Немає зв\u02BCязку з сервером рекордів')));
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ level: this.level, hero: this.heroId, scope: this.scope }));
@@ -2652,8 +2666,8 @@ class Finale extends Phaser.Scene {
     this.time.addEvent({ delay: 900, loop: true, callback: () => { const s = Phaser.Utils.Array.GetRandom(this.heroes), id = s.heroPre; s.play(id + (Math.random() < 0.5 ? '_attack' : '_super')); s.once('animationcomplete', () => s.play(id + '_idle')); this.tweens.add({ targets: s, y: s.baseY - 46, yoyo: true, duration: 260, ease: 'Quad.out' }); } });
     this.time.addEvent({ delay: 520, loop: true, callback: () => this.firework() }); this.firework(); this.time.delayedCall(250, () => this.firework());
     const bw = Math.min(240, (w - 60) / 2);
-    button(this, w / 2 - bw / 2 - 10, 196 + top, tr('Карта'), () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw).setDepth(50);
-    button(this, w / 2 + bw / 2 + 10, 196 + top, tr('Поділитися'), () => shareGame(this, tr('Замок')), bw).setDepth(50);
+    button(this, w / 2 - bw / 2 - 10, 196 + top, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw).setDepth(50);
+    button(this, w / 2 + bw / 2 + 10, 196 + top, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); const nx = LVL[6] ? 6 : 1; store.set('mapSel', nx); this.scene.start('game', { hero: this.heroId, level: nx }); }, bw).setDepth(50);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
@@ -2677,21 +2691,21 @@ class Pause extends Phaser.Scene {
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive();
     const title = txt(this, w / 2, 130, tr('ПАУЗА'), 60, '#ffd23f', 12);
     const resume = () => { SFX.play('click'); this.scene.stop(); this.scene.resume('game'); try { SFX.music && SFX.music.resume(); } catch (e) {} };
-    const snd = button(this, w / 2, 300, SFX.on ? tr('Звук: увімк') : tr('Звук: вимк'), () => {
-      SFX.toggle(); snd.list[1].setText(SFX.on ? tr('Звук: увімк') : tr('Звук: вимк')); snd.setScale(1);
+    const snd = button(this, w / 2, 300, SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк'), () => {
+      SFX.toggle(); snd.list[1].setText(SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк')); snd.setScale(1);
       if (SFX.on) { const gs = this.scene.get('game'); SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 300);
     const clk = () => store.get('clock') !== '0';
-    const cb = button(this, w / 2, 370, clk() ? tr('Годинник: увімк') : tr('Годинник: вимк'), () => {
-      store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? tr('Годинник: увімк') : tr('Годинник: вимк'));
+    const cb = button(this, w / 2, 370, clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'), () => {
+      store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'));
       const gs = this.scene.get('game'); gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 300);
-    const main = [title, button(this, w / 2, 230, tr('Продовжити'), resume, 300), snd, cb,
-      button(this, w / 2, 440, tr('Меню'), () => show(true), 300)];
-    { const gs = this.scene.get('game'); if (typeof FRIENDS !== 'undefined' && API.on() && gs && !gs.coop) main.push(button(this, w - 150, H - 50, tr('Покликати друга'), () => { SFX.play('click'); FRIENDS.open(gs); }, 260)); }
+    const main = [title, button(this, w / 2, 230, tr('▶\uFE0E Продовжити'), resume, 300), snd, cb,
+      button(this, w / 2, 440, tr('🏠\uFE0E Меню'), () => show(true), 300)];
+    { const gs = this.scene.get('game'); if (typeof FRIENDS !== 'undefined' && API.on() && gs && !gs.coop) main.push(button(this, w - 170 - sideInset(), H - 50, tr('🤝\uFE0E Покликати друга'), () => { SFX.play('click'); FRIENDS.open(gs); }, 260)); }
     // «are you sure?» before leaving the level: «Ні» goes back to the pause menu, «Так» exits as before
     const pg = this.add.graphics(); pg.fillStyle(0x2c2238, 0.97); pg.fillRoundedRect(w / 2 - 240, 170, 480, 230, 22); pg.lineStyle(5, 0xffd23f, 1); pg.strokeRoundedRect(w / 2 - 240, 170, 480, 230, 22);
     const conf = [pg, txt(this, w / 2, 235, tr('Вийти?'), 44, '#ffd23f', 10),
-      button(this, w / 2 - 110, 330, tr('Так'), () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 190),
-      button(this, w / 2 + 110, 330, tr('Ні'), () => show(false), 190)];
+      button(this, w / 2 - 110, 330, tr('✓ Так'), () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 190),
+      button(this, w / 2 + 110, 330, tr('✕ Ні'), () => show(false), 190)];
     const vis = (o, on) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
     const show = on => { SFX.play('click'); main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };
     main.forEach(o => vis(o, true)); conf.forEach(o => vis(o, false)); this.confirm = false;

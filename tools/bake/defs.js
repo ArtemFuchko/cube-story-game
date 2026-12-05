@@ -112,7 +112,7 @@ for (const key of S2.SKIN_LIST) {
 const MOB_CELL = { w: 620, h: 700, ox: 310, oy: 680 };
 add('zombie_walk', MOB_CELL, 6, (g, i) => M.zombie(g, { x: MOB_CELL.ox, y: MOB_CELL.oy, s: 0.85, t: i / 6 * (Math.PI * 2 / 9), walk: true, facing: 1, shadow: false }));
 add('mutant_walk', { w: 760, h: 900, ox: 380, oy: 880 }, 6, (g, i) => R2.mutant(g, { x: 380, y: 880, s: 0.92, t: i / 6 * (Math.PI * 2 / 9), walk: true, facing: 1, shadow: false }));
-add('skeleton_walk', MOB_CELL, 6, (g, i) => R2.skelBlock(g, { x: MOB_CELL.ox, y: MOB_CELL.oy, s: 0.85, t: i / 6 * (Math.PI * 2 / 18), run: 1, facing: 1 }));
+add('skeleton_walk', MOB_CELL, 6, (g, i) => WL.skelSword(g, { x: MOB_CELL.ox, y: MOB_CELL.oy, s: 0.85, t: i / 6 }));
 add('spider_walk', { w: 640, h: 360, ox: 320, oy: 340 }, 4, (g, i) => M.spider(g, { x: 320, y: 340, s: 0.55, t: i / 4, facing: 1 }));
 
 // ---------- tiles (flat front faces, 192 logical = 48 world) ----------
@@ -471,3 +471,5 @@ import * as WL from '/engine/worlds2.js';
   add('w4_dragon_land', { w: 1600, h: 900, ox: 760, oy: 820 }, 2, (g, i) => WL.dragon(g, { x: 760, y: 820, s: 1, t: 0, flap: -0.3, land: 1, mouth: i }), 0.5);
 }
 add('w2_bonfire', { w: 520, h: 560, ox: 260, oy: 520 }, 4, (g, i) => WL.bonfire(g, { x: 260, y: 520, s: 1, t: i / 4 }), 0.5);
+// angry mutant: same walk, both arms flailing in front (the game adds the red tint and the anger mark)
+add('mutant_angry', { w: 760, h: 900, ox: 380, oy: 880 }, 6, (g, i) => { const k = Math.sin(i / 6 * Math.PI * 2); R2.mutant(g, { x: 380, y: 880, s: 0.92, t: i / 6 * (Math.PI * 2 / 9), walk: true, facing: 1, shadow: false, pose: { sF: 1.7 + k * 0.55, eF: 0.25, sB: 1.5 - k * 0.55, eB: 0.25 } }); });

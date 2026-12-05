@@ -251,3 +251,37 @@ export function bonfire(g, o) {
   for (const [sx, sw, sh, c] of [[-232, 64, 44, '#7a7488'], [-178, 50, 32, '#8a8498'], [130, 50, 34, '#8a8498'], [172, 62, 44, '#6a6478']]) { B(g, sx, -sh, sw, sh, c, 6); S(g, sx + 6, -sh + 6, sw - 12, 8, '#a8a2b8'); }
   g.restore();
 }
+
+// plain skeleton running forward (to the right) with a sword held in front; speed lines trail behind it
+export function skelSword(g, o) {
+  const { x, y, s = 1, t = 0 } = o, Bn = '#f4f0e2', ph = t * Math.PI * 2;
+  g.save(); g.translate(x, y); g.scale(s, s);
+  g.fillStyle = 'rgba(30,20,60,.2)'; T.ell(g, 0, 0, 70, 12); g.fill();
+  // speed lines behind (left)
+  g.save(); g.fillStyle = 'rgba(255,255,255,.65)'; for (let i = 0; i < 3; i++) g.fillRect(-120 - i * 26 - ((t * 3 + i) % 1) * 30, -300 + i * 80, -100 + i * 10, 6); g.restore();
+  const bob = Math.abs(Math.sin(ph)) * -10; g.translate(0, bob);
+  const bone = (pts, w) => { T.line(g, pts, w + 12, INK); T.line(g, pts, w, Bn); };
+  const leg = (a, front) => { g.save(); g.translate(front ? 10 : -10, -150); g.rotate(a); bone([[0, 0], [0, 70]], 14); g.translate(0, 70); const k = Math.max(0, -a) * 1.1 + 0.15; g.rotate(k); bone([[0, 0], [0, 70]], 14); B(g, -10, 64, 34, 14, Bn, 6); g.restore(); };
+  const sw = Math.sin(ph) * 0.75;
+  leg(-sw, false);
+  // back arm swings
+  g.save(); g.translate(-30, -292); g.rotate(-sw * 0.8 + 0.2); bone([[0, 0], [0, 60], [0, 112]], 12); B(g, -12, 108, 24, 24, Bn, 5); g.restore();
+  g.save(); g.rotate(0.12);   // slight lean forward
+  B(g, -34, -170, 68, 26, Bn, 6); for (let i = 0; i < 4; i++) B(g, -40 + i * 2, -290 + i * 28, 80 - i * 4, 14, Bn, 5);
+  T.line(g, [[0, -300], [0, -170]], 24, INK); T.line(g, [[0, -300], [0, -170]], 12, Bn);
+  g.restore();
+  leg(sw, true);
+  // head, looking forward
+  g.save(); g.translate(14, -362); g.rotate(0.06);
+  poly(g, [[-60, -60], [60, -60], [64, 30], [36, 40], [36, 64], [-36, 64], [-36, 40], [-64, 30]]); ink(g, Bn, 6);
+  B(g, -30, -24, 32, 30, INK, 0); B(g, 22, -24, 32, 30, INK, 0); S(g, -16, -14, 9, 9, '#ff5a4a'); S(g, 36, -14, 9, 9, '#ff5a4a');
+  for (let i = 0; i < 4; i++) B(g, -22 + i * 14, 44, 12, 16, '#fff', 3);
+  g.restore();
+  // front arm forward, sword pointing ahead and up
+  g.save(); g.translate(34, -292); g.rotate(-1.25 + Math.sin(ph * 2) * 0.06); bone([[0, 0], [0, 60], [0, 110]], 12);
+  g.translate(0, 112); g.rotate(1.25 - 0.35);
+  B(g, -8, -10, 16, 46, '#6a4224', 5); B(g, -12, 34, 24, 16, '#8a909c', 5); B(g, -34, -26, 68, 16, '#8a909c', 5); B(g, -12, -190, 24, 166, '#dfe4ec', 5); S(g, 2, -184, 8, 156, '#a8aeb8');
+  B(g, -14, -14, 28, 28, Bn, 5);
+  g.restore();
+  g.restore();
+}
