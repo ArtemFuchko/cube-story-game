@@ -27,7 +27,7 @@ function loadWorldArt(scene, ids, done) {
 }
 
 // the Game scene object is reused between runs: forget everything a mode put on it
-const MODE_KEYS = ['dark', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
+const MODE_KEYS = ['dark', 'coneG', 'hideTag', 'bushTips', 'hidT', 'wasHidden', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
   'lavaStart', 'shore', 'riding', 'boardOn', 'onBoard', 'surfY', 'surfV', 'surfVY', 'board', 'surfRock', 'pillars2', 'flying', 'flyV', 'flyX', 'mount', 'tclouds', 'stormT', 'bossSeen', 'shots', 'mode', 'tileAt',
   'iceT', 'cracks', 'duckT', 'orbs', 'orbCd', 'flourishT', 'flourishUntil', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
 function resetModeState(sc) { for (const k of MODE_KEYS) sc[k] = undefined; }
@@ -715,23 +715,53 @@ EXT_ENTS.hide = (sc, x, y) => {
     for (let k = 0; k < 7; k++) { g.fillStyle(k % 2 ? 0x4fa84a : 0x22602a, 1); g.fillRect(bx + 4 + Math.floor(h(k) * 4) * 9, by + 4 + Math.floor(h(k + 9) * 4) * 9, 9, 9); }
     g.fillStyle(0x6ac85a, 0.8); g.fillRect(bx, by, C, 5);
   }
-  (sc.hides = sc.hides || []).push({ x, w });
+  (sc.hides = sc.hides || []).push({ x, w, y });
 };
 MODES.stealth = {
-  create(sc) { sc.seen = 0; sc.banner(tr('Тихо! Ховайся в кущах від вартових'), 22); },
+  // a lighter night: the guards' torches are the bright thing on screen, so it's clear where NOT to stand;
+  // the bushes glow softly and say «сховайся тут», the hero shows 🌿 while hidden
+  create(sc) {
+    sc.seen = 0; sc.hidT = 0; lightTexture(sc); const w = sc.scale.width;
+    sc.dark = sc.add.renderTexture(0, 0, w + 4, H).setOrigin(0).setScrollFactor(0).setDepth(50);
+    sc.lightImg = sc.make.image({ key: W_LIGHT, add: false }).setOrigin(0.5);
+    sc.coneG = sc.make.graphics({ add: false });
+    sc.hideTag = txt(sc, 0, 0, tr('🌿 Тебе не видно'), 18, '#9ff09a', 5).setDepth(60).setAlpha(0);
+    sc.banner(tr('Вартові з ліхтариками! Не стій у світлі, ховайся в кущах 🌿'), 22);
+    sc.bushTips = (sc.hides || []).map(h => txt(sc, h.x, h.y - 150, tr('🌿 Сховайся тут'), 16, '#c8ffb0', 5).setDepth(60));
+  },
   update(sc, dt, time) {
-    const p = sc.player; sc.seen = Math.max(0, sc.seen - dt);
+    const p = sc.player, cam = sc.cameras.main, rt = sc.dark, w = sc.scale.width; sc.seen = Math.max(0, sc.seen - dt);
     const hidden = (sc.hides || []).some(h => Math.abs(p.x - h.x) < h.w - 6) && (p.body.blocked.down || p.body.touching.down);
     p.setAlpha(hidden ? 0.45 : p.alpha);
+    if (hidden && !sc.wasHidden) SFX.tone(500, 800, 0.08, 'sine', 0.04);
+    sc.wasHidden = hidden;
+    sc.hideTag.setPosition(p.x, p.y - 200).setAlpha(Phaser.Math.Linear(sc.hideTag.alpha, hidden ? 1 : 0, 0.2));
+    (sc.bushTips || []).forEach((t, k) => { const h = sc.hides[k]; t.setAlpha(Math.abs(p.x - h.x) < 520 && !hidden ? 0.75 + 0.25 * Math.sin(time / 200) : 0); });
+    // darkness, a light round the hero, the bushes and every guard, and the torch cones cut out of it
+    if (rt) {
+      rt.clear(); rt.fill(0x081030, 0.62);
+      const li = sc.lightImg, put = (x, y, r) => { const sx = x - cam.scrollX, sy = y - cam.scrollY; if (sx < -r || sx > w + r) return; li.setScale(r * 2 / 256); rt.erase(li, sx, sy); };
+      put(p.x, p.y - 60, 170);
+      for (const h of sc.hides || []) put(h.x, h.y - 40, 90);
+      if (sc.partner && sc.partner.active) put(sc.partner.x, sc.partner.y - 60, 150);
+      const cg = sc.coneG; cg.clear();
+      for (const m of sc.guards || []) { if (!m.alive || !m.active) continue; put(m.x, m.y - 80, 100);
+        const dir = m.flipX ? -1 : 1, x0 = m.x + dir * 24 - cam.scrollX, y0 = m.y - 96 - cam.scrollY;
+        cg.fillStyle(0xffffff, 1); cg.fillTriangle(x0, y0, x0 + dir * 270, y0 - 110, x0 + dir * 270, y0 + 96); }
+      rt.erase(cg, 0, 0);
+    }
     for (const m of sc.guards || []) {
       m.cone.clear(); if (!m.alive || !m.active) continue;
+      m.cone.setDepth(51);
       const dir = m.flipX ? -1 : 1, x0 = m.x + dir * 24, y0 = m.y - 96, L = 270;
       const alert = sc.seen > 0;
-      m.cone.fillStyle(alert ? 0xff5a4a : 0xffe27a, 0.22); m.cone.fillTriangle(x0, y0, x0 + dir * L, y0 - 110, x0 + dir * L, y0 + 96);
-      m.cone.fillStyle(0xffd23f, 1); m.cone.fillCircle(x0, y0, 7);
+      // a bright torch beam: a strong core and a soft edge
+      m.cone.fillStyle(alert ? 0xff5a4a : 0xfff0a0, 0.28); m.cone.fillTriangle(x0, y0, x0 + dir * L, y0 - 110, x0 + dir * L, y0 + 96);
+      m.cone.fillStyle(alert ? 0xff8a7a : 0xfff6c0, 0.3); m.cone.fillTriangle(x0, y0, x0 + dir * L, y0 - 60, x0 + dir * L, y0 + 46);
+      m.cone.fillStyle(0xffffff, 1); m.cone.fillCircle(x0, y0, 9); m.cone.fillStyle(0xffd23f, 1); m.cone.fillCircle(x0, y0, 6);
       const dx = (p.x - x0) * dir, py = p.y - 60;
       if (!hidden && sc.seen <= 0 && !sc.respawning && p.inv <= 0 && dx > 0 && dx < L && py > y0 - 110 * dx / L - 10 && py < y0 + 96 * dx / L + 10) {
-        sc.seen = 2500; m.waitT = 900; SFX.play('ready'); sc.cameras.main.flash(200, 255, 80, 60); sc.banner(tr('Тебе помітили!'), 30);
+        sc.seen = 2500; m.waitT = 900; SFX.play('ready'); sc.cameras.main.flash(200, 255, 80, 60); sc.banner(tr('Тебе помітили! Ховайся в кущах 🌿'), 26);
         sc.time.delayedCall(450, () => sc.player.active && sc.fallOut(false));
       }
     }
