@@ -153,12 +153,14 @@ const COOP = {
 // to my level (room made first); they accept and join the same way.
 const JOIN = {
   pending: null,
+  asked: {},   // friend id → when I last asked to join them (a «yes» can come after a mix-up of answers)
   gameScene() { const g = game.scene.getScene('game'); return g && (g.sys.isActive() || g.sys.isPaused()) ? g : null; },
   async post(body) { return API.call('/api/join', { method: 'POST', body: JSON.stringify(body) }); },
   onInvite(iv) {
     const AN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
-    if (iv.type === 'no') { if (this.pending && this.pending.to === iv.from) { this.pending = null; ARINV.el(tr('<div style="font-size:20px">{0} зараз не може грати разом</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Добре'), '#ffd23f', 'x')).querySelector('[data-b=x]').onclick = () => ARINV.close(); } return true; }
-    if (iv.type === 'go') { if (this.pending && this.pending.to === iv.from) this.joinRoom(iv.room, iv.name); return true; }
+    // a «no» counts only if it answers the current ask (a late «no» to an earlier ask must not cancel a new one)
+    if (iv.type === 'no') { if (this.pending && this.pending.to === iv.from && !(this.pending.at && iv.at && iv.at < this.pending.at)) { this.pending = null; ARINV.el(tr('<div style="font-size:20px">{0} зараз не може грати разом</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Добре'), '#ffd23f', 'x')).querySelector('[data-b=x]').onclick = () => ARINV.close(); } return true; }
+    if (iv.type === 'go') { const recent = this.asked[iv.from] && Date.now() - this.asked[iv.from] < 120000; if ((this.pending && this.pending.to === iv.from) || recent) { delete this.asked[iv.from]; this.joinRoom(iv.room, iv.name); } return true; }
     if (iv.type === 'friendok') { const d = ARINV.el(tr('<div style="font-size:40px">🎉</div><div style="font-size:22px;color:#9ff09a">Тепер ви друзі з {0}!</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Ура!'), '#ffd23f', 'x')); d.querySelector('[data-b=x]').onclick = () => ARINV.close(); try { SFX.play('check'); } catch (e) {} return true; }
     if (iv.type === 'friend') {
       if (ARINV.modal) return false;
@@ -225,10 +227,10 @@ const JOIN = {
     NET.connect({ room, hero, pre: skinPre(hero) });
   },
   async ask(f) {
-    try { await this.post({ to: f.id, type: 'ask' }); } catch (e) { return false; }
-    this.pending = { to: f.id, t: Date.now() };
+    let r; try { r = await this.post({ to: f.id, type: 'ask' }); } catch (e) { return false; }
+    this.pending = { to: f.id, t: Date.now(), at: r && r.at }; this.asked[f.id] = Date.now();
     const d = ARINV.el(tr('<div style="font-size:20px;color:#ffd23f">Чекаємо, поки {0} відповість…</div>', ARINV.esc(f.name)) + ARINV.btn(tr('Скасувати'), '#c9c0dc', 'x'));
-    d.querySelector('[data-b=x]').onclick = () => { this.pending = null; ARINV.close(); };
+    d.querySelector('[data-b=x]').onclick = () => { this.pending = null; delete this.asked[f.id]; ARINV.close(); };
     setTimeout(() => { if (this.pending && this.pending.to === f.id && Date.now() - this.pending.t > 59000) { this.pending = null; ARINV.close(); } }, 60000);
     return true;
   },

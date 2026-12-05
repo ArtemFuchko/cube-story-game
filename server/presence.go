@@ -264,7 +264,8 @@ func (s *Server) handleJoin(w http.ResponseWriter, r *http.Request) {
 		q.Lvl = 0
 	}
 	s.presence.Add(q.To, Invite{From: d.User.ID, Name: displayName(d.User), Type: q.Type, Room: q.Room, Lvl: q.Lvl, Coop: true, At: now.UnixMilli()})
-	writeJSON(w, 200, map[string]any{"ok": true})
+	// at: server time of this request, so the asker can tell a late «no» to an older ask from the answer to this one
+	writeJSON(w, 200, map[string]any{"ok": true, "at": now.UnixMilli()})
 }
 
 // friendCode: a short code a kid can tell a classmate («мій код K7M2QX»); stable per player

@@ -980,6 +980,15 @@ class WorldMap extends Phaser.Scene {
       c.on('pointerdown', () => { SFX.play('click'); this.scene.restart({ hero: this.heroId, page: page + dir }); });
     };
     const sx = sideInset();
+    // swipe left/right anywhere on the map flips the world page (the arrows stay too)
+    this.input.on('pointerdown', ptr => { this.sw = { x: ptr.x, y: ptr.y }; });
+    this.input.on('pointerup', ptr => {
+      const s0 = this.sw; this.sw = null; if (!s0 || this.going) return;
+      const dx = ptr.x - s0.x, dy = ptr.y - s0.y;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      const np = page + (dx < 0 ? 1 : -1); if (np < 0 || np >= pages) return;
+      SFX.play('click'); this.scene.restart({ hero: this.heroId, page: np });
+    });
     if (page > 0) arrow(34 + sx, -1);
     if (page < pages - 1) arrow(w - 34 - sx, 1);
     // path
