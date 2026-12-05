@@ -27,7 +27,7 @@ func (s *Server) handleArenaRoom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var q roomReq
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&q); err != nil || arenaCols[q.Arena] == [2]int{} || !validHero(q.Hero) {
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&q); err != nil || !validArena(q.Arena, q.Mode == "coop") || !validHero(q.Hero) {
 		writeJSON(w, 400, map[string]string{"error": "bad request"})
 		return
 	}
@@ -102,7 +102,7 @@ func (s *Server) handleArenaWS(w http.ResponseWriter, r *http.Request) {
 	}
 	if first.Quick {
 		arena := first.Arena
-		if arenaCols[arena] == [2]int{} {
+		if !validArena(arena, first.Mode == "coop") {
 			arena = 1
 		}
 		c.quick.arena, c.quick.hero, c.quick.pre, c.quick.coop = arena, hero, validSkin(hero, first.Pre), first.Mode == "coop"

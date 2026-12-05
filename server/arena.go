@@ -46,6 +46,17 @@ var skinRe = regexp.MustCompile(`^[a-z_]{2,24}$`)
 
 func validHero(h string) bool { return heroIDs[h] }
 
+// coopLevels: playing a level together works on every level of the game (arenas exist only for 1-5)
+const coopLevels = 20
+
+// validArena: a fight needs one of the arenas; a co-op room may be any level
+func validArena(a int, coop bool) bool {
+	if coop {
+		return a >= 1 && a <= coopLevels
+	}
+	return arenaCols[a] != [2]int{}
+}
+
 // skin prefix is cosmetic; it must belong to the hero (sava, sava_gold, ...)
 func validSkin(hero, pre string) string {
 	if pre == hero || (skinRe.MatchString(pre) && strings.HasPrefix(pre, hero+"_")) {

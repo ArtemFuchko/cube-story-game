@@ -49,8 +49,8 @@ const COOP = {
     sc.pArrowT = txt(sc, -14, 30, '', 14, '#ffffff', 4); sc.pArrow.add([ag, sc.pArrowT]);
     // the boss is shared: more HP for two
     if (sc.king && !sc.king.coopHp) { sc.king.coopHp = true; sc.king.maxHp = Math.round(sc.king.maxHp * 1.6); sc.king.hp = sc.king.maxHp; }
-    NET.handler = m => this.onNet(sc, m); NET.flushPending();
-    sc.events.once('shutdown', () => { if (this.sc === sc) { this.sc = null; if (NET.handler) NET.handler = null; } });
+    const h = m => this.onNet(sc, m); NET.handler = h; NET.flushPending();
+    sc.events.once('shutdown', () => { if (this.sc === sc) this.sc = null; if (NET.handler === h) NET.handler = null; });
     sc.banner(tr('Граємо разом!'), 26);
   },
   update(sc, time, dt) {
@@ -113,7 +113,7 @@ const COOP = {
     const c = sc.coop;
     switch (m.t) {
       case 'c': this.handle(sc, m.d || {}); break;
-      case 'gone': if (!c.gone) { c.gone = true; sc.banner(tr('Друг вийшов, граєш сам'), 22); if (sc.ko) this.reviveMe(sc, false); } break;
+      case 'gone': if (!c.gone) { c.gone = true; if (sc.nextWait) sc.nextWait.setAlpha(1); sc.banner(tr('Друг вийшов, граєш сам'), 22); if (sc.ko) this.reviveMe(sc, false); } break;
       case 'wait': sc.banner(tr('Чекаємо друга…'), 20); break;
       case 'net': if (m.dead && !c.gone) { c.gone = true; sc.banner(tr('Звʼязок втрачено, граєш сам'), 20); } break;
     }
@@ -133,6 +133,7 @@ const COOP = {
           if (k && k.alive && !sc.bossOn && A && !sc.won) { p.setPosition((A.trigger + 2) * TILE, 8 * TILE); p.setVelocity(0, 0); sc.cameras.main.flash(200, 255, 255, 255); sc.banner(tr('Друг кличе на боса!'), 22); }
           break;
         }
+        case 'next': if (d.l) this.go(sc, d.l); break;
         case 'ko': SFX.play('hurt'); sc.banner(tr('Друга оглушено! Підбіжи й натисни ⚔'), 20); break;
         case 'rev': this.reviveMe(sc, true); break;
         case 'fin':
@@ -144,6 +145,13 @@ const COOP = {
       }
     } finally { sc.remoteHit = false; }
   },
+  // «Далі разом»: the host picks the next level for both (solo = the partner has left)
+  next(sc, solo) {
+    const i = LEVELS.findIndex(L => L.id === sc.levelId), nx = LEVELS[i + 1];
+    if (!nx || !nx.ready || solo) { SFX.stopMusic(); this.leave(sc); if (nx && nx.ready && nx.id <= PROG.unlocked) sc.scene.start('game', { hero: sc.heroId, level: nx.id }); else sc.scene.start('map', { hero: sc.heroId }); return; }
+    this.send({ k: 'next', l: nx.id }); this.go(sc, nx.id);
+  },
+  go(sc, lvl) { const c = sc.coop; SFX.stopMusic(); store.set('mapSel', lvl); sc.scene.start('game', { hero: sc.heroId, level: lvl, coop: { slot: c.slot, room: c.room, partner: c.partner } }); },
   leave(sc) { NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); },
 };
 
@@ -213,7 +221,8 @@ const JOIN = {
       if (m.t === 'start' && m.coop && info) { gs.coop = { slot: m.you, room: r.room, partner: info.players[1 - m.you] || { name: tr('Друг'), hero: 'sava' } }; COOP.setup(gs); }
     };
     NET.connect({ room: r.room, hero: gs.heroId, pre: skinPre(gs.heroId) });
-    gs.events.once('shutdown', () => { if (!gs.coop) NET.close(); gs.coopRoom = null; });
+    // close only my own waiting room: by now NET may already carry a friend's room I'm joining
+    gs.events.once('shutdown', () => { if (!gs.coop && NET.room === r.room) NET.close(); gs.coopRoom = null; });
     return r.room;
   },
   // join a friend's room straight into their level
@@ -228,7 +237,9 @@ const JOIN = {
       if (m.t === 'start' && m.coop && info) {
         ARINV.close(); try { SFX.stopMusic(); } catch (e) {}
         const me = info.players[m.you] || { hero };
-        game.scene.getScenes(true).forEach(s => s.scene.stop()); game.scene.stop('pause');
+        // the 'game' scene is restarted by start() itself; stopping it here too let its shutdown land after the new
+        // run's COOP.setup and wipe the net handler (both players in the level, neither saw the other)
+        game.scene.getScenes(true).forEach(s => { if (s.scene.key !== 'game') s.scene.stop(); }); game.scene.stop('pause');
         NET.handler = null;
         game.scene.start('game', { hero: me.hero || hero, level: m.arena, coop: { slot: m.you, room, partner: info.players[1 - m.you] || { name: name, hero: 'sava' }, dropIn: true } });
       }
@@ -298,20 +309,21 @@ const FRIENDS = {
       // «Приєднатись» only for a friend who is online right now and playing a level (not busy with someone else)
       const rows = fr.map(f => {
         const st = !f.online ? tr('не в грі') : f.busy ? tr('вже грає з кимось') : f.w === 'level' ? tr('проходить ') + LN(f.lvl) : f.w === 'arena' ? tr('на Арені') : tr('у меню');
-        const can = f.online && !f.busy && (gs ? !gs.coop : f.w === 'level');
-        return { f, st, can };
+        // in a level: a friend who is also in a level can be joined (I leave mine); a friend in the menus gets called.
+        // in the menus: only a friend in a level can be joined
+        const join = f.w === 'level', can = f.online && !f.busy && (gs ? !gs.coop : join);
+        return { f, st, can, join };
       });
-      const s2 = JSON.stringify(rows.map(x => [x.f.id, x.st, x.can, JOIN.cool(x.f.id) > 0]));
+      const s2 = JSON.stringify(rows.map(x => [x.f.id, x.st, x.can, x.join, JOIN.cool(x.f.id) > 0]));
       if (s2 === sig) return;   // nothing changed: keep the buttons as they are
       sig = s2;
-      const label = gs ? tr('Покликати') : tr('Приєднатись');
-      list.innerHTML = rows.map(({ f, st, can }) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
+      list.innerHTML = rows.map(({ f, st, can, join }) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
         `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${st}</span></span>` +
         (can ? (JOIN.cool(f.id) ? `<button disabled data-cool="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#b8ad8a;color:#1c1420;opacity:.85"><span class="csg-spin"></span><span data-s>${Math.ceil(JOIN.cool(f.id) / 1000)}</span></button>`
-          : `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">${label}</button>`) : '') + '</div>').join('');
+          : `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:${join ? '#7ddc5a' : '#ffd23f'};color:#1c1420;cursor:pointer">${join ? tr('Приєднатись') : tr('Покликати')}</button>`) : '') + '</div>').join('');
       list.querySelectorAll('button[data-id]').forEach(b => b.onclick = async () => {
         const f = fr.find(x => x.id === +b.dataset.id); b.disabled = true; b.textContent = '…'; stop();
-        if (gs) { try { await JOIN.call(f, gs); b.textContent = tr('Покликано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); } setTimeout(() => { if (d.isConnected) { sig = ''; load(); timer = setInterval(load, 4000); } }, 1500); }
+        if (gs && f.w !== 'level') { try { await JOIN.call(f, gs); b.textContent = tr('Покликано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); } setTimeout(() => { if (d.isConnected) { sig = ''; load(); timer = setInterval(load, 4000); } }, 1500); }
         else if (!(await JOIN.ask(f))) { b.textContent = tr('Вже не в грі'); }
       });
     };
