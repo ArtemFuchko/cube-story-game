@@ -724,7 +724,12 @@ function cornerButtons(scene, top) {
 
 // ---------------- main screen: your hero + «Продовжити» where you stopped ----------------
 // the furthest open level (the one to continue), or the last level when everything is beaten
-function continueLevel() { let L = LEVELS[0]; for (const x of LEVELS) if (x.ready && x.id <= PROG.unlocked) L = x; return L; }
+// «Продовжити»: the furthest open level; once that one is beaten too, the level played last (e.g. replaying 19 for a better time)
+function continueLevel() {
+  let L = LEVELS[0]; for (const x of LEVELS) if (x.ready && x.id <= PROG.unlocked) L = x;
+  if (PROG.stars[L.id]) { const lid = +store.get('lastLv'), last = LEVELS.find(x => x.id === lid && x.ready && x.id <= PROG.unlocked); if (last) return last; }
+  return L;
+}
 class Home extends Phaser.Scene {
   constructor() { super('home'); }
   create() {
@@ -1176,6 +1181,7 @@ class WorldMap extends Phaser.Scene {
 class Game extends Phaser.Scene {
   constructor() { super('game'); }
   init(d) {
+    if (d && d.level && !d.coop) store.set('lastLv', d.level);   // for «Продовжити»
     this.heroId = d.hero || 'sava'; this.levelId = d.level || 1; this.bannerN = 0; this.coop = d.coop || null; this.ko = false;
     // the scene object is reused between runs: clear per-run state so a quit mid-boss or a replay starts clean
     this.bossOn = false; this.king = null; this.bossUI = null; this.arenaWalls = null; this.wallCol = null; this.pillars = [];
