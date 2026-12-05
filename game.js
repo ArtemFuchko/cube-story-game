@@ -1092,11 +1092,11 @@ class WorldMap extends Phaser.Scene {
     this.selRing = this.add.circle(0, 0, 58, 0xffffff, 0.22).setStrokeStyle(5, 0xffffff, 0.9).setVisible(!locked);
     this.tweens.add({ targets: this.selRing, scale: 1.1, alpha: 0.7, yoyo: true, repeat: -1, duration: 520, ease: 'Sine.inOut' });
     lv.forEach((L, k) => {
-      const i = p0 + k, p = pts[i], open = isOpen(L), st = PROG.stars[L.id] || 0, boss = (k === n - 1 && page > 0);
+      const i = p0 + k, p = pts[i], open = isOpen(L), st = PROG.stars[L.id] || 0, boss = (k === n - 1);
       const c = this.add.circle(p.x, p.y, 46, open ? (boss ? 0xff8a5a : 0xffd23f) : 0x6a6280).setStrokeStyle(6, 0x1c1420);
       txt(this, p.x, p.y, open ? String(L.id) : '🔒\uFE0E', open ? 40 : 30, open ? '#1c1420' : '#ffffff', open ? 0 : 5);
       fitW(txt(this, p.x, p.y + 70, L.name, 20, open ? '#ffffff' : '#d0c8e0', 6), 190);
-      if (boss) txt(this, p.x + 40, p.y - 40, '👑\uFE0E', 26, '#ffd23f', 0);
+      if (boss && page > 0) txt(this, p.x + 40, p.y - 40, '👑\uFE0E', 26, '#ffd23f', 0);
       if (!L.ready) txt(this, p.x, p.y + 98, tr('Скоро'), 17, '#ffd23f', 5);
       else {
         for (let q = 0; q < 3; q++) this.add.star(p.x - 30 + q * 30, p.y - 64, 5, 7, 15, q < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
@@ -1114,11 +1114,7 @@ class WorldMap extends Phaser.Scene {
       const pn = txt(this, w / 2, 112, tr('🔒\uFE0E Пройди світ {0}, щоб відкрити', page), 24, '#ffffff', 7).setDepth(10);
       fitW(pn, w - 140);
     }
-    if (page === 0 && PROG.stars[5]) { // adventure finished: crown over the castle + replay the finale
-      const cp = pts[4], cr = this.add.image(cp.x, cp.y - 118, 'zcrown').setScale(1.0);
-      this.tweens.add({ targets: cr, y: cr.y - 8, yoyo: true, repeat: -1, duration: 800, ease: 'Sine.inOut' });
-      const fz = this.add.zone(cp.x, cp.y - 112, 90, 70).setInteractive({ useHandCursor: true }); fz.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId }); });
-    }
+    if (page === 0) this.skinBadges(pts[4]);
     this.locked = locked;
     if (API.on()) button(this, w - 130, H - 52, tr('🏆\uFE0E Рекорди'), () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[this.selI].id, hero: this.heroId, from: 'map' }); }, 220);
     else txt(this, w - 20, H - 40, tr('Таблиця рекордів скоро'), 18, '#ffe9a0', 5).setOrigin(1, 0.5);
@@ -1136,6 +1132,25 @@ class WorldMap extends Phaser.Scene {
     this.going = false;
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
+  }
+  // over the Castle: the secret skins this level unlocks (a lock until it is beaten); after the win a tap replays the finale
+  skinBadges(cp) {
+    const won = !!PROG.stars[5], man = this.cache.json.get('man') || {}, pres = Object.values(SECRET_PRE), y = cp.y - 122;
+    pres.forEach((pre, q) => {
+      const x = cp.x + (q - (pres.length - 1) / 2) * 52, k = pre + '_idle';
+      const bg = this.add.circle(x, y, 23, won ? 0xffd23f : 0x3a3048).setStrokeStyle(4, 0x1c1420);
+      const put = () => {
+        if (!this.sys || !this.sys.isActive() || !this.textures.exists(k)) return;
+        const fr = this.textures.getFrame(k, 0), hx = fr.width * 0.505, hy = fr.height * 0.43, hs = fr.height * 0.36;   // the head sits here in every 410x350 idle frame
+        const img = this.add.image(x, y, k, 0).setOrigin(hx / fr.width, hy / fr.height).setCrop(hx - hs / 2, hy - hs / 2, hs, hs).setScale(46 / hs);
+        const mk = this.make.graphics({ add: false }); mk.fillStyle(0xffffff); mk.fillCircle(x, y, 21); img.setMask(mk.createGeometryMask());
+        if (!won) img.setTint(0x6a6280);
+        this.add.circle(x, y, 23).setStrokeStyle(4, 0x1c1420);
+        if (!won) txt(this, x + 16, y + 16, '🔒\uFE0E', 14, '#ffffff', 4);
+      };
+      if (this.textures.exists(k)) put(); else if (man[k]) { this.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: man[k].fw, frameHeight: man[k].fh }); this.load.once('filecomplete-spritesheet-' + k, put); if (!this.load.isLoading()) this.load.start(); }
+      if (won) { bg.setInteractive({ useHandCursor: true }); bg.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId }); }); }
+    });
   }
   select(i, instant) {
     const p = this.pts[i], L = LEVELS[i]; this.selI = i; store.set('mapSel', L.id);
