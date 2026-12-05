@@ -1199,7 +1199,8 @@ class Game extends Phaser.Scene {
       const x = e.x * TILE + TILE / 2, y = e.row * TILE;
       if (e.type === 'start') start = { x, y };
       else if (e.type === 'd') { const d = this.dias.create(x, y + TILE / 2, 'diamond').setScale(0.42); d.eid = ei; d.body.setCircle(26, 14, 14); this.tweens.add({ targets: d, y: d.y - 6, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' }); }
-      else if (e.type === 'check') { const f = this.add.sprite(x, y, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2); this.checks.push({ x, y, f, on: false }); }
+      else if (e.type === 'check') { let y = e.row * TILE; { const g = this.L.grid, c = Math.floor(x / TILE); let r = e.row; while (r > 1 && g[r - 1] && isSolid(g[r - 1][c])) r--; y = r * TILE; } // never inside a solid column
+        const f = this.add.sprite(x, y, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2); this.checks.push({ x, y, f, on: false }); }
       else if (e.type === 'end') {
         this.endX = x;
         if (LV.goal === 'exit') { this.goal = this.add.sprite(x, y + 4, 'c3_exit').setOrigin(0.5, 630 / 640).setScale(0.9).play('exit').setDepth(1); txt(this, x, y - 300, tr('Вихід на поверхню!'), 18, '#ffd23f', 5).setDepth(3); }
