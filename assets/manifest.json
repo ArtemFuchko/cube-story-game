@@ -3085,5 +3085,653 @@
   "ox": 0.5,
   "oy": 0.984375,
   "disp": 0.5
+ },
+ "marik_anime_idle": {
+  "key": "marik_anime_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_anime_run": {
+  "key": "marik_anime_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_anime_jump": {
+  "key": "marik_anime_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_anime_attack": {
+  "key": "marik_anime_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_anime_hurt": {
+  "key": "marik_anime_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_anime_slide": {
+  "key": "marik_anime_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_anime_crawl": {
+  "key": "marik_anime_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_anime_super": {
+  "key": "marik_anime_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_techno_idle": {
+  "key": "marik_techno_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_techno_run": {
+  "key": "marik_techno_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_techno_jump": {
+  "key": "marik_techno_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_techno_attack": {
+  "key": "marik_techno_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_techno_hurt": {
+  "key": "marik_techno_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_techno_slide": {
+  "key": "marik_techno_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_techno_crawl": {
+  "key": "marik_techno_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_techno_super": {
+  "key": "marik_techno_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_space_idle": {
+  "key": "marik_space_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_space_run": {
+  "key": "marik_space_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_space_jump": {
+  "key": "marik_space_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_space_attack": {
+  "key": "marik_space_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_space_hurt": {
+  "key": "marik_space_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_space_slide": {
+  "key": "marik_space_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_space_crawl": {
+  "key": "marik_space_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_space_super": {
+  "key": "marik_space_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_anime_idle": {
+  "key": "sonya_anime_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_anime_run": {
+  "key": "sonya_anime_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_anime_jump": {
+  "key": "sonya_anime_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_anime_attack": {
+  "key": "sonya_anime_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_anime_hurt": {
+  "key": "sonya_anime_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_anime_slide": {
+  "key": "sonya_anime_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_anime_crawl": {
+  "key": "sonya_anime_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_anime_super": {
+  "key": "sonya_anime_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_techno_idle": {
+  "key": "sonya_techno_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_techno_run": {
+  "key": "sonya_techno_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_techno_jump": {
+  "key": "sonya_techno_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_techno_attack": {
+  "key": "sonya_techno_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_techno_hurt": {
+  "key": "sonya_techno_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_techno_slide": {
+  "key": "sonya_techno_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_techno_crawl": {
+  "key": "sonya_techno_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_techno_super": {
+  "key": "sonya_techno_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_space_idle": {
+  "key": "sonya_space_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_space_run": {
+  "key": "sonya_space_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_space_jump": {
+  "key": "sonya_space_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_space_attack": {
+  "key": "sonya_space_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_space_hurt": {
+  "key": "sonya_space_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_space_slide": {
+  "key": "sonya_space_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_space_crawl": {
+  "key": "sonya_space_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_space_super": {
+  "key": "sonya_space_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_anime_idle": {
+  "key": "ira_anime_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_anime_run": {
+  "key": "ira_anime_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_anime_jump": {
+  "key": "ira_anime_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_anime_attack": {
+  "key": "ira_anime_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_anime_hurt": {
+  "key": "ira_anime_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_anime_slide": {
+  "key": "ira_anime_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_anime_crawl": {
+  "key": "ira_anime_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_anime_super": {
+  "key": "ira_anime_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_techno_idle": {
+  "key": "ira_techno_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_techno_run": {
+  "key": "ira_techno_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_techno_jump": {
+  "key": "ira_techno_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_techno_attack": {
+  "key": "ira_techno_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_techno_hurt": {
+  "key": "ira_techno_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_techno_slide": {
+  "key": "ira_techno_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_techno_crawl": {
+  "key": "ira_techno_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_techno_super": {
+  "key": "ira_techno_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_space_idle": {
+  "key": "ira_space_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_space_run": {
+  "key": "ira_space_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_space_jump": {
+  "key": "ira_space_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_space_attack": {
+  "key": "ira_space_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_space_hurt": {
+  "key": "ira_space_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_space_slide": {
+  "key": "ira_space_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_space_crawl": {
+  "key": "ira_space_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_space_super": {
+  "key": "ira_space_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
  }
 }

@@ -129,6 +129,12 @@ const SKINS = {
     { id: 'anime', pre: 'alisa_anime', name: tr('Аліса-Чарівниця'), paid: true }, { id: 'techno', pre: 'alisa_techno', name: tr('Неон-Аліса'), paid: true }, { id: 'space', pre: 'alisa_space', name: tr('Аліса-Астронавт'), paid: true }],
   sasha: [{ id: 'base', pre: 'sasha', name: tr('Звичайний') },
     { id: 'anime', pre: 'sasha_anime', name: tr('Аніме-Зоро'), paid: true, gems: GEM_PRICE }, { id: 'techno', pre: 'sasha_techno', name: tr('Кібер-Зоро'), paid: true }, { id: 'space', pre: 'sasha_space', name: tr('Космо-Ковбой Саша'), paid: true }],
+  marik: [{ id: 'base', pre: 'marik', name: tr('Звичайний') },
+    { id: 'anime', pre: 'marik_anime', name: tr('Марік-Сьонен'), paid: true }, { id: 'techno', pre: 'marik_techno', name: tr('Кібер-Марік'), paid: true }, { id: 'space', pre: 'marik_space', name: tr('Марік-Астронавт'), paid: true }],
+  sonya: [{ id: 'base', pre: 'sonya', name: tr('Звичайний') },
+    { id: 'anime', pre: 'sonya_anime', name: tr('Соня-Айдол'), paid: true }, { id: 'techno', pre: 'sonya_techno', name: tr('Неон-Соня'), paid: true }, { id: 'space', pre: 'sonya_space', name: tr('Соня-Комета'), paid: true }],
+  ira: [{ id: 'base', pre: 'ira', name: tr('Звичайний') },
+    { id: 'anime', pre: 'ira_anime', name: tr('Іра-Сакура'), paid: true }, { id: 'techno', pre: 'ira_techno', name: tr('Кібер-Іра'), paid: true }, { id: 'space', pre: 'ira_space', name: tr('Іра-Астронавт'), paid: true }],
 };
 const SKIN_PRE_RE = new RegExp('^(' + Object.values(SKINS).flat().filter(k => k.id !== 'base').map(k => k.pre).join('|') + ')_');
 const SECRET_PRE = { sava: 'sava_gold', ilya: 'ilya_light', alisa: 'alisa_star' };

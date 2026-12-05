@@ -55,7 +55,7 @@ function heroAnims(id, H, pre) {
   add(`${pre}_idle`, HERO_CELL, 4, (g, i) => H(g, { ...base, t: i * 0.25, expr: idleExpr, pose: { ...IDLE_POSE[id], head: Math.sin(i * Math.PI / 2) * 0.03 }, y: base.y - [0, 2, 4, 2][i] }));
   add(`${pre}_run`, HERO_CELL, 8, (g, i) => { const ph = i / 8 * Math.PI * 2; H(g, { ...base, t: i * 0.06, expr: 'grin', pose: T.runPose(ph), y: base.y - Math.abs(Math.sin(ph)) * 14 }); });
   add(`${pre}_jump`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, expr: 'wow', pose: i ? FALL : P.jump }));
-  if (id === 'sonya') add(`${pre}_attack`, HERO_CELL, 4, (g, i) => SO.cartwheel(g, i, HERO_CELL));   // Соня: колесо через руки
+  if (id === 'sonya') add(`${pre}_attack`, HERO_CELL, 4, (g, i) => SO.cartwheel(g, i, HERO_CELL, H.side || {}));   // Соня: колесо через руки
   else add(`${pre}_attack`, HERO_CELL, 4, (g, i) => H(g, { ...base, t: 0.3 + i * 0.05, expr: 'focus', pose: ATTACK[id][i] }));
   add(`${pre}_hurt`, HERO_CELL, 1, g => H(g, { ...base, t: 0.3, expr: 'wow', pose: HURT }));
   // slide (підкат) + crawl, poses approved on pidkat.png; clipped at the ground line
@@ -82,11 +82,13 @@ function heroAnims(id, H, pre) {
   // Марік: «Гол!», wind-up with the kicking leg back, then the big kick forward
   if (id === 'marik') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, expr: 'focus', autoGround: true, pose: i ? MK.KICK : { hB: -0.05, kB: 0, hF: -0.7, kF: -1.3, sB: 1.0, eB: 0.5, sF: -0.4, eF: 0.6, lean: 0.06, head: 0.08 } }));
   // Соня: «Денс-батл», a windmill spin on the floor, then the one-hand freeze
+  // (skins: H carries the skin's options, so the spin is drawn through H, rotated like SO.sonyaRot)
+  const rotH = o => { const g = o.g; g.save(); g.translate(o.cx, o.cy); g.rotate(o.rot); H(g, { ...o, x: o.dx || 0, y: o.dy || 0, autoGround: false }); g.restore(); };
   if (id === 'sonya') add(`${pre}_super`, HERO_CELL, 2, (g, i) => i
-    ? SO.sonyaRot(g, { cx: HERO_CELL.ox - 60, cy: HERO_CELL.oy - 14, rot: -Math.PI / 2 + 0.42, dx: 142 * 0.92, dy: 266 * 0.92, s: 1, t: 0.3, pose: SO.FREEZE, expr: 'grin' })
-    : SO.sonyaRot(g, { cx: HERO_CELL.ox, cy: HERO_CELL.oy - 250, rot: Math.PI * 0.92, dx: 0, dy: 300, s: 1, t: 0.3, pose: SO.WINDMILL, expr: 'happy' }));
+    ? rotH({ g, cx: HERO_CELL.ox - 60, cy: HERO_CELL.oy - 14, rot: -Math.PI / 2 + 0.42, dx: 142 * 0.92, dy: 266 * 0.92, s: 1, t: 0.3, pose: SO.FREEZE, expr: 'grin' })
+    : rotH({ g, cx: HERO_CELL.ox, cy: HERO_CELL.oy - 250, rot: Math.PI * 0.92, dx: 0, dy: 300, s: 1, t: 0.3, pose: SO.WINDMILL, expr: 'happy' }));
   // Іра: «Тисяча сердець», turns to us and flings the coat open (pink heart lining)
-  if (id === 'ira') add(`${pre}_super`, HERO_CELL, 2, (g, i) => IR.iraOpen(g, { x: HERO_CELL.ox, y: HERO_CELL.oy, s: 1.18, open: i ? 1 : 0.35, expr: i ? 'grin' : 'smile' }));
+  if (id === 'ira') { const fo = H.front || {}; add(`${pre}_super`, HERO_CELL, 2, (g, i) => IR.withTheme(fo.theme, () => IR.iraOpen(g, { ...fo, theme: null, x: HERO_CELL.ox, y: HERO_CELL.oy, s: 1.18, open: i ? 1 : 0.35, expr: i ? 'grin' : 'smile' }))); }
   if (id === 'alisa') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3 + i * 0.2, sing: true, glow: 1, expr: 'wow' }));
 }
 
@@ -105,7 +107,7 @@ for (const key of S2.SKIN_LIST) {
     // the base rig swaps sword <-> mic between hands (slide, sing): map both to the skin's own sword / mic
     const sw = opt.tool, mic = opt.backTool, map = t => t === 'ironSword' ? sw : t === 'mic' ? mic : t;
     heroAnims('alisa', (g, o) => heroes.alisa(g, { ...opt, ...o, tool: map(o.tool ?? 'ironSword'), backTool: o.sing ? sw : map(o.backTool ?? 'mic'), micTool: mic }), key);
-  } else heroAnims(sk.hero, (g, o) => heroes[sk.hero](g, { ...opt, ...o }), key);
+  } else { const H = (g, o) => heroes[sk.hero](g, { ...opt, ...o }); H.front = sk.front; H.side = opt; heroAnims(sk.hero, H, key); }
 }
 
 // ---------- mobs ----------

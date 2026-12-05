@@ -475,6 +475,9 @@ func TestCatalogPricing(t *testing.T) {
 		"ilya":  {"ilya_light", "ilya_anime", "ilya_techno", "ilya_space"},
 		"alisa": {"alisa_star", "alisa_anime", "alisa_techno", "alisa_space"},
 		"sasha": {"sasha_anime", "sasha_techno", "sasha_space"},
+		"marik": {"marik_anime", "marik_techno", "marik_space"},
+		"sonya": {"sonya_anime", "sonya_techno", "sonya_space"},
+		"ira":   {"ira_anime", "ira_techno", "ira_space"},
 	}
 	n := 0
 	for hero, ids := range want {
