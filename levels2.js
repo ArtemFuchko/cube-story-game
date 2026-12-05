@@ -29,7 +29,7 @@ function loadWorldArt(scene, ids, done) {
 // the Game scene object is reused between runs: forget everything a mode put on it
 const MODE_KEYS = ['dark', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
   'lavaStart', 'shore', 'riding', 'boardOn', 'onBoard', 'surfY', 'surfV', 'surfVY', 'board', 'surfRock', 'pillars2', 'flying', 'flyV', 'flyX', 'mount', 'tclouds', 'stormT', 'bossSeen', 'shots', 'mode', 'tileAt',
-  'iceT', 'cracks', 'orbs', 'orbCd', 'flourishT', 'flourishUntil', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
+  'iceT', 'cracks', 'duckT', 'orbs', 'orbCd', 'flourishT', 'flourishUntil', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
 function resetModeState(sc) { for (const k of MODE_KEYS) sc[k] = undefined; }
 
 // ---------------- builder ----------------
@@ -586,7 +586,8 @@ MODES.ride = {
   move(sc, c, dt, time, onGround) {
     const p = sc.player;
     if (sc.rideWait > 0) { sc.rideWait -= dt; p.setVelocityX(0); return true; }
-    if (c.down && onGround) { if (!p.low) sc.setLowBody(true); } else if (p.low && sc.headroomFree()) sc.setLowBody(false);
+    sc.duckT = Math.max(0, (sc.duckT || 0) - dt);   // after hitting a beam the hero stays ducked for a moment to slip under it
+    if ((c.down || sc.duckT > 0) && onGround) { if (!p.low) sc.setLowBody(true); } else if (p.low && sc.headroomFree()) sc.setLowBody(false);
     p.setVelocityX(sc.won ? 0 : sc.rideV * (p.speedT > 0 ? 1.2 : 1));
     if (c.jump && !sc.jumpHeld && onGround && !p.low) { p.setVelocityY(-JUMP); SFX.play('jump'); }
     if (!c.jump && p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85);
@@ -596,10 +597,14 @@ MODES.ride = {
   anim(sc, want, onGround) { if (!sc.player.low && onGround && /_(run|idle)$/.test(want)) return sc.ak + '_idle'; },
   update(sc, dt, time) {
     const p = sc.player; sc.vehicle.setPosition(p.x + (sc.LV.vehicleDx || 0), p.y + (sc.LV.vehicleDy || 4));
-    if (p.body.blocked.right && !sc.won && sc.rideWait <= 0) {
+    // a real crash only when a block is actually in front (tile seams on flat ground also report «blocked»)
+    const g = sc.L.grid, cx = Math.floor((p.body.right + 6) / TILE), head = Math.floor((p.body.y + 4) / TILE), feet = Math.floor((p.body.bottom - 10) / TILE);
+    let wall = false; for (let r = head; r <= feet; r++) if (g[r] && isSolid(g[r][cx])) wall = true;
+    if (p.body.blocked.right && !wall) { p.y -= 2; p.setVelocityX(sc.rideV); }
+    if (p.body.blocked.right && wall && !sc.won && sc.rideWait <= 0) {
       // crashed: under a low beam → duck through it, into a step → hop over it
-      sc.hurt(-1); const g = sc.L.grid, cx = Math.floor((p.body.right + 6) / TILE), head = Math.floor((p.body.y + 4) / TILE), feet = Math.floor((p.body.bottom - 6) / TILE);
-      if (g[head] && isSolid(g[head][cx]) && !(g[feet] && isSolid(g[feet][cx]))) { sc.setLowBody(true); p.hurtT = 0; } else p.setVelocity(60, -780);
+      sc.hurt(-1);
+      if (g[head] && isSolid(g[head][cx]) && !(g[feet] && isSolid(g[feet][cx]))) { sc.setLowBody(true); p.hurtT = 0; p.setVelocity(sc.rideV, 0); sc.duckT = 1200; } else p.setVelocity(60, -780);
     }
     for (const o of sc.obstacles || []) if (!o.hit && Math.abs(p.x - o.x) < o.w && p.y > o.top) { o.hit = true; sc.hurt(-1); p.setVelocityY(-500); }
     updateSnowRolls(sc, dt); updateShots(sc, dt); stompCheck(sc, dt);
@@ -625,6 +630,7 @@ MODES.ice = {
   create(sc) { sc.cracks = {}; sc.banner(tr('Слизько! Крига тріскає!'), 22); },
   move(sc, c, dt, time, onGround) {
     const p = sc.player, dir = (c.right ? 1 : 0) - (c.left ? 1 : 0), vx = p.body.velocity.x;
+    if (p.low || (c.down && onGround)) return false;   // slide / crawl: the normal controls handle it
     const k = onGround ? 1.7 : 3.2; let nv = vx + (dir * RUN * (p.speedT > 0 ? 1.5 : 1) - vx) * Math.min(1, k * dt / 1000); if (!dir && Math.abs(nv) < 6) nv = 0;
     if (p.attacking > 0 && onGround) nv *= 0.97;
     p.setVelocityX(nv); if (dir) { p.facing = dir; p.setFlipX(dir < 0); }
