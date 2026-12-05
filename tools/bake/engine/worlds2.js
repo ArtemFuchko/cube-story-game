@@ -209,6 +209,26 @@ export function wings(g, o) {
     g.restore(); }
   g.restore();
 }
+// wing-cape (side view, hero faces right): two long leaf-shaped wings hang from the shoulder pivot (0,0) like a cape;
+// open 0 = folded along the back, 1 = swung down-and-back; the lower half lags behind (cape curl)
+export function wingCape(g, o) {
+  const { x, y, s = 1, open = 0, curl = 0 } = o; g.save(); g.translate(x, y); g.scale(s, s);
+  const L = 300, shape = [[0, 0], [-26, 30], [-44, 90], [-50, 160], [-40, 230], [-14, 285], [4, 300], [16, 250], [26, 170], [26, 90], [18, 30]];
+  const bend = (pts, a) => pts.map(([px, py]) => { const t = Math.max(0, py) / L, r = a + curl * t * t; return [px * Math.cos(r) - py * Math.sin(r), px * Math.sin(r) + py * Math.cos(r)]; });
+  const wing = (a, col, edge, vein, dx, dy) => {
+    g.save(); g.translate(dx, dy);
+    poly(g, bend(shape, a)); ink(g, col, 6);
+    poly(g, bend([[18, 30], [26, 90], [26, 170], [16, 250], [4, 300], [-2, 262], [8, 170], [8, 90], [4, 34]], a)); ink(g, edge, 0);
+    for (const k of [-1, 0, 1]) T.line(g, bend([[0, 20], [k * 16 - 6, 120], [k * 22 - 8, 220]], a), 5, vein);
+    g.restore();
+  };
+  const a = 0.2 + open * 0.8;
+  wing(a * 0.8 + 0.05, '#6e6494', '#5a5080', '#4a4070', 10, -6);   // far wing
+  wing(a, '#b0a8d4', '#8e84b8', '#6a6096', 0, 0);                   // near wing
+  // shoulder clasp
+  B(g, -16, -14, 32, 26, '#5a5080', 5);
+  g.restore();
+}
 export function dragon(g, o) {
   const { x, y, s = 1, t = 0, flap = 0, land = 0, mouth = 0 } = o; g.save(); g.translate(x, y); g.scale(s, s);
   const body = '#241a34', dark = '#160e22', hi = '#3e2e58', eye = '#e070ff';
