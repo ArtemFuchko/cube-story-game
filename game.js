@@ -1294,7 +1294,7 @@ class Game extends Phaser.Scene {
     const top = topInset(); this.heartImgs.forEach(h => h.y = 28 + top);
     this.bg.forEach(s => s.setSize(w, H));
     b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
-    b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 190, H - 62); b.super.setPosition(w - 95, H - 190); b.down.setPosition(w - 205, H - 168);
+    b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 200, H - 172); b.super.setPosition(w - 92, H - 196); b.down.setPosition(w - 190, H - 60);   // ▲ on top (bigger, used most), ▼ below it
     this.gemIcon.setPosition(26 + HEARTS * 34 + 14, 28 + top); this.gemTxt.setPosition(26 + HEARTS * 34 + 32, 28 + top);
     this.clockTxt.setPosition(26 + HEARTS * 34 + 80, 28 + top);
     this.pauseBtn.setPosition(w - 42, 28 + top); this.pauseZone.setPosition(w - 42, 30 + top);

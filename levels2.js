@@ -95,9 +95,17 @@ function lightning(sc, x, warn = 900) {
   sc.tweens.add({ targets: col, fillAlpha: 0.28, yoyo: true, repeat: 2, duration: warn / 6 });
   sc.time.delayedCall(warn, () => {
     col.destroy(); if (!sc.scene.isActive() || sc.won) return;
-    const g = sc.add.graphics().setDepth(16); g.lineStyle(14, 0xfff6a0, 1); g.beginPath(); let px = x, py = top; g.moveTo(px, py);
-    while (py < WORLD_H) { px = x + Phaser.Math.Between(-26, 26); py += Phaser.Math.Between(40, 70); g.lineTo(px, py); } g.strokePath();
-    g.lineStyle(5, 0xffffff, 1); g.strokePath();
+    // a forked bolt: the main zigzag down the column plus short side branches left and right (only the main column hurts)
+    const g = sc.add.graphics().setDepth(16), main = [[x, top]];
+    let px = x, py = top; while (py < WORLD_H) { px = x + Phaser.Math.Between(-26, 26); py += Phaser.Math.Between(40, 70); main.push([px, py]); }
+    const branches = [];
+    main.forEach((pt, i) => { if (i < 1 || i > main.length - 3 || Math.random() > 0.5) return; const dir = Math.random() < 0.5 ? -1 : 1, br = [pt]; let bx = pt[0], by = pt[1]; const n = Phaser.Math.Between(2, 4);
+      for (let k = 0; k < n; k++) { bx += dir * Phaser.Math.Between(22, 46); by += Phaser.Math.Between(16, 40); br.push([bx, by]); if (k === 1 && Math.random() < 0.5) branches.push([[bx, by], [bx + dir * 30, by + 18], [bx + dir * 44, by + 44]]); }
+      branches.push(br); });
+    const path = (pts, w, col, a) => { g.lineStyle(w, col, a); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.strokePath(); };
+    path(main, 26, 0xfff6a0, 0.25); for (const b of branches) path(b, 12, 0xfff6a0, 0.2);   // soft glow
+    for (const b of branches) path(b, 6, 0xfff6a0, 1);
+    path(main, 12, 0xfff6a0, 1); path(main, 5, 0xffffff, 1); for (const b of branches) path(b, 2, 0xffffff, 1);
     SFX.noise(0.25, 0.25, 900); sc.cameras.main.flash(90, 255, 250, 200);
     sc.tweens.add({ targets: g, alpha: 0, duration: 260, onComplete: () => g.destroy() });
     if (Math.abs(sc.player.x - x) < 46) sc.hurt(sc.player.x < x ? -1 : 1);
@@ -451,7 +459,8 @@ MODES.fly = {
     const p = sc.player, cam = sc.cameras.main, w = sc.scale.width;
     if (!sc.flying && sc.mount && Math.abs(p.x - sc.mount.x) < 70 && Math.abs(p.y - (sc.mount.y + 30)) < 90) mountUp(sc);
     if (sc.flying) {
-      sc.mount.setPosition(p.x - 6 * (p.flipX ? -1 : 1), p.y + 24).setFlipX(p.flipX);
+      // the hero sits on the Phantom: its body is drawn over the hero's legs
+      sc.mount.setPosition(p.x - 14 * (p.flipX ? -1 : 1), p.y - 6).setFlipX(p.flipX).setDepth(11);
       if (sc.bossOn && !sc.bossSeen) { sc.bossSeen = true; cam.startFollow(p, true, 0.12, 0.1, 0, 60); }
       if (!sc.bossOn && !sc.won && !sc.bossSeen) {
         sc.flyX = Math.min(sc.L.W * TILE - w, Math.max(sc.flyX, Math.min(sc.flyX + sc.flyV * dt / 1000, p.x - 140)));
@@ -471,6 +480,8 @@ MODES.fly = {
 };
 function mountUp(sc, quiet) {
   const p = sc.player; sc.flying = true; p.body.setAllowGravity(false); sc.tweens.killTweensOf(sc.mount);
+  // take off: lift clear of the ground blocks first, so the Phantom never gets stuck in them
+  if (!sc.gliding) { p.y = Math.min(p.y, 330); p.setVelocity(0, 0); sc.mount.setScale(0.78); }
   sc.cameras.main.stopFollow(); sc.flyX = sc.cameras.main.scrollX; sc.bossSeen = false;
   if (!quiet) { sc.banner(tr('Летимо!'), 30); SFX.play('check'); }
 }
