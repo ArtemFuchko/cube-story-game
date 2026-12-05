@@ -29,7 +29,7 @@ function loadWorldArt(scene, ids, done) {
 // the Game scene object is reused between runs: forget everything a mode put on it
 const MODE_KEYS = ['dark', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
   'lavaStart', 'shore', 'riding', 'boardOn', 'onBoard', 'surfY', 'surfV', 'surfVY', 'board', 'surfRock', 'pillars2', 'flying', 'flyV', 'flyX', 'mount', 'tclouds', 'stormT', 'bossSeen', 'shots', 'mode', 'tileAt',
-  'iceT', 'cracks', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
+  'iceT', 'cracks', 'orbs', 'orbCd', 'flourishT', 'flourishUntil', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
 function resetModeState(sc) { for (const k of MODE_KEYS) sc[k] = undefined; }
 
 // ---------------- builder ----------------
@@ -420,7 +420,7 @@ EXT_ENTS.stormking = (sc, x, y) => {
   bossBase(sc, k, { kind: 'storm', name: tr('ГРОЗОВИЙ КОРОЛЬ'), intro: tr('Грозовий Король!'), hp: 26, noPillars: true, anim: 'w_stormking' });
   k.bossUpdate = (dt, time) => stormKingUpdate(sc, k, dt, time);
   k.bossKill = () => { bossDown(sc, k, tr('Перемога над Грозовим Королем!')); };
-  k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); };
+  k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.clearTint(); k.setVisible(true).setAlpha(1); k.body.enable = true; };
 };
 function stormKingUpdate(sc, k, dt, time) {
   const p = sc.player, A = sc.L.arena, ph2 = k.hp <= k.maxHp / 2;
@@ -442,6 +442,8 @@ function stormKingUpdate(sc, k, dt, time) {
     if (k.t <= 0) { k.clearTint(); k.state = 'float'; k.t = 1400; }
   }
   k.setFlipX(p.x > k.x);
+  // never leave the arena (stays on screen)
+  k.x = Phaser.Math.Clamp(k.x, A.x0 * TILE + 120, A.x1 * TILE - 80); k.y = Phaser.Math.Clamp(k.y, 90, WORLD_H - 90);
 }
 MODES.fly = {
   create(sc) { sc.flying = false; sc.flyV = sc.LV.flySpeed || 190; sc.flyX = 0; },
@@ -454,13 +456,41 @@ MODES.fly = {
     if (vx) { p.facing = vx; p.setFlipX(vx < 0); } else if (!sc.bossOn) { p.facing = 1; p.setFlipX(false); }
     return true;
   },
-  anim(sc, want) { if (sc.flying && /_(run|idle|up|down)$/.test(want)) return sc.ak + '_idle'; },
+  anim(sc, want) {
+    if (!sc.flying) return;
+    if (!sc.gliding && sc.flourishUntil > sc.time.now && !/_hurt$/.test(want)) return sc.ak + '_attack';
+    if (/_(run|idle|up|down|crawl|slide)$/.test(want)) return sc.ak + '_idle';
+  },
+  // riding the Phantom the attack button makes it shoot small white orbs (same damage as a hit), so you fight from afar
+  attack(sc) {
+    if (!sc.flying || sc.gliding) return false;
+    if ((sc.orbCd || 0) > sc.time.now) return true; sc.orbCd = sc.time.now + 260;
+    const p = sc.player, d = p.facing || 1, o = sc.add.circle(sc.mount.x + d * 150, sc.mount.y + 6, 11, 0xffffff).setStrokeStyle(4, 0x9ff6ff).setDepth(15);
+    (sc.orbs = sc.orbs || []).push({ o, vx: d * 720, life: 1300 }); SFX.play('swing');
+    return true;
+  },
   update(sc, dt, time) {
     const p = sc.player, cam = sc.cameras.main, w = sc.scale.width;
+    for (const b of sc.orbs || []) {
+      b.life -= dt; b.o.x += b.vx * dt / 1000;
+      for (const m of sc.mobs.getChildren()) {
+        if (!m.alive || !m.body || !m.body.enable || b.life <= 0) continue;
+        if (b.o.x > m.body.x - 8 && b.o.x < m.body.right + 8 && b.o.y > m.body.y - 8 && b.o.y < m.body.bottom + 8) { if (!m.isBoss || sc.bossOn) { sc.damage(m, 1, Math.sign(b.vx)); sc.sparkle(b.o.x, b.o.y); sc.charge = Math.min(SUPER_MAX, sc.charge + (m.isBoss ? 0.5 : 1)); sc.hud(); } b.life = 0; }
+      }
+      if (b.life <= 0) b.o.destroy();
+    }
+    if (sc.orbs) sc.orbs = sc.orbs.filter(b => b.life > 0);
     if (!sc.flying && sc.mount && Math.abs(p.x - sc.mount.x) < 70 && Math.abs(p.y - (sc.mount.y + 30)) < 90) mountUp(sc);
     if (sc.flying) {
-      // the hero sits on the Phantom: its body is drawn over the hero's legs
-      sc.mount.setPosition(p.x - 14 * (p.flipX ? -1 : 1), p.y - 6).setFlipX(p.flipX).setDepth(11);
+      // the hero sits in the Phantom: legs cropped off, the Phantom's body drawn in front of the hips
+      if (!sc.gliding) {
+        if (p.low) sc.setLowBody(false);
+        const fr = p.frame; p.setCrop(0, 0, fr.width, fr.height * 0.68);
+        sc.mount.setPosition(p.x - 30 * (p.flipX ? -1 : 1), p.y - 24).setFlipX(p.flipX).setDepth(11);
+        // a little show while riding: now and then the hero does their move (sword wave, trident up, a sip of coffee…), no effect on the game
+        sc.flourishT = (sc.flourishT == null ? 3000 : sc.flourishT) - dt;
+        if (sc.flourishT <= 0 && p.hurtT <= 0) { sc.flourishT = Phaser.Math.Between(3500, 6000); sc.flourishUntil = time + 520; p.play(sc.ak + '_attack', true); }
+      } else sc.mount.setPosition(p.x - 14 * (p.flipX ? -1 : 1), p.y - 6).setFlipX(p.flipX).setDepth(11);
       if (sc.bossOn && !sc.bossSeen) { sc.bossSeen = true; cam.startFollow(p, true, 0.12, 0.1, 0, 60); }
       if (!sc.bossOn && !sc.won && !sc.bossSeen) {
         sc.flyX = Math.min(sc.L.W * TILE - w, Math.max(sc.flyX, Math.min(sc.flyX + sc.flyV * dt / 1000, p.x - 140)));

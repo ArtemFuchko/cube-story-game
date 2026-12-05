@@ -64,7 +64,17 @@ export function stormKing(g, o) {
 export function stormSky(g) {
   sky(g, ['#1a1830', '#2e2c52', '#4a4870', '#2a2848']);
   const r = rng(5); for (let i = 0; i < 14; i++) { const cx = r() * W, cy = 120 + r() * 520, w = 260 + r() * 300; for (let k = 0; k < 6; k++) { T.ell(g, cx + (k - 3) * w / 6, cy + Math.sin(k) * 20, w / 5, 50 + r() * 40); ink(g, i % 2 ? '#3a3860' : '#46446e', 0); } }
-  g.save(); g.strokeStyle = 'rgba(255,246,160,.55)'; g.lineWidth = 6; for (const x0 of [380, 1340]) { let x = x0, y = 0; g.beginPath(); g.moveTo(x, y); while (y < 700) { x += (r() - 0.5) * 120; y += 60 + r() * 50; g.lineTo(x, y); } g.stroke(); } g.restore();
+  // distant forked lightning: a trunk with side branches (and twigs on some branches), soft glow under it
+  g.save(); g.lineJoin = 'round';
+  const bolt = (pts, w, a) => { g.strokeStyle = `rgba(255,246,160,${a * 0.25})`; g.lineWidth = w * 3; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); g.strokeStyle = `rgba(255,250,200,${a})`; g.lineWidth = w; g.stroke(); };
+  for (const x0 of [380, 1340]) {
+    const trunk = [[x0, 0]]; let x = x0, y = 0; while (y < 700) { x += (r() - 0.5) * 120; y += 60 + r() * 50; trunk.push([x, y]); }
+    bolt(trunk, 6, 0.6);
+    trunk.forEach(([tx, ty], i) => { if (i < 1 || i > trunk.length - 2 || r() < 0.35) return; const dir = r() < 0.5 ? -1 : 1, br = [[tx, ty]]; let bx = tx, by = ty;
+      for (let k = 0; k < 3 + Math.floor(r() * 3); k++) { bx += dir * (30 + r() * 50); by += 20 + r() * 40; br.push([bx, by]); if (k === 1 && r() < 0.6) bolt([[bx, by], [bx + dir * 40, by + 30], [bx + dir * 60, by + 70]], 2, 0.45); }
+      bolt(br, 3.5, 0.5); });
+  }
+  g.restore();
 }
 export function stormClouds(g) {
   const r = rng(9);

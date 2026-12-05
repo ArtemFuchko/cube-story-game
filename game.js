@@ -1368,7 +1368,7 @@ class Game extends Phaser.Scene {
     p.inv = Math.max(0, p.inv - dt); p.setAlpha(p.inv > 0 && Math.floor(time / 80) % 2 ? 0.45 : 1);
     if (this.won) { p.setVelocityX(0); return; }
     const modeMoved = this.mode && this.mode.move && p.hurtT <= 0 && p.superT <= 0 && this.mode.move(this, { left, right, jump, attack, sup, down }, dt, time, onGround);
-    if (modeMoved) { if (attack && !this.attackHeld && p.attacking <= 0) this.swing(); this.attackHeld = attack; if (sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper(); this.superHeld = sup; this.jumpHeld = jump; }
+    if (modeMoved) { if (attack && !this.attackHeld && p.attacking <= 0) { if (this.mode.attack && this.mode.attack(this)) {} else this.swing(); } this.attackHeld = attack; if (sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper(); this.superHeld = sup; this.jumpHeld = jump; }
     else if (p.hurtT > 0) { p.hurtT -= dt; }
     else if (p.superT > 0) { p.superT -= dt; p.setVelocityX(0); }
     else if (p.low) { this.updateLow(dt, time, left, right, onGround, sup); this.jumpHeld = jump; this.attackHeld = attack; this.superHeld = sup; this.downHeld = down; }
