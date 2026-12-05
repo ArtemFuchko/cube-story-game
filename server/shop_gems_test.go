@@ -8,14 +8,10 @@ import (
 )
 
 func TestGemsCatalog(t *testing.T) {
-	want := map[string]bool{"sava_gold": true, "ilya_light": true, "alisa_star": true, "sasha_anime": true}
+	// every skin has a diamond price in step with its Stars price: 5⭐ = 300◆ ... 20⭐ = 1200◆
 	for _, it := range shopCatalog {
-		if want[it.ID] {
-			if it.Gems != SkinGemPrice || it.Price != 5 {
-				t.Errorf("%s: gems %d price %d", it.ID, it.Gems, it.Price)
-			}
-		} else if it.Gems != 0 {
-			t.Errorf("%s must not be sold for gems", it.ID)
+		if it.Gems != it.Price*60 || it.Gems < SkinGemPrice {
+			t.Errorf("%s: gems %d price %d", it.ID, it.Gems, it.Price)
 		}
 	}
 	if SkinGemPrice != 300 {
@@ -25,8 +21,8 @@ func TestGemsCatalog(t *testing.T) {
 
 func TestGemsUnlock(t *testing.T) {
 	e := newShopEnv(t, 0)
-	// not allowed: unknown, Stars-only item, bad json
-	for _, body := range []string{`{"item":"dragon"}`, `{"item":"sava_anime"}`, `nope`} {
+	// not allowed: unknown item, bad json
+	for _, body := range []string{`{"item":"dragon"}`, `nope`} {
 		if w := e.api("POST", "/api/shop/gems", sava, body); w.Code != 400 {
 			t.Fatalf("%s: %d", body, w.Code)
 		}

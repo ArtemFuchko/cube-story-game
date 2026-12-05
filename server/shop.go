@@ -40,25 +40,32 @@ type ShopItem struct {
 	Gems        int    `json:"gems,omitempty"` // >0: can also be unlocked for this many in-game diamonds (POST /api/shop/gems)
 }
 
-// SkinGemPrice is the diamond price of each hero's first (5 Star) skin; game.js GEM_PRICE mirrors it.
+// SkinGemPrice is the diamond price of a 5 Star skin; every skin can be unlocked for diamonds, priced in step with Stars
+// (5⭐ = 300◆, 10⭐ = 600◆, 15⭐ = 900◆, 20⭐ = 1200◆). game.js GEM_PRICE mirrors the base.
 const SkinGemPrice = 300
+
+func init() {
+	for i := range shopCatalog {
+		shopCatalog[i].Gems = shopCatalog[i].Price / 5 * SkinGemPrice
+	}
+}
 
 // Per hero the skins go up in price by 5 Stars: the secret skin 5 (also free after the finale), then Аніме, ТехноПанк, Космічне майбутнє.
 // Саша has no secret skin, so his start at 5. The game's wardrobe (game.js SKINS) shows them in this order.
 var shopCatalog = []ShopItem{
-	{ID: "sava_gold", Title: "Золотий Сава", Description: "Скін «Золотий лицар» для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, Gems: SkinGemPrice},
+	{ID: "sava_gold", Title: "Золотий Сава", Description: "Скін «Золотий лицар» для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
 	{ID: "sava_anime", Title: "Сава-Самурай", Description: "Скін «Сава-Самурай» (Аніме) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 10},
 	{ID: "sava_techno", Title: "Кібер-Сава", Description: "Скін «Кібер-Сава» (ТехноПанк) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15},
 	{ID: "sava_space", Title: "Сава-Астронавт", Description: "Скін «Сава-Астронавт» (Космічне майбутнє) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},
-	{ID: "ilya_light", Title: "Світлий Ілюша", Description: "Скін «Світлий плащ» для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, Gems: SkinGemPrice},
+	{ID: "ilya_light", Title: "Світлий Ілюша", Description: "Скін «Світлий плащ» для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
 	{ID: "ilya_anime", Title: "Ілюша-Шінобі", Description: "Скін «Ілюша-Шінобі» (Аніме) для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 10},
 	{ID: "ilya_techno", Title: "Кібер-Ілюша", Description: "Скін «Кібер-Ілюша» (ТехноПанк) для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15},
 	{ID: "ilya_space", Title: "Ілюша-Комета", Description: "Скін «Ілюша-Комета» (Космічне майбутнє) для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},
-	{ID: "alisa_star", Title: "Зоряна Аліса", Description: "Скін «Зоряна сцена» для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, Gems: SkinGemPrice},
+	{ID: "alisa_star", Title: "Зоряна Аліса", Description: "Скін «Зоряна сцена» для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
 	{ID: "alisa_anime", Title: "Аліса-Чарівниця", Description: "Скін «Аліса-Чарівниця» (Аніме) для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 10},
 	{ID: "alisa_techno", Title: "Неон-Аліса", Description: "Скін «Неон-Аліса» (ТехноПанк) для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15},
 	{ID: "alisa_space", Title: "Аліса-Астронавт", Description: "Скін «Аліса-Астронавт» (Космічне майбутнє) для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},
-	{ID: "sasha_anime", Title: "Аніме-Зоро", Description: "Скін «Аніме-Зоро» (Аніме) для Саші-Зоро в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, Gems: SkinGemPrice},
+	{ID: "sasha_anime", Title: "Аніме-Зоро", Description: "Скін «Аніме-Зоро» (Аніме) для Саші-Зоро в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
 	{ID: "sasha_techno", Title: "Кібер-Зоро", Description: "Скін «Кібер-Зоро» (ТехноПанк) для Саші-Зоро в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 10},
 	{ID: "sasha_space", Title: "Космо-Ковбой Саша", Description: "Скін «Космо-Ковбой Саша» (Космічне майбутнє) для Саші-Зоро в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15},
 }
