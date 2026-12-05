@@ -568,7 +568,7 @@ function buildLevel11() {
   b.ground(134, 160); b.ent('check', 135); b.ground(140, 146, '#', 8); b.ent('tree', 152); b.gems(141, 145, 5); b.ent('snowroll', 158);
   b.ground(164, 167); b.ground(171, 229); b.ent('tree', 178); b.ent('stray', 186); b.ent('tree', 194); b.gems(198, 202, 7); b.ent('snowroll', 206); b.ent('iceslime', 212);
   b.ent('end', 224);
-  return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Санчата з гори') };
+  return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Сноуборд з гори') };
 }
 EXT_ENTS.tree = (sc, x, y) => {
   const g = sc.add.graphics().setDepth(4);
@@ -954,11 +954,11 @@ function dragonUpdate(sc, k, dt, time) {
 }
 
 // ================= registry: worlds 3-4 =================
-const W3 = ['w3_sky', 'w3_pines', 'w3_snowtop', 'w3_snow', 'w3_ice', 'w3_icecrack', 'w3_rail', 'w3_sled', 'w3_cart'];
+const W3 = ['w3_board', 'w3_sky', 'w3_pines', 'w3_snowtop', 'w3_snow', 'w3_ice', 'w3_icecrack', 'w3_rail', 'w3_sled', 'w3_cart'];
 const W4 = ['w4_sky', 'w4_isles', 'w4_desert', 'w4_dunes', 'w4_tower', 'w4_void', 'w4_sandtop', 'w4_sandbrick', 'w4_hiero', 'w4_endtop', 'w4_end', 'w4_obsidian', 'w4_cloud', 'w4_pad', 'w4_ender', 'w4_wings', 'w4_dragon', 'w4_dragon_land', 'w2_phantom'];
 const SNOW = { '#': ['w3_snowtop', 'w3_snow'], '=': 'w3_ice', S: 'tile_stone', D: 'w3_snowtop', H: 'w3_snow', I: 'w3_ice', C: 'tile_stone' };
 const WINTER_LOOK = { tint: [0xffffff, 0xeef4ff], haze: [0xe8f4ff, 0.14], lip: [0xffffff, 0.95] };
-defLevel(11, { name: tr('Санчата з гори'), build: buildLevel11, mode: 'ride', medal: [60, 75, 100], lazy: W3, vehicle: 'w3_sled', vehicleScale: 0.55, vehicleDy: 6, rideSpeed: 300,
+defLevel(11, { name: tr('Сноуборд з гори'), build: buildLevel11, mode: 'ride', medal: [60, 75, 100], lazy: W3, vehicle: 'w3_board', vehicleScale: 0.72, vehicleDy: -2, rideSpeed: 300,
   bg: [['w3_sky', 0, 0.03], ['w3_pines', 0, 0.3]], tiles: SNOW, water: ['tile_water', 'water'], music: 'music_level1', goal: 'custom', makeGoal: makeTreasure, winText: tr('З гори з вітерцем!'), look: WINTER_LOOK });
 defLevel(12, { name: tr('Крижане озеро'), build: buildLevel12, mode: 'ice', medal: [110, 160, 220], lazy: W3,
   bg: [['w3_sky', 0, 0.03], ['w3_pines', 0, 0.3]], tiles: SNOW, water: ['tile_water', 'water'], music: 'music_level2', goal: 'custom', makeGoal: makeTreasure, winText: tr('Озеро пройдено!'), look: WINTER_LOOK });

@@ -456,6 +456,7 @@ import * as WL from '/engine/worlds2.js';
   add('w3_pines', BG, 1, g => WL.winterPines(g), 1);
   for (const k of ['snowTop', 'snow', 'ice', 'iceCrack', 'rail']) add('w3_' + k.toLowerCase(), TC, 1, g => WL.tile(g, k), 0.25);
   add('w3_sled', { w: 420, h: 110, ox: 210, oy: 100 }, 1, g => WL.sled(g, { x: 210, y: 100 }), 0.5);
+  add('w3_board', { w: 420, h: 70, ox: 210, oy: 60 }, 1, g => WL.snowboard(g, { x: 210, y: 60 }), 0.5);
   add('w3_cart', { w: 340, h: 180, ox: 170, oy: 170 }, 2, (g, i) => WL.cart(g, { x: 170, y: 170, t: i / 4 }), 0.5);
   // Небо і Енд
   add('w4_sky', BG, 1, g => WL.highSky(g), 1);

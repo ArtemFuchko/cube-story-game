@@ -295,3 +295,13 @@ export function skelSword(g, o) {
   g.restore();
   g.restore();
 }
+
+// snowboard seen from the side: long board with turned-up tips, bright top graphic, two bindings
+export function snowboard(g, o) {
+  const { x, y, s = 1 } = o; g.save(); g.translate(x, y); g.scale(s, s);
+  poly(g, [[-190, -34], [-170, -18], [170, -18], [190, -34], [184, -12], [160, 0], [-160, 0], [-184, -12]]); ink(g, '#2a8ad8', 6);
+  S(g, -160, -16, 320, 7, '#7fd0ff');
+  for (const [a, c] of [[-120, '#ffd23f'], [-60, '#ff5a6a'], [0, '#ffd23f'], [60, '#ff5a6a'], [120, '#ffd23f']]) S(g, a - 14, -10, 28, 6, c);
+  for (const bx of [-70, 50]) { B(g, bx, -46, 34, 28, '#1c1420', 4); S(g, bx + 4, -42, 26, 6, '#6a6478'); }
+  g.restore();
+}
