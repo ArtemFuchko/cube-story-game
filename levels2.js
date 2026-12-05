@@ -824,6 +824,14 @@ EXT_ENTS.mplat = (sc, x, y, e) => {
   sc.mplatG.add(c); c.body.setAllowGravity(false); c.body.setImmovable(true); c.body.pushable = false;
   c.x0 = c.x - (e.dx || 0) * TILE * 0.5; c.x1 = c.x + (e.dx || 0) * TILE * 0.5; c.y0 = c.y - (e.dy || 0) * TILE * 0.5; c.y1 = c.y + (e.dy || 0) * TILE * 0.5; c.spd = e.spd || 80;
   c.body.setVelocity(e.dx ? c.spd : 0, e.dy ? c.spd : 0); (sc.mplats = sc.mplats || []).push(c);
+  // the same edges as the static tiles: dark outline, the level's coloured lip on top and a soft shadow; without them a
+  // dark platform on a dark sky (or a white cloud on a light one) was hard to see, outdoors above all
+  const lk = LOOK[sc.levelId] || LOOK[1], W = w * TILE, d = sc.add.graphics().setDepth(3.5);
+  d.fillStyle(0x000000, 0.25); d.fillRect(-W / 2, TILE / 2 + 2, W, 10);
+  d.lineStyle(4, EDGE_INK, 1); d.strokeRect(-W / 2 - 1, -TILE / 2 - 1, W + 2, TILE + 2);
+  d.fillStyle(lk.lip[0], lk.lip[1]); d.fillRect(-W / 2 + 1, -TILE / 2 + 1, W - 2, 5); d.fillStyle(0xffffff, 0.25); d.fillRect(-W / 2 + 1, -TILE / 2 + 6, W - 2, 3);
+  c.deco = d; d.setPosition(c.x, c.y);
+  if (!sc.mplatSync) { sc.mplatSync = () => { for (const m of sc.mplats || []) if (m.deco) m.deco.setPosition(m.x, m.y); }; sc.events.on('postupdate', sc.mplatSync); sc.events.once('shutdown', () => { sc.events.off('postupdate', sc.mplatSync); sc.mplatSync = null; }); }
 };
 function updatePlats(sc, dt) {
   const p = sc.player;
@@ -952,7 +960,7 @@ function updateTowers(sc) {
   const p = sc.player, py0 = p.y - 92, py1 = p.y - 22;   // a forgiving hitbox: only the hero's core counts
   for (const t of sc.towers || []) { if (Math.abs(p.x - t.x) > 40) continue; if ((py0 < t.top || py1 > t.bot) && p.inv <= 0) { sc.hurt(p.y - 60 < (t.top + t.bot) / 2 ? 1 : 1); p.setVelocityY(p.y - 60 < (t.top + t.bot) / 2 ? 200 : -200); } }
 }
-const WING = { dx: -10, dy: -70 };
+const WING = { dx: -6, dy: -102 };
 const c2glide = sc => (sc.player.body.velocity.y > 120 ? 2 : 1);   // falling = wings a bit wider
 MODES.glide = {
   create(sc) { MODES.fly.create(sc); sc.gliding = true; sc.flyV = 170; },
