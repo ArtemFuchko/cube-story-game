@@ -145,6 +145,12 @@ const COOP = {
       }
     } finally { sc.remoteHit = false; }
   },
+  // the partner left for good: back to a plain solo run, so someone (or the same friend) can join again
+  solo(sc) {
+    for (const k of ['partner', 'myTag', 'pTag', 'revRing', 'revTxt', 'pArrow']) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
+    if (sc.ko) this.reviveMe(sc, false);
+    sc.coop = null; sc.coopRoom = null; if (this.sc === sc) this.sc = null; NET.handler = null; NET.close();
+  },
   // «Далі разом»: the host picks the next level for both (solo = the partner has left)
   next(sc, solo) {
     const i = LEVELS.findIndex(L => L.id === sc.levelId), nx = LEVELS[i + 1];
@@ -185,12 +191,13 @@ const JOIN = {
     const top = ARINV.topScene(), k = top && top.scene.key;
     if (iv.type === 'ask') {
       const gs = this.gameScene();
-      if (!gs || gs.coop || gs.won) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return true; }
+      if (!gs || (gs.coop && !gs.coop.gone) || gs.won) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return true; }
       const d = ARINV.el(tr('<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 12px">Додати {0}?</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Так'), '#ffd23f', 'yes') + ARINV.btn(tr('Ні'), '#c9c0dc', 'no'));
       try { SFX.play('check'); } catch (e) {}
       d.querySelector('[data-b=no]').onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
       d.querySelector('[data-b=yes]').onclick = async () => {
         ARINV.close();
+        if (gs.coop) COOP.solo(gs);   // the old partner is gone: a fresh room for the one who asks (often the same friend coming back)
         try { const room = await this.hostRoom(gs); await this.post({ to: iv.from, type: 'go', room }); gs.banner(tr('Чекаємо ') + iv.name + '…', 20); } catch (e) { gs.banner(tr('Не вдалося зʼєднатись'), 20); }
       };
       return true;
@@ -311,7 +318,7 @@ const FRIENDS = {
         const st = !f.online ? tr('не в грі') : f.busy ? tr('вже грає з кимось') : f.w === 'level' ? tr('проходить ') + LN(f.lvl) : f.w === 'arena' ? tr('на Арені') : tr('у меню');
         // in a level: a friend who is also in a level can be joined (I leave mine); a friend in the menus gets called.
         // in the menus: only a friend in a level can be joined
-        const join = f.w === 'level', can = f.online && !f.busy && (gs ? !gs.coop : join);
+        const join = f.w === 'level', can = f.online && !f.busy && (gs ? !(gs.coop && !gs.coop.gone) : join);
         return { f, st, can, join };
       });
       const s2 = JSON.stringify(rows.map(x => [x.f.id, x.st, x.can, x.join, JOIN.cool(x.f.id) > 0]));

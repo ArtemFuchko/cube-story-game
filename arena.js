@@ -1406,7 +1406,7 @@ const ARINV = {
     if (!API.on() || this.busy || document.visibilityState === 'hidden' || !(tg && tg.initData)) return;
     this.busy = true;
     const top = this.topScene(), k = top ? top.scene.key : '', gs = k === 'game' || k === 'pause' ? game.scene.getScene('game') : null;
-    const st = gs ? { w: 'level', lvl: gs.levelId, busy: !!gs.coop || !!JOIN.pending } : /^arena/.test(k) ? { w: 'arena', busy: k === 'arenaMatch' || k === 'arenaPause' } : { w: 'menu' };   // a waiting room is not busy: friends can still call
+    const st = gs ? { w: 'level', lvl: gs.levelId, busy: !!(gs.coop && !gs.coop.gone) || !!JOIN.pending } : /^arena/.test(k) ? { w: 'arena', busy: k === 'arenaMatch' || k === 'arenaPause' } : { w: 'menu' };   // a waiting room is not busy: friends can still call; a partner who dropped out frees me again
     try { const r = await API.call('/api/presence', { method: 'POST', body: JSON.stringify(st) }); for (const iv of (r && r.invites) || []) if (this.show(iv)) break; } catch (e) {}
     this.busy = false;
   },

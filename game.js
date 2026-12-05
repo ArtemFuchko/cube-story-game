@@ -2891,3 +2891,13 @@ window.addEventListener('resize', () => setTimeout(refit, 150));
 window.addEventListener('orientationchange', () => setTimeout(refit, 400));
 try { tg && tg.onEvent && (tg.onEvent('viewportChanged', () => setTimeout(refit, 100)), tg.onEvent('fullscreenChanged', () => setTimeout(refit, 100)), tg.onEvent('contentSafeAreaChanged', () => setTimeout(refit, 100))); } catch (e) {}
 game.events.once('ready', () => { lastW = game.scale.width; });
+// a phone call, the notification shade or Telegram's own sheets can swallow touchend: the held button (▲ in flight,
+// the joystick) then stays «pressed» forever. Release every pointer whenever the page loses focus or a touch is cancelled.
+function releasePointers() {
+  try { for (const p of game.input.manager.pointers) if (p.isDown) { p.isDown = false; p.primaryDown = false; p.buttons = 0; p.upTime = game.loop.time; } } catch (e) {}
+}
+window.addEventListener('blur', releasePointers);
+window.addEventListener('pagehide', releasePointers);
+document.addEventListener('visibilitychange', () => { if (document.hidden) releasePointers(); });
+document.addEventListener('touchcancel', releasePointers, true);
+try { tg && tg.onEvent && (tg.onEvent('deactivated', releasePointers), tg.onEvent('activated', releasePointers)); } catch (e) {}
