@@ -413,8 +413,10 @@ import * as KL from '/engine/castlelevel.js';
   add('k5_guard_thrust', GDC, 2, (g, i) => KL.guardSide(g, { x: GDC.ox, y: GDC.oy, s: 1, t: 0.3, facing: 1, thrust: i, glow: i ? 0 : 1, glint: i ? 0 : 0.8, pose: i ? undefined : { ...T.POSE.stand, sF: 0.6, eF: 1.5, sB: 0.9, eB: 1.3, lean: -0.08 } }));
   // Скелет-лицар
   const SKC = { w: 800, h: 760, ox: 360, oy: 730 };
-  add('k5_sknight_walk', SKC, 6, (g, i) => KL.skelKnightSide(g, { x: SKC.ox + 150, y: SKC.oy, s: 0.95, t: i / 6 * (Math.PI * 2 / 18), run: 1, facing: 1 }));
-  add('k5_sknight_swing', SKC, 2, (g, i) => { g.save(); if (i) { g.translate(SKC.ox, SKC.oy); g.rotate(0.12); g.translate(-SKC.ox, -SKC.oy); } KL.skelKnightSide(g, { x: SKC.ox + (i ? 30 : 0), y: SKC.oy, s: 0.95, t: 0.3, facing: 1, glint: i ? 0 : 1 }); g.restore(); });
+  // drawn facing right (the game's unflipped direction); speed lines trail behind on the left
+  add('k5_sknight_walk', SKC, 6, (g, i) => { KL.skelKnightSide(g, { x: SKC.ox - 150, y: SKC.oy, s: 0.95, t: i / 6 * (Math.PI * 2 / 18), run: 1, facing: -1, lines: false });
+    g.save(); g.fillStyle = 'rgba(255,255,255,.7)'; for (let k = 0; k < 4; k++) g.fillRect(SKC.ox - 150 - (110 + k * 30) * 0.95, SKC.oy - (60 + k * 70) * 0.95, -110 * 0.95, 6); g.restore(); });
+  add('k5_sknight_swing', SKC, 2, (g, i) => { g.save(); if (i) { g.translate(SKC.ox, SKC.oy); g.rotate(-0.12); g.translate(-SKC.ox, -SKC.oy); } KL.skelKnightSide(g, { x: SKC.ox - (i ? 30 : 0), y: SKC.oy, s: 0.95, t: 0.3, facing: -1, glint: i ? 0 : 1 }); g.restore(); });
   // Привид-лицар
   const GHC = { w: 900, h: 820, ox: 420, oy: 760 };
   add('k5_ghost', GHC, 2, (g, i) => KL.ghostSide(g, { x: GHC.ox, y: GHC.oy - [0, 10][i], s: 0.95, t: i * 0.5, facing: 1, fade: 1 }));
