@@ -1663,7 +1663,8 @@ class Game extends Phaser.Scene {
     SFX.play('kill'); this.tweens.killTweensOf(m); if (m.shadowG) m.shadowG.destroy(); m.swinging = false;
     m.alive = false; m.body.enable = false; m.anims.stop();
     this.tweens.add({ targets: m, angle: 90 * dir, alpha: 0, y: m.y - 30, duration: 450, onComplete: () => m.destroy() });
-    if (m.type === 'slime') for (const d of [-1, 1]) { const s2 = this.spawnMob('slimeS', m.x + d * 20, m.body ? m.body.bottom + 4 : m.y); s2.setVelocity(d * 160, -340); s2.dir = d; s2.stun = 300; this.graceMob(s2, 600); }
+    const split = m.type === 'slime' ? 'slimeS' : MOBS[m.type] && MOBS[m.type].split;   // big slimes break into two small ones
+    if (split) for (const d of [-1, 1]) { const s2 = this.spawnMob(split, m.x + d * 20, m.body ? m.body.bottom + 4 : m.y); s2.setVelocity(d * 160, -340); s2.dir = d; s2.stun = 300; this.graceMob(s2, 600); }
     if (m.thread) { m.thread.destroy(); m.thread = null; }
     if (Math.random() < 0.5 || m.type === 'mutant') { const d = this.dias.create(m.x, m.y - 40, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
   }
