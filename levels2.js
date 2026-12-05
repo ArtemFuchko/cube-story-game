@@ -705,7 +705,7 @@ MOBS.sguard = { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 2, speed: 4
 // hiding bush: a pile of leaf cubes (Minecraft-like leaves), in front of the hero so it really covers them
 EXT_ENTS.hide = (sc, x, y) => {
   const g = sc.add.graphics().setDepth(12), C = 44, w = 70;
-  const cubes = [[-1.5, 0], [-0.5, 0], [0.5, 0], [-1, 1], [0, 1], [1, 1], [-0.5, 2], [0.5, 2]];   // [column, row from the ground]
+  const cubes = [[-1.5, 0], [-0.5, 0], [0.5, 0], [-1, 1], [0, 1], [1, 1]];   // [column, row from the ground]: 2 rows, the hidden hero's head shows
   for (const [cx, r] of cubes) {
     const bx = x + cx * C - C / 2, by = y - (r + 1) * C;
     g.fillStyle(0x1c1420, 1); g.fillRect(bx - 3, by - 3, C + 6, C + 6);
