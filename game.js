@@ -2542,7 +2542,7 @@ class Game extends Phaser.Scene {
     }
     const bw = Math.min(230, (w - 60) / 3);
     const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('🏠\uFE0E Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('home'); }, bw)
-        : button(this, w / 2 - bw - 12, 395, tr('↻ Ще раз'), () => this.scene.restart({ hero: this.heroId }), bw),
+        : button(this, w / 2 - bw - 12, 395, tr('↻ Ще раз'), () => this.scene.restart({ hero: this.heroId, level: this.levelId }), bw),
       b2 = lid === 5 ? button(this, w / 2, 395, tr('🎬\uFE0E Фінал'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId }); }, bw)
         : button(this, w / 2, 395, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
       b3 = button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); const nx = LEVELS[LEVELS.findIndex(L => L.id === lid) + 1]; if (nx && nx.ready && nx.id <= PROG.unlocked) { store.set('mapSel', nx.id); this.scene.start('game', { hero: this.heroId, level: nx.id }); } else this.scene.start('map', { hero: this.heroId }); }, bw);
