@@ -728,6 +728,7 @@ function continueLevel() { let L = LEVELS[0]; for (const x of LEVELS) if (x.read
 class Home extends Phaser.Scene {
   constructor() { super('home'); }
   create() {
+    this.going = false;   // the scene object is reused: a previous «Продовжити» must not lock the buttons
     const w = this.scale.width, top = Math.max(0, topInset() - 20), si = sideInset();
     const heroId = store.get('hero') || 'sava', h = HEROES.find(x => x.id === heroId) || HEROES[0], L = continueLevel();
     const wi = Math.floor((LEVELS.indexOf(L)) / 5), W = WORLDS[wi] || { name: '' };
