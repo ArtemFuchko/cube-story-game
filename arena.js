@@ -1374,9 +1374,11 @@ const ARINV = {
     d.innerHTML = '<div style="background:#2c2238;border:5px solid #ffd23f;border-radius:20px;padding:18px 22px;max-width:min(460px,86%);max-height:80%;overflow:auto;box-shadow:0 8px 0 #1c1420;text-align:center">' + html + '</div>';
     d.addEventListener('pointerdown', e => e.stopPropagation());
     if (outside) d.addEventListener('click', e => { if (e.target === d) { if (typeof SFX !== 'undefined') SFX.play('click'); this.close(); } });
+    // Phaser listens on the window too: a tap on the window would also press the button under it («Продовжити»…)
+    try { game.input.enabled = false; } catch (e) {}
     host.appendChild(d); this.modal = d; return d;
   },
-  close() { if (this.modal) { this.modal.remove(); this.modal = null; } },
+  close() { if (this.modal) { this.modal.remove(); this.modal = null; } try { game.input.enabled = true; if (typeof releasePointers === 'function') releasePointers(); } catch (e) {} },
   btn(label, bg, id) { return `<button data-b="${id}" style="font:900 18px Rubik,Arial,sans-serif;border:4px solid #1c1420;border-radius:14px;padding:10px 18px;margin:6px;background:${bg};color:#1c1420;cursor:pointer">${label}</button>`; },
   esc(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); },
   topScene() { const s = game.scene.getScenes(true); return s.length ? s[s.length - 1] : null; },
