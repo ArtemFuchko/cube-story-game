@@ -1149,7 +1149,7 @@ class WorldMap extends Phaser.Scene {
         if (!won) txt(this, x + 16, y + 16, '🔒\uFE0E', 14, '#ffffff', 4);
       };
       if (this.textures.exists(k)) put(); else if (man[k]) { this.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: man[k].fw, frameHeight: man[k].fh }); this.load.once('filecomplete-spritesheet-' + k, put); if (!this.load.isLoading()) this.load.start(); }
-      if (won) { bg.setInteractive({ useHandCursor: true }); bg.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId }); }); }
+      if (won) { bg.setInteractive({ useHandCursor: true }); bg.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId, world: 1 }); }); }
     });
   }
   select(i, instant) {
@@ -2620,7 +2620,7 @@ class Game extends Phaser.Scene {
     const bw = Math.min(230, (w - 60) / 3);
     const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('🏠\uFE0E Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('home'); }, bw)
         : button(this, w / 2 - bw - 12, 395, tr('↻ Ще раз'), () => this.scene.restart({ hero: this.heroId, level: this.levelId }), bw),
-      b2 = lid === 5 ? button(this, w / 2, 395, tr('🎬\uFE0E Фінал'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId }); }, bw)
+      b2 = (!this.coop && LEVELS.findIndex(L => L.id === lid) % 5 === 4) ? button(this, w / 2, 395, tr('🎁\uFE0E Нагорода'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId, world: Math.floor(LEVELS.findIndex(L => L.id === lid) / 5) + 1 }); }, bw)
         : button(this, w / 2, 395, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
       b3 = button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); const nx = LEVELS[LEVELS.findIndex(L => L.id === lid) + 1]; if (nx && nx.ready && nx.id <= PROG.unlocked) { store.set('mapSel', nx.id); this.scene.start('game', { hero: this.heroId, level: nx.id }); } else this.scene.start('map', { hero: this.heroId }); }, bw);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
@@ -2743,34 +2743,42 @@ class Records extends Phaser.Scene {
 // ---------------- finale: КІНЕЦЬ ПРИГОДИ ----------------
 const FW_COLS = [0xff3d5a, 0xffd23f, 0x3fd27a, 0x4aa8f0, 0xb06aff, 0xff7fd0, 0xff8a2a, 0x7af6ff, 0xffffff, 0xc8f060];
 class Finale extends Phaser.Scene {
+  // «Світ N пройдено!»: shown after the last level of every world (and on a tap of the Castle's skin badges);
+  // the very last world says «Кінець пригоди»
   constructor() { super('finale'); }
-  init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; }
+  init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.world = Math.max(1, Math.min(WORLDS.length, (d && d.world) || 1)); }
   create() {
-    const w = this.scale.width, top = Math.max(0, topInset() - 20);
-    SFX.playMusic(this, 'music_level5');
-    this.bg = bgLayers(this, 5);
-    for (let x = 0; x < w + TILE; x += TILE) { this.add.image(x, H - TILE * 1.5, 'k5_carpet').setOrigin(0).setDisplaySize(TILE, TILE); this.add.image(x, H - TILE * 0.5, 'k5_stone').setOrigin(0).setDisplaySize(TILE, TILE); }
+    const w = this.scale.width, top = Math.max(0, topInset() - 20), wi = this.world - 1, lv = LEVELS.slice(wi * 5, wi * 5 + 5), boss = lv[lv.length - 1] || LEVELS[4];
+    const last = this.world >= WORLDS.length || !LEVELS[(wi + 1) * 5] || !LEVELS[(wi + 1) * 5].ready;
+    SFX.playMusic(this, (LVL[boss.id] && LVL[boss.id].music) || 'music_level5');
+    this.bd = drawLevelBackdrop(this, boss.id, { ground: 2 });
+    if (typeof loadWorldArt === 'function') loadWorldArt(this, [boss.id], () => { if (!this.sys.isActive()) return; this.bd.destroy(); this.bd = drawLevelBackdrop(this, boss.id, { ground: 2 }); });
+    this.add.rectangle(0, 0, w, H, 0x1c1420, 0.25).setOrigin(0).setDepth(-50);
     if (!this.textures.exists('spark')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 8, 8); g.generateTexture('spark', 8, 8); g.destroy(); }
-    const t1 = txt(this, w / 2, 58 + top, tr('КІНЕЦЬ ПРИГОДИ'), 54, '#ffd23f', 12).setScale(0);
-    this.tweens.add({ targets: t1, scale: 1, duration: 600, ease: 'Back.out' });
-    { const ft = txt(this, w / 2, 112 + top, tr('Марік, Сава, Ілюша, Аліса, Саша, Соня та Іра звільнили замок!'), 24, '#ffffff', 7); if (ft.width > w - 30) ft.setScale((w - 30) / ft.width); }
-    const starsSum = LEVELS.reduce((a, L) => a + (PROG.stars[L.id] || 0), 0), med = [0, 0, 0, 0]; for (const L of LEVELS) med[PROG.medals[L.id] || 0]++;
-    txt(this, w / 2, 150 + top, tr('◆ {0}    ★ {1}/15    Годинники: {2} зол. · {3} срібн. · {4} бронз.', PROG.wallet, starsSum, med[3], med[2], med[1]), 20, '#9ff6ff', 6);
-    const gy = H - TILE * 1.5;
-    this.heroes = HEROES.map((h, i) => {
-      const sec = PROG.secretSkins && SECRET_PRE[h.id], x = w / 2 + (i - (HEROES.length - 1) / 2) * Math.min(210, w / (HEROES.length + 0.6));
-      const s = heroSprite(this, x, gy, h.id, sec || skinPre(h.id), CS * 1.2);
-      txt(this, x, gy + 30, sec ? SKINS[h.id].find(k => k.secret).name : h.name, 18, h.col, 5);
+    const t1 = fitW(txt(this, w / 2, 56 + top, last ? tr('КІНЕЦЬ ПРИГОДИ') : tr('Світ {0} пройдено!', this.world), 52, '#ffd23f', 12), w - 40).setScale(0);
+    const sc1 = Math.min(1, (w - 40) / Math.max(1, t1.width)); this.tweens.add({ targets: t1, scale: sc1, duration: 600, ease: 'Back.out' });
+    fitW(txt(this, w / 2, 106 + top, (WORLDS[wi] || {}).name || '', 26, '#ffffff', 7), w - 40);
+    const stars = lv.reduce((a, L) => a + (PROG.stars[L.id] || 0), 0), med = [0, 0, 0, 0]; for (const L of lv) med[PROG.medals[L.id] || 0]++;
+    fitW(txt(this, w / 2, 142 + top, tr('★ {0}/{1}    Годинники: {2} зол. · {3} срібн. · {4} бронз.', stars, lv.length * 3, med[3], med[2], med[1]), 20, '#9ff6ff', 6), w - 40);
+    // the reward: world 1 opens the secret skins, they stand in front; other worlds show the team as it is
+    const gift = this.world === 1 && PROG.secretSkins;
+    if (gift) fitW(txt(this, w / 2, 172 + top, tr('Нагорода: нові скіни!'), 22, '#ffd23f', 6), w - 40);
+    const gy = H - TILE * 2, team = gift ? HEROES.filter(h => SECRET_PRE[h.id]) : HEROES, slot = Math.min(210, w / (team.length + 0.6));
+    this.heroes = team.map((h, i) => {
+      const pre = gift ? SECRET_PRE[h.id] : skinPre(h.id), x = w / 2 + (i - (team.length - 1) / 2) * slot;
+      const s = heroSprite(this, x, gy, h.id, pre, CS * (gift ? 1.4 : 1.2));
+      const nm = gift ? SKINS[h.id].find(k => k.pre === pre).name : h.name;
+      fitW(txt(this, x, gy + 32, nm, 18, h.col, 5), slot - 12);
       if (h.id === this.heroId) this.add.ellipse(x, gy, 140, 26, 0xffd23f, 0.45).setDepth(-1);
       s.baseY = gy; return s;
     });
-    this.time.addEvent({ delay: 900, loop: true, callback: () => { const s = Phaser.Utils.Array.GetRandom(this.heroes), id = s.heroPre; s.play(id + (Math.random() < 0.5 ? '_attack' : '_super')); s.once('animationcomplete', () => s.play(id + '_idle')); this.tweens.add({ targets: s, y: s.baseY - 46, yoyo: true, duration: 260, ease: 'Quad.out' }); } });
+    this.time.addEvent({ delay: 900, loop: true, callback: () => { const s = Phaser.Utils.Array.GetRandom(this.heroes), id = s.heroPre || s.texture.key.replace(/_idle$/, ''); s.play(id + (Math.random() < 0.5 ? '_attack' : '_super')); s.once('animationcomplete', () => s.play(id + '_idle')); this.tweens.add({ targets: s, y: s.baseY - 46, yoyo: true, duration: 260, ease: 'Quad.out' }); } });
     this.time.addEvent({ delay: 520, loop: true, callback: () => this.firework() }); this.firework(); this.time.delayedCall(250, () => this.firework());
-    const bw = Math.min(240, (w - 60) / 2);
-    button(this, w / 2 - bw / 2 - 10, 196 + top, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId }); }, bw).setDepth(50);
-    button(this, w / 2 + bw / 2 + 10, 196 + top, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); const nx = LVL[6] ? 6 : 1; store.set('mapSel', nx); this.scene.start('game', { hero: this.heroId, level: nx }); }, bw).setDepth(50);
+    const bw = Math.min(240, (w - 60) / 2), by = (gift ? 222 : 200) + top;
+    button(this, w / 2 - bw / 2 - 10, by, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId, page: wi }); }, bw).setDepth(50);
+    if (!last) button(this, w / 2 + bw / 2 + 10, by, tr('▶\uFE0E Світ {0}', this.world + 1), () => { SFX.stopMusic(); store.set('mapSel', LEVELS[(wi + 1) * 5].id); this.scene.start('map', { hero: this.heroId, page: wi + 1 }); }, bw).setDepth(50);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
-    const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ hero: this.heroId, world: this.world }));
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
   firework() {
@@ -2782,7 +2790,7 @@ class Finale extends Phaser.Scene {
       em.explode(46); this.time.delayedCall(1400, () => em.destroy());
     } });
   }
-  update(t) { this.bg.forEach((b, i) => b.tilePositionX = t * (i ? 0.012 : 0.003)); }
+  update(t) { if (this.bd && this.bd.layers) this.bd.layers.forEach(b => b.tilePositionX = t * (b.par || 0.01) * 0.3); }
 }
 
 class Pause extends Phaser.Scene {
