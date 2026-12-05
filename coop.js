@@ -175,7 +175,6 @@ const JOIN = {
       return true;
     }
     const top = ARINV.topScene(), k = top && top.scene.key;
-    if (/^arena/.test(k) || ARINV.modal) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return false; }
     if (iv.type === 'ask') {
       const gs = this.gameScene();
       if (!gs || gs.coop || gs.won) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return true; }
@@ -189,10 +188,16 @@ const JOIN = {
       return true;
     }
     if (iv.type === 'call') {
+      // a call reaches the friend in any menu; only a level or an arena match in progress turns it down
+      if (ARINV.inFight() || (ARINV.modal && ARINV.modal.keep)) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return false; }
       const d = ARINV.el(tr('<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">{0} кличе тебе пройти рівень разом!</div><div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">Рівень: {1}</div>', ARINV.esc(iv.name), ARINV.esc(AN(iv.lvl))) + ARINV.btn(tr('Грати!'), '#ffd23f', 'yes') + ARINV.btn(tr('Ні'), '#c9c0dc', 'no'));
       try { SFX.play('check'); } catch (e) {}
       d.querySelector('[data-b=no]').onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
-      d.querySelector('[data-b=yes]').onclick = () => this.joinRoom(iv.room, iv.name);
+      d.querySelector('[data-b=yes]').onclick = () => {
+        // from an arena screen: leave my waiting room and go home first, so a failed join doesn't strand me there
+        if (/^arena/.test(k)) { ARINV.leaveRoom(); NET.handler = null; game.scene.getScenes(true).forEach(s => s.scene.stop()); game.scene.start('home'); }
+        this.joinRoom(iv.room, iv.name);
+      };
       return true;
     }
     return false;
@@ -215,6 +220,7 @@ const JOIN = {
   joinRoom(room, name) {
     this.pending = null;
     const hero = store.get('hero') || 'sava', d = ARINV.el(tr('<div style="font-size:22px;color:#ffd23f">Приєднуюсь до {0}…</div>', ARINV.esc(name || tr('друга'))) + ARINV.btn(tr('Скасувати'), '#c9c0dc', 'x'));
+    d.keep = true;
     d.querySelector('[data-b=x]').onclick = () => { ARINV.close(); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); };
     let info = null;
     NET.handler = m => {

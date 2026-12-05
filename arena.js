@@ -367,7 +367,13 @@ class Fighter {
   setLow(on) {
     const p = this.s;
     if (on) { p.body.setSize(60, LOW_H).setOffset(175, 335 - LOW_H); this.low = true; }
-    else { if (this.low) { p.body.setSize(60, 195).setOffset(175, 140); } this.low = false; }
+    else { if (this.low) { if (!this.room()) return false; p.body.setSize(60, 195).setOffset(175, 140); } this.low = false; }
+    return true;
+  }
+  // is there space to stand up here? (a platform right above a sliding hero would trap him inside it)
+  room() {
+    const b = this.s.body, sy = Math.abs(this.s.scaleY), standH = 195 * sy, top = b.bottom - standH;
+    return this.s.scene.physics.overlapRect(b.x + 4, top, b.width - 8, Math.max(1, standH - b.height - 2), false, true).length === 0;
   }
   onGround() { const b = this.s.body; return b.blocked.down || b.touching.down; }
   // inp: {left,right,jump,attack,down,super, face}; returns 'swing' | 'slide' | 'super' | 'jump' | null
@@ -381,7 +387,12 @@ class Fighter {
       this.superT -= dt;
       if (this.dashT > 0) { this.dashT -= dt; p.setVelocityX(this.facing * 1250); p.setVelocityY(Math.min(0, p.body.velocity.y)); } else p.setVelocityX(0);
     }
-    else if (this.low) { this.slideT -= dt; p.setVelocityX(this.facing * SLIDE_V * slow); if (this.slideT <= 0 || (this.facing > 0 ? p.body.blocked.right : p.body.blocked.left)) { this.setLow(false); this.slideCd = 600; } }
+    else if (this.low) { this.slideT -= dt; p.setVelocityX(this.facing * SLIDE_V * slow); if (this.slideT <= 0 || (this.facing > 0 ? p.body.blocked.right : p.body.blocked.left)) {
+        if (this.setLow(false)) this.slideCd = 600;
+        else { // no room to stand: keep crawling out from under the platform (turn at a wall)
+          if (this.facing > 0 ? p.body.blocked.right : p.body.blocked.left) { this.facing = -this.facing; p.setFlipX(this.facing < 0); }
+          this.slideT = 0; p.setVelocityX(this.facing * SLIDE_V * 0.5);
+        } } }
     else if (locked) { p.setVelocityX(0); }
     else {
       if (edge('down') && onG && this.slideCd <= 0 && this.attacking <= 0) { this.setLow(true); this.slideT = SLIDE_MS; this.slideDone = false; p.play(this.ak + '_slide', true); SFX.play('swing'); ev = 'slide'; }
@@ -1369,10 +1380,15 @@ const ARINV = {
   btn(label, bg, id) { return `<button data-b="${id}" style="font:900 18px Rubik,Arial,sans-serif;border:4px solid #1c1420;border-radius:14px;padding:10px 18px;margin:6px;background:${bg};color:#1c1420;cursor:pointer">${label}</button>`; },
   esc(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); },
   topScene() { const s = game.scene.getScenes(true); return s.length ? s[s.length - 1] : null; },
+  // invites reach a player anywhere in the menus (map, arena menu, an arena waiting room…); only a running fight
+  // (a level or an arena match) blocks them: there a friend asks to join instead
+  inFight() { const k = (this.topScene() || { scene: {} }).scene.key; return k === 'game' || k === 'pause' || k === 'arenaMatch' || k === 'arenaPause'; },
+  // leaving my own waiting room before going to a friend's one
+  leaveRoom() { if (NET.ws && NET.room) { try { NET.send({ t: 'leave' }); } catch (e) {} } },
   show(iv) {
     if (iv.type) return JOIN.onInvite(iv);
-    const top = this.topScene(), k = top && top.scene.key;
-    if (k === 'arenaMatch' || k === 'arenaLobby' || k === 'arenaPause' || this.modal) return false;
+    if (this.inFight()) return false;
+    if (this.modal && this.modal.keep) return false;   // a join already in progress
     const AN = [tr('Зомбі-село'), tr('Острів'), tr('Печера'), tr('Незер'), tr('Замок')];
     const d = this.el(`<div style="font-size:42px">${iv.coop ? '🤝' : '⚔️'}</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${this.esc(iv.name)} ${iv.coop ? tr('кличе тебе пройти рівень разом!') : tr('кличе тебе на Арену!')}</div>` +
       `<div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">${iv.coop ? tr('Рівень') : tr('Арена')}: ${AN[(iv.arena || 1) - 1] || ''}</div>` + this.btn(tr('Грати!'), '#ffd23f', 'go') + this.btn(tr('Ні'), '#c9c0dc', 'no'));
@@ -1380,6 +1396,7 @@ const ARINV = {
     d.querySelector('[data-b=no]').onclick = () => this.close();
     d.querySelector('[data-b=go]').onclick = () => {
       this.close(); try { SFX.stopMusic(); } catch (e) {}
+      this.leaveRoom(); NET.handler = null;
       game.scene.getScenes(true).forEach(s => s.scene.stop());
       game.scene.start('arenaLobby', { room: iv.room, join: true });
     };
@@ -1389,7 +1406,7 @@ const ARINV = {
     if (!API.on() || this.busy || document.visibilityState === 'hidden' || !(tg && tg.initData)) return;
     this.busy = true;
     const top = this.topScene(), k = top ? top.scene.key : '', gs = k === 'game' || k === 'pause' ? game.scene.getScene('game') : null;
-    const st = gs ? { w: 'level', lvl: gs.levelId, busy: !!gs.coop || !!JOIN.pending } : /^arena/.test(k) ? { w: 'arena', busy: true } : { w: 'menu' };
+    const st = gs ? { w: 'level', lvl: gs.levelId, busy: !!gs.coop || !!JOIN.pending } : /^arena/.test(k) ? { w: 'arena', busy: k === 'arenaMatch' || k === 'arenaPause' } : { w: 'menu' };   // a waiting room is not busy: friends can still call
     try { const r = await API.call('/api/presence', { method: 'POST', body: JSON.stringify(st) }); for (const iv of (r && r.invites) || []) if (this.show(iv)) break; } catch (e) {}
     this.busy = false;
   },
