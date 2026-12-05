@@ -545,6 +545,7 @@ class ArenaMatch extends Phaser.Scene {
     this.input.addPointer(3); this.btn = {};
     const mk = (id, label, r, col = AR_INK) => { const c = this.add.container(0, 0), g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7); const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; ui.add(c); this.btn[id] = c; return c; };
     mk('left', '◀︎', 46); mk('right', '▶︎', 46); mk('jump', '▲', 50); mk('attack', '⚔︎', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼︎', 40);
+    stickSetup(this, ui, this.btn);
     this.superRing = this.add.graphics(); ui.add(this.superRing);
     this.menuB = this.add.container(0, 0); const mc = this.add.circle(0, 0, 22, AR_INK, 0.45).setStrokeStyle(3, 0xffffff, 0.6); this.menuB.add([mc, txt(this, 0, 1, '☰', 22, '#ffffff', 4)]); ui.add(this.menuB);
     this.menuZ = this.add.zone(0, 0, 110, 96).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
@@ -557,6 +558,7 @@ class ArenaMatch extends Phaser.Scene {
     this.bg.forEach(s => s.setSize(w, H));
     b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
     b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 200, H - 172); b.super.setPosition(w - 92, H - 196); b.down.setPosition(w - 190, H - 60);
+    if (CTL.stick()) b.jump.setPosition(w - 190, H - 66);   // joystick: ▼ is on the stick, ▲ sits where the thumb rests
     this.menuB.setPosition(w / 2, H - 32); this.menuZ.setPosition(w / 2, H - 40);
     this.bw = Phaser.Math.Clamp(w / 2 - 165, 150, 270);
     this.hudSide.forEach(o => {
@@ -613,9 +615,10 @@ class ArenaMatch extends Phaser.Scene {
   }
   readTouch() {
     const st = { left: false, right: false, jump: false, attack: false, super: false, down: false };
+    const sp = stickRead(this, st);
     for (const ptr of this.input.manager.pointers) {
-      if (!ptr.isDown) continue; let best = null, bd = 1e9;
-      for (const id in this.btn) { const b = this.btn[id], d = Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y); if (d < b.r + 22 && d - b.r < bd) { bd = d - b.r; best = id; } }
+      if (!ptr.isDown || ptr === sp) continue; let best = null, bd = 1e9;
+      for (const id in this.btn) { if (!this.btn[id].visible) continue; const b = this.btn[id], d = Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y); if (d < b.r + 22 && d - b.r < bd) { bd = d - b.r; best = id; } }
       if (best) st[best] = true;
     }
     for (const id in this.btn) this.btn[id].setScale(st[id] ? 0.9 : 1);

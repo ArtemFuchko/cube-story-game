@@ -616,6 +616,32 @@ function topInset() {
   if (ROT.on) return 0;   // rotated phone: the Telegram bar is handled by the rotation offset
   try { const k = H / Math.max(1, window.innerHeight); return Math.min(70, (((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0)) * k); } catch (e) { return 0; }
 }
+// ---------- touch joystick (default; «🕹 Керування» in the pause switches to the old buttons) ----------
+// The left part of the screen is the stick: where the finger lands the ring appears, drag to move.
+// Sideways = walk, up = jump / swim up / fly up, down = slide / dive.
+const CTL = { stick: () => store.get('ctl') !== 'buttons' };
+function stickSetup(scene, ui, btn) {
+  const on = CTL.stick(); scene.stickG = on ? scene.add.graphics() : null; scene.stickPtr = null;
+  if (on) ui.add(scene.stickG);
+  for (const id of ['left', 'right', 'down']) if (btn[id]) btn[id].setVisible(!on);
+}
+function stickRead(scene, st) {
+  const g = scene.stickG; if (!g) return null;
+  const w = scene.scale.width, R = 62;
+  let sp = scene.stickPtr; if (sp && !sp.isDown) sp = scene.stickPtr = null;
+  if (!sp) for (const ptr of scene.input.manager.pointers) if (ptr.isDown && ptr.downX < w * 0.45 && ptr.downY > H * 0.3) { sp = scene.stickPtr = ptr; break; }
+  let bx = 120 + sideInset() * 0.5, by = H - 112, kx = bx, ky = by;
+  if (sp) {
+    bx = sp.downX; by = sp.downY; const dx = sp.x - bx, dy = sp.y - by, d = Math.hypot(dx, dy), k = d > R ? R / d : 1; kx = bx + dx * k; ky = by + dy * k;
+    if (dx > 16) st.right = true; if (dx < -16) st.left = true;
+    if (dy < -36 && -dy > Math.abs(dx) * 0.55) st.jump = true;
+    if (dy > 36 && dy > Math.abs(dx) * 0.55) st.down = true;
+  }
+  g.clear();
+  g.fillStyle(0x1c1420, sp ? 0.32 : 0.2); g.fillCircle(bx, by, R); g.lineStyle(4, 0xffffff, sp ? 0.75 : 0.45); g.strokeCircle(bx, by, R);
+  g.fillStyle(0xffffff, sp ? 0.8 : 0.5); g.fillCircle(kx, ky, 28); g.lineStyle(3, 0x1c1420, 0.5); g.strokeCircle(kx, ky, 28);
+  return sp;
+}
 function button(scene, x, y, label, cb, w = 240) {
   const c = scene.add.container(x, y), g = scene.add.graphics();
   g.fillStyle(0x1c1420, 1); g.fillRoundedRect(-w / 2 + 4, -28 + 6, w, 60, 18); g.fillStyle(0xffd23f, 1); g.fillRoundedRect(-w / 2, -30, w, 60, 18); g.lineStyle(5, 0x1c1420, 1); g.strokeRoundedRect(-w / 2, -30, w, 60, 18);
@@ -1281,6 +1307,7 @@ class Game extends Phaser.Scene {
       const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; c.label = t; this.ui.add(c); this.btn[id] = c; return c;
     };
     mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼\uFE0E', 40);
+    stickSetup(this, this.ui, this.btn);
     this.superRing = this.add.graphics(); this.ui.add(this.superRing);
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6); this.ui.add(this.pauseBtn);
     // input hit-testing uses the object's own scrollFactor (not the container's), so the hit zone must be scrollFactor 0
@@ -1294,7 +1321,8 @@ class Game extends Phaser.Scene {
     const top = topInset(); this.heartImgs.forEach(h => h.y = 28 + top);
     this.bg.forEach(s => s.setSize(w, H));
     b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
-    b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 200, H - 172); b.super.setPosition(w - 92, H - 196); b.down.setPosition(w - 190, H - 60);   // ▲ on top (bigger, used most), ▼ below it
+    b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 200, H - 172); b.super.setPosition(w - 92, H - 196); b.down.setPosition(w - 190, H - 60);
+    if (CTL.stick()) b.jump.setPosition(w - 190, H - 66);   // joystick: ▼ is on the stick, ▲ sits where the thumb rests   // ▲ on top (bigger, used most), ▼ below it
     this.gemIcon.setPosition(26 + HEARTS * 34 + 14, 28 + top); this.gemTxt.setPosition(26 + HEARTS * 34 + 32, 28 + top);
     this.clockTxt.setPosition(26 + HEARTS * 34 + 80, 28 + top);
     this.pauseBtn.setPosition(w - 42, 28 + top); this.pauseZone.setPosition(w - 42, 30 + top);
@@ -1310,10 +1338,11 @@ class Game extends Phaser.Scene {
   }
   readTouch() {
     const st = { left: false, right: false, jump: false, attack: false, super: false, down: false };
+    const sp = stickRead(this, st);
     for (const ptr of this.input.manager.pointers) {
-      if (!ptr.isDown) continue;
+      if (!ptr.isDown || ptr === sp) continue;
       let best = null, bd = 1e9;
-      for (const id in this.btn) { const b = this.btn[id], d = Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y); if (d < b.r + 22 && d - b.r < bd) { bd = d - b.r; best = id; } }
+      for (const id in this.btn) { if (!this.btn[id].visible) continue; const b = this.btn[id], d = Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y); if (d < b.r + 22 && d - b.r < bd) { bd = d - b.r; best = id; } }
       if (best) st[best] = true;
     }
     for (const id in this.btn) this.btn[id].setScale(st[id] ? 0.9 : 1);
@@ -2689,17 +2718,21 @@ class Pause extends Phaser.Scene {
   create() {
     const w = this.scale.width;
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive();
-    const title = txt(this, w / 2, 130, tr('ПАУЗА'), 60, '#ffd23f', 12);
+    const title = txt(this, w / 2, 110, tr('ПАУЗА'), 56, '#ffd23f', 12);
     const resume = () => { SFX.play('click'); this.scene.stop(); this.scene.resume('game'); try { SFX.music && SFX.music.resume(); } catch (e) {} };
-    const snd = button(this, w / 2, 300, SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк'), () => {
+    const snd = button(this, w / 2, 270, SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк'), () => {
       SFX.toggle(); snd.list[1].setText(SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк')); snd.setScale(1);
       if (SFX.on) { const gs = this.scene.get('game'); SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 300);
     const clk = () => store.get('clock') !== '0';
-    const cb = button(this, w / 2, 370, clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'), () => {
+    const cb = button(this, w / 2, 340, clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'), () => {
       store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'));
       const gs = this.scene.get('game'); gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 300);
-    const main = [title, button(this, w / 2, 230, tr('▶\uFE0E Продовжити'), resume, 300), snd, cb,
-      button(this, w / 2, 440, tr('🏠\uFE0E Меню'), () => show(true), 300)];
+    const ctlL = () => CTL.stick() ? tr('🕹\uFE0E Керування: джойстик') : tr('🕹\uFE0E Керування: кнопки');
+    const cc = button(this, w / 2, 410, ctlL(), () => {
+      store.set('ctl', CTL.stick() ? 'buttons' : 'stick'); cc.list[1].setText(ctlL()); STATS.push({ type: 'ctl', result: CTL.stick() ? 'stick' : 'buttons' });
+      const gs = this.scene.get('game'); if (gs && gs.ui) { if (gs.stickG) { gs.stickG.destroy(); gs.stickG = null; } stickSetup(gs, gs.ui, gs.btn); gs.layoutUI(); } }, 400);
+    const main = [title, button(this, w / 2, 200, tr('▶\uFE0E Продовжити'), resume, 300), snd, cb, cc,
+      button(this, w / 2, 480, tr('🏠\uFE0E Меню'), () => show(true), 300)];
     { const gs = this.scene.get('game'); if (typeof FRIENDS !== 'undefined' && API.on() && gs && !gs.coop) main.push(button(this, w - 170 - sideInset(), H - 50, tr('🤝\uFE0E Покликати друга'), () => { SFX.play('click'); FRIENDS.open(gs); }, 260)); }
     // «are you sure?» before leaving the level: «Ні» goes back to the pause menu, «Так» exits as before
     const pg = this.add.graphics(); pg.fillStyle(0x2c2238, 0.97); pg.fillRoundedRect(w / 2 - 240, 170, 480, 230, 22); pg.lineStyle(5, 0xffd23f, 1); pg.strokeRoundedRect(w / 2 - 240, 170, 480, 230, 22);

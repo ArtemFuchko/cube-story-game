@@ -94,6 +94,10 @@ var (
 func (e Event) valid() error {
 	switch e.Type {
 	case "session_start", "level_start", "level_end", "snap":
+	case "ctl": // controls switched in the pause menu: result = "buttons" | "stick"
+		if e.Result != "buttons" && e.Result != "stick" {
+			return errors.New("bad result")
+		}
 	case "match_start", "match_end": // arena (PvP) matches
 		return e.validMatch()
 	default:
@@ -118,7 +122,7 @@ func (e Event) valid() error {
 	if e.Type == "level_end" && e.Result != "win" && e.Result != "quit" {
 		return errors.New("bad result")
 	}
-	if e.Type != "level_end" && e.Result != "" {
+	if e.Type != "level_end" && e.Type != "ctl" && e.Result != "" {
 		return errors.New("bad result")
 	}
 	if (e.Type == "level_start" || e.Type == "level_end") && (e.Level == 0 || e.AID == 0) {

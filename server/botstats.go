@@ -63,6 +63,20 @@ func (s *Server) botStatsReport(key string) string {
 			active[e.User] = true
 		}
 	}
+	// controls: how often players switch from the joystick back to buttons (and to the joystick again)
+	var toButtons, toStick int
+	btnUsers := map[int64]bool{}
+	for _, e := range evs {
+		if e.Type != "ctl" || e.At.Before(since) {
+			continue
+		}
+		if e.Result == "buttons" {
+			toButtons++
+			btnUsers[e.User] = true
+		} else {
+			toStick++
+		}
+	}
 	newPlayers := 0
 	for _, f := range first {
 		if !f.Before(since) {
@@ -127,6 +141,7 @@ func (s *Server) botStatsReport(key string) string {
 	fmt.Fprintf(&b, "⏱ Час у грі: <b>%s</b> (в середньому %s)\n", botDur(playMS), botDur(avg))
 	fmt.Fprintf(&b, "🎮 Спроб рівнів: <b>%d</b>, пройдено: %d\n", tries, wins)
 	fmt.Fprintf(&b, "⭐ Покупок: <b>%d</b> на %d ⭐\n", buys, stars)
+	fmt.Fprintf(&b, "🕹 На кнопки: <b>%d</b> разів (гравців: %d), назад на джойстик: %d\n", toButtons, len(btnUsers), toStick)
 	if gemSkins > 0 {
 		fmt.Fprintf(&b, "◆ Скінів за діаманти: <b>%d</b>\n", gemSkins)
 	}

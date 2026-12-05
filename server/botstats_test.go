@@ -45,3 +45,15 @@ func TestBotLang(t *testing.T) {
 		t.Fatal("bot language mapping")
 	}
 }
+
+func TestCtlEvent(t *testing.T) {
+	for _, r := range []string{"buttons", "stick"} {
+		e := Event{Type: "ctl", Result: r, SID: "abcdefgh12"}
+		if err := e.valid(); err != nil {
+			t.Fatalf("%s: %v", r, err)
+		}
+	}
+	if (Event{Type: "ctl", Result: "x", SID: "abcdefgh12"}).valid() == nil {
+		t.Fatal("bad ctl result accepted")
+	}
+}
