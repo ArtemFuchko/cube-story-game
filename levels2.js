@@ -750,7 +750,7 @@ function buildLevel15() {
   b.pool(91, 94, 'W'); b.plat(92, 93, 7, 'I');
   b.ground(95, 118); b.ent('stray', 100); b.gems(103, 104, 7); b.ent('iceslime', 108); b.ent('stray', 112); b.ent('check', 116);
   b.ground(119, 143, 'D'); for (let x = 119; x <= 143; x++) for (let y = G + 1; y < ROWS; y++) b.set(x, y, 'H');
-  b.plat(123, 124, 7); b.plat(129, 131, 7); b.plat(137, 138, 7);
+  b.plat(123, 124, 7); b.plat(129, 131, 7); b.plat(137, 138, 7); b.plat(126, 127, 5); b.plat(134, 135, 5); b.plat(130, 131, 3);
   b.ent('icegolem', 134);
   b.ground(144, 149); b.ent('end', 147);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Крижаний Голем'), arena: { x0: 119, x1: 143, trigger: 121 } };

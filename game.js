@@ -467,7 +467,7 @@ function buildLevel4() {
   pool(91, 94); plat(92, 93, 7); ent('fireb', 91); ent('d', 93, 6);
   ground(95, 118); ent('pigw', 99); ent('d', 101, 7); ent('d', 102, 7); ent('ifrit', 105, 5); ent('pigw', 110); ent('brute', 113); ent('check', 116);
   ground(119, 143, 'D'); for (let x = 119; x <= 143; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'H';
-  plat(123, 124, 7); plat(129, 131, 7); plat(137, 138, 7);
+  plat(123, 124, 7); plat(129, 131, 7); plat(137, 138, 7); plat(126, 127, 5); plat(134, 135, 5); plat(130, 131, 3);   // islands in 3 tiers
   ent('lavagolem', 134);
   ground(144, 149); ent('end', 147);
   return { W, grid, ents, name: tr('Незер'), arena: { x0: 119, x1: 143, trigger: 121 } };
@@ -1188,7 +1188,8 @@ class Game extends Phaser.Scene {
         if (top) { const hz = this.hazards.create(px + TILE / 2, py + TILE / 2 + 22, null).setVisible(false); hz.body.setSize(TILE, TILE); hz.kind = c; }
       }
     }
-    solidEdges(this, this.levelId, (c, r) => c >= 0 && c < L.W && isSolid(L.grid[r][c]) && !'IRG'.includes(L.grid[r][c]) && L.grid[r][c], 0, L.W - 1);
+    const inArena = c => L.arena && c >= L.arena.x0 && c <= L.arena.x1;   // arena islands can be smashed: no fixed outline for them
+    solidEdges(this, this.levelId, (c, r) => c >= 0 && c < L.W && isSolid(L.grid[r][c]) && !'IRG'.includes(L.grid[r][c]) && !(L.grid[r][c] === '=' && inArena(c)) && L.grid[r][c], 0, L.W - 1);
     // entities
     this.mobs = this.physics.add.group(); this.dias = this.physics.add.staticGroup(); this.checks = []; this.chests = this.physics.add.staticGroup();
     this.totalGems = L.ents.filter(e => e.type === 'd').length;
@@ -2264,6 +2265,25 @@ class Game extends Phaser.Scene {
     (this.floorTiles || []).forEach(t => t.clearTint());
   }
   floorTop() { return 9 * TILE; }
+  // hero standing on an island (raised platform in the arena) within the golem's reach
+  onIslandNear(k) {
+    const p = this.player, onG = p.body.blocked.down || p.body.touching.down;
+    if (!onG || p.body.bottom > this.floorTop() - 20 || Math.abs(p.x - k.x) > 240) return false;
+    const r = Math.floor((p.body.bottom + 4) / TILE), c = Math.floor(p.x / TILE), g = this.L.grid;
+    return !!(g[r] && (g[r][c] === '=' || g[r][Math.floor((p.body.x + 4) / TILE)] === '=' || g[r][Math.floor((p.body.right - 4) / TILE)] === '='));
+  }
+  smashIsland() {
+    const p = this.player, g = this.L.grid, r = Math.floor((p.body.bottom + 4) / TILE);
+    let c0 = Math.floor(p.x / TILE); if (g[r][c0] !== '=') c0 = g[r][c0 - 1] === '=' ? c0 - 1 : c0 + 1;
+    let a = c0, b = c0; while (g[r][a - 1] === '=') a--; while (g[r][b + 1] === '=') b++;
+    this.cameras.main.shake(320, 0.012); SFX.play('sava');
+    for (let c = a; c <= b; c++) {
+      const t = this.solids.getChildren().find(o => o.active && Math.abs(o.x - (c * TILE + TILE / 2)) < 2 && Math.abs(o.y - (r * TILE + TILE / 2)) < 2); if (!t) continue;
+      g[r][c] = '.'; t.body.enable = false; t.setVisible(false); this.puff(t.x, t.y + 20);
+      for (let i = 0; i < 3; i++) { const sh = this.add.rectangle(t.x, t.y, 14, 14, 0x8a8498).setDepth(9); this.tweens.add({ targets: sh, x: sh.x + Phaser.Math.Between(-50, 50), y: sh.y + 120, angle: 200, alpha: 0, duration: 600, onComplete: () => sh.destroy() }); }
+      this.time.delayedCall(6000, () => { if (!t.active) return; g[r][c] = '='; t.body.enable = true; t.setVisible(true).setAlpha(0); this.tweens.add({ targets: t, alpha: 1, duration: 300 }); });
+    }
+  }
   updateGolem(k, dt, time) {
     const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2;
     if (ph2 && !k.ph2) { k.ph2 = true; k.walkAnim = 'lgolem_angry'; this.banner(tr('Голем розлютився!'), 26); }
@@ -2281,6 +2301,14 @@ class Game extends Phaser.Scene {
     k.t -= dt; const face = Math.sign(p.x - k.x) || k.dir;
     const flick = () => k.setTint(Math.floor(time / 90) % 2 ? 0xffa060 : 0xffffff);
     if (k.state === 'intro') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = 2000; } }
+    else if (k.state === 'walk' && (k.smashCd = Math.max(0, (k.smashCd || 0) - dt)) <= 0 && this.onIslandNear(k)) {
+      // the hero hides on an island next to the golem: he winds up and smashes it (it grows back in 6 s)
+      k.state = 'smashTell'; k.t = ph2 ? 600 : 750; k.setVelocityX(0); k.anims.stop(); k.setTexture('n4_golem_slam', 0); k.dir = face; k.setFlipX(face < 0); SFX.play('ready');
+    }
+    else if (k.state === 'smashTell') {
+      k.setVelocityX(0); flick();
+      if (k.t <= 0) { k.clearTint(); k.setFrame(1); this.smashIsland(); k.smashCd = 5000; k.state = 'recover'; k.t = 700; }
+    }
     else if (k.state === 'walk') {
       k.dir = face; k.setFlipX(k.dir < 0);
       k.setVelocityX(Math.abs(p.x - k.x) > 110 ? k.dir * (ph2 ? 85 : 55) : 0);
