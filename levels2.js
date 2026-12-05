@@ -403,9 +403,9 @@ EXT_ENTS.stormking = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w2_stormking').setScale(0.62).setDepth(12).setOrigin(0.5, 0.65);
   k.body.setAllowGravity(false); k.noCollide = true; k.body.setSize(300, 140).setOffset(110, 150); k.play('w_stormking');
   bossBase(sc, k, { kind: 'storm', name: tr('ГРОЗОВИЙ КОРОЛЬ'), intro: tr('Грозовий Король!'), hp: 26, noPillars: true, anim: 'w_stormking' });
-  k.update = (dt, time) => stormKingUpdate(sc, k, dt, time);
-  k.onKill = () => { bossDown(sc, k, tr('Перемога над Грозовим Королем!')); };
-  k.reset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); };
+  k.bossUpdate = (dt, time) => stormKingUpdate(sc, k, dt, time);
+  k.bossKill = () => { bossDown(sc, k, tr('Перемога над Грозовим Королем!')); };
+  k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); };
 };
 function stormKingUpdate(sc, k, dt, time) {
   const p = sc.player, A = sc.L.arena, ph2 = k.hp <= k.maxHp / 2;
@@ -688,7 +688,7 @@ EXT_ENTS.icegolem = (sc, x, y) => {
   k.bossName = tr('КРИЖАНИЙ ГОЛЕМ'); k.introName = tr('Крижаний Голем!'); k.lavaText = tr('Лід! Стрибай на острівці!');
   // lava golem art turned to ice: hue shift (WebGL), plain tint as the fallback
   if (k.preFX) { const cm = k.preFX.addColorMatrix(); cm.hue(175); cm.brightness(1.7, true); k.preFX.addGlow(0xbff4ff, 3, 0, false, 0.1, 10); } else { k.baseTint = ICE; k.setTint(ICE); }
-  k.update = (dt, time) => { sc.updateGolem(k, dt, time); if (k.alive && k.baseTint && !k.isTinted) k.setTint(ICE); (sc.lavaSprites || []).forEach(s => s.setTint(0x9fe8ff)); (sc.rocks || []).forEach(r => r.setTint(0xd8f8ff)); };
+  k.bossUpdate = (dt, time) => { sc.updateGolem(k, dt, time); if (k.alive && k.baseTint && !k.isTinted) k.setTint(ICE); (sc.lavaSprites || []).forEach(s => s.setTint(0x9fe8ff)); (sc.rocks || []).forEach(r => r.setTint(0xd8f8ff)); };
 };
 
 // ================= world 4: Небо і Енд =================
@@ -880,9 +880,9 @@ EXT_ENTS.dragon = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w4_dragon').setScale(0.62).setDepth(12).setOrigin(0.5, 0.6); if (k.preFX) k.preFX.addGlow(0xd080ff, 4, 0, false, 0.1, 12);
   k.body.setAllowGravity(false); k.noCollide = true; k.body.setSize(520, 200).setOffset(180, 200); k.play('w_dragon'); k.setFlipX(true);
   bossBase(sc, k, { kind: 'dragon', name: tr('ТІНЬОВИЙ ДРАКОН'), intro: tr('Тіньовий Дракон!'), hp: 34, noPillars: true, anim: 'w_dragon' });
-  k.update = (dt, time) => dragonUpdate(sc, k, dt, time);
-  k.onKill = () => bossDown(sc, k, tr('Перемога над Тіньовим Драконом!'));
-  k.reset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.harmless = false; k.setTexture('w4_dragon'); k.play('w_dragon'); };
+  k.bossUpdate = (dt, time) => dragonUpdate(sc, k, dt, time);
+  k.bossKill = () => bossDown(sc, k, tr('Перемога над Тіньовим Драконом!'));
+  k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.harmless = false; k.setTexture('w4_dragon'); k.play('w_dragon'); };
 };
 function dragonUpdate(sc, k, dt, time) {
   const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, ph2 = k.hp <= k.maxHp / 2, gy = 9 * TILE;

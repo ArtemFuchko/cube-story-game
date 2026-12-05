@@ -1800,7 +1800,7 @@ class Game extends Phaser.Scene {
     }
     this.shocks = this.shocks.filter(w => w.active);
     if (!this.bossOn || !k.alive) return;
-    if (k.update) return k.update(dt, time);
+    if (k.bossUpdate) return k.bossUpdate(dt, time);
     if (k.kind === 'captain') return this.updateCaptain(k, dt, time);
     if (k.kind === 'queen') return this.updateQueen(k, dt, time);
     if (k.kind === 'lavagolem') return this.updateGolem(k, dt, time);
@@ -1871,12 +1871,12 @@ class Game extends Phaser.Scene {
     this.shocks.forEach(w => w.destroy()); this.shocks = [];
     this.bossUI && this.bossUI.setVisible(false); this.bossUI && this.bossUI.destroy(); this.bossUI = null;
     this.clearCaptainFx(); this.clearGolemFx();
-    if (k && k.reset) { k.reset(); return; }
+    if (k && k.bossReset) { k.bossReset(); return; }
     if (k && k.kind === 'dknight') { this.tweens.killTweensOf(k); k.setAngle(0); k.combo = 0; k.ph2 = k.hp <= k.maxHp / 2; }
     if (k && k.alive && k.kind === 'queen') this.resetQueen(k);
     else if (k && k.alive) { this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim); k.anims.pause(); k.setFlipX(true); }
   }
-  killBoss(k) { if (k.onKill) return k.onKill(); if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else if (k.kind === 'dknight') this.killDK(k); else this.killKing(k); }
+  killBoss(k) { if (k.bossKill) return k.bossKill(); if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else if (k.kind === 'dknight') this.killDK(k); else this.killKing(k); }
   // ---------- boss: Павучиха ----------
   queenHang(k, y) {
     k.hangMode = true; k.body.setAllowGravity(false); k.setVelocity(0, 0); k.setTexture('c3_queen_hang', 0); k.setOrigin(0.5, 15 / 380); k.play('queen_hang');
