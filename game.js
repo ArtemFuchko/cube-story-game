@@ -1372,7 +1372,7 @@ class Game extends Phaser.Scene {
     if (modeMoved) { if (attack && !this.attackHeld && p.attacking <= 0) { if (this.mode.attack && this.mode.attack(this)) {} else this.swing(); } this.attackHeld = attack; if (sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper(); this.superHeld = sup; this.jumpHeld = jump; this.downHeld = down; }   // keep «held» flags fresh, or a stale ▼ blocks the next slide
     else if (p.hurtT > 0) { p.hurtT -= dt; }
     else if (p.superT > 0) { p.superT -= dt; p.setVelocityX(0); }
-    else if (p.low) { this.updateLow(dt, time, left, right, onGround, sup); this.jumpHeld = jump; this.attackHeld = attack; this.superHeld = sup; this.downHeld = down; }
+    else if (p.low) { if (attack && !this.attackHeld && p.attacking <= 0) this.swing(); this.updateLow(dt, time, left, right, onGround, sup); this.jumpHeld = jump; this.attackHeld = attack; this.superHeld = sup; this.downHeld = down; }   // you can hit while crawling too
     else {
       if (down && !this.downHeld && onGround && p.slideCd <= 0 && p.attacking <= 0) this.startSlide();
       this.downHeld = down;
@@ -2539,6 +2539,8 @@ class Game extends Phaser.Scene {
     const p = this.player; if (p.inv > 0 || this.won) return;
     if (p.shieldT > 0) { p.shieldT = 0; this.shieldRing.setVisible(false); p.inv = 900; SFX.play('check'); this.cameras.main.flash(150, 120, 240, 255); this.banner(tr('Щит врятував!'), 22); return; }
     this.lost++; SFX.play('hurt'); this.hearts--; this.hud(); p.inv = 1300; p.hurtT = 350; p.attacking = 0; p.superT = 0; if (p.low) p.low = 'crawl';
+    // crawling in a tunnel: the mob that hit you is shoved back, so it can't block the exit forever
+    if (p.low) for (const m of this.mobs.getChildren()) if (m.alive && !m.isBoss && m.body && Math.abs(m.x - p.x) < 170 && Math.abs(m.y - p.y) < 120) { const d = Math.sign(m.x - p.x) || 1; m.setVelocity(d * 260, -200); m.stun = 900; m.dir = d; }
     p.setVelocity(dir * 260, -380); this.cameras.main.shake(150, 0.006);
     if (this.hearts <= 0) { if (this.coop && COOP.partnerHere(this)) COOP.knockOut(this); else this.respawn(true); }
   }

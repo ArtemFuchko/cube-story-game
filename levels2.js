@@ -770,8 +770,10 @@ MOBS.ender = { tex: 'w4_ender', body: [40, 100, 70, 220], hp: 3, speed: 50, rate
   upd(sc, m, dt) {
     const p = sc.player, dx = p.x - m.x; m.tpT -= dt;
     if (Math.abs(dx) < 520 && m.tpT <= 0) {
-      m.tpT = 3200; const nx = p.x - (p.facing || 1) * 110, gy = sc.groundBelow(nx, p.y - 40);
-      if (gy && gy < WORLD_H) { for (let i = 0; i < 8; i++) { const c = sc.add.rectangle(m.x + Phaser.Math.Between(-30, 30), m.y - Phaser.Math.Between(0, 160), 10, 10, 0xc060ff).setDepth(9); sc.tweens.add({ targets: c, alpha: 0, y: c.y - 40, duration: 500, onComplete: () => c.destroy() }); } m.setPosition(nx, gy - 4); m.stun = 450; SFX.tone(300, 900, 0.15, 'sine', 0.06); }
+      m.tpT = 3200; const nx = p.x - (p.facing || 1) * 110, gy = sc.groundBelow(nx, p.y - 40), g = sc.L.grid, c = Math.floor(nx / TILE), r = Math.round(gy / TILE);
+      // only onto open floor at the hero's level: solid ground under, 4 free tiles above (never inside a wall)
+      const open = gy && gy < WORLD_H && Math.abs(gy - p.y) < TILE * 1.5 && [1, 2, 3, 4].every(k => !isSolid((g[r - k] || [])[c]));
+      if (open) { for (let i = 0; i < 8; i++) { const c = sc.add.rectangle(m.x + Phaser.Math.Between(-30, 30), m.y - Phaser.Math.Between(0, 160), 10, 10, 0xc060ff).setDepth(9); sc.tweens.add({ targets: c, alpha: 0, y: c.y - 40, duration: 500, onComplete: () => c.destroy() }); } m.setPosition(nx, gy - 4); m.stun = 450; SFX.tone(300, 900, 0.15, 'sine', 0.06); }
     }
     const ahead = m.x + m.dir * 40, row = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], solid = row && isSolid(row[Math.floor(ahead / TILE)]);
     if (Math.abs(dx) < 300) m.dir = Math.sign(dx) || m.dir; else if (!solid || m.body.blocked.left || m.body.blocked.right) m.dir *= -1;
