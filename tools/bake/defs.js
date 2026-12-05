@@ -434,3 +434,39 @@ import * as KL from '/engine/castlelevel.js';
   add('k5_dk_kneel', DKC, 1, g => { g.save(); BS.knightSide(g, { x: DKC.ox, y: DKC.oy, s: DS, t: 0.3, facing: 1, autoGround: true, pose: { hB: 1.45, kB: -2.6, hF: 0.15, kF: -1.55, sB: 0.2, eB: 0.4, sF: 0.6, eF: 0.4, lean: 0.35, head: 0.35 } }); g.restore(); });
   add('k5_wave', { w: 560, h: 300, ox: 280, oy: 290 }, 2, (g, i) => BS.darkWave(g, 280, 290, 240 + i * 20, 1), 0.5);
 }
+
+// ---------- worlds 2-4 (Ніч, Зима, Небо і Енд): prefix w2_/w3_/w4_, streamed per level (not at boot) ----------
+import * as WL from '/engine/worlds2.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  // Ніч
+  add('w2_nsky', BG, 1, g => WL.nightSky(g), 1);
+  add('w2_sea', BG, 1, g => WL.seaBg(g), 1);
+  add('w2_kelp', BG, 1, g => WL.seaKelp(g), 1);
+  add('w2_storm', BG, 1, g => WL.stormSky(g), 1);
+  add('w2_clouds', BG, 1, g => WL.stormClouds(g), 1);
+  add('w2_jelly', { w: 300, h: 360, ox: 150, oy: 160 }, 4, (g, i) => WL.jelly(g, { x: 150, y: 160, s: 1, t: i / 4 }), 0.5);
+  add('w2_phantom', { w: 900, h: 460, ox: 480, oy: 280 }, 4, (g, i) => WL.phantom(g, { x: 480, y: 280, s: 0.95, t: i * 0.4, flap: [1, 0.3, -0.6, 0.3][i], facing: 1 }), 0.5);
+  add('w2_stormking', { w: 1100, h: 640, ox: 520, oy: 420 }, 4, (g, i) => WL.stormKing(g, { x: 520, y: 420, s: 1.05, t: i * 0.4, flap: [1, 0.3, -0.6, 0.3][i], crackle: i % 2 }), 0.5);
+  add('w2_strider', { w: 300, h: 330, ox: 150, oy: 320 }, 4, (g, i) => WL.strider(g, { x: 150, y: 320, s: 1, t: i / 4 }), 0.5);
+  add('w2_surf', { w: 340, h: 90, ox: 170, oy: 80 }, 1, g => WL.surfRock(g, { x: 170, y: 80, s: 1 }), 0.5);
+  add('w2_mgolem', { w: 420, h: 440, ox: 210, oy: 430 }, 4, (g, i) => WL.lavaGolemHalf(g, { x: 210, y: 430, s: 1, t: i / 4 }), 0.5);
+  // Зима
+  add('w3_sky', BG, 1, g => WL.winterSky(g), 1);
+  add('w3_pines', BG, 1, g => WL.winterPines(g), 1);
+  for (const k of ['snowTop', 'snow', 'ice', 'iceCrack', 'rail']) add('w3_' + k.toLowerCase(), TC, 1, g => WL.tile(g, k), 0.25);
+  add('w3_sled', { w: 420, h: 110, ox: 210, oy: 100 }, 1, g => WL.sled(g, { x: 210, y: 100 }), 0.5);
+  add('w3_cart', { w: 340, h: 180, ox: 170, oy: 170 }, 2, (g, i) => WL.cart(g, { x: 170, y: 170, t: i / 4 }), 0.5);
+  // Небо і Енд
+  add('w4_sky', BG, 1, g => WL.highSky(g), 1);
+  add('w4_isles', BG, 1, g => WL.floatIsles(g), 1);
+  add('w4_desert', BG, 1, g => WL.desertSky(g), 1);
+  add('w4_dunes', BG, 1, g => WL.dunes(g), 1);
+  add('w4_tower', BG, 1, g => WL.towerBg(g), 1);
+  add('w4_void', BG, 1, g => WL.endVoid(g), 1);
+  for (const k of ['sandTop', 'sandBrick', 'hiero', 'endTop', 'end', 'obsidian', 'cloud', 'pad']) add('w4_' + k.toLowerCase(), TC, 1, g => WL.tile(g, k), 0.25);
+  add('w4_ender', { w: 300, h: 640, ox: 150, oy: 630 }, 4, (g, i) => WL.ender(g, { x: 150, y: 630, s: 1, t: i / 4, tp: 0 }), 0.5);
+  add('w4_wings', { w: 680, h: 300, ox: 340, oy: 170 }, 2, (g, i) => WL.wings(g, { x: 340, y: 170, flap: i }), 0.5);
+  add('w4_dragon', { w: 1600, h: 900, ox: 760, oy: 820 }, 4, (g, i) => WL.dragon(g, { x: 760, y: 820, s: 1, t: i / 4, flap: [1, 0.3, -0.5, 0.3][i] }), 0.5);
+  add('w4_dragon_land', { w: 1600, h: 900, ox: 760, oy: 820 }, 2, (g, i) => WL.dragon(g, { x: 760, y: 820, s: 1, t: 0, flap: -0.3, land: 1, mouth: i }), 0.5);
+}

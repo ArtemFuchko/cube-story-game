@@ -2707,5 +2707,347 @@
   "ox": 0.5,
   "oy": 0.5,
   "disp": 0.5
+ },
+ "w2_nsky": {
+  "key": "w2_nsky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w2_sea": {
+  "key": "w2_sea",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w2_kelp": {
+  "key": "w2_kelp",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w2_storm": {
+  "key": "w2_storm",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w2_clouds": {
+  "key": "w2_clouds",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w2_jelly": {
+  "key": "w2_jelly",
+  "fw": 150,
+  "fh": 180,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.4444444444444444,
+  "disp": 0.5
+ },
+ "w2_phantom": {
+  "key": "w2_phantom",
+  "fw": 450,
+  "fh": 230,
+  "frames": 4,
+  "ox": 0.5333333333333333,
+  "oy": 0.6086956521739131,
+  "disp": 0.5
+ },
+ "w2_stormking": {
+  "key": "w2_stormking",
+  "fw": 550,
+  "fh": 320,
+  "frames": 4,
+  "ox": 0.4727272727272727,
+  "oy": 0.65625,
+  "disp": 0.5
+ },
+ "w2_strider": {
+  "key": "w2_strider",
+  "fw": 150,
+  "fh": 165,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9696969696969697,
+  "disp": 0.5
+ },
+ "w2_surf": {
+  "key": "w2_surf",
+  "fw": 170,
+  "fh": 45,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.8888888888888888,
+  "disp": 0.5
+ },
+ "w2_mgolem": {
+  "key": "w2_mgolem",
+  "fw": 210,
+  "fh": 220,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9772727272727273,
+  "disp": 0.5
+ },
+ "w3_sky": {
+  "key": "w3_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w3_pines": {
+  "key": "w3_pines",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w3_snowtop": {
+  "key": "w3_snowtop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w3_snow": {
+  "key": "w3_snow",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w3_ice": {
+  "key": "w3_ice",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w3_icecrack": {
+  "key": "w3_icecrack",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w3_rail": {
+  "key": "w3_rail",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w3_sled": {
+  "key": "w3_sled",
+  "fw": 210,
+  "fh": 55,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9090909090909091,
+  "disp": 0.5
+ },
+ "w3_cart": {
+  "key": "w3_cart",
+  "fw": 170,
+  "fh": 90,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9444444444444444,
+  "disp": 0.5
+ },
+ "w4_sky": {
+  "key": "w4_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w4_isles": {
+  "key": "w4_isles",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w4_desert": {
+  "key": "w4_desert",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w4_dunes": {
+  "key": "w4_dunes",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w4_tower": {
+  "key": "w4_tower",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w4_void": {
+  "key": "w4_void",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w4_sandtop": {
+  "key": "w4_sandtop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w4_sandbrick": {
+  "key": "w4_sandbrick",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w4_hiero": {
+  "key": "w4_hiero",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w4_endtop": {
+  "key": "w4_endtop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w4_end": {
+  "key": "w4_end",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w4_obsidian": {
+  "key": "w4_obsidian",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w4_cloud": {
+  "key": "w4_cloud",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w4_pad": {
+  "key": "w4_pad",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w4_ender": {
+  "key": "w4_ender",
+  "fw": 150,
+  "fh": 320,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.984375,
+  "disp": 0.5
+ },
+ "w4_wings": {
+  "key": "w4_wings",
+  "fw": 340,
+  "fh": 150,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5666666666666667,
+  "disp": 0.5
+ },
+ "w4_dragon": {
+  "key": "w4_dragon",
+  "fw": 800,
+  "fh": 450,
+  "frames": 4,
+  "ox": 0.475,
+  "oy": 0.9111111111111111,
+  "disp": 0.5
+ },
+ "w4_dragon_land": {
+  "key": "w4_dragon_land",
+  "fw": 800,
+  "fh": 450,
+  "frames": 2,
+  "ox": 0.475,
+  "oy": 0.9111111111111111,
+  "disp": 0.5
  }
 }

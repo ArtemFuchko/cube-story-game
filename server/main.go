@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-const maxLevel = 5
+const maxLevel = 20
 
 type Config struct {
 	BotToken      string

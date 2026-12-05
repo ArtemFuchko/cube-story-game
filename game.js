@@ -54,6 +54,9 @@ const store = {
 const LEVELS = [
   { id: 1, name: tr('Зомбі-село'), ready: true }, { id: 2, name: tr('Острів'), ready: true }, { id: 3, name: tr('Печера'), ready: true }, { id: 4, name: tr('Незер'), ready: true }, { id: 5, name: tr('Замок'), ready: true },
 ];
+// worlds = pages of the map (5 levels each); levels2.js adds worlds 2-4
+const WORLDS = [{ name: tr('Пригода') }];
+const fitW = (t, maxW) => { if (t.width > maxW) t.setScale(maxW / t.width); return t; };
 const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {} };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
 const MEDAL_TIMES = [120, 180, 240];
@@ -379,7 +382,9 @@ function buildLevel1() {
   return { W, grid, ents, name: tr('Зомбі-село'), arena: { x0: 127, x1: 145, trigger: 129 } };
 }
 
-const isSolid = c => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K';
+const isSolid = c => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
+// hooks for worlds 2-4 (levels2.js): extra entity spawners and level modes (swim, fly, ride, chase...)
+const EXT_ENTS = {}, MODES = {};
 
 // ---------------- level 3: Печера ----------------
 function buildLevel3() {
@@ -539,6 +544,7 @@ class Boot extends Phaser.Scene {
       for (const k in man) {
         const m = man[k];
         if (SKIN_PRE_RE.test(k)) continue;   // secret skins are streamed lazily (ensureSkin)
+        if (/^w[234]_/.test(k)) continue;    // worlds 2-4 art is loaded by the level that needs it (Game.preload)
         if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh });
         else this.load.image(k, `assets/${k}.png?v=${VER}`);
       }
@@ -938,34 +944,50 @@ class Menu extends Phaser.Scene {
 // ---------------- world map ----------------
 class WorldMap extends Phaser.Scene {
   constructor() { super('map'); }
-  init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; }
+  init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.pageReq = d && d.page != null ? d.page : null; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');
-    // selection: the last picked open level (or the newest open one); the backdrop shows that level's world
+    // worlds of 5 levels each, one page per world; a world opens when the last level of the previous one is beaten
     const isOpen = L => L && L.ready && L.id <= PROG.unlocked;
     const lastOpen = LEVELS.reduce((a, L, i) => (isOpen(L) ? i : a), 0), si = LEVELS.findIndex(L => L.id === +store.get('mapSel'));
+    const pages = Math.ceil(LEVELS.length / 5);
     this.selI = si >= 0 && isOpen(LEVELS[si]) ? si : lastOpen;
-    this.bd = levelBackdrop(this, LEVELS[this.selI].id, { ground: 1, shade: 0.2 });
-    txt(this, w / 2, 50 + top, tr('КАРТА СВІТУ'), 46, '#ffd23f', 11);
+    const page = this.page = Math.max(0, Math.min(pages - 1, this.pageReq != null ? this.pageReq : Math.floor(this.selI / 5)));
+    const p0 = page * 5, lv = LEVELS.slice(p0, p0 + 5), locked = !isOpen(lv[0]);
+    if (Math.floor(this.selI / 5) !== page) { const o = lv.reduce((a, L, k) => (isOpen(L) ? p0 + k : a), -1); this.selI = o >= 0 ? o : p0; }
+    this.bd = levelBackdrop(this, LEVELS[this.selI].id, { ground: 1, shade: locked ? 0.5 : 0.2 });
+    if (typeof loadWorldArt === 'function') loadWorldArt(this, lv.map(L => L.id), () => { if (!this.sys.isActive() || !this.bd.cur) return; const id = this.bd.lvl(); this.bd.cur.destroy(); this.bd.cur = drawLevelBackdrop(this, id, { ground: 1 }); this.bd.cur.lvl = id; this.bd.update(this.time.now); });
+    const W = WORLDS[page] || { name: '' };
+    fitW(txt(this, w / 2, 50 + top, pages > 1 ? tr('Світ {0}: {1}', page + 1, W.name) : tr('КАРТА СВІТУ'), 42, '#ffd23f', 11), w - 300);
     const back = txt(this, 30, 50 + top, '◀\uFE0E', 34, '#ffffff', 7).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
     back.on('pointerdown', () => { SFX.play('click'); this.scene.start('menu'); });
     this.add.image(w - 96, 50 + top, 'diamond').setScale(0.36);
     txt(this, w - 76, 50 + top, String(PROG.wallet), 26, '#ffffff', 6).setOrigin(0, 0.5);
+    // page arrows on the sides
+    const arrow = (x, dir) => {
+      const c = this.add.circle(x, 300, 30, 0x1c1420, 0.55).setStrokeStyle(4, 0xffffff, 0.8).setInteractive({ useHandCursor: true }).setDepth(5);
+      txt(this, x + dir * 2, 300, dir > 0 ? '▶\uFE0E' : '◀\uFE0E', 26, '#ffffff', 0).setDepth(6);
+      c.on('pointerdown', () => { SFX.play('click'); this.scene.restart({ hero: this.heroId, page: page + dir }); });
+    };
+    if (page > 0) arrow(34, -1);
+    if (page < pages - 1) arrow(w - 34, 1);
     // path
-    const n = LEVELS.length, x0 = 110, x1 = w - 100, pts = this.pts = LEVELS.map((L, i) => ({ x: x0 + (x1 - x0) * i / (n - 1), y: 300 + (i % 2 ? -70 : 40) }));
+    const n = lv.length, x0 = page > 0 ? 140 : 120, x1 = w - (page < pages - 1 ? 150 : 110), pts = this.pts = [];
+    lv.forEach((L, i) => { pts[p0 + i] = { x: x0 + (x1 - x0) * i / Math.max(1, n - 1), y: 300 + (i % 2 ? -70 : 40) }; });
     const g = this.add.graphics(); g.lineStyle(10, 0x1c1420, 0.5);
-    for (let i = 0; i < n - 1; i++) { const a = pts[i], b = pts[i + 1]; for (let k = 0; k < 10; k += 2) { const t0 = k / 10, t1 = (k + 1) / 10; g.lineBetween(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0, a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1); } }
-    this.selRing = this.add.circle(0, 0, 58, 0xffffff, 0.22).setStrokeStyle(5, 0xffffff, 0.9);
+    for (let i = p0; i < p0 + n - 1; i++) { const a = pts[i], b = pts[i + 1]; for (let k = 0; k < 10; k += 2) { const t0 = k / 10, t1 = (k + 1) / 10; g.lineBetween(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0, a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1); } }
+    this.selRing = this.add.circle(0, 0, 58, 0xffffff, 0.22).setStrokeStyle(5, 0xffffff, 0.9).setVisible(!locked);
     this.tweens.add({ targets: this.selRing, scale: 1.1, alpha: 0.7, yoyo: true, repeat: -1, duration: 520, ease: 'Sine.inOut' });
-    LEVELS.forEach((L, i) => {
-      const p = pts[i], open = isOpen(L), st = PROG.stars[L.id] || 0;
-      const c = this.add.circle(p.x, p.y, 46, open ? 0xffd23f : 0x6a6280).setStrokeStyle(6, 0x1c1420);
+    lv.forEach((L, k) => {
+      const i = p0 + k, p = pts[i], open = isOpen(L), st = PROG.stars[L.id] || 0, boss = (k === n - 1 && page > 0);
+      const c = this.add.circle(p.x, p.y, 46, open ? (boss ? 0xff8a5a : 0xffd23f) : 0x6a6280).setStrokeStyle(6, 0x1c1420);
       txt(this, p.x, p.y, open ? String(L.id) : '🔒\uFE0E', open ? 40 : 30, open ? '#1c1420' : '#ffffff', open ? 0 : 5);
-      txt(this, p.x, p.y + 70, L.name, 22, open ? '#ffffff' : '#d0c8e0', 6);
+      fitW(txt(this, p.x, p.y + 70, L.name, 20, open ? '#ffffff' : '#d0c8e0', 6), 190);
+      if (boss) txt(this, p.x + 40, p.y - 40, '👑\uFE0E', 26, '#ffd23f', 0);
       if (!L.ready) txt(this, p.x, p.y + 98, tr('Скоро'), 17, '#ffd23f', 5);
       else {
-        for (let k = 0; k < 3; k++) this.add.star(p.x - 30 + k * 30, p.y - 64, 5, 7, 15, k < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
+        for (let q = 0; q < 3; q++) this.add.star(p.x - 30 + q * 30, p.y - 64, 5, 7, 15, q < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
         if (PROG.times[L.id]) txt(this, p.x, p.y + 96, '⏱\uFE0E ' + fmtTime(PROG.times[L.id]), 18, '#ffe9a0', 5);
         if (PROG.medals[L.id]) { makeMedalTexture(this); this.add.image(p.x + 54, p.y + 95, MEDALS[PROG.medals[L.id]].key).setScale(0.3); }
       }
@@ -976,21 +998,27 @@ class WorldMap extends Phaser.Scene {
         c.on('pointerdown', () => { SFX.play('click'); if (this.selI === i) this.play(); else this.select(i); });
       }
     });
-    if (PROG.stars[5]) { // adventure finished: crown over the castle + replay the finale
-      const cp = pts[LEVELS.length - 1], cr = this.add.image(cp.x, cp.y - 118, 'zcrown').setScale(1.0);
+    if (locked) {
+      const pn = txt(this, w / 2, 112, tr('🔒\uFE0E Пройди світ {0}, щоб відкрити', page), 24, '#ffffff', 7).setDepth(10);
+      fitW(pn, w - 140);
+    }
+    if (page === 0 && PROG.stars[5]) { // adventure finished: crown over the castle + replay the finale
+      const cp = pts[4], cr = this.add.image(cp.x, cp.y - 118, 'zcrown').setScale(1.0);
       this.tweens.add({ targets: cr, y: cr.y - 8, yoyo: true, repeat: -1, duration: 800, ease: 'Sine.inOut' });
       const fz = this.add.zone(cp.x, cp.y - 112, 90, 70).setInteractive({ useHandCursor: true }); fz.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId }); });
     }
+    this.locked = locked;
     if (API.on()) button(this, w - 130, H - 52, tr('🏆\uFE0E Рекорди'), () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[this.selI].id, hero: this.heroId, from: 'map' }); }, 220);
     else txt(this, w - 20, H - 40, tr('Таблиця рекордів скоро'), 18, '#ffe9a0', 5).setOrigin(1, 0.5);
     this.playB = button(this, Math.min(w / 2, w - 390), H - 52, tr('Грати ▶\uFE0E'), () => { SFX.play('click'); this.play(); }, 200);
-    if (API.on() && typeof COOP !== 'undefined') button(this, 130, H - 52, tr('🤝\uFE0E Разом'), () => { SFX.play('click'); COOP.menu(this, LEVELS[this.selI].id, this.heroId); }, 200);
+    if (API.on() && typeof COOP !== 'undefined') { const cb = button(this, 130, H - 52, tr('🤝\uFE0E Разом'), () => { if (this.locked) return; SFX.play('click'); COOP.menu(this, LEVELS[this.selI].id, this.heroId); }, 200); if (this.locked) cb.setAlpha(0.4); }
     const cur = pts[this.selI];
-    this.hero = heroSprite(this, cur.x + 70, cur.y + 46, this.heroId, skinPre(this.heroId), CS * 0.8);
+    this.hero = heroSprite(this, cur.x + 70, cur.y + 46, this.heroId, skinPre(this.heroId), CS * 0.8).setVisible(!locked);
+    if (locked) this.playB.setAlpha(0.4);
     this.select(this.selI, true);
     if (this.input.keyboard) {
       this.input.keyboard.on('keydown-ENTER', () => this.play());
-      const step = dir => { for (let j = this.selI + dir; j >= 0 && j < LEVELS.length; j += dir) if (isOpen(LEVELS[j])) return this.select(j); };
+      const step = dir => { for (let j = this.selI + dir; j >= p0 && j < p0 + n; j += dir) if (isOpen(LEVELS[j])) return this.select(j); };
       this.input.keyboard.on('keydown-LEFT', () => step(-1)); this.input.keyboard.on('keydown-RIGHT', () => step(1));
     }
     this.going = false;
@@ -1010,7 +1038,7 @@ class WorldMap extends Phaser.Scene {
       onComplete: () => { h.setPosition(tx, ty).setFlipX(false); if (h.heroPre && this.anims.exists(h.heroPre + '_idle')) h.play(h.heroPre + '_idle'); } });
   }
   play() {
-    if (this.going) return; this.going = true;
+    if (this.going || this.locked) return; this.going = true;
     const L = LEVELS[this.selI]; store.set('mapSel', L.id);
     this.cameras.main.fadeOut(200); this.time.delayedCall(220, () => this.scene.start('game', { hero: this.heroId, level: L.id }));
   }
@@ -1024,10 +1052,12 @@ class Game extends Phaser.Scene {
     this.heroId = d.hero || 'sava'; this.levelId = d.level || 1; this.bannerN = 0; this.coop = d.coop || null; this.ko = false;
     // the scene object is reused between runs: clear per-run state so a quit mid-boss or a replay starts clean
     this.bossOn = false; this.king = null; this.bossUI = null; this.arenaWalls = null; this.wallCol = null; this.pillars = [];
+    if (typeof resetModeState === 'function') resetModeState(this);
     this.floorTiles = []; this.fireSpawners = []; this.miniShocks = []; this.shocks = []; this.summoned = []; this.respawning = false; this.endX = 0; this.goal = null; this.chicken = null;
   }
+  preload() { const LV = LVL[this.levelId]; if (LV && LV.preload) LV.preload(this); }
   create() {
-    const LV = this.LV = LVL[this.levelId] || LVL[1]; const L = this.L = LV.build();
+    const LV = this.LV = LVL[this.levelId] || LVL[1]; if (LV.prepare) LV.prepare(this); const L = this.L = LV.build();
     this.physics.world.gravity.y = GRAV;
     this.physics.world.setBounds(0, 0, L.W * TILE, WORLD_H + 400);
     this.bg = bgLayers(this, this.levelId);
@@ -1037,7 +1067,8 @@ class Game extends Phaser.Scene {
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < L.W; x++) {
       const c = L.grid[y][x], px = x * TILE, py = y * TILE;
       if (c === '#') { const top = y === 0 || L.grid[y - 1][x] !== '#'; this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles['#'][top ? 0 : 1]).setDisplaySize(TILE, TILE).refreshBody(); }
-      else if (c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K') { const t = this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody(); if (c === 'D') (this.floorTiles = this.floorTiles || []).push(t); }
+      else if (c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'G') { const t = this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody(); if (c === 'D') (this.floorTiles = this.floorTiles || []).push(t); if (c === 'I' || c === 'G') (this.tileAt = this.tileAt || {})[x + ',' + y] = t; }
+      else if (c === 'R') { const t = this.solids.create(px + TILE / 2, py + TILE / 2, null).setVisible(false); t.body.setSize(TILE, TILE); t.refreshBody(); }
       else if (c === 'L' || c === 'W') {
         const top = L.grid[y - 1][x] !== c;
         const lv = LV.lava || ['tile_lava', 'lava'];
@@ -1046,7 +1077,7 @@ class Game extends Phaser.Scene {
         if (top) { const hz = this.hazards.create(px + TILE / 2, py + TILE / 2 + 22, null).setVisible(false); hz.body.setSize(TILE, TILE); hz.kind = c; }
       }
     }
-    solidEdges(this, this.levelId, (c, r) => c >= 0 && c < L.W && isSolid(L.grid[r][c]) && L.grid[r][c], 0, L.W - 1);
+    solidEdges(this, this.levelId, (c, r) => c >= 0 && c < L.W && isSolid(L.grid[r][c]) && !'IRG'.includes(L.grid[r][c]) && L.grid[r][c], 0, L.W - 1);
     // entities
     this.mobs = this.physics.add.group(); this.dias = this.physics.add.staticGroup(); this.checks = []; this.chests = this.physics.add.staticGroup();
     this.totalGems = L.ents.filter(e => e.type === 'd').length;
@@ -1060,6 +1091,7 @@ class Game extends Phaser.Scene {
         this.endX = x;
         if (LV.goal === 'exit') { this.goal = this.add.sprite(x, y + 4, 'c3_exit').setOrigin(0.5, 630 / 640).setScale(0.9).play('exit').setDepth(1); txt(this, x, y - 300, tr('Вихід на поверхню!'), 18, '#ffd23f', 5).setDepth(3); }
         else if (LV.goal === 'portal') { this.goal = this.add.sprite(x, y + 4, 'n4_portal').setOrigin(0.5, 740 / 760).setScale(0.62).play('portal').setDepth(3); txt(this, x, y - 270, tr('Портал додому!'), 18, '#e0b8ff', 5).setDepth(3); }
+        else if (LV.goal === 'custom') this.goal = LV.makeGoal(this, x, y);
         else if (LV.goal === 'raft') { this.goal = this.add.sprite(x, y + 4, 'raft').setOrigin(0.5, 400 / 440).setScale(0.75).play('raft').setDepth(3); txt(this, x, y - 190, tr('Пливи додому!'), 18, '#ffd23f', 5).setDepth(3); }
         else { this.goal = this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, tr('Врятуй курочку!'), 18, '#ffd23f', 5).setDepth(3); }
       }
@@ -1071,6 +1103,7 @@ class Game extends Phaser.Scene {
       else if (e.type === 'fireb') (this.fireSpawners = this.fireSpawners || []).push({ x, y: (e.row + 1) * TILE + 6, t: 1200 + Math.random() * 1200, state: 'idle' });
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; c.eid = ei; }
       else if (e.type === 'king') this.spawnKing(x, y);
+      else if (EXT_ENTS[e.type]) EXT_ENTS[e.type](this, x, y, e, ei);
       else if (MOBS[e.type]) { const m = this.spawnMob(e.type, x, y); if (m) m.cid = ei; }
     }
     this.spawn = { ...start };
@@ -1107,6 +1140,7 @@ class Game extends Phaser.Scene {
     SFX.playMusic(this, LV.music);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pauseGame());
     this.game.events.on('hidden', this.autoPause, this); this.events.once('shutdown', () => this.game.events.off('hidden', this.autoPause, this));
+    this.mode = (LV.mode && MODES[LV.mode]) || null; if (this.mode && this.mode.create) this.mode.create(this);
     if (this.coop && typeof COOP !== 'undefined') COOP.setup(this);
   }
   spawnMob(type, x, y) {
@@ -1114,7 +1148,7 @@ class Game extends Phaser.Scene {
     const fh = this.textures.get(M.tex).get(0).height; m.setOrigin(0.5, (M.body[1] + M.body[3]) / fh);
     m.body.setSize(M.body[2], M.body[3]).setOffset(M.body[0], M.body[1]);
     m.type = type; m.hp = M.hp; m.dir = -1; m.alive = true; m.stun = 0; m.speed = M.speed; m.homeX = x;
-    m.play(type + '_walk'); m.anims.setProgress(Math.random());
+    { const wa = this.anims.get(type + '_walk'); if (wa && wa.frames.length) { m.play(type + '_walk'); m.anims.setProgress(Math.random()); } }
     if (M.rise) {
       m.alive = false; m.hidden = true; m.body.enable = false; m.setTexture(M.rise, 0); m.anims.stop(); m.setVisible(false);
       const gy = y; m.mound = this.add.graphics().setDepth(7);
@@ -1140,6 +1174,7 @@ class Game extends Phaser.Scene {
     if (type === 'larmor') { m.atkT = 500; m.swingTex = 'k5_armor_swing'; m.walkKey = 'larmor_walk'; m.tellMs = 450; m.asleep = true; m.harmless = true; m.anims.stop(); m.setTexture('k5_armor_stand', 0); m.setFlipX(true); }
     if (type === 'ghost') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'float'; m.gT = 1600 + Math.random() * 800; m.atkCd = 1200; m.ph = Math.random() * 6; m.setAlpha(0.85); }
     if (type === 'archer') { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }
+    if (M.init) M.init(this, m);
     return m;
   }
   // ---------- UI ----------
@@ -1213,7 +1248,9 @@ class Game extends Phaser.Scene {
     const onGround = p.body.blocked.down || p.body.touching.down;
     p.inv = Math.max(0, p.inv - dt); p.setAlpha(p.inv > 0 && Math.floor(time / 80) % 2 ? 0.45 : 1);
     if (this.won) { p.setVelocityX(0); return; }
-    if (p.hurtT > 0) { p.hurtT -= dt; }
+    const modeMoved = this.mode && this.mode.move && p.hurtT <= 0 && p.superT <= 0 && this.mode.move(this, { left, right, jump, attack, sup, down }, dt, time, onGround);
+    if (modeMoved) { if (attack && !this.attackHeld && p.attacking <= 0) this.swing(); this.attackHeld = attack; if (sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper(); this.superHeld = sup; this.jumpHeld = jump; }
+    else if (p.hurtT > 0) { p.hurtT -= dt; }
     else if (p.superT > 0) { p.superT -= dt; p.setVelocityX(0); }
     else if (p.low) { this.updateLow(dt, time, left, right, onGround, sup); this.jumpHeld = jump; this.attackHeld = attack; this.superHeld = sup; this.downHeld = down; }
     else {
@@ -1242,6 +1279,7 @@ class Game extends Phaser.Scene {
     let want;
     if (p.superT > 0) want = id + '_super'; else if (p.low) want = id + (p.low === 'crawl' ? '_crawl' : '_slide'); else if (p.hurtT > 0) want = id + '_hurt'; else if (p.attacking > 0) want = id + '_attack';
     else if (!onGround) want = p.body.velocity.y < 0 ? id + '_up' : id + '_down'; else want = Math.abs(p.body.velocity.x) > 10 ? id + '_run' : id + '_idle';
+    if (this.mode && this.mode.anim) want = this.mode.anim(this, want, onGround) || want;
     if (cur !== want) p.play(want);
     if (p.low === 'crawl') { if (Math.abs(p.body.velocity.x) > 5) p.anims.resume(); else p.anims.pause(); }
     // falls
@@ -1253,6 +1291,7 @@ class Game extends Phaser.Scene {
     this.updateMobs(dt);
     this.updateFire(dt, time);
     this.updateBoss(dt, time);
+    if (this.mode && this.mode.update) this.mode.update(this, dt, time);
     if (this.coop) COOP.update(this, time, dt);
   }
   updateMobs(dt) {
@@ -1263,6 +1302,7 @@ class Game extends Phaser.Scene {
       if (!m.alive || m.isBoss) continue;
       const active = m.x > vx0 && m.x < vx1; if (!active) { m.setVelocityX(0); continue; }
       if (m.stun > 0) { m.stun -= dt; continue; }
+      if (MOBS[m.type] && MOBS[m.type].upd) { MOBS[m.type].upd(this, m, dt); continue; }
       if (m.rising) { m.setVelocityX(0); continue; }
       if (m.type === 'archer') { this.updateArcher(m, dt); continue; }
       if (m.type === 'jspider' && this.updateJumper(m, dt)) continue;
@@ -1491,9 +1531,9 @@ class Game extends Phaser.Scene {
     if (this.graced(m)) return;
     if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
     SFX.play('hit');
-    if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; if (this.coop && !this.remoteHit) COOP.send({ k: 'bd', n }); this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint()); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
+    if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; if (this.coop && !this.remoteHit) COOP.send({ k: 'bd', n }); this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); }); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
     m.hp -= n; m.stun = 260; if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
-    if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => m.active && m.clearTint());
+    if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); });
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
     if (m.type === 'brute' && m.raising) m.stun = 0;
     if (m.hp <= 0) this.kill(m, dir);
@@ -1706,7 +1746,7 @@ class Game extends Phaser.Scene {
     for (const wx of [x0 - 10, x1 + 10]) { const z = this.add.zone(wx, WORLD_H / 2, 20, WORLD_H * 2); this.physics.add.existing(z, true); this.arenaWalls.add(z); }
     this.wallCol = [this.physics.add.collider(this.player, this.arenaWalls), this.physics.add.collider(this.mobs, this.arenaWalls)];
     this.pillars = [];
-    for (const wx of [x0 - TILE / 2, x1 + TILE / 2]) for (let r = 0; r < 4; r++) {
+    if (!k.noPillars) for (const wx of [x0 - TILE / 2, x1 + TILE / 2]) for (let r = 0; r < 4; r++) {
       const im = this.add.image(wx, 9 * TILE - TILE / 2 - r * TILE, 'tile_stone').setDisplaySize(TILE, TILE).setDepth(7).setAlpha(0);
       this.tweens.add({ targets: im, alpha: 1, delay: r * 80, duration: 200 }); this.pillars.push(im);
     }
@@ -1745,6 +1785,7 @@ class Game extends Phaser.Scene {
     }
     this.shocks = this.shocks.filter(w => w.active);
     if (!this.bossOn || !k.alive) return;
+    if (k.update) return k.update(dt, time);
     if (k.kind === 'captain') return this.updateCaptain(k, dt, time);
     if (k.kind === 'queen') return this.updateQueen(k, dt, time);
     if (k.kind === 'lavagolem') return this.updateGolem(k, dt, time);
@@ -1815,11 +1856,12 @@ class Game extends Phaser.Scene {
     this.shocks.forEach(w => w.destroy()); this.shocks = [];
     this.bossUI && this.bossUI.setVisible(false); this.bossUI && this.bossUI.destroy(); this.bossUI = null;
     this.clearCaptainFx(); this.clearGolemFx();
+    if (k && k.reset) { k.reset(); return; }
     if (k && k.kind === 'dknight') { this.tweens.killTweensOf(k); k.setAngle(0); k.combo = 0; k.ph2 = k.hp <= k.maxHp / 2; }
     if (k && k.alive && k.kind === 'queen') this.resetQueen(k);
     else if (k && k.alive) { this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim); k.anims.pause(); k.setFlipX(true); }
   }
-  killBoss(k) { if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else if (k.kind === 'dknight') this.killDK(k); else this.killKing(k); }
+  killBoss(k) { if (k.onKill) return k.onKill(); if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else if (k.kind === 'dknight') this.killDK(k); else this.killKing(k); }
   // ---------- boss: Павучиха ----------
   queenHang(k, y) {
     k.hangMode = true; k.body.setAllowGravity(false); k.setVelocity(0, 0); k.setTexture('c3_queen_hang', 0); k.setOrigin(0.5, 15 / 380); k.play('queen_hang');
@@ -2126,7 +2168,7 @@ class Game extends Phaser.Scene {
       if (!k.anims.isPlaying || k.anims.currentAnim.key !== k.walkAnim) k.play(k.walkAnim);
       if (k.t <= 0) {
         k.cycles++; k.setVelocityX(0); k.anims.stop();
-        if (ph2 && k.cycles % 3 === 0) { k.state = 'lavaTell'; k.t = 1000; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); this.banner(tr('Лава! Стрибай на острівці!'), 24); }
+        if (ph2 && k.cycles % 3 === 0) { k.state = 'lavaTell'; k.t = 1000; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); this.banner(k.lavaText || tr('Лава! Стрибай на острівці!'), 24); }
         else if (k.cycles % 2 === 1) { k.state = 'throwTell'; k.t = ph2 ? 650 : 800; k.setTexture('n4_golem_throw', 0); SFX.play('ready'); }
         else { k.state = 'slamTell'; k.t = ph2 ? 600 : 800; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); }
       }
@@ -2366,6 +2408,7 @@ class Game extends Phaser.Scene {
     this.cameras.main.flash(250, 255, 255, 255);
     if (this.bossOn) this.resetArena();
     p.clearTint(); if (p.low) this.setLowBody(false); p.setPosition(this.spawn.x, this.spawn.y - 20); p.setVelocity(0, 0); p.inv = 1500; p.hurtT = 0;
+    if (this.mode && this.mode.respawn) this.mode.respawn(this, dead);
   }
   puff(x, y) { for (let i = 0; i < 5; i++) { const c = this.add.circle(x + Phaser.Math.Between(-16, 16), y - 4, Phaser.Math.Between(5, 9), 0xffffff, 0.8).setDepth(9); this.tweens.add({ targets: c, y: c.y - 14, alpha: 0, scale: 1.6, duration: 320, onComplete: () => c.destroy() }); } }
   sparkle(x, y) { for (let i = 0; i < 6; i++) { const c = this.add.star(x, y, 4, 3, 9, 0x9ff6ff).setDepth(20); const a = i / 6 * Math.PI * 2; this.tweens.add({ targets: c, x: x + Math.cos(a) * 40, y: y + Math.sin(a) * 40, alpha: 0, angle: 180, duration: 400, onComplete: () => c.destroy() }); } }

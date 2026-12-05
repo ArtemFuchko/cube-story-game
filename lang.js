@@ -22,7 +22,7 @@
   document.documentElement.lang = code;
   const run = () => {
     const rot = document.querySelector('#rotate div:last-child'); if (rot) rot.textContent = tr('Поверни телефон горизонтально');
-    ['game.js', 'arena.js', 'coop.js'].reduce((p, f) => p.then(() => new Promise(ok => {
+    ['game.js', 'levels2.js', 'arena.js', 'coop.js'].reduce((p, f) => p.then(() => new Promise(ok => {
       const el = document.createElement('script'); el.src = f + '?v=' + V; el.async = false; el.onload = el.onerror = ok; document.body.appendChild(el);
     })), Promise.resolve());
   };
