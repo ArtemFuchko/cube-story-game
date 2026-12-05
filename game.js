@@ -54,7 +54,7 @@ const MOBS = {
   brute: { tex: 'n4_brute_walk', body: [165, 270, 80, 215], hp: 5, speed: 34 },
   ifrit: { tex: 'n4_ifrit', body: [110, 130, 80, 140], hp: 2, speed: 0 },
   guard: { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 3, speed: 40 },
-  sknight: { tex: 'k5_sknight_walk', body: [165, 180, 70, 185], hp: 3, speed: 60 },
+  sknight: { tex: 'k5_sknight_walk', body: [125, 180, 70, 185], hp: 3, speed: 60 },
   ghost: { tex: 'k5_ghost', body: [170, 150, 100, 170], hp: 2, speed: 0 },
   larmor: { tex: 'k5_armor_walk', body: [180, 175, 75, 205], hp: 3, speed: 55 },
 };
@@ -623,7 +623,7 @@ const CTL = { stick: () => store.get('ctl') !== 'buttons' };
 function stickSetup(scene, ui, btn) {
   const on = CTL.stick(); scene.stickG = on ? scene.add.graphics() : null; scene.stickPtr = null;
   if (on) ui.add(scene.stickG);
-  for (const id of ['left', 'right', 'down']) if (btn[id]) btn[id].setVisible(!on);
+  for (const id of ['left', 'right']) if (btn[id]) btn[id].setVisible(!on);   // ▲ and ▼ stay on the right as buttons too
 }
 function stickRead(scene, st) {
   const g = scene.stickG; if (!g) return null;
@@ -1322,8 +1322,7 @@ class Game extends Phaser.Scene {
     const top = topInset(); this.heartImgs.forEach(h => h.y = 28 + top);
     this.bg.forEach(s => s.setSize(w, H));
     b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
-    b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 200, H - 172); b.super.setPosition(w - 92, H - 196); b.down.setPosition(w - 190, H - 60);
-    if (CTL.stick()) b.jump.setPosition(w - 190, H - 66);   // joystick: ▼ is on the stick, ▲ sits where the thumb rests   // ▲ on top (bigger, used most), ▼ below it
+    b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 200, H - 172); b.super.setPosition(w - 92, H - 196); b.down.setPosition(w - 190, H - 60);   // ▲ on top (bigger, used most), ▼ below it
     this.gemIcon.setPosition(26 + HEARTS * 34 + 14, 28 + top); this.gemTxt.setPosition(26 + HEARTS * 34 + 32, 28 + top);
     this.clockTxt.setPosition(26 + HEARTS * 34 + 80, 28 + top);
     this.pauseBtn.setPosition(w - 42, 28 + top); this.pauseZone.setPosition(w - 42, 30 + top);
@@ -1647,12 +1646,13 @@ class Game extends Phaser.Scene {
     }
   }
   damage(m, n, dir) {
+    if (m.tpping) return;   // Enderman mid-teleport can't be hit
     if (m.type === 'ghost' && m.faded) return;
     if (this.graced(m)) return;
     if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
     SFX.play('hit');
     if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; if (this.coop && !this.remoteHit) COOP.send({ k: 'bd', n }); this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); }); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
-    m.hp -= n; m.stun = 260; if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'mutant') { m.setVelocityX(0); m.stun = 60; } else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
+    m.hp -= n; m.stun = 260; if (MOBS[m.type] && MOBS[m.type].onHit) MOBS[m.type].onHit(this, m, dir); if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'mutant') { m.setVelocityX(0); m.stun = 60; } else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
     if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); });
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
     if (m.type === 'brute' && m.raising) m.stun = 0;

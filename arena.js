@@ -558,7 +558,6 @@ class ArenaMatch extends Phaser.Scene {
     this.bg.forEach(s => s.setSize(w, H));
     b.left.setPosition(70, H - 70); b.right.setPosition(180, H - 70);
     b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 200, H - 172); b.super.setPosition(w - 92, H - 196); b.down.setPosition(w - 190, H - 60);
-    if (CTL.stick()) b.jump.setPosition(w - 190, H - 66);   // joystick: ▼ is on the stick, ▲ sits where the thumb rests
     this.menuB.setPosition(w / 2, H - 32); this.menuZ.setPosition(w / 2, H - 40);
     this.bw = Phaser.Math.Clamp(w / 2 - 165, 150, 270);
     this.hudSide.forEach(o => {
