@@ -428,7 +428,7 @@ function stormKingUpdate(sc, k, dt, time) {
   k.t -= dt; updateShots(sc, dt);
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'float'; k.t = 1600; k.cyc = 0; }
   if (k.state === 'float') {
-    const tx = A.x1 * TILE - 180, ty = Phaser.Math.Clamp(p.y - 40, 110, WORLD_H - 140);
+    const cam = sc.cameras.main, tx = Math.min(A.x1 * TILE - 180, cam.scrollX + sc.scale.width - 170), ty = Phaser.Math.Clamp(p.y - 40, 110, WORLD_H - 140);   // hover at the right edge of the visible screen (phones are narrower than the arena)
     k.setVelocity((tx - k.x) * 1.5, (ty - k.y) * 1.2 + Math.sin(time / 300) * 40);
     if (k.t <= 0) {
       k.cyc++; const aim = Math.atan2(p.y - 60 - k.y, p.x - k.x);
@@ -443,7 +443,7 @@ function stormKingUpdate(sc, k, dt, time) {
   }
   k.setFlipX(p.x > k.x);
   // never leave the arena (stays on screen)
-  k.x = Phaser.Math.Clamp(k.x, A.x0 * TILE + 120, A.x1 * TILE - 80); k.y = Phaser.Math.Clamp(k.y, 90, WORLD_H - 90);
+  const cm = sc.cameras.main; k.x = Phaser.Math.Clamp(k.x, Math.max(A.x0 * TILE + 120, cm.scrollX + 100), Math.min(A.x1 * TILE - 80, cm.scrollX + sc.scale.width - 90)); k.y = Phaser.Math.Clamp(k.y, 90, WORLD_H - 90);
 }
 MODES.fly = {
   create(sc) { sc.flying = false; sc.flyV = sc.LV.flySpeed || 190; sc.flyX = 0; },
