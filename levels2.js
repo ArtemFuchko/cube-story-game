@@ -18,7 +18,7 @@ function worldAnims(scene) {
   const A = (key, tex, rate, rep = -1, frames) => { if (!scene.textures.exists(tex)) return; const ex = scene.anims.get(key); if (ex && ex.frames.length) return; if (ex) scene.anims.remove(key); scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
   for (const k in MOBS) A(k + '_walk', MOBS[k].tex, MOBS[k].rate || 8);
   A('w_phantom', 'w2_phantom', 8); A('w_stormking', 'w2_stormking', 7); A('w_jelly', 'w2_jelly', 6); A('w_cart', 'w3_cart', 8); A('w_bonfire', 'w2_bonfire', 8);
-  A('w_dragon', 'w4_dragon', 7); A('w_ender', 'w4_ender', 6); A('w_wings', 'w4_wings', 8); A('w_wings_flap', 'w4_wings', 18, 0);
+  A('w_dragon', 'w4_dragon', 7); A('w_ender', 'w4_ender', 6); A('w_ender_angry', 'w4_ender_angry', 10); A('w_wings', 'w4_wings', 8); A('w_wings_flap', 'w4_wings', 18, 0);
 }
 // the world map shows the selected level's backdrop: stream the page's backgrounds, then redraw
 function loadWorldArt(scene, ids, done) {
@@ -769,16 +769,26 @@ WORLDS.push({ name: tr('Небо і Енд') });
 MOBS.ender = { tex: 'w4_ender', body: [40, 100, 70, 220], hp: 3, speed: 50, rate: 6,
   // a pale violet outline, so the black body stays visible on the dark End sky (outdoors on a bright phone screen too)
   init(sc, m) { m.tpT = 2500 + Math.random() * 1500; m.setScale(CS * 1.1); if (m.preFX) m.preFX.addGlow(0xe8c8ff, 3, 0, false, 0.1, 10); },
-  // a hit makes him vanish and reappear behind the hero
-  onHit(sc, m) { if (m.hp > 0) enderTp(sc, m, -1); },
+  // a hit makes him angry, vanish and reappear behind the hero (a bit farther away), then charge again
+  onHit(sc, m) { enderRage(m); if (m.hp > 0) enderTp(sc, m, -1); },
   upd(sc, m, dt) {
     if (m.tpping) { m.setVelocity(0, 0); return; }
     const p = sc.player, dx = p.x - m.x; m.tpT -= dt;
+    if (!m.angry && Math.abs(dx) < 230 && Math.abs(p.y - m.y) < 140) enderRage(m);
     if (Math.abs(dx) < 520 && m.tpT <= 0) { m.tpT = 3600; enderTp(sc, m, -1); return; }
+    if (m.angry) {   // charge straight at the hero, 30% faster, but never off a ledge
+      m.dir = Math.sign(dx) || m.dir; const ah = m.x + m.dir * 40, rw = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], ok = rw && isSolid(rw[Math.floor(ah / TILE)]);
+      m.setVelocityX(ok && Math.abs(dx) > 12 ? m.dir * m.speed * 1.3 : 0); m.setFlipX(m.dir < 0); return;
+    }
     const ahead = m.x + m.dir * 40, row = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], solid = row && isSolid(row[Math.floor(ahead / TILE)]);
     if (Math.abs(dx) < 300) m.dir = Math.sign(dx) || m.dir; else if (!solid || m.body.blocked.left || m.body.blocked.right) m.dir *= -1;
     m.setVelocityX(solid ? m.dir * m.speed : 0); m.setFlipX(m.dir < 0);
   } };
+// angry Enderman: mouth open (glowing violet), stronger glow, runs at the hero
+function enderRage(m) {
+  if (m.angry) return; m.angry = true; m.play('w_ender_angry');
+  if (m.preFX) m.preFX.addGlow(0xc060ff, 5, 0, false, 0.1, 12); SFX.tone(200, 90, 0.25, 'sawtooth', 0.05);
+}
 // Enderman teleport: purple warning swirl where he will appear (~0.5 s), he fades out, then pops up there.
 // side -1 = behind the hero (opposite to where the hero looks); falls back to the other side if that spot is a wall or a gap.
 function enderSpot(sc, x, nearY) {
@@ -788,8 +798,9 @@ function enderSpot(sc, x, nearY) {
 function enderTp(sc, m, side) {
   if (m.tpping || !m.alive) return;
   const p = sc.player, f = p.facing || 1;
-  let nx = p.x + side * f * 140, gy = enderSpot(sc, nx, p.y);
-  if (!gy) { nx = p.x - side * f * 140; gy = enderSpot(sc, nx, p.y); }
+  const dist = m.angry ? 220 : 140;   // an angry one lands a bit farther and runs in
+  let nx = p.x + side * f * dist, gy = enderSpot(sc, nx, p.y);
+  if (!gy) { nx = p.x - side * f * dist; gy = enderSpot(sc, nx, p.y); }
   if (!gy) return;
   m.tpping = true; m.harmless = true; m.setVelocity(0, 0);
   const warn = []; for (let i = 0; i < 10; i++) { const c = sc.add.rectangle(nx + Phaser.Math.Between(-26, 26), gy - Phaser.Math.Between(10, 170), 10, 10, i % 2 ? 0xc060ff : 0xe0a0ff).setDepth(9).setAlpha(0); warn.push(c); sc.tweens.add({ targets: c, alpha: 1, y: c.y - 20, duration: 250, yoyo: true, repeat: 1, delay: i * 25 }); }
@@ -1008,7 +1019,7 @@ function dragonUpdate(sc, k, dt, time) {
 
 // ================= registry: worlds 3-4 =================
 const W3 = ['w3_board', 'w3_sky', 'w3_pines', 'w3_snowtop', 'w3_snow', 'w3_ice', 'w3_icecrack', 'w3_rail', 'w3_sled', 'w3_cart'];
-const W4 = ['w4_sky', 'w4_isles', 'w4_desert', 'w4_dunes', 'w4_tower', 'w4_void', 'w4_sandtop', 'w4_sandbrick', 'w4_hiero', 'w4_endtop', 'w4_end', 'w4_obsidian', 'w4_cloud', 'w4_pad', 'w4_ender', 'w4_wings', 'w4_dragon', 'w4_dragon_land', 'w2_phantom'];
+const W4 = ['w4_ender_angry', 'w4_sky', 'w4_isles', 'w4_desert', 'w4_dunes', 'w4_tower', 'w4_void', 'w4_sandtop', 'w4_sandbrick', 'w4_hiero', 'w4_endtop', 'w4_end', 'w4_obsidian', 'w4_cloud', 'w4_pad', 'w4_ender', 'w4_wings', 'w4_dragon', 'w4_dragon_land', 'w2_phantom'];
 const SNOW = { '#': ['w3_snowtop', 'w3_snow'], '=': 'w3_ice', S: 'tile_stone', D: 'w3_snowtop', H: 'w3_snow', I: 'w3_ice', C: 'tile_stone' };
 const WINTER_LOOK = { tint: [0xffffff, 0xeef4ff], haze: [0xe8f4ff, 0.14], lip: [0xffffff, 0.95] };
 defLevel(11, { name: tr('Сноуборд з гори'), build: buildLevel11, mode: 'ride', medal: [60, 75, 100], lazy: W3, vehicle: 'w3_board', vehicleScale: 0.72, vehicleDy: -2, rideSpeed: 300,

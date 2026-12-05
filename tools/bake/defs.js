@@ -469,6 +469,7 @@ import * as WL from '/engine/worlds2.js';
   add('w4_void', BG, 1, g => WL.endVoid(g), 1);
   for (const k of ['sandTop', 'sandBrick', 'hiero', 'endTop', 'end', 'obsidian', 'cloud', 'pad']) add('w4_' + k.toLowerCase(), TC, 1, g => WL.tile(g, k), 0.25);
   add('w4_ender', { w: 300, h: 640, ox: 150, oy: 630 }, 4, (g, i) => WL.ender(g, { x: 150, y: 630, s: 1, t: i / 4, tp: 0 }), 0.5);
+  add('w4_ender_angry', { w: 300, h: 640, ox: 150, oy: 630 }, 4, (g, i) => WL.ender(g, { x: 150, y: 630, s: 1, t: i / 4, tp: 0, mouth: 1 }), 0.5);
   // wing-cape: 8-frame stroke, wings swing down-and-back from the shoulder and fold back like a cape
   add('w4_wings', { w: 460, h: 400, ox: 330, oy: 50 }, 8, (g, i) => { const t = i / 8, o = 0.5 - 0.5 * Math.cos(t * Math.PI * 2); WL.wingCape(g, { x: 330, y: 50, open: o, curl: 0.35 * Math.sin(t * Math.PI * 2 + 0.6) }); }, 0.5);
   add('w4_dragon', { w: 1600, h: 900, ox: 760, oy: 820 }, 4, (g, i) => WL.dragon(g, { x: 760, y: 820, s: 1, t: i / 4, flap: [1, 0.3, -0.5, 0.3][i] }), 0.5);

@@ -176,7 +176,7 @@ export function floatIsles(g) {
   }
 }
 export function ender(g, o) {
-  const { x, y, s = 1, t = 0, tp = 0 } = o; g.save(); g.translate(x, y); g.scale(s, s);
+  const { x, y, s = 1, t = 0, tp = 0, mouth = 0 } = o; g.save(); g.translate(x, y); g.scale(s, s);
   const ph = t * Math.PI * 2;
   if (tp) glow(g, 0, -260, 260, '#c060ff', 0.6);
   for (const [lx, k] of [[-30, 0], [10, 1]]) { const sw = Math.sin(ph + k * Math.PI) * 18; B(g, lx + sw, -300, 22, 300, '#1a1420', 5); }
@@ -184,6 +184,11 @@ export function ender(g, o) {
   for (const [ax, k] of [[-62, 0], [42, 1]]) { const sw = Math.sin(ph + k * Math.PI + 1) * 14; B(g, ax - sw, -460, 20, 230, '#1a1420', 5); }
   B(g, -60, -590, 120, 120, '#1a1420', 6); S(g, -54, -584, 108, 10, '#2e2638');
   for (const ex of [-48, 14]) { S(g, ex, -540, 36, 14, '#e8a0ff'); S(g, ex + 10, -540, 16, 14, '#b040ff'); glow(g, ex + 18, -533, 40, '#d080ff', 0.6); }
+  // angry: the jaw drops below the head, the open mouth glows the same violet as the eyes
+  if (mouth) { const jd = 26 + Math.sin(ph * 2) * 6;
+    B(g, -60, -486 + jd, 120, 36, '#1a1420', 6);                       // lower jaw, hanging
+    B(g, -46, -500, 92, jd + 18, '#2a0a3a', 4); S(g, -38, -494, 76, jd + 6, '#b040ff'); S(g, -28, -488, 56, jd - 6, '#e8a0ff');
+    glow(g, 0, -486 + jd / 2, 80, '#d080ff', 0.8); }
   if (tp) { const r = rng(4); for (let i = 0; i < 14; i++) S(g, -120 + r() * 240, -600 + r() * 600, 12, 12, '#c060ff'); }
   g.restore();
 }
