@@ -8,7 +8,9 @@
   const norm = c => { c = String(c || '').toLowerCase().slice(0, 2); c = ALIAS[c] || c; return LANGS.includes(c) ? c : null; };
   let saved = null; try { saved = localStorage.getItem('csg_lang'); } catch (e) {}
   let tgl = null; try { tgl = window.Telegram.WebApp.initDataUnsafe.user.language_code; } catch (e) {}
-  const code = norm(saved) || norm(tgl) || norm(navigator.language) || 'en';
+  // device: every language in the phone's list, in its order (navigator.language is only the first one)
+  let dev = null; try { dev = [...(navigator.languages || []), navigator.language].map(norm).find(Boolean) || null; } catch (e) {}
+  const code = norm(saved) || norm(tgl) || dev || 'en';
   let D = {};
   window.LANG = {
     code, label: LABEL[code],
@@ -27,5 +29,7 @@
     })), Promise.resolve());
   };
   if (code === 'uk') { run(); return; }
-  fetch('lang/' + code + '.json?v=' + V).then(r => r.json()).then(j => { D = j; }).catch(() => {}).then(run);
+  // one retry: without the file the game would silently show Ukrainian
+  const get = () => fetch('lang/' + code + '.json?v=' + V).then(r => { if (!r.ok) throw 0; return r.json(); });
+  get().catch(() => new Promise(ok => setTimeout(ok, 800)).then(get)).then(j => { D = j; }).catch(() => {}).then(run);
 })();
