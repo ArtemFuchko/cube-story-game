@@ -567,7 +567,7 @@ class Boot extends Phaser.Scene {
     // deep link from a friend's arena invite: t.me/...?startapp=arena_<room> opens the room straight away
     const sp = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) { return ''; } })();
     const room = /^arena_([A-Za-z0-9]{4,12})$/.exec(sp);
-    let n = 2; const go = () => { if (--n === 0) { if (room && this.scene.get('arenaLobby')) this.scene.start('arenaLobby', { room: room[1], join: true }); else this.scene.start('menu'); } };
+    let n = 2; const go = () => { if (--n === 0) { if (room && this.scene.get('arenaLobby')) this.scene.start('arenaLobby', { room: room[1], join: true }); else this.scene.start(store.get('hero') ? 'home' : 'menu'); } };
     loadProg(go);
     if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('900 20px Rubik'), new Promise(r => setTimeout(r, 1500))]).then(go, go); else go();
   }
@@ -655,6 +655,79 @@ function levelBackdrop(scene, lvl, opts = {}) {
   return bd;
 }
 
+// wallet-side round buttons of the main screens: sound on/off and language
+function cornerButtons(scene, top) {
+  const w = scene.scale.width;
+    // sound on/off: a round speaker button under the wallet
+    {
+      const sx = w - 46, sy = 86 + top, g = scene.add.graphics().setDepth(20);
+      const draw = () => {
+        g.clear(); g.fillStyle(0x1c1420, 1); g.fillCircle(sx + 2, sy + 4, 30); g.fillStyle(SFX.on ? 0xffd23f : 0x9a90ae, 1); g.fillCircle(sx, sy, 30); g.lineStyle(4, 0x1c1420, 1); g.strokeCircle(sx, sy, 30);
+        g.fillStyle(0x1c1420, 1); g.fillRect(sx - 15, sy - 7, 9, 14); g.fillTriangle(sx - 8, sy - 7, sx + 4, sy - 16, sx + 4, sy + 16); g.fillRect(sx - 8, sy - 7, 12, 14);
+        g.lineStyle(4, 0x1c1420, 1);
+        if (SFX.on) { g.beginPath(); g.arc(sx + 6, sy, 8, -0.9, 0.9); g.strokePath(); g.beginPath(); g.arc(sx + 6, sy, 15, -0.9, 0.9); g.strokePath(); }
+        else { g.lineBetween(sx + 9, sy - 8, sx + 21, sy + 8); g.lineBetween(sx + 21, sy - 8, sx + 9, sy + 8); }
+      };
+      draw();
+      const z = scene.add.zone(sx, sy, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
+      z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.toggle(); draw(); if (SFX.on) { SFX.play('click'); SFX.playMusic(scene, 'music_menu'); } });
+    }
+    // language: round button under the sound one, cycles UA → EN → IT and reloads
+    {
+      const lx = w - 46, ly = 158 + top, g = scene.add.graphics().setDepth(20);
+      g.fillStyle(0x1c1420, 1); g.fillCircle(lx + 2, ly + 4, 30); g.fillStyle(0x7fd0ff, 1); g.fillCircle(lx, ly, 30); g.lineStyle(4, 0x1c1420, 1); g.strokeCircle(lx, ly, 30);
+      scene.add.text(lx, ly + 1, LANG.label, { fontFamily: FONT, fontSize: 22, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(21);
+      const z = scene.add.zone(lx, ly, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
+      z.on('pointerdown', (p, a, b, ev) => { ev && ev.stopPropagation(); SFX.play('click'); LANG.next(); });
+    }
+}
+
+// ---------------- main screen: your hero + «Продовжити» where you stopped ----------------
+// the furthest open level (the one to continue), or the last level when everything is beaten
+function continueLevel() { let L = LEVELS[0]; for (const x of LEVELS) if (x.ready && x.id <= PROG.unlocked) L = x; return L; }
+class Home extends Phaser.Scene {
+  constructor() { super('home'); }
+  create() {
+    const w = this.scale.width, top = Math.max(0, topInset() - 20), si = sideInset();
+    const heroId = store.get('hero') || 'sava', h = HEROES.find(x => x.id === heroId) || HEROES[0], L = continueLevel();
+    const wi = Math.floor((LEVELS.indexOf(L)) / 5), W = WORLDS[wi] || { name: '' };
+    SFX.playMusic(this, 'music_menu');
+    this.bd = levelBackdrop(this, L.id, { ground: 2, shade: 0.25 });
+    if (typeof loadWorldArt === 'function') loadWorldArt(this, [L.id], () => { if (!this.sys.isActive() || !this.bd.cur) return; this.bd.cur.destroy(); this.bd.cur = drawLevelBackdrop(this, L.id, { ground: 2 }); this.bd.update(this.time.now); });
+    const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
+    this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
+    txt(this, w / 2, 48 + top, tr('КУБІЧНІ ІСТОРІЇ'), 44, '#ffd23f', 11);
+    this.walletTxt = txt(this, w - 20, 28 + top, '◆ ' + PROG.wallet, 24, '#9ff6ff', 6).setOrigin(1, 0.5);
+    cornerButtons(this, top);
+    // your hero on the left: tap to change (the hero carousel)
+    const hx = Math.max(150 + si, w * 0.22), gy = H - TILE * 2;
+    this.add.ellipse(hx, gy, 170, 34, 0xffffff, 0.35);
+    const spr = heroSprite(this, hx, gy, h.id, skinPre(h.id), CS * 1.45);
+    if (skinPre(h.id) !== h.id) ensureSkin(this, skinPre(h.id));
+    fitText(txt(this, hx, gy - 250 - (h.tall || 0), '', 34, h.col, 8), 260, { full: h.name, minSize: 22 });
+    const chg = txt(this, hx, gy - 216 - (h.tall || 0), tr('⟳ Змінити героя'), 17, '#ffffff', 6);
+    const z = this.add.zone(hx, gy - 120, 200, 280).setInteractive({ useHandCursor: true });
+    const change = () => { if (this.going) return; SFX.unlock(); SFX.play('click'); this.scene.start('menu'); };
+    z.on('pointerdown', change); chg.setInteractive({ useHandCursor: true }).on('pointerdown', change);
+    this.tweens.add({ targets: chg, alpha: 0.6, yoyo: true, repeat: -1, duration: 900 });
+    // «Продовжити»: straight into the level where you stopped
+    const cx = Math.min(w - 230 - si, Math.max(hx + 300, w * 0.62)), cy = 214 + top * 0.5;
+    const pw = 360, g = this.add.graphics();
+    g.fillStyle(0x1c1420, 0.55); g.fillRoundedRect(cx - pw / 2, cy - 74, pw, 176, 22);
+    fitText(txt(this, cx, cy - 46, (WORLDS.length > 1 ? tr('Світ {0}: {1}', wi + 1, W.name) + ' · ' : '') + L.name, 20, '#ffe9a0', 6), pw - 24, {});
+    const st = PROG.stars[L.id] || 0;
+    for (let q = 0; q < 3; q++) this.add.star(cx - 30 + q * 30, cy - 16, 5, 7, 15, q < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
+    const play = () => { if (this.going) return; this.going = true; SFX.unlock(); SFX.stopMusic(); store.set('mapSel', L.id); this.cameras.main.fadeOut(250); this.time.delayedCall(260, () => this.scene.start('game', { hero: h.id, level: L.id })); };
+    const pb = button(this, cx, cy + 34, tr('▶\uFE0E Продовжити'), play, 300);
+    this.tweens.add({ targets: pb, scale: 1.05, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
+    button(this, cx, cy + 120, tr('🗺\uFE0E Карта'), () => { if (this.going) return; SFX.play('click'); this.scene.start('map', { hero: h.id }); }, 200);
+    if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112 + si, H - 46, tr('Друзі'), () => { SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
+    if (typeof arBtn === 'function') arBtn(this, w - 112 - si, H - 46, tr('Арена'), () => { if (this.going) return; this.going = true; this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', play);
+  }
+  update(t) { this.bd.update(t); }
+}
+
 // ---------------- menu: choose a hero ----------------
 class Menu extends Phaser.Scene {
   constructor() { super('menu'); }
@@ -730,28 +803,7 @@ class Menu extends Phaser.Scene {
     // warm up the selected skins in the background
     for (const h of HEROES) { const pre = skinPre(h.id); if (pre !== h.id) ensureSkin(this, pre); }
     const wl = this.walletTxt = txt(this, w - 20, 28 + top, '◆ ' + PROG.wallet, 24, '#9ff6ff', 6).setOrigin(1, 0.5);
-    // sound on/off: a round speaker button under the wallet
-    {
-      const sx = w - 46, sy = 86 + top, g = this.add.graphics().setDepth(20);
-      const draw = () => {
-        g.clear(); g.fillStyle(0x1c1420, 1); g.fillCircle(sx + 2, sy + 4, 30); g.fillStyle(SFX.on ? 0xffd23f : 0x9a90ae, 1); g.fillCircle(sx, sy, 30); g.lineStyle(4, 0x1c1420, 1); g.strokeCircle(sx, sy, 30);
-        g.fillStyle(0x1c1420, 1); g.fillRect(sx - 15, sy - 7, 9, 14); g.fillTriangle(sx - 8, sy - 7, sx + 4, sy - 16, sx + 4, sy + 16); g.fillRect(sx - 8, sy - 7, 12, 14);
-        g.lineStyle(4, 0x1c1420, 1);
-        if (SFX.on) { g.beginPath(); g.arc(sx + 6, sy, 8, -0.9, 0.9); g.strokePath(); g.beginPath(); g.arc(sx + 6, sy, 15, -0.9, 0.9); g.strokePath(); }
-        else { g.lineBetween(sx + 9, sy - 8, sx + 21, sy + 8); g.lineBetween(sx + 21, sy - 8, sx + 9, sy + 8); }
-      };
-      draw();
-      const z = this.add.zone(sx, sy, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
-      z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.toggle(); draw(); if (SFX.on) { SFX.play('click'); SFX.playMusic(this, 'music_menu'); } });
-    }
-    // language: round button under the sound one, cycles UA → EN → IT and reloads
-    {
-      const lx = w - 46, ly = 158 + top, g = this.add.graphics().setDepth(20);
-      g.fillStyle(0x1c1420, 1); g.fillCircle(lx + 2, ly + 4, 30); g.fillStyle(0x7fd0ff, 1); g.fillCircle(lx, ly, 30); g.lineStyle(4, 0x1c1420, 1); g.strokeCircle(lx, ly, 30);
-      this.add.text(lx, ly + 1, LANG.label, { fontFamily: FONT, fontSize: 22, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(21);
-      const z = this.add.zone(lx, ly, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
-      z.on('pointerdown', (p, a, b, ev) => { ev && ev.stopPropagation(); SFX.play('click'); LANG.next(); });
-    }
+    cornerButtons(this, top);
     if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112, H - 46, tr('Друзі'), () => { if (this.picked || this.wardrobe) return; SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
     // «Арена» (PvP, arena.js): all arenas are open from the start
     if (typeof arBtn === 'function') this.arenaBtn = arBtn(this, w - 112, H - 46, tr('Арена'), () => { if (this.picked || this.wardrobe) return; this.picked = true; store.set('hero', HEROES[this.idx].id); this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
@@ -794,7 +846,7 @@ class Menu extends Phaser.Scene {
     if (this.picked || this.wardrobe) return; this.picked = true;
     const c = this.cards[i], h = c.h; SFX.unlock(); SFX.play('click'); store.set('hero', h.id);
     c.picking = true; c.spr.play(c.spr.heroPre + '_attack'); c.ring.setFillStyle(0xffd23f, 0.8);
-    this.time.delayedCall(320, () => this.scene.start('map', { hero: h.id }));
+    this.time.delayedCall(320, () => this.scene.start('home'));
   }
   update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; if (this.cards) this.layoutCards(); }
   openWardrobe(h) {
@@ -970,7 +1022,7 @@ class WorldMap extends Phaser.Scene {
     const W = WORLDS[page] || { name: '' };
     fitW(txt(this, w / 2, 50 + top, pages > 1 ? tr('Світ {0}: {1}', page + 1, W.name) : tr('КАРТА СВІТУ'), 42, '#ffd23f', 11), w - 300);
     const back = txt(this, 30, 50 + top, '◀\uFE0E', 34, '#ffffff', 7).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
-    back.on('pointerdown', () => { SFX.play('click'); this.scene.start('menu'); });
+    back.on('pointerdown', () => { SFX.play('click'); this.scene.start('home'); });
     this.add.image(w - 96, 50 + top, 'diamond').setScale(0.36);
     txt(this, w - 76, 50 + top, String(PROG.wallet), 26, '#ffffff', 6).setOrigin(0, 0.5);
     // page arrows on the sides
@@ -2475,7 +2527,7 @@ class Game extends Phaser.Scene {
       this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => k < stars && SFX.play('gem') });
     }
     const bw = Math.min(230, (w - 60) / 3);
-    const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('menu'); }, bw)
+    const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('home'); }, bw)
         : button(this, w / 2 - bw - 12, 395, tr('Ще раз'), () => this.scene.restart({ hero: this.heroId }), bw),
       b2 = lid === 5 ? button(this, w / 2, 395, tr('Фінал ▶\uFE0E'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId }); }, bw)
         : button(this, w / 2, 395, tr('Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
@@ -2490,7 +2542,7 @@ class Game extends Phaser.Scene {
     try { this.music && this.music.pause(); SFX.music && SFX.music.pause(); } catch (e) {}
     this.scene.pause(); this.scene.launch('pause', { from: 'game' });
   }
-  toMenu() { STATS.levelEnd(this, 'quit'); SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.stop('pause'); this.scene.start('menu'); }
+  toMenu() { STATS.levelEnd(this, 'quit'); SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.stop('pause'); this.scene.start('home'); }
 }
 
 // ---------------- leaderboard ----------------
@@ -2671,7 +2723,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: gameWidth(), height: H },
   physics: { default: 'arcade', arcade: { debug: false } },
   input: { activePointers: 4 },
-  scene: [Boot, Menu, WorldMap, Game, Pause, Records, Finale],
+  scene: [Boot, Home, Menu, WorldMap, Game, Pause, Records, Finale],
 });
 // rotated container: Phaser must measure the unrotated box and un-rotate touches (screen x, y -> game u = y - T, v = W - x)
 {

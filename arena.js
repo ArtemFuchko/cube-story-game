@@ -1048,7 +1048,7 @@ class ArenaMenu extends Phaser.Scene {
     this.bd = levelBackdrop(this, this.sel, { ground: 1, shade: 0.3 });
     swordsIcon(this, w / 2 - 118, 44 + top, 0.62); txt(this, w / 2 + 14, 44 + top, tr('АРЕНА'), 48, '#ffd23f', 11);
     const back = txt(this, 30, 44 + top, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
-    this.add.zone(44, 44 + top, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.scene.start('menu'); });
+    this.add.zone(44, 44 + top, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.scene.start('home'); });
     this.add.image(w - 205, 44 + top, 'trophy').setScale(0.42); txt(this, w - 184, 44 + top, String(PROG.arenaWins || 0), 24, '#ffffff', 6).setOrigin(0, 0.5);
     this.add.image(w - 106, 44 + top, 'diamond').setScale(0.34); txt(this, w - 88, 44 + top, String(PROG.wallet), 24, '#ffffff', 6).setOrigin(0, 0.5);
     // arena cards: all open from the start
