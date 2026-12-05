@@ -693,9 +693,19 @@ MOBS.sguard = { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 2, speed: 4
     if ((m.x - m.homeX) * m.dir > R) { m.dir *= -1; m.waitT = 1300; }
     m.setVelocityX(m.dir * m.speed); m.setFlipX(m.dir < 0);
   } };
+// hiding bush: a pile of leaf cubes (Minecraft-like leaves), in front of the hero so it really covers them
 EXT_ENTS.hide = (sc, x, y) => {
-  const g = sc.add.graphics().setDepth(12), w = 44;
-  g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - w - 4, y - 74, w * 2 + 8, 78, 26); g.fillStyle(0x2a6a3a, 1); g.fillRoundedRect(x - w, y - 70, w * 2, 72, 24); g.fillStyle(0x3a8a4a, 1); g.fillCircle(x - 18, y - 50, 14); g.fillCircle(x + 16, y - 40, 12);
+  const g = sc.add.graphics().setDepth(12), C = 44, w = 70;
+  const cubes = [[-1.5, 0], [-0.5, 0], [0.5, 0], [-1, 1], [0, 1], [1, 1], [-0.5, 2], [0.5, 2]];   // [column, row from the ground]
+  for (const [cx, r] of cubes) {
+    const bx = x + cx * C - C / 2, by = y - (r + 1) * C;
+    g.fillStyle(0x1c1420, 1); g.fillRect(bx - 3, by - 3, C + 6, C + 6);
+    g.fillStyle(0x2f7a32, 1); g.fillRect(bx, by, C, C);
+    // leaf speckles: lighter and darker squares
+    const h = (k) => ((Math.sin((bx + k * 37) * 12.9898 + (by + k * 11) * 78.233) * 43758.5453) % 1 + 1) % 1;
+    for (let k = 0; k < 7; k++) { g.fillStyle(k % 2 ? 0x4fa84a : 0x22602a, 1); g.fillRect(bx + 4 + Math.floor(h(k) * 4) * 9, by + 4 + Math.floor(h(k + 9) * 4) * 9, 9, 9); }
+    g.fillStyle(0x6ac85a, 0.8); g.fillRect(bx, by, C, 5);
+  }
   (sc.hides = sc.hides || []).push({ x, w });
 };
 MODES.stealth = {
