@@ -1355,12 +1355,14 @@ for (const [k, C] of [['arenaMenu', ArenaMenu], ['arenaLobby', ArenaLobby], ['ar
 // «Друзі онлайн» in the lobby; a friend who isn't in the game gets a bot message with the room link.
 const ARINV = {
   modal: null, busy: false,
-  el(html) {
+  // outside: true → a tap on the dark backdrop around the box closes the window (lists only, never invites)
+  el(html, outside) {
     this.close();
     const host = document.getElementById('game') || document.body, d = document.createElement('div');
     d.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,12,28,.55);z-index:50;font:900 18px Rubik,Arial,sans-serif;color:#fff';
     d.innerHTML = '<div style="background:#2c2238;border:5px solid #ffd23f;border-radius:20px;padding:18px 22px;max-width:min(460px,86%);max-height:80%;overflow:auto;box-shadow:0 8px 0 #1c1420;text-align:center">' + html + '</div>';
     d.addEventListener('pointerdown', e => e.stopPropagation());
+    if (outside) d.addEventListener('click', e => { if (e.target === d) { if (typeof SFX !== 'undefined') SFX.play('click'); this.close(); } });
     host.appendChild(d); this.modal = d; return d;
   },
   close() { if (this.modal) { this.modal.remove(); this.modal = null; } },
