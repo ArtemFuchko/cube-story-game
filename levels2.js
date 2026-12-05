@@ -923,7 +923,7 @@ function buildLevel19() {
   const b = mk(230), G = b.G;
   b.ground(0, 10, '#'); b.ent('start', 3); b.gems(5, 7, 7); b.ent('wingsup', 8);
   const towers = [[22, 3], [32, 6], [42, 2], [52, 5], [62, 7], [72, 3], [84, 5], [94, 2], [104, 6], [114, 4], [126, 3], [136, 6], [146, 2], [158, 5], [168, 7], [178, 3], [190, 5], [200, 4]];
-  for (const [x, gap] of towers) { b.ent('tower', x, gap, { gap: 3 }); b.gems(x, x, gap + 1); }
+  for (const [x, gap] of towers) { b.ent('tower', x, Math.min(gap, 6), { gap: 4 }); b.gems(x, x, Math.min(gap, 6) + 1); }   // gap of 4 blocks
   for (const x of [57, 120, 174]) b.ent('airck', x, 8);
   b.ent('phant', 67, 4); b.ent('phant', 109, 6); b.ent('phant', 152, 3); b.ent('phant', 184, 5);
   b.ent('end', 222, 6);
@@ -937,8 +937,8 @@ EXT_ENTS.tower = (sc, x, y, e) => {
   (sc.towers = sc.towers || []).push({ x: cx, top: gapTop, bot: gapBot, hit: false });
 };
 function updateTowers(sc) {
-  const p = sc.player, py0 = p.y - 110, py1 = p.y - 10;
-  for (const t of sc.towers || []) { if (Math.abs(p.x - t.x) > 46) continue; if ((py0 < t.top || py1 > t.bot) && p.inv <= 0) { sc.hurt(p.y - 60 < (t.top + t.bot) / 2 ? 1 : 1); p.setVelocityY(p.y - 60 < (t.top + t.bot) / 2 ? 200 : -200); } }
+  const p = sc.player, py0 = p.y - 92, py1 = p.y - 22;   // a forgiving hitbox: only the hero's core counts
+  for (const t of sc.towers || []) { if (Math.abs(p.x - t.x) > 40) continue; if ((py0 < t.top || py1 > t.bot) && p.inv <= 0) { sc.hurt(p.y - 60 < (t.top + t.bot) / 2 ? 1 : 1); p.setVelocityY(p.y - 60 < (t.top + t.bot) / 2 ? 200 : -200); } }
 }
 MODES.glide = {
   create(sc) { MODES.fly.create(sc); sc.gliding = true; sc.flyV = 170; },
