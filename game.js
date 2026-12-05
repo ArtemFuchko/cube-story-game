@@ -1110,7 +1110,12 @@ class Game extends Phaser.Scene {
       else if (e.type === 'queen') this.spawnQueen(x);
       else if (e.type === 'lavagolem') this.spawnGolem(x, y);
       else if (e.type === 'dknight') this.spawnDK(x, y);
-      else if (e.type === 'fireb') (this.fireSpawners = this.fireSpawners || []).push({ x, y: (e.row + 1) * TILE + 6, t: 1200 + Math.random() * 1200, state: 'idle' });
+      else if (e.type === 'fireb') {
+        // the fireball must have open sky above it: move the spout to the nearest lava column with no block overhead
+        const g = L.grid, lr = e.row + 1, clear = c => c >= 0 && c < L.W && g[lr] && g[lr][c] === 'L' && g.slice(0, lr).every(row => !isSolid(row[c]));
+        let fx = x; for (let d = 0; d <= 8; d++) { if (clear(e.x + d)) { fx = (e.x + d) * TILE + TILE / 2; break; } if (clear(e.x - d)) { fx = (e.x - d) * TILE + TILE / 2; break; } }
+        (this.fireSpawners = this.fireSpawners || []).push({ x: fx, y: (e.row + 1) * TILE + 6, t: 1200 + Math.random() * 1200, state: 'idle' });
+      }
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; c.eid = ei; }
       else if (e.type === 'king') this.spawnKing(x, y);
       else if (EXT_ENTS[e.type]) EXT_ENTS[e.type](this, x, y, e, ei);
@@ -1135,7 +1140,7 @@ class Game extends Phaser.Scene {
     p.slowT = 0; this.webOverlay = this.add.image(0, 0, 'c3_web').setScale(1.4).setAlpha(0.8).setDepth(11).setVisible(false);
     this.arrows = this.physics.add.group({ allowGravity: false });
     this.physics.add.overlap(p, this.arrows, (pl, a) => { if (!a.active) return; const d = a.body.velocity.x > 0 ? 1 : -1; a.destroy(); this.hurt(d); });
-    this.physics.add.collider(this.arrows, this.solids, a => this.breakArrow(a));
+    this.physics.add.collider(this.arrows, this.solids, a => this.breakArrow(a), a => !a.fire);   // lava fireballs fly through blocks
     // camera
     const cam = this.cameras.main; cam.setBounds(0, 0, L.W * TILE, WORLD_H); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
@@ -2133,7 +2138,7 @@ class Game extends Phaser.Scene {
       else if (sp.state === 'tell' && sp.t <= 0) {
         sp.bubble && sp.bubble.destroy(); sp.bubble = null; sp.state = 'idle'; sp.t = 2300 + Math.random() * 900;
         const a = this.arrows.create(sp.x, sp.y - 16, 'n4_fireball').setScale(0.5).setDepth(12).play('fireb'); a.body.setAllowGravity(true); a.body.setSize(70, 70);
-        a.fire = true; a.lavaY = sp.y + 10; a.setVelocity((Math.sign(p.x - sp.x) || 1) * 80, -820); SFX.play('swing');
+        a.fire = true; a.lavaY = sp.y + 10; a.setVelocity(0, -820); SFX.play('swing');
         for (let i = 0; i < 6; i++) { const c = this.add.circle(sp.x + Phaser.Math.Between(-20, 20), sp.y - 6, Phaser.Math.Between(4, 7), i % 2 ? 0xffd23f : 0xff7a1a).setDepth(9); this.tweens.add({ targets: c, y: c.y - Phaser.Math.Between(30, 70), x: c.x + Phaser.Math.Between(-30, 30), alpha: 0, duration: 400, onComplete: () => c.destroy() }); }
       }
     }
