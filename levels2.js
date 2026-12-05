@@ -767,7 +767,8 @@ EXT_ENTS.icegolem = (sc, x, y) => {
 // ================= world 4: Небо і Енд =================
 WORLDS.push({ name: tr('Небо і Енд') });
 MOBS.ender = { tex: 'w4_ender', body: [40, 100, 70, 220], hp: 3, speed: 50, rate: 6,
-  init(sc, m) { m.tpT = 2500 + Math.random() * 1500; m.setScale(CS * 1.1); },
+  // a pale violet outline, so the black body stays visible on the dark End sky (outdoors on a bright phone screen too)
+  init(sc, m) { m.tpT = 2500 + Math.random() * 1500; m.setScale(CS * 1.1); if (m.preFX) m.preFX.addGlow(0xe8c8ff, 3, 0, false, 0.1, 10); },
   // a hit makes him vanish and reappear behind the hero
   onHit(sc, m) { if (m.hp > 0) enderTp(sc, m, -1); },
   upd(sc, m, dt) {
@@ -1040,4 +1041,4 @@ defLevel(19, { name: tr('Політ на крилах'), build: buildLevel19, mo
   look: { tint: [0xffffff, 0xf0f8ff], haze: [0xffffff, 0.1], lip: [0xd8ff9a, 0.9] } });
 defLevel(20, { name: tr('Тіньовий Дракон'), build: buildLevel20, mode: 'lowgrav', grav: 0.85, modeText: tr('Енд! Тут живе Тіньовий Дракон'), medal: [150, 210, 290], lazy: W4, platTex: 'w4_end',
   bg: [['w4_void', 0, 0.05]], tiles: { '#': ['w4_endtop', 'w4_end'], '=': 'w4_end', S: 'w4_obsidian', D: 'w4_endtop', H: 'w4_end' },
-  water: ['tile_water', 'water'], music: 'music_level5', goal: 'portal', winText: tr('Енд звільнено!'), look: { tint: [0xffffff], haze: [0x0a0614, 0.15], lip: [0xfffbd0, 0.95] } });
+  water: ['tile_water', 'water'], music: 'music_level5', goal: 'portal', winText: tr('Енд звільнено!'), look: { tint: [0xffffff], haze: [0x8a6ab8, 0.32], lip: [0xfffbd0, 0.95] } });   // a lighter violet haze: the void was too dark for the enders
