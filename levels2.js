@@ -686,11 +686,19 @@ function buildLevel14() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Тиха фортеця') };
 }
 MOBS.sguard = { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 2, speed: 42,
-  init(sc, m) { m.cone = sc.add.graphics().setDepth(7); m.waitT = 0; (sc.guards = sc.guards || []).push(m); },
+  init(sc, m) {
+    m.cone = sc.add.graphics().setDepth(7); m.waitT = 0; (sc.guards = sc.guards || []).push(m);
+    // patrol only over free floor: stop the route before a wall, a step or a gap
+    const g = sc.L.grid, c0 = Math.floor(m.x / TILE), fr = Math.floor((m.y + 6) / TILE), R = (sc.spawnEnt && sc.spawnEnt.range) || m.range || 4;
+    const free = c => g[fr] && isSolid(g[fr][c]) && !isSolid((g[fr - 1] || [])[c]) && !isSolid((g[fr - 2] || [])[c]);
+    let a = c0, b = c0; while (a > c0 - R && free(a - 1)) a--; while (b < c0 + R && free(b + 1)) b++;
+    m.minX = a * TILE + 30; m.maxX = (b + 1) * TILE - 30;
+  },
   upd(sc, m, dt) {
     if (m.waitT > 0) { m.waitT -= dt; m.setVelocityX(0); m.anims.pause(); return; }
-    m.anims.resume(); const R = (m.range || 4) * TILE;
-    if ((m.x - m.homeX) * m.dir > R) { m.dir *= -1; m.waitT = 1300; }
+    m.anims.resume();
+    const turn = () => { m.dir *= -1; m.waitT = 1300; m.setVelocityX(0); };
+    if ((m.dir > 0 && m.x >= m.maxX) || (m.dir < 0 && m.x <= m.minX) || m.body.blocked.left || m.body.blocked.right) { if (m.body.blocked.right) m.dir = 1; if (m.body.blocked.left) m.dir = -1; turn(); return; }
     m.setVelocityX(m.dir * m.speed); m.setFlipX(m.dir < 0);
   } };
 // hiding bush: a pile of leaf cubes (Minecraft-like leaves), in front of the hero so it really covers them
