@@ -589,6 +589,15 @@ function makeChestTextures(scene) {
 function txt(scene, x, y, s, size, color = '#ffffff', stroke = 8) {
   return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
 }
+// left/right safe area (the camera notch of a phone held sideways), in game units; phones get a small margin even if Telegram reports none
+function sideInset() {
+  try {
+    const k = (typeof game !== 'undefined' ? game.scale.width : 960) / Math.max(1, window.innerWidth);
+    const a = Math.max((tg.safeAreaInset && (tg.safeAreaInset.left || tg.safeAreaInset.right)) || 0, (tg.contentSafeAreaInset && (tg.contentSafeAreaInset.left || tg.contentSafeAreaInset.right)) || 0);
+    const phone = tg && (tg.platform === 'ios' || tg.platform === 'android') && Math.min(window.innerWidth, window.innerHeight) < 600;
+    return Math.min(80, Math.max(a * k, phone ? 34 : 0));
+  } catch (e) { return 0; }
+}
 function topInset() {
   if (ROT.on) return 0;   // rotated phone: the Telegram bar is handled by the rotation offset
   try { const k = H / Math.max(1, window.innerHeight); return Math.min(70, (((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0)) * k); } catch (e) { return 0; }
@@ -970,10 +979,11 @@ class WorldMap extends Phaser.Scene {
       txt(this, x + dir * 2, 300, dir > 0 ? '▶\uFE0E' : '◀\uFE0E', 26, '#ffffff', 0).setDepth(6);
       c.on('pointerdown', () => { SFX.play('click'); this.scene.restart({ hero: this.heroId, page: page + dir }); });
     };
-    if (page > 0) arrow(34, -1);
-    if (page < pages - 1) arrow(w - 34, 1);
+    const sx = sideInset();
+    if (page > 0) arrow(34 + sx, -1);
+    if (page < pages - 1) arrow(w - 34 - sx, 1);
     // path
-    const n = lv.length, x0 = page > 0 ? 140 : 120, x1 = w - (page < pages - 1 ? 150 : 110), pts = this.pts = [];
+    const n = lv.length, x0 = (page > 0 ? 140 : 120) + sx, x1 = w - (page < pages - 1 ? 150 : 110) - sx, pts = this.pts = [];
     lv.forEach((L, i) => { pts[p0 + i] = { x: x0 + (x1 - x0) * i / Math.max(1, n - 1), y: 300 + (i % 2 ? -70 : 40) }; });
     const g = this.add.graphics(); g.lineStyle(10, 0x1c1420, 0.5);
     for (let i = p0; i < p0 + n - 1; i++) { const a = pts[i], b = pts[i + 1]; for (let k = 0; k < 10; k += 2) { const t0 = k / 10, t1 = (k + 1) / 10; g.lineBetween(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0, a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1); } }
