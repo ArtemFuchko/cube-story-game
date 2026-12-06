@@ -468,16 +468,16 @@ func TestPrivacyPage(t *testing.T) {
 }
 
 // The owner's pricing rule: per hero the skins go up by 5 Stars starting at 5, secret skin first,
-// then Аніме, ТехноПанк, Космічне майбутнє (Саша has no secret skin).
+// then Аніме, ТехноПанк, Космічне майбутнє, then the world skins (Саша has no secret skin).
 func TestCatalogPricing(t *testing.T) {
 	want := map[string][]string{
-		"sava":  {"sava_gold", "sava_anime", "sava_techno", "sava_space"},
-		"ilya":  {"ilya_light", "ilya_anime", "ilya_techno", "ilya_space"},
-		"alisa": {"alisa_star", "alisa_anime", "alisa_techno", "alisa_space"},
+		"sava":  {"sava_gold", "sava_anime", "sava_techno", "sava_space", "sava_quiet", "sava_lava"},
+		"ilya":  {"ilya_light", "ilya_anime", "ilya_techno", "ilya_space", "ilya_quiet", "ilya_holo"},
+		"alisa": {"alisa_star", "alisa_anime", "alisa_techno", "alisa_space", "alisa_holo"},
 		"sasha": {"sasha_anime", "sasha_techno", "sasha_space"},
-		"marik": {"marik_anime", "marik_techno", "marik_space"},
-		"sonya": {"sonya_anime", "sonya_techno", "sonya_space"},
-		"ira":   {"ira_anime", "ira_techno", "ira_space"},
+		"marik": {"marik_anime", "marik_techno", "marik_space", "marik_skate"},
+		"sonya": {"sonya_anime", "sonya_techno", "sonya_space", "sonya_build"},
+		"ira":   {"ira_anime", "ira_techno", "ira_space", "ira_tropic"},
 	}
 	n := 0
 	for hero, ids := range want {

@@ -4768,5 +4768,581 @@
   "ox": 0,
   "oy": 0,
   "disp": 0.25
+ },
+ "sava_quiet_idle": {
+  "key": "sava_quiet_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_quiet_run": {
+  "key": "sava_quiet_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_quiet_jump": {
+  "key": "sava_quiet_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_quiet_attack": {
+  "key": "sava_quiet_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_quiet_hurt": {
+  "key": "sava_quiet_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_quiet_slide": {
+  "key": "sava_quiet_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_quiet_crawl": {
+  "key": "sava_quiet_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_quiet_super": {
+  "key": "sava_quiet_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_quiet_idle": {
+  "key": "ilya_quiet_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_quiet_run": {
+  "key": "ilya_quiet_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_quiet_jump": {
+  "key": "ilya_quiet_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_quiet_attack": {
+  "key": "ilya_quiet_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_quiet_hurt": {
+  "key": "ilya_quiet_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_quiet_slide": {
+  "key": "ilya_quiet_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_quiet_crawl": {
+  "key": "ilya_quiet_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_quiet_super": {
+  "key": "ilya_quiet_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_skate_idle": {
+  "key": "marik_skate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_skate_run": {
+  "key": "marik_skate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_skate_jump": {
+  "key": "marik_skate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_skate_attack": {
+  "key": "marik_skate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_skate_hurt": {
+  "key": "marik_skate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_skate_slide": {
+  "key": "marik_skate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_skate_crawl": {
+  "key": "marik_skate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_skate_super": {
+  "key": "marik_skate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_build_idle": {
+  "key": "sonya_build_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_build_run": {
+  "key": "sonya_build_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_build_jump": {
+  "key": "sonya_build_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_build_attack": {
+  "key": "sonya_build_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_build_hurt": {
+  "key": "sonya_build_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_build_slide": {
+  "key": "sonya_build_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_build_crawl": {
+  "key": "sonya_build_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_build_super": {
+  "key": "sonya_build_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_lava_idle": {
+  "key": "sava_lava_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_lava_run": {
+  "key": "sava_lava_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_lava_jump": {
+  "key": "sava_lava_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_lava_attack": {
+  "key": "sava_lava_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_lava_hurt": {
+  "key": "sava_lava_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_lava_slide": {
+  "key": "sava_lava_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_lava_crawl": {
+  "key": "sava_lava_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_lava_super": {
+  "key": "sava_lava_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_tropic_idle": {
+  "key": "ira_tropic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_tropic_run": {
+  "key": "ira_tropic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_tropic_jump": {
+  "key": "ira_tropic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_tropic_attack": {
+  "key": "ira_tropic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_tropic_hurt": {
+  "key": "ira_tropic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_tropic_slide": {
+  "key": "ira_tropic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_tropic_crawl": {
+  "key": "ira_tropic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_tropic_super": {
+  "key": "ira_tropic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_holo_idle": {
+  "key": "alisa_holo_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_holo_run": {
+  "key": "alisa_holo_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_holo_jump": {
+  "key": "alisa_holo_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_holo_attack": {
+  "key": "alisa_holo_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_holo_hurt": {
+  "key": "alisa_holo_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_holo_slide": {
+  "key": "alisa_holo_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_holo_crawl": {
+  "key": "alisa_holo_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_holo_super": {
+  "key": "alisa_holo_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_holo_idle": {
+  "key": "ilya_holo_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_holo_run": {
+  "key": "ilya_holo_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_holo_jump": {
+  "key": "ilya_holo_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_holo_attack": {
+  "key": "ilya_holo_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_holo_hurt": {
+  "key": "ilya_holo_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_holo_slide": {
+  "key": "ilya_holo_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_holo_crawl": {
+  "key": "ilya_holo_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_holo_super": {
+  "key": "ilya_holo_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
  }
 }
