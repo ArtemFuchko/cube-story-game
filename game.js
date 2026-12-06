@@ -2314,6 +2314,21 @@ class Game extends Phaser.Scene {
       this.time.delayedCall(6000, () => { if (!t.active) return; g[r][c] = '='; t.body.enable = true; t.setVisible(true).setAlpha(0); this.tweens.add({ targets: t, alpha: 1, duration: 300 }); });
     }
   }
+  // sprite x where the golem fits on the arena floor past the islands in front of him, or null
+  golemLandX(k, dir) {
+    const g = this.L.grid, A = this.L.arena, bw = k.body.width, rTop = Math.floor((this.floorTop() - k.body.height) / TILE);
+    const free = c => c >= A.x0 && c <= A.x1 && g.slice(rTop, 9).every(row => !isSolid(row[c]));
+    let c = Math.floor(k.body.center.x / TILE) + dir;
+    while (c >= A.x0 && c <= A.x1 && free(c)) c += dir;
+    for (; c >= A.x0 && c <= A.x1; c += dir) {
+      if (!free(c)) continue;
+      let e = c; while (free(e + dir)) e += dir;
+      const lo = Math.min(c, e) * TILE, hi = (Math.max(c, e) + 1) * TILE;
+      if (hi - lo >= bw + 1) return (dir > 0 ? lo + bw / 2 + 0.5 : hi - bw / 2 - 0.5) + (k.x - k.body.center.x);
+      c = e;
+    }
+    return null;
+  }
   updateGolem(k, dt, time) {
     const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2;
     if (ph2 && !k.ph2) { k.ph2 = true; k.walkAnim = 'lgolem_angry'; this.banner(tr('Голем розлютився!'), 26); }
@@ -2339,9 +2354,34 @@ class Game extends Phaser.Scene {
       k.setVelocityX(0); flick();
       if (k.t <= 0) { k.clearTint(); k.setFrame(1); this.smashIsland(); k.smashCd = 5000; k.state = 'recover'; k.t = 700; }
     }
+    else if (k.state === 'jumpTell') {
+      k.setVelocityX(0);
+      if (k.t <= 0) {
+        // islands are lower than the golem is tall, so he flies through them and lands by hand on the floor
+        const T = Phaser.Math.Clamp(0.6 + Math.abs(k.jumpX - k.x) / 1400, 0.75, 1.1);
+        this.tweens.killTweensOf(k); k.setScale(CS * 1.3); k.setTexture('n4_golem_walk', 0); k.noCollide = true;
+        k.setVelocity((k.jumpX - k.x) / T, -GRAV * T / 2); SFX.play('swing'); this.puff(k.x, k.body.bottom);
+        k.state = 'jump';
+      }
+    }
+    else if (k.state === 'jump') {
+      if (k.body.velocity.y > 0 && k.body.bottom >= this.floorTop()) {
+        k.setVelocity(0, 0); k.x = k.jumpX; k.y -= k.body.bottom - this.floorTop(); k.noCollide = false;
+        k.setTexture('n4_golem_slam', 1); this.cameras.main.shake(250, 0.01); SFX.play('hit');
+        this.puff(k.x - 40, this.floorTop()); this.puff(k.x + 40, this.floorTop());
+        k.state = 'recover'; k.t = 450;
+      }
+    }
     else if (k.state === 'walk') {
       k.dir = face; k.setFlipX(k.dir < 0);
-      k.setVelocityX(Math.abs(p.x - k.x) > 110 ? k.dir * (ph2 ? 85 : 55) : 0);
+      const far = Math.abs(p.x - k.x) > 110, stuck = k.dir < 0 ? (k.body.blocked.left || k.body.touching.left) : (k.body.blocked.right || k.body.touching.right);
+      const jx = far && stuck ? this.golemLandX(k, k.dir) : null;
+      if (jx !== null) {
+        k.jumpX = jx; k.state = 'jumpTell'; k.t = 450; k.setVelocityX(0); k.anims.stop(); k.setTexture('n4_golem_slam', 0);
+        this.tweens.add({ targets: k, scaleY: CS * 1.3 * 0.85, scaleX: CS * 1.3 * 1.08, duration: 380, ease: 'Quad.easeOut' });
+        return;
+      }
+      k.setVelocityX(far ? k.dir * (ph2 ? 85 : 55) : 0);
       if (!k.anims.isPlaying || k.anims.currentAnim.key !== k.walkAnim) k.play(k.walkAnim);
       if (k.t <= 0) {
         k.cycles++; k.setVelocityX(0); k.anims.stop();
