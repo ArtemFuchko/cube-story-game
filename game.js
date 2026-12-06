@@ -2926,18 +2926,26 @@ const game = new Phaser.Game({
   game.input.transformPointer = (ptr, x, y, move) => ROT.on ? tp(ptr, y - ROT.T, window.innerWidth - x, move) : tp(ptr, x, y, move);
 }
 let lastW = 0;
-const refit = () => { applyRot(); const w = gameWidth(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
+// a turn of the device moves the screen-to-game mapping and often eats touchend: a held stick would keep its old push
+const refit = () => { const r = ROT.on; applyRot(); const w = gameWidth(); if (w !== lastW || r !== ROT.on) releasePointers(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
 window.addEventListener('resize', () => setTimeout(refit, 150));
-window.addEventListener('orientationchange', () => setTimeout(refit, 400));
+window.addEventListener('orientationchange', () => { releasePointers(); setTimeout(refit, 400); });
 try { tg && tg.onEvent && (tg.onEvent('viewportChanged', () => setTimeout(refit, 100)), tg.onEvent('fullscreenChanged', () => setTimeout(refit, 100)), tg.onEvent('contentSafeAreaChanged', () => setTimeout(refit, 100))); } catch (e) {}
 game.events.once('ready', () => { lastW = game.scale.width; });
 // a phone call, the notification shade or Telegram's own sheets can swallow touchend: the held button (▲ in flight,
 // the joystick) then stays «pressed» forever. Release every pointer whenever the page loses focus or a touch is cancelled.
+// a freed touch slot must also lose `active`: Android reuses touch ids, and Phaser routes moves / ends by id to the first active slot
+function freePointer(p) { p.isDown = false; p.primaryDown = false; p.buttons = 0; p.upTime = game.loop.time; if (p.id) p.active = false; }
 function releasePointers() {
-  try { for (const p of game.input.manager.pointers) if (p.isDown) { p.isDown = false; p.primaryDown = false; p.buttons = 0; p.upTime = game.loop.time; } } catch (e) {}
+  try { for (const p of game.input.pointers) if (p.isDown || (p.id && p.active)) freePointer(p); } catch (e) {}
 }
 window.addEventListener('blur', releasePointers);
 window.addEventListener('pagehide', releasePointers);
 document.addEventListener('visibilitychange', () => { if (document.hidden) releasePointers(); });
 document.addEventListener('touchcancel', releasePointers, true);
+// a new touch proves which fingers are really down: any other slot Phaser still holds lost its touchend
+window.addEventListener('touchstart', e => {
+  const held = new Set(Array.from(e.touches, t => t.identifier)); for (const t of e.changedTouches) held.delete(t.identifier);
+  try { for (const p of game.input.pointers) if (p.id && p.active && !held.has(p.identifier)) freePointer(p); } catch (err) {}
+}, true);
 try { tg && tg.onEvent && (tg.onEvent('deactivated', releasePointers), tg.onEvent('activated', releasePointers)); } catch (e) {}
