@@ -908,6 +908,7 @@ class Menu extends Phaser.Scene {
   }
   update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; if (this.cards) this.layoutCards(); }
   openWardrobe(h) {
+    if (this.wardrobeHero !== h) this.wdScroll = null;   // reopening the same hero (after buying / picking) keeps the scroll
     this.closeWardrobe(); this.wardrobeHero = h;
     const w = this.scale.width, skins = SKINS[h.id]; if (!skins) return;
     const objs = this.wardrobe = [];
@@ -917,15 +918,17 @@ class Menu extends Phaser.Scene {
     const secretHint = skins.some(sk => sk.secret && !skinOpen(sk));
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.72).setOrigin(0).setInteractive().setDepth(200);
     ov.on('pointerdown', () => { if (!this.buying) this.closeWardrobe(); }); objs.push(ov);
-    const n = skins.length, gap = n > 3 ? 14 : 30, cw = Math.min(210, Math.floor((w - 84 - gap * (n - 1)) / n)), k = cw / 210;   // cards shrink to fit 4-5 skins
-    const ch = gemRow ? 368 : shop ? 320 : 300, tw = n * cw + (n - 1) * gap, py = gemRow ? 302 : shop ? 292 : 290;
+    // cards shrink to fit up to ~5 skins; more than that keep a readable width and the row scrolls sideways
+    const n = skins.length, gap = n > 3 ? 14 : 30, avail = w - 2 * sideInset() - 100, cw = Math.min(210, Math.max(176, Math.floor((avail - gap * (n - 1)) / n))), k = cw / 210;
+    const rowW = n * cw + (n - 1) * gap, tw = Math.min(rowW, avail), scrolls = rowW > tw + 1;
+    const ch = gemRow ? 368 : shop ? 320 : 300, py = gemRow ? 302 : shop ? 292 : 290;
     const pTop = gemRow ? 40 : shop ? 50 : 60, pH = gemRow ? 492 : shop ? 470 : 440;
     const panel = this.add.graphics().setDepth(201);
     panel.fillStyle(0x2c2238, 0.97); panel.fillRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22); panel.lineStyle(5, 0xffd23f, 1); panel.strokeRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22);
     const pz = this.add.zone(w / 2, pTop + pH / 2, tw + 60, pH).setInteractive().setDepth(201); pz.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
     objs.push(panel, pz, txt(this, w / 2, pTop + 38, tr('Скіни: ') + h.name, 32, h.col, 8).setDepth(202));
     if (secretHint) objs.push(txt(this, w / 2, pTop + pH - 32, tr('Перший скін можна відкрити безкоштовно: переможи Темного лицаря'), 16, '#c9bede', 5).setDepth(202));
-    const cx0 = w / 2 - tw / 2 + cw / 2;
+    const cx0 = w / 2 - tw / 2 + cw / 2, before = new Set(this.children.list);
     skins.forEach((sk, i) => {
       const cx = cx0 + i * (cw + gap), open = skinOpen(sk), sel = skinPre(h.id) === sk.pre, buy = !open && SHOP.canBuy(sk.pre), gc = gemCard(sk);
       const lift = gc ? -20 : 0;   // the two-button card moves the hero and name up
@@ -952,14 +955,16 @@ class Menu extends Phaser.Scene {
       else if (!open) objs.push(lock(), fit(txt(this, cx, py + 128, tr('Переможи Темного лицаря'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
       else if (sel) objs.push(txt(this, cx, py + 128, tr('✓ Обрано'), 18, '#ffd23f', 5).setDepth(203));
       const z = this.add.zone(cx, py, cw, ch).setInteractive({ useHandCursor: open }).setDepth(205);
-      z.on('pointerdown', (p, lx, ly, ev) => {
+      z.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
+      z.on('pointerup', (p, lx, ly, ev) => {   // on release, so a sideways drag through the row doesn't pick a skin
         ev && ev.stopPropagation();
-        if (this.buying) return;
+        if (this.buying || p.getDistance() > 12) return;   // a drag through the scrolling row, not a tap
         if (!open) { SFX.play('hurt'); this.tweens.add({ targets: spr, x: { from: cx - 6, to: cx + 6 }, duration: 60, yoyo: true, repeat: 2, onComplete: () => spr.setX(cx) }); return; }
         SFX.play('click'); this.equipSkin(h, sk); this.openWardrobe(h);
       });
       objs.push(z);
     });
+    if (scrolls) this.wardrobeScroll(objs, before, cw, gap, rowW, tw, pTop, pH, skins.findIndex(sk => skinPre(h.id) === sk.pre));
     const xb = txt(this, w / 2 + tw / 2 + 8, pTop + 22, '✕', 34, '#ffffff', 7).setDepth(206);
     const xz = this.add.zone(xb.x, xb.y, 70, 70).setInteractive({ useHandCursor: true }).setDepth(206);
     xz.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (this.buying) return; SFX.play('click'); this.closeWardrobe(); });
@@ -986,9 +991,10 @@ class Menu extends Phaser.Scene {
     draw(0xffd23f, 0);
     const t = this.add.text(x, y + 1, tr('Купити'), { fontFamily: FONT, fontSize: bw < 130 ? 20 : 24, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(207);
     const z = this.add.zone(x, y, bw, bh + 10).setInteractive({ useHandCursor: true }).setDepth(208);
-    z.on('pointerdown', (p, lx, ly, ev) => {
+    z.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
+    z.on('pointerup', (p, lx, ly, ev) => {   // on release: a drag through the scrolling row must not buy
       ev && ev.stopPropagation();
-      if (this.buying) return;
+      if (this.buying || p.getDistance() > 12) return;   // a drag through the scrolling row, not a tap
       SFX.unlock(); SFX.play('click'); this.buying = true; draw(0xc9a02a, 3); t.setText(tr('Чекаю...')).setY(y + 4);
       SHOP.buy(sk.pre, res => {
         this.buying = false;
@@ -1014,9 +1020,10 @@ class Menu extends Phaser.Scene {
     const t2 = this.add.text(x, y + 10, '◆ ' + price, { fontFamily: FONT, fontSize: bw < 130 ? 20 : 22, fontStyle: '900', color: can ? '#1c1420' : '#a99fbd' }).setOrigin(0.5).setDepth(207);
     if (!can) g.setAlpha(0.85);
     const z = this.add.zone(x, y, bw, bh + 6).setInteractive({ useHandCursor: can }).setDepth(208);
-    z.on('pointerdown', (p, lx, ly, ev) => {
+    z.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
+    z.on('pointerup', (p, lx, ly, ev) => {
       ev && ev.stopPropagation();
-      if (this.buying) return;
+      if (this.buying || p.getDistance() > 12) return;   // a drag through the scrolling row, not a tap
       SFX.unlock();
       if (PROG.wallet < price) { SFX.play('hurt'); this.tweens.add({ targets: [t1, t2], x: { from: x - 5, to: x + 5 }, duration: 60, yoyo: true, repeat: 2, onComplete: () => { t1.setX(x); t2.setX(x); } }); return; }
       SFX.play('click'); this.gemConfirm(h, sk, price);
@@ -1057,7 +1064,30 @@ class Menu extends Phaser.Scene {
     const t = txt(this, this.scale.width / 2, H / 2, s, 28, color, 9).setDepth(220).setAlpha(0);
     this.tweens.add({ targets: t, alpha: 1, y: H / 2 - 20, duration: 220, hold: 1600, yoyo: true, onComplete: () => t.destroy() });
   }
-  closeWardrobe() { if (this.wardrobe) { this.wardrobe.forEach(o => o.destroy()); this.wardrobe = null; } }
+  // a long row of skins: the cards live on their own camera over the panel and scroll with a finger drag / mouse wheel;
+  // soft ◀ ▶ chevrons on the edges show there is more
+  wardrobeScroll(objs, before, cw, gap, rowW, tw, pTop, pH, selIdx) {
+    const w = this.scale.width, vx = w / 2 - tw / 2 - 8, vy = pTop + 64, vw = tw + 16, vh = pH - 70, max = rowW - tw;
+    const cards = this.children.list.filter(o => !before.has(o));
+    const cam = this.cameras.add(vx, vy, vw, vh).setScroll(vx, vy);
+    cam.ignore(this.children.list.filter(o => !cards.includes(o))); this.cameras.main.ignore(cards);
+    let sc = this.wdScroll != null ? this.wdScroll : Phaser.Math.Clamp(selIdx * (cw + gap) - tw / 2 + cw / 2, 0, max), d = null;
+    const chev = this.add.graphics().setDepth(209); objs.push(chev); this.cameras.main.ignore(chev);   // drawn by the card camera, on top of the cards
+    const set = v => { sc = this.wdScroll = Phaser.Math.Clamp(v, 0, max); cam.setScroll(vx + sc, vy);
+      chev.clear(); for (const [on, x, dir] of [[sc > 2, vx + sc + 18, -1], [sc < max - 2, vx + sc + vw - 18, 1]]) if (on) {
+        const y = vy + vh / 2; chev.fillStyle(0x1c1420, 0.75); chev.fillCircle(x, y, 20); chev.fillStyle(0xffd23f, 1); chev.fillTriangle(x + dir * 9, y, x - dir * 5, y - 10, x - dir * 5, y + 10); } };
+    set(sc);
+    // the cards swallow pointerdown/up, so the drag is read from pointermove alone (downX = where the finger landed)
+    const move = p => {
+      if (!p.isDown) { d = null; return; }
+      if (!d || d.t !== p.downTime) { d = p.downX > vx && p.downX < vx + vw && p.downY > vy && p.downY < vy + vh ? { t: p.downTime, x: p.downX, s: sc } : { t: p.downTime, off: true }; }
+      if (!d.off && Math.abs(p.x - d.x) > 10) set(d.s - (p.x - d.x));
+    };
+    const wheel = (p, o, dx, dy) => set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy));
+    this.input.on('pointermove', move); this.input.on('wheel', wheel);
+    this.wdCleanup = () => { this.input.off('pointermove', move); this.input.off('wheel', wheel); this.cameras.remove(cam); };
+  }
+  closeWardrobe() { if (this.wdCleanup) { this.wdCleanup(); this.wdCleanup = null; } if (this.wardrobe) { this.wardrobe.forEach(o => o.destroy()); this.wardrobe = null; } }
 }
 
 // ---------------- world map ----------------
