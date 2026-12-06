@@ -602,3 +602,36 @@ import * as CY from '/engine/cyberlevel.js';
   add('w8_mega', MC, 8, (g, i) => mega([{}, { t: 0.5 }, { mood: 'laser', beam: 0 }, { mood: 'angry', fistOut: 1, fistX: 3000 }, { mood: 'hurt', hatch: 1 }, { rage: 1, mood: 'angry' }, { rage: 1, mood: 'laser', beam: 0 }, { rage: 1, mood: 'angry', fistOut: 1, fistX: 3000 }][i])(g), 0.5);
   add('w8_fist', { w: 460, h: 240, ox: 300, oy: 120 }, 2, (g, i) => CY.rocketFist(g, 300, 120, 1.1, i * 0.05), 0.5);
 }
+
+// ---------- world 9 (Космос): prefix w9_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
+import * as SP from '/engine/spacelevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('w9_moon', BG, 1, g => { SP.spaceSky(g, 0.4); SP.moonMid(g, 0.4, 900); }, 1);
+  add('w9_space', BG, 1, g => { SP.spaceSky(g, 0.4); SP.dimBg(g, 'rgba(26,24,64,.25)'); }, 1);
+  add('w9_station', BG, 1, g => SP.stationBg(g, 0.4), 1);
+  for (const [k, kind] of [['moontop', 'moonTop'], ['moonrock', 'moonRock'], ['basetop', 'baseTop'], ['base', 'base'], ['ledge', 'ledge'], ['crate', 'crate'], ['floor', 'floor'], ['hull', 'hull'], ['beam', 'beam']])
+    add('w9_' + k, TC, 1, g => SP.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  add('w9_ceil', TC, 1, g => { g.translate(0, 192); g.scale(1, -1); SP.tile(g, 'floor', 0, 0, 2, 0.4); }, 0.25);
+  add('w9_grav', { w: 200, h: 280, ox: 4, oy: 276 }, 2, (g, i) => SP.gravPad(g, 4, 276, 1, i * 0.33, 2), 0.5);
+  // foes, side views face +x
+  add('w9_ufo', { w: 760, h: 620, ox: 460, oy: 300 }, 4, (g, i) => SP.ufoSide(g, { x: 460, y: 300, s: 2, t: [0, 0.4, 0.2, 0.2][i], facing: 1, angry: i > 1 ? 1 : 0, shoot: 0 }), 0.5);
+  add('w9_lball', { w: 200, h: 200, ox: 100, oy: 100 }, 2, (g, i) => SP.lightBall(g, 100, 100, 36, i * 0.3), 0.5);
+  add('w9_meteor', { w: 640, h: 560, ox: 420, oy: 540 }, 4, (g, i) => SP.meteorSide(g, { x: 420, y: 540, s: 1.8, t: i * 0.07, facing: 1, angry: 1, roll: [0, 0.6, 1.2, 1.8][i] }), 0.5);
+  add('w9_crab', { w: 800, h: 560, ox: 400, oy: 540 }, 4, (g, i) => SP.crabFront(g, { x: 400, y: 540, s: 2, t: i * 0.08, state: ['hide', 'out', 'out', 'snap'][i] }), 0.5);
+  add('w9_ray', { w: 860, h: 560, ox: 540, oy: 280 }, 3, (g, i) => SP.raySide(g, { x: 540, y: 280, s: 1.8, t: [0, 0.3, 0.1][i], facing: 1, dive: i === 2 ? 1 : 0 }), 0.5);
+  // props
+  add('w9_rocket', { w: 1400, h: 560, ox: 860, oy: 260 }, 2, (g, i) => SP.rocketSide(g, { x: 860, y: 260, s: 2, t: i * 0.05, facing: 1, clear: 1 }), 0.5);
+  add('w9_aster', { w: 280, h: 280, ox: 140, oy: 140 }, 1, g => SP.asteroid(g, 140, 140, 120, 0, 3), 0.5);
+  add('w9_aster2', { w: 280, h: 280, ox: 140, oy: 140 }, 1, g => SP.asteroid(g, 140, 140, 120, 0, 7), 0.5);
+  add('w9_junk', { w: 460, h: 240, ox: 230, oy: 120 }, 1, g => SP.junk(g, 230, 120, 1.6, 0), 0.5);
+  add('w9_jet', { w: 160, h: 360, ox: 80, oy: 130 }, 3, (g, i) => SP.jetpack(g, 80, 130, 1, i * 0.05, i ? 1 : 0), 0.5);
+  add('w9_fuel', { w: 120, h: 220, ox: 60, oy: 110 }, 5, (g, i) => SP.fuelGauge(g, 60, 116, i / 4, 0.2, 1.1), 0.5);
+  add('w9_orb', { w: 260, h: 260, ox: 130, oy: 130 }, 2, (g, i) => SP.fuelOrb(g, 130, 130, i * 0.3, 1.6), 0.5);
+  // boss Star Kraken (front view): idle x2, slam, stars, eye open; the same in rage (1 heart left)
+  const KC = { w: 1400, h: 1200, ox: 700, oy: 900 }, kr = o => g => SP.krakenFront(g, { x: KC.ox, y: KC.oy, s: 1.15, t: 0, ...o });
+  add('w9_kraken', KC, 8, (g, i) => kr([{}, { t: 0.5 }, { pose: 'slam' }, { pose: 'stars' }, { eye: 1, t: 0.15 }, { hp: 1 }, { hp: 1, pose: 'slam' }, { hp: 1, pose: 'stars' }][i])(g), 0.5);
+  add('w9_arm', { w: 260, h: 900, ox: 130, oy: 880 }, 1, g => SP.tentacle(g, 130, 20, [0, 0.05, -0.05, 0.04, -0.04, 0.05, -0.05, 0.04, -0.04], 120, 0, 0), 0.5);
+  add('w9_neb', { w: 760, h: 420, ox: 380, oy: 210 }, 1, g => SP.nebula(g, 380, 220, 640, 0.4), 0.5);
+  add('w9_srock', { w: 220, h: 420, ox: 110, oy: 360 }, 2, (g, i) => SP.starRock(g, 110, 360, 1.4, i * 0.05), 0.5);
+}

@@ -5344,5 +5344,275 @@
   "ox": 0.5,
   "oy": 0.9428571428571428,
   "disp": 0.64
+ },
+ "w9_moon": {
+  "key": "w9_moon",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w9_space": {
+  "key": "w9_space",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w9_station": {
+  "key": "w9_station",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w9_moontop": {
+  "key": "w9_moontop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_moonrock": {
+  "key": "w9_moonrock",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_basetop": {
+  "key": "w9_basetop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_base": {
+  "key": "w9_base",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_ledge": {
+  "key": "w9_ledge",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_crate": {
+  "key": "w9_crate",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_floor": {
+  "key": "w9_floor",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_hull": {
+  "key": "w9_hull",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_beam": {
+  "key": "w9_beam",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_ceil": {
+  "key": "w9_ceil",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w9_grav": {
+  "key": "w9_grav",
+  "fw": 100,
+  "fh": 140,
+  "frames": 2,
+  "ox": 0.02,
+  "oy": 0.9857142857142858,
+  "disp": 0.5
+ },
+ "w9_ufo": {
+  "key": "w9_ufo",
+  "fw": 380,
+  "fh": 310,
+  "frames": 4,
+  "ox": 0.6052631578947368,
+  "oy": 0.4838709677419355,
+  "disp": 0.5
+ },
+ "w9_lball": {
+  "key": "w9_lball",
+  "fw": 100,
+  "fh": 100,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w9_meteor": {
+  "key": "w9_meteor",
+  "fw": 320,
+  "fh": 280,
+  "frames": 4,
+  "ox": 0.65625,
+  "oy": 0.9642857142857143,
+  "disp": 0.5
+ },
+ "w9_crab": {
+  "key": "w9_crab",
+  "fw": 400,
+  "fh": 280,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9642857142857143,
+  "disp": 0.5
+ },
+ "w9_ray": {
+  "key": "w9_ray",
+  "fw": 430,
+  "fh": 280,
+  "frames": 3,
+  "ox": 0.627906976744186,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w9_rocket": {
+  "key": "w9_rocket",
+  "fw": 700,
+  "fh": 280,
+  "frames": 2,
+  "ox": 0.6142857142857143,
+  "oy": 0.4642857142857143,
+  "disp": 0.5
+ },
+ "w9_aster": {
+  "key": "w9_aster",
+  "fw": 140,
+  "fh": 140,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w9_aster2": {
+  "key": "w9_aster2",
+  "fw": 140,
+  "fh": 140,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w9_junk": {
+  "key": "w9_junk",
+  "fw": 230,
+  "fh": 120,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w9_jet": {
+  "key": "w9_jet",
+  "fw": 80,
+  "fh": 180,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.3611111111111111,
+  "disp": 0.5
+ },
+ "w9_fuel": {
+  "key": "w9_fuel",
+  "fw": 60,
+  "fh": 110,
+  "frames": 5,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w9_orb": {
+  "key": "w9_orb",
+  "fw": 130,
+  "fh": 130,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w9_kraken": {
+  "key": "w9_kraken",
+  "fw": 700,
+  "fh": 600,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.75,
+  "disp": 0.5
+ },
+ "w9_arm": {
+  "key": "w9_arm",
+  "fw": 130,
+  "fh": 450,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9777777777777777,
+  "disp": 0.5
+ },
+ "w9_neb": {
+  "key": "w9_neb",
+  "fw": 380,
+  "fh": 210,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w9_srock": {
+  "key": "w9_srock",
+  "fw": 110,
+  "fh": 210,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.8571428571428571,
+  "disp": 0.5
  }
 }
