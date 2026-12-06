@@ -3733,5 +3733,176 @@
   "ox": 0.5,
   "oy": 0.9428571428571428,
   "disp": 0.64
+ },
+ "w5_sky": {
+  "key": "w5_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w5_city": {
+  "key": "w5_city",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w5_lake": {
+  "key": "w5_lake",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w5_kelp": {
+  "key": "w5_kelp",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w5_slatetop": {
+  "key": "w5_slatetop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w5_slate": {
+  "key": "w5_slate",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w5_mosstop": {
+  "key": "w5_mosstop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w5_rugtop": {
+  "key": "w5_rugtop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w5_ledge": {
+  "key": "w5_ledge",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w5_brick": {
+  "key": "w5_brick",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w5_shelf": {
+  "key": "w5_shelf",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w5_silt": {
+  "key": "w5_silt",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w5_ruin": {
+  "key": "w5_ruin",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w5_listener": {
+  "key": "w5_listener",
+  "fw": 360,
+  "fh": 250,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.96,
+  "disp": 0.5
+ },
+ "w5_shrieker": {
+  "key": "w5_shrieker",
+  "fw": 320,
+  "fh": 280,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9642857142857143,
+  "disp": 0.5
+ },
+ "w5_jelly": {
+  "key": "w5_jelly",
+  "fw": 230,
+  "fh": 380,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.42105263157894735,
+  "disp": 0.5
+ },
+ "w5_ear": {
+  "key": "w5_ear",
+  "fw": 110,
+  "fh": 120,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9583333333333334,
+  "disp": 0.5
+ },
+ "w5_vent": {
+  "key": "w5_vent",
+  "fw": 140,
+  "fh": 70,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9714285714285714,
+  "disp": 0.5
+ },
+ "w5_guardian": {
+  "key": "w5_guardian",
+  "fw": 600,
+  "fh": 850,
+  "frames": 4,
+  "ox": 0.4666666666666667,
+  "oy": 0.9764705882352941,
+  "disp": 0.5
  }
 }

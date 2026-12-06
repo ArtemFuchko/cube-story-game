@@ -480,3 +480,23 @@ import * as WL from '/engine/worlds2.js';
 add('w2_bonfire', { w: 520, h: 560, ox: 260, oy: 520 }, 4, (g, i) => WL.bonfire(g, { x: 260, y: 520, s: 1, t: i / 4 }), 0.5);
 // angry mutant: same walk, both arms flailing in front (the game adds the red tint and the anger mark)
 add('mutant_angry', { w: 760, h: 900, ox: 380, oy: 880 }, 6, (g, i) => { const k = Math.sin(i / 6 * Math.PI * 2); R2.mutant(g, { x: 380, y: 880, s: 0.92, t: i / 6 * (Math.PI * 2 / 9), walk: true, facing: 1, shadow: false, pose: { sF: 1.7 + k * 0.55, eF: 0.25, sB: 1.5 - k * 0.55, eB: 0.25 } }); });
+
+// ---------- world 5 (Тихе місто): prefix w5_, streamed per level ----------
+import * as QCT from '/engine/quietcity.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('w5_sky', BG, 1, g => QCT.quietSky(g, 0), 1);
+  add('w5_city', BG, 1, g => { QCT.quietFar(g, 0, 700); QCT.quietMid(g, 0.4, 880); }, 1);
+  add('w5_lake', BG, 1, g => QCT.lakeBg(g, 0.4), 1);
+  add('w5_kelp', BG, 1, g => QCT.lakeStrands(g, 0.4, 880), 1);
+  for (const k of ['slateTop', 'slate', 'mossTop', 'rugTop', 'ledge', 'brick', 'shelf']) add('w5_' + k.toLowerCase(), TC, 1, g => QCT.tile(g, k, 0, 0, 2, 0.4), 0.25);
+  for (const k of ['silt', 'ruin']) add('w5_' + k, TC, 1, g => QCT.lakeTile(g, k, 0, 0, 2, 0.4), 0.25);
+  // listener / shrieker / jelly: frames 0-1 calm, 2-3 alarmed
+  add('w5_listener', { w: 720, h: 500, ox: 360, oy: 480 }, 4, (g, i) => QCT.listenerFront(g, { x: 360, y: 480, s: 2.2, t: i * 0.25, hear: i >> 1 }), 0.5);
+  add('w5_shrieker', { w: 640, h: 560, ox: 320, oy: 540 }, 4, (g, i) => QCT.shriekerFront(g, { x: 320, y: 540, s: 2.2, t: i * 0.05, open: i >> 1 }), 0.5);
+  add('w5_jelly', { w: 460, h: 760, ox: 230, oy: 320 }, 4, (g, i) => QCT.earJelly(g, { x: 230, y: 320, s: 1.6, t: i * 0.3, hear: i >> 1 }), 0.5);
+  add('w5_ear', { w: 220, h: 240, ox: 110, oy: 230 }, 1, g => QCT.earIcon(g, 110, 120, 2, 0), 0.5);
+  add('w5_vent', { w: 280, h: 140, ox: 140, oy: 136 }, 1, g => { g.save(); g.translate(140, 136); g.scale(2, 2); QCT.airVent(g, 0, 0, 0, 0); g.restore(); }, 0.5);
+  // Silent Guardian (side view, faces +x): 0-1 walk, 2 listening (ears lit), 3 angry
+  add('w5_guardian', { w: 1200, h: 1700, ox: 560, oy: 1660 }, 4, (g, i) => QCT.guardianSide(g, { x: 560, y: 1660, s: 1.5, t: [0, 0.9, 0, 0][i], facing: 1, listen: i === 2 ? 1 : 0, angry: i === 3 ? 1 : 0 }), 0.5);
+}
