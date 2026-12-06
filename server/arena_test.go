@@ -489,3 +489,20 @@ func TestRefereeSuperCasterInvulnerable(t *testing.T) {
 		t.Fatalf("caster must not be hurt during the super, hp %v", r.hp)
 	}
 }
+
+// Кіра: the ribbon spiral hits a rival within 300 px after 0.5 s
+func TestRefereeKiraSuper(t *testing.T) {
+	r, _ := fight(t, 6000, 6200)
+	r.heroes[0] = "kira"
+	r.sup[0] = arSuperMax
+	if !r.Super(0, inMsg{X: 6000, Y: arG, F: 1}) {
+		t.Fatal("super must start")
+	}
+	sp := r.sups[len(r.sups)-1]
+	if r.superHit(sp, 300) != nil {
+		t.Fatal("too early")
+	}
+	if h := r.superHit(sp, 600); h == nil || !*h {
+		t.Fatal("rival 200 px away must be hit")
+	}
+}

@@ -18,6 +18,7 @@ const HEROES = [
   { id: 'sasha', name: tr('Саша'), col: '#ff6a5a', superName: tr('Знак Зоро'), tall: 44 },
   { id: 'sonya', name: tr('Соня'), col: '#3fe0cf', superName: tr('Денс-батл'), tall: 36 },
   { id: 'ira', name: tr('Іра'), col: '#ff7f9e', superName: tr('Тисяча сердець'), tall: 46 },
+  { id: 'kira', name: tr('Кіра'), col: '#ff6ac0', superName: tr('Сальто'), tall: 36 },
 ];
 // texture-space bodies: [x, y, w, h] inside one frame
 const MOBS = {
@@ -135,6 +136,7 @@ const SKINS = {
   marik: [{ id: 'base', pre: 'marik', name: tr('Звичайний') },
     { id: 'anime', pre: 'marik_anime', name: tr('Марік-Сьонен'), paid: true }, { id: 'techno', pre: 'marik_techno', name: tr('Кібер-Марік'), paid: true }, { id: 'space', pre: 'marik_space', name: tr('Марік-Астронавт'), paid: true },
     { id: 'skate', pre: 'marik_skate', name: tr('Марік-Скейтер'), paid: true }],
+  kira: [{ id: 'base', pre: 'kira', name: tr('Звичайний') }],
   sonya: [{ id: 'base', pre: 'sonya', name: tr('Звичайний') },
     { id: 'anime', pre: 'sonya_anime', name: tr('Соня-Айдол'), paid: true }, { id: 'techno', pre: 'sonya_techno', name: tr('Неон-Соня'), paid: true }, { id: 'space', pre: 'sonya_space', name: tr('Соня-Комета'), paid: true },
     { id: 'build', pre: 'sonya_build', name: tr('Соня-Будівельниця'), paid: true }],
@@ -352,6 +354,7 @@ const SFX = {
       case 'kick': this.noise(0.12, 0.16, 2400); this.noise(0.07, 0.26, 600, 0.06); this.tone(160, 70, 0.08, 'sine', 0.12, 0.06); break;
       case 'bag': this.noise(0.14, 0.14, 1800); this.noise(0.1, 0.3, 450, 0.08); this.tone(240, 110, 0.1, 'triangle', 0.08, 0.08); break;
       case 'sonya': [0, 0.18, 0.36, 0.54].forEach((d, i) => { this.tone(150, 45, 0.16, 'sine', 0.32, d); if (i % 2) this.noise(0.1, 0.22, 5200, d); }); [392, 494, 587, 784].forEach((f, i) => this.tone(f, f, 0.12, 'square', 0.05, 0.09 + i * 0.18)); break;
+      case 'kira': [0, 0.14, 0.28].forEach((d, i) => { this.noise(0.12, 0.2, 3200, d); this.tone(500 + i * 160, 900 + i * 200, 0.12, 'sine', 0.1, d); }); [659, 880, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.02, 0.22, 'triangle', 0.08, 0.45 + i * 0.06)); break;
       case 'ira': [784, 988, 1175, 1319, 1568, 1976].forEach((f, i) => this.tone(f, f * 1.02, 0.25, 'triangle', 0.07, i * 0.05)); this.tone(330, 660, 0.35, 'sine', 0.12); break;
       case 'alisa': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.01, 0.22, 'triangle', 0.1, i * 0.07)); break;
       case 'win': [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, f, 0.18, 'square', 0.08, i * 0.13)); break;
@@ -1663,7 +1666,7 @@ class Game extends Phaser.Scene {
     }
   }
   breakArrow(a) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
-  swing() { SFX.play({ marik: 'punch', sonya: 'kick', ira: 'bag' }[this.heroId] || 'swing'); const p = this.player; p.attacking = p.atkDur = 260; p.scanned = false; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
+  swing() { SFX.play({ marik: 'punch', sonya: 'kick', ira: 'bag', kira: 'kick' }[this.heroId] || 'swing'); const p = this.player; p.attacking = p.atkDur = 260; p.scanned = false; p.hitSet = new Set(); p.play(this.ak + '_attack', true); }
   hitScan() {
     const p = this.player, reach = 100;
     const r = new Phaser.Geom.Rectangle(p.facing > 0 ? p.x - 10 : p.x - reach, p.y - 130, reach + 10, 130);
@@ -1764,7 +1767,7 @@ class Game extends Phaser.Scene {
   graceMob(m, ms) { m.graceUntil = this.time.now + ms; m.setAlpha(0.45); this.tweens.add({ targets: m, alpha: 1, duration: 100, yoyo: true, repeat: Math.floor(ms / 200) - 1, onComplete: () => m.active && m.setAlpha(1) }); }
   graced(m) { return m.graceUntil > this.time.now; }
   doSuper() {
-    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' || id === 'marik' || id === 'sonya' || id === 'ira' ? 120 : 250, () => SFX.play(id));
+    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' || id === 'marik' || id === 'sonya' || id === 'ira' || id === 'kira' ? 120 : 250, () => SFX.play(id));
     p.superT = 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(this.ak + '_super', true);
     const inView = () => this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + this.scale.width + 20);
     if (id === 'sava') {
@@ -1805,6 +1808,8 @@ class Game extends Phaser.Scene {
       this.danceBattle(p);
     } else if (id === 'ira') {
       this.heartStorm(p);
+    } else if (id === 'kira') {
+      this.saltoRibbon(p);
     } else {
       this.time.delayedCall(150, () => {
         for (let k = 0; k < 3; k++) {
@@ -1846,6 +1851,31 @@ class Game extends Phaser.Scene {
   }
   // «Денс-батл»: Соня spins a windmill next to a boombox; neon rings pulse out along the ground on the beat and cover the whole screen;
   // like the other supers it hits every enemy in view for 3 (bosses too)
+  // Кіра «Сальто»: she flips up in the air (tucked spin), a pink ribbon spiral unrolls around her, she lands and every enemy
+  // in view takes 3, like the other supers
+  saltoRibbon(p) {
+    const cam = this.cameras.main, vw = this.scale.width, gy = p.y, f = p.facing || 1;
+    // the hero sprite spins in the air and comes back down
+    if (p.body.blocked.down) p.setVelocityY(-560);   // the hop for the somersault (the frames show the tucked spin and the landing)
+    const rib = this.add.graphics().setDepth(20), N = 120;
+    this.tweens.addCounter({ from: 0, to: 1, duration: 760, ease: 'Sine.out', onUpdate: tw => {
+      const v = tw.getValue(), R = 60 + v * vw * 0.55, turns = 2.4, a0 = v * 4, n = Math.max(4, Math.floor(N * Math.min(1, v * 1.6)));
+      rib.clear(); rib.setAlpha(1 - Math.max(0, v - 0.7) / 0.3);
+      for (const [w, c] of [[16, 0x1c1420], [11, 0xe0389a], [4, 0xff8ad0]]) { rib.lineStyle(w, c, 1); rib.beginPath();
+        for (let k = 0; k <= n; k++) { const u = k / N, a = a0 + u * turns * Math.PI * 2, rr = R * (0.15 + 0.85 * u); const x = p.x + Math.cos(a) * rr, y = gy - 110 + Math.sin(a) * rr * 0.45; k ? rib.lineTo(x, y) : rib.moveTo(x, y); }
+        rib.strokePath(); }
+    }, onComplete: () => rib.destroy() });
+    for (let i = 0; i < 10; i++) {
+      const s = txt(this, p.x, gy - 140, '✦', Phaser.Math.Between(26, 40), Phaser.Math.RND.pick(['#ffffff', '#ff8ad0', '#ffd23f']), 5).setDepth(21);
+      const an = Phaser.Math.FloatBetween(0, Math.PI * 2), d = Phaser.Math.Between(160, 420);
+      this.tweens.add({ targets: s, x: p.x + Math.cos(an) * d, y: gy - 140 + Math.sin(an) * d * 0.5, angle: 180, alpha: 0, delay: 100 + i * 40, duration: 800, onComplete: () => s.destroy() });
+    }
+    this.time.delayedCall(520, () => {
+      cam.shake(160, 0.006);
+      this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20).forEach(m => { this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); });
+      this.superSweep();
+    });
+  }
   danceBattle(p) {
     const cam = this.cameras.main, vw = this.scale.width, gy = p.y, f = p.facing || 1, beat = 180, R = vw * 1.15;
     const bb = this.add.image(p.x - f * 70, gy + 2, 'boombox').setOrigin(0.5, 0.95).setScale(0).setDepth(19);

@@ -10,9 +10,9 @@ import * as SA from '/engine/sasha.js';
 import * as MK from '/engine/marik.js';
 import * as SO from '/engine/sonya.js';
 import * as IR from '/engine/ira.js';
+import * as KI from '/engine/kira.js';
 import * as SK from '/projects/game-sheets/scenes/skins_sheet.js';
 import * as S2 from '/engine/skins2.js';
-import * as S3 from '/engine/skins3.js';
 
 const P = T.POSE;
 const stand = P.stand;
@@ -30,6 +30,7 @@ const heroes = {
   sonya: (g, o) => SO.sonya(g, { autoGround: false, ...o }),
   // Іра: cup in the front hand + tote on the shoulder; attack poses (_tote) swing the tote, cup in the back hand
   ira: (g, o) => IR.ira(g, { autoGround: false, ...o, s: (o.s || 1) * 1.1, attack: !!(o.pose && o.pose._tote) }),   // an adult: 10% taller than the kids
+  kira: (g, o) => KI.kira(g, { autoGround: false, ...o }),
 };
 const ATTACK = {
   sava: [P.swingUp, blend(P.swingUp, P.swingDown, 0.5), P.swingDown, P.slashDown],
@@ -45,7 +46,7 @@ const ATTACK = {
   ilya: [{ ...stand, sF: 1.1, eF: 1.7, lean: -0.05, hF: 0.25, hB: -0.2 }, { ...stand, sF: 1.35, eF: 0.9, lean: 0.1, hF: 0.4, hB: -0.3, kF: -0.2 },
     { ...stand, sF: 1.6, eF: 0.05, lean: 0.25, hF: 0.55, hB: -0.4, kF: -0.3 }, { ...stand, sF: 1.55, eF: 0.2, lean: 0.15, hF: 0.45, hB: -0.35, kF: -0.2 }],
 };
-const IDLE_POSE = { sava: stand, ilya: { ...stand, sF: 0.5, eF: 0.9 }, alisa: A.IDLE, sasha: SA.STAND, marik: MK.IDLE, sonya: SO.IDLE, ira: IR.IDLE };
+const IDLE_POSE = { sava: stand, ilya: { ...stand, sF: 0.5, eF: 0.9 }, alisa: A.IDLE, sasha: SA.STAND, marik: MK.IDLE, sonya: SO.IDLE, ira: IR.IDLE, kira: KI.IDLE };
 
 export const ASSETS = [];
 const add = (key, cell, frames, draw, disp = 0.64) => ASSETS.push({ key, ...cell, frames, draw, disp });
@@ -57,6 +58,7 @@ function heroAnims(id, H, pre) {
   add(`${pre}_run`, HERO_CELL, 8, (g, i) => { const ph = i / 8 * Math.PI * 2; H(g, { ...base, t: i * 0.06, expr: 'grin', pose: T.runPose(ph), y: base.y - Math.abs(Math.sin(ph)) * 14 }); });
   add(`${pre}_jump`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3, expr: 'wow', pose: i ? FALL : P.jump }));
   if (id === 'sonya') add(`${pre}_attack`, HERO_CELL, 4, (g, i) => SO.cartwheel(g, i, HERO_CELL, H.side || {}));   // Соня: колесо через руки
+  else if (id === 'kira') add(`${pre}_attack`, HERO_CELL, 4, (g, i) => KI.cartwheel(g, i, HERO_CELL, H.side || {}));   // Кіра: колесо зі стрічкою
   else add(`${pre}_attack`, HERO_CELL, 4, (g, i) => H(g, { ...base, t: 0.3 + i * 0.05, expr: 'focus', pose: ATTACK[id][i] }));
   add(`${pre}_hurt`, HERO_CELL, 1, g => H(g, { ...base, t: 0.3, expr: 'wow', pose: HURT }));
   // slide (підкат) + crawl, poses approved on pidkat.png; clipped at the ground line
@@ -90,10 +92,14 @@ function heroAnims(id, H, pre) {
     : rotH({ g, cx: HERO_CELL.ox, cy: HERO_CELL.oy - 250, rot: Math.PI * 0.92, dx: 0, dy: 300, s: 1, t: 0.3, pose: SO.WINDMILL, expr: 'happy' }));
   // Іра: «Тисяча сердець», turns to us and flings the coat open (pink heart lining)
   if (id === 'ira') { const fo = H.front || {}; add(`${pre}_super`, HERO_CELL, 2, (g, i) => IR.withTheme(fo.theme, () => IR.iraOpen(g, { ...fo, theme: null, x: HERO_CELL.ox, y: HERO_CELL.oy, s: 1.18, open: i ? 1 : 0.35, expr: i ? 'grin' : 'smile' }))); }
+  // Кіра: «Сальто», a tucked somersault in the air, then the landing with arms up (ribbon spiral is drawn in game)
+  if (id === 'kira') add(`${pre}_super`, HERO_CELL, 2, (g, i) => i
+    ? H(g, { ...base, t: 0.5, glow: 1, expr: 'happy', pose: KI.LAND })
+    : rotH({ g, cx: HERO_CELL.ox, cy: HERO_CELL.oy - 230, rot: 1.9, dx: 0, dy: 120, s: 1, t: 0.3, glow: 1, pose: KI.TUCK, expr: 'grin' }));
   if (id === 'alisa') add(`${pre}_super`, HERO_CELL, 2, (g, i) => H(g, { ...base, t: 0.3 + i * 0.2, sing: true, glow: 1, expr: 'wow' }));
 }
 
-for (const id of ['sava', 'ilya', 'alisa', 'sasha', 'marik', 'sonya', 'ira']) heroAnims(id, heroes[id], id);
+for (const id of ['sava', 'ilya', 'alisa', 'sasha', 'marik', 'sonya', 'ira', 'kira']) heroAnims(id, heroes[id], id);
 // ---------- secret skins (approved skins.png): same cells/anchors/frames as the base, key prefix sava_gold / ilya_light / alisa_star ----------
 {
   const fixA = o => ({ ...o, ...(o.backTool === 'ironSword' ? { backTool: 'starSword' } : {}), ...(o.tool === 'ironSword' ? { tool: 'starSword' } : {}), ...(o.sing ? { backTool: 'starSword' } : {}) });
@@ -102,8 +108,8 @@ for (const id of ['sava', 'ilya', 'alisa', 'sasha', 'marik', 'sonya', 'ira']) he
   heroAnims('alisa', (g, o) => heroes.alisa(g, fixA({ ...SK.ALISA_STAR_OPT, ...o })), 'alisa_star');
 }
 // ---------- shop skins (approved skins_<hero>.png, engine/skins2.js): Аніме / ТехноПанк / Космічне майбутнє, key prefix e.g. sava_anime ----------
-for (const [key, sk] of [...Object.entries(S2.SKINS2), ...Object.entries(S3.SKINS3)]) {
-  const opt = sk.side;
+for (const key of S2.SKIN_LIST) {
+  const sk = S2.SKINS2[key], opt = sk.side;
   if (sk.hero === 'alisa') {
     // the base rig swaps sword <-> mic between hands (slide, sing): map both to the skin's own sword / mic
     const sw = opt.tool, mic = opt.backTool, map = t => t === 'ironSword' ? sw : t === 'mic' ? mic : t;
@@ -481,157 +487,3 @@ import * as WL from '/engine/worlds2.js';
 add('w2_bonfire', { w: 520, h: 560, ox: 260, oy: 520 }, 4, (g, i) => WL.bonfire(g, { x: 260, y: 520, s: 1, t: i / 4 }), 0.5);
 // angry mutant: same walk, both arms flailing in front (the game adds the red tint and the anger mark)
 add('mutant_angry', { w: 760, h: 900, ox: 380, oy: 880 }, 6, (g, i) => { const k = Math.sin(i / 6 * Math.PI * 2); R2.mutant(g, { x: 380, y: 880, s: 0.92, t: i / 6 * (Math.PI * 2 / 9), walk: true, facing: 1, shadow: false, pose: { sF: 1.7 + k * 0.55, eF: 0.25, sB: 1.5 - k * 0.55, eB: 0.25 } }); });
-
-// ---------- world 5 (Тихе місто): prefix w5_, streamed per level ----------
-import * as QCT from '/engine/quietcity.js';
-{
-  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
-  add('w5_sky', BG, 1, g => QCT.quietSky(g, 0), 1);
-  add('w5_city', BG, 1, g => { QCT.quietFar(g, 0, 700); QCT.quietMid(g, 0.4, 880); }, 1);
-  add('w5_lake', BG, 1, g => QCT.lakeBg(g, 0.4), 1);
-  add('w5_kelp', BG, 1, g => QCT.lakeStrands(g, 0.4, 880), 1);
-  for (const k of ['slateTop', 'slate', 'mossTop', 'rugTop', 'ledge', 'brick', 'shelf']) add('w5_' + k.toLowerCase(), TC, 1, g => QCT.tile(g, k, 0, 0, 2, 0.4), 0.25);
-  for (const k of ['silt', 'ruin']) add('w5_' + k, TC, 1, g => QCT.lakeTile(g, k, 0, 0, 2, 0.4), 0.25);
-  // listener / shrieker / jelly: frames 0-1 calm, 2-3 alarmed
-  add('w5_listener', { w: 720, h: 500, ox: 360, oy: 480 }, 4, (g, i) => QCT.listenerFront(g, { x: 360, y: 480, s: 2.2, t: i * 0.25, hear: i >> 1 }), 0.5);
-  add('w5_shrieker', { w: 640, h: 560, ox: 320, oy: 540 }, 4, (g, i) => QCT.shriekerFront(g, { x: 320, y: 540, s: 2.2, t: i * 0.05, open: i >> 1 }), 0.5);
-  add('w5_jelly', { w: 460, h: 760, ox: 230, oy: 320 }, 4, (g, i) => QCT.earJelly(g, { x: 230, y: 320, s: 1.6, t: i * 0.3, hear: i >> 1 }), 0.5);
-  add('w5_ear', { w: 220, h: 240, ox: 110, oy: 230 }, 1, g => QCT.earIcon(g, 110, 120, 2, 0), 0.5);
-  add('w5_vent', { w: 280, h: 140, ox: 140, oy: 136 }, 1, g => { g.save(); g.translate(140, 136); g.scale(2, 2); QCT.airVent(g, 0, 0, 0, 0); g.restore(); }, 0.5);
-  // Silent Guardian (side view, faces +x): 0-1 walk, 2 listening (ears lit), 3 angry, 4 jaw half open, 5 roar
-  add('w5_guardian', { w: 1200, h: 1700, ox: 560, oy: 1660 }, 6, (g, i) => QCT.guardianSide(g, { x: 560, y: 1660, s: 1.5, t: [0, 0.9, 0, 0, 0.2, 0.4][i], facing: 1, listen: i === 2 ? 1 : 0, angry: i === 3 ? 1 : 0, roar: [0, 0, 0, 0, 0.45, 1][i] }), 0.5);
-}
-
-// ---------- world 6 (Мегаполіс): prefix w6_, streamed per level. Sheet scale -> cell scale: x1.6 (Sava at 0.62 on the sheets) ----------
-import * as CT from '/engine/citylevel.js';
-{
-  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
-  add('w6_street', BG, 1, g => { CT.skyCity(g, 0.4); CT.farCity(g, 0.4, 640); CT.midCity(g, 0.4, 900); }, 1);
-  add('w6_bridge', BG, 1, g => CT.bridgeScene(g, 0.4, 192, 960), 1);
-  add('w6_sewerbg', BG, 1, g => CT.sewerCavern(g, 0.4, 1080), 1);
-  add('w6_flood', BG, 1, g => CT.floodedSewer(g, 0.4, 1080, []), 1);
-  add('w6_site', BG, 1, g => CT.siteSky(g, 0.4, 960), 1);
-  add('w6_throne', BG, 1, g => CT.throneHall(g, 0.4, 960, [420, 1500], 1380), 1);
-  for (const [k, kind] of [['kerb', 'kerbTop'], ['asphalt', 'asphalt'], ['road', 'road'], ['concrete', 'concrete'], ['brick', 'brick'], ['beam', 'beam'], ['sewer', 'sewer'], ['grate', 'grate'], ['stripe', 'stripe'], ['deck', 'deck'], ['cobble', 'cobble']])
-    add('w6_' + k, TC, 1, g => CT.tile(g, kind, 0, 0, 2), 0.25);
-  // street foes (side views face +x)
-  add('w6_rat', { w: 380, h: 180, ox: 170, oy: 172 }, 4, (g, i) => CT.ratSide(g, { x: 170, y: 172, s: 0.68, t: i * 0.112 }), 0.5);
-  add('w6_bigrat', { w: 580, h: 270, ox: 262, oy: 258 }, 4, (g, i) => CT.ratSide(g, { x: 262, y: 258, s: 1.06, t: i * 0.112, big: true }), 0.5);
-  add('w6_sludge', { w: 440, h: 430, ox: 220, oy: 370 }, 2, (g, i) => CT.sludge(g, { x: 220, y: 370, s: 1.45, t: 0.4, squash: i ? 0.4 : 0 }), 0.5);
-  add('w6_puddle', { w: 520, h: 110, ox: 260, oy: 100 }, 1, g => CT.sludgePuddle(g, { x: 260, y: 100, s: 1.45, t: 0.4 }), 0.5);
-  // pigeon: 0-1 flap, 2 holding a nut, 3 sitting
-  add('w6_pigeon', { w: 420, h: 370, ox: 215, oy: 330 }, 4, (g, i) => CT.pigeonSide(g, { x: 215, y: 330, s: 1.05, t: [0, 0.11, 0.05, 0][i], fly: i < 3 ? 1 : 0, nut: i === 2 ? 1 : 0 }), 0.5);
-  add('w6_nut', { w: 60, h: 60, ox: 30, oy: 30 }, 1, g => CT.hexNut(g, 30, 30, 22), 0.5);
-  // trash can: 0 closed, 1 peeking, 2 biting, 3 knocked over (resting)
-  add('w6_bin', { w: 540, h: 600, ox: 270, oy: 585 }, 4, (g, i) => CT.trashCanSide(g, { x: 270, y: 585, s: 1.45, t: 0.4, open: [0.12, 0.55, 1, 0.1][i], down: i === 3 ? 1 : 0 }), 0.5);
-  // hydrant: 0 calm, 1 angry (about to spray), 2 spraying (the jet reaches far to the right)
-  add('w6_hydrant', { w: 1070, h: 450, ox: 160, oy: 440 }, 3, (g, i) => CT.hydrantSide(g, { x: 160, y: 440, s: 1.3, t: 0.4, angry: i === 1 ? 1 : 0, spray: i === 2 ? 1 : 0 }), 0.5);
-  // cars: frames = kind (0 taxi, 1 hatchback, 2 van); w6_carlit = same cars flashing the headlights
-  add('w6_car', { w: 1390, h: 650, ox: 470, oy: 630 }, 3, (g, i) => CT.carSide(g, { x: 470, y: 630, s: 1.3, kind: i, t: 0.4 }), 0.5);
-  add('w6_carlit', { w: 1390, h: 650, ox: 470, oy: 630 }, 3, (g, i) => CT.carSide(g, { x: 470, y: 630, s: 1.3, kind: i, t: 0.4, flash: 1 }), 0.5);
-  // props
-  add('w6_skate', { w: 500, h: 140, ox: 250, oy: 130 }, 1, g => CT.skateboard(g, { x: 250, y: 90, s: 1.13 }), 0.5);
-  add('w6_hook', { w: 380, h: 540, ox: 190, oy: 0 }, 1, g => CT.craneHook(g, { x: 190, y: 0, s: 1.45 }), 0.5);
-  add('w6_barrier', { w: 580, h: 560, ox: 190, oy: 550 }, 2, (g, i) => CT.barrier(g, { x: 190, y: 550, s: 1.79, len: 192, t: i ? 0.25 : 0 }), 0.5);
-  add('w6_cone', { w: 220, h: 290, ox: 110, oy: 284 }, 1, g => CT.cone(g, { x: 110, y: 284, s: 1.6 }), 0.5);
-  add('w6_manhole', { w: 380, h: 90, ox: 190, oy: 55 }, 1, g => CT.manhole(g, { x: 190, y: 55, s: 1.6 }), 0.5);
-  add('w6_manhole_open', { w: 560, h: 440, ox: 200, oy: 385 }, 3, (g, i) => CT.manhole(g, { x: 170, y: 385, s: 1.6, open: 1, t: i / 3 }), 0.5);
-  add('w6_exit', { w: 240, h: 300, ox: 120, oy: 290 }, 3, (g, i) => CT.exitPad(g, { x: 120, y: 290, s: 1.6, t: i / 3 }), 0.5);
-  add('w6_airpipe', { w: 180, h: 260, ox: 90, oy: 250 }, 1, g => CT.airPipe(g, { x: 90, y: 250, s: 1.6, t: 0.99 }), 0.5);
-  add('w6_can', { w: 300, h: 560, ox: 150, oy: 300 }, 1, g => CT.tinCan(g, { x: 150, y: 420, s: 2 }), 0.5);
-  add('w6_bag', { w: 380, h: 520, ox: 190, oy: 260 }, 1, g => CT.bagJelly(g, { x: 190, y: 500, s: 1.8, t: 0.4, plain: 1 }), 0.5);
-  add('w6_lid', { w: 200, h: 60, ox: 100, oy: 30 }, 1, g => CT.manhole(g, { x: 100, y: 30, s: 0.85 }), 0.5);
-  // boss Rat King, side view: 0-1 calm (walk), 2-3 angry
-  add('w6_ratking', { w: 900, h: 1040, ox: 390, oy: 1025 }, 4, (g, i) => CT.ratKingSide(g, { x: 390, y: 1025, s: 1.32, t: (i % 2) * 1.2, angry: i >> 1 }), 0.5);
-}
-
-// ---------- world 7 (Джунглі й вулкан): prefix w7_, streamed per level. Sheet scale -> cell scale: x1.6 (Sava at 0.62 on the sheets) ----------
-import * as JG from '/engine/junglelevel.js';
-{
-  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
-  add('w7_jungle', BG, 1, g => { JG.jungleSky(g, 0.4); JG.jungleFar(g, 0.4, 640); JG.jungleMid(g, 0.4, 880); }, 1);
-  add('w7_volcano', BG, 1, g => JG.volcanoBg(g, 0.4), 1);
-  for (const [k, kind] of [['grasstop', 'grassTop'], ['dirt', 'dirt'], ['templetop', 'templeTop'], ['temple', 'temple'], ['branch', 'branch'], ['plank', 'plank'], ['water', 'water'], ['river', 'river'], ['riverdeep', 'riverDeep']])
-    add('w7_' + k, TC, 1, g => JG.tile(g, kind, 0, 0, 2, 0.4), 0.25);
-  add('w7_mud', TC, 2, (g, i) => JG.tile(g, 'mud', 0, 0, 2, i * 0.33), 0.25);
-  for (const [k, kind] of [['basalttop', 'basaltTop'], ['basalt', 'basalt'], ['ledge', 'ledge'], ['crust', 'crust']]) add('w7_' + k, TC, 1, g => JG.vtile(g, kind, 0, 0, 2, 0.4), 0.25);
-  add('w7_lava', TC, 2, (g, i) => JG.vtile(g, 'lava', 0, 0, 2, i * 0.5), 0.25);
-  // foes, side views face +x
-  add('w7_monkey', { w: 600, h: 520, ox: 300, oy: 500 }, 3, (g, i) => JG.monkeySide(g, { x: 300, y: 500, s: 0.83, t: i * 0.16, pose: i < 2 ? 'walk' : 'throw' }), 0.5);
-  add('w7_coconut', { w: 80, h: 80, ox: 40, oy: 40 }, 1, g => JG.coconut(g, 40, 40, 32, 0.3), 0.5);
-  add('w7_frog', { w: 680, h: 520, ox: 360, oy: 420 }, 2, (g, i) => JG.frogSide(g, { x: 360, y: 420 - i * 130, s: 0.96, t: 0.4, jump: i, lift: 0 }), 0.5);
-  add('w7_snake', { w: 560, h: 780, ox: 180, oy: 0 }, 2, (g, i) => JG.snakeSide(g, { x: 180, y: 0, s: 0.9, t: 0.4, strike: i, len: 300 }), 0.5);
-  add('w7_parrot', { w: 760, h: 620, ox: 400, oy: 440 }, 3, (g, i) => JG.parrotSide(g, { x: 400, y: 440, s: 1.3, t: [0.1, 0.36, 0.4][i], dive: i === 2 ? 1 : 0 }), 0.5);
-  add('w7_lizard', { w: 720, h: 300, ox: 400, oy: 280 }, 3, (g, i) => JG.lizardSide(g, { x: 400, y: 280, s: 0.96, t: i * 0.13, spit: i === 2 ? 1 : 0, noBall: 1 }), 0.5);
-  add('w7_fireball', { w: 200, h: 140, ox: 100, oy: 70 }, 2, (g, i) => JG.fireball(g, 120, 70, 40, i * 0.5), 0.5);
-  add('w7_croc', { w: 820, h: 340, ox: 400, oy: 290 }, 2, (g, i) => JG.crocSide(g, { x: 400, y: 290, s: 1, t: 0.4, snap: i }), 0.5);
-  add('w7_log', { w: 200, h: 200, ox: 100, oy: 150 }, 1, g => JG.driftLog(g, { x: 100, y: 150, s: 1.3, t: 0, side: 1 }), 0.5);
-  add('w7_raft', { w: 760, h: 260, ox: 380, oy: 130 }, 1, g => JG.raft(g, { x: 380, y: 130 + 46 * 1.28, s: 1.28, t: 0, side: 1, flag: 0 }), 0.5);
-  add('w7_vine', { w: 160, h: 820, ox: 80, oy: 0 }, 1, g => JG.swingLiana(g, { x: 80, top: 0, len: 720, t: 0, lit: 0 }), 0.5);
-  add('w7_rock', { w: 160, h: 160, ox: 80, oy: 80 }, 1, g => JG.fallingRock(g, 80, 80, 60, 0.3), 0.5);
-  add('w7_leaf', { w: 220, h: 120, ox: 110, oy: 60 }, 1, g => JG.leafBoomerang(g, 110, 70, 1, 0), 0.5);
-  // boss Stone Totem, front view: frames 3 x [stand, crouch, mouth open] for 3, 2 and 1 heads left
-  add('w7_totem', { w: 880, h: 1260, ox: 440, oy: 1240 }, 9, (g, i) => JG.totemFront(g, { x: 440, y: 1240, s: 1.45, t: 0.4, heads: 3 - Math.floor(i / 3), crouch: i % 3 === 1 ? 1 : 0, open: i % 3 === 2 ? 1 : 0 }), 0.5);
-}
-
-// ---------- world 8 (Кіберпанк): prefix w8_, streamed per level. Sheet scale -> cell scale: x2 (Sava at 0.5 on the sheets), cars x1.61 (Sava 0.62) ----------
-import * as CY from '/engine/cyberlevel.js';
-{
-  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
-  add('w8_city', BG, 1, g => { CY.cyberSky(g, 0.4); CY.cyberMid(g, 0.4, 900); }, 1);
-  add('w8_sky', BG, 1, g => CY.cyberSky(g, 0.4), 1);
-  for (const [k, kind] of [['street', 'street'], ['streetdeep', 'streetDeep'], ['metaltop', 'metalTop'], ['metal', 'metal'], ['glasstop', 'glassTop'], ['glass', 'glass'], ['ledge', 'ledge'], ['vent', 'vent'], ['crate', 'crate']])
-    add('w8_' + k, TC, 1, g => CY.tile(g, kind, 0, 0, 2, 0.4), 0.25);
-  add('w8_holo', TC, 3, (g, i) => CY.holoTile(g, 0, 0, 192, i, 0.4), 0.25);
-  add('w8_emit', { w: 120, h: 150, ox: 60, oy: 140 }, 2, (g, i) => CY.holoEmitter(g, 60, 140, 1.8, i ? 0 : 1), 0.5);
-  // foes, side views face +x
-  add('w8_dog', { w: 600, h: 520, ox: 260, oy: 500 }, 6, (g, i) => CY.robodogSide(g, { x: 260, y: 500, s: 1.24, t: (i % 4) * 0.112, facing: 1, walk: 1, angry: i > 3 ? 1 : 0, bark: i === 5 ? 1 : 0 }), 0.5);
-  add('w8_drone', { w: 640, h: 480, ox: 320, oy: 200 }, 4, (g, i) => CY.droneSide(g, { x: 320, y: 200, s: 1.7, t: [0, 0.05, 0.3, 0.3][i], facing: 1, alert: i > 1 ? 1 : 0, drop: i === 3 ? 1 : 0 }), 0.5);
-  add('w8_ball', { w: 160, h: 160, ox: 80, oy: 80 }, 2, (g, i) => CY.energyBall(g, 80, 80, 34, i * 0.3, CY.C.red), 0.5);
-  add('w8_turret', { w: 460, h: 400, ox: 170, oy: 390 }, 3, (g, i) => CY.turretSide(g, { x: 170, y: 390, s: 1.4, t: 0.4, facing: 1, mode: i }), 0.5);
-  add('w8_beam', { w: 256, h: 120, ox: 0, oy: 60 }, 2, (g, i) => CY.laserBeam(g, 0, 60, 256, i * 0.05, CY.C.red, 44), 0.5);
-  add('w8_post', { w: 140, h: 90, ox: 70, oy: 84 }, 2, (g, i) => CY.barrierPost(g, 70, 84, 2, i ? 0 : 1), 0.5);
-  add('w8_terminal', { w: 400, h: 600, ox: 200, oy: 580 }, 3, (g, i) => CY.terminalFront(g, { x: 200, y: 580, s: 1.4, t: 0.4, state: i }), 0.5);
-  add('w8_door', { w: 420, h: 580, ox: 210, oy: 570 }, 2, (g, i) => CY.labDoor(g, { x: 210, y: 570, s: 1.6, open: i }), 0.5);
-  // flying cars (lift 0: anchored at the hover discs)
-  add('w8_car', { w: 760, h: 460, ox: 380, oy: 390 }, 2, (g, i) => CY.hoverCarSide(g, { x: 380, y: 390, s: 1, t: i * 0.05, kind: 'taxi', lift: 0 }), 0.5);
-  add('w8_pod', { w: 760, h: 460, ox: 380, oy: 390 }, 2, (g, i) => CY.hoverCarSide(g, { x: 380, y: 390, s: 1, t: i * 0.05, kind: 'pod', lift: 0 }), 0.5);
-  add('w8_mycar', { w: 760, h: 460, ox: 380, oy: 390 }, 2, (g, i) => CY.hoverCarSide(g, { x: 380, y: 390, s: 1, t: i * 0.05, kind: 'player', lift: 0, noSeat: 1 }), 0.5);
-  // boss: about 3x Sava in the game (the sheet shows 3.7x, it would not fit the screen height)
-  const MC = { w: 700, h: 1400, ox: 390, oy: 1380 }, MS = 1.1, mega = o => g => CY.megaSide(g, { x: MC.ox, y: MC.oy, s: MS, facing: 1, t: 0, ...o });
-  add('w8_mega', MC, 8, (g, i) => mega([{}, { t: 0.5 }, { mood: 'laser', beam: 0 }, { mood: 'angry', fistOut: 1, fistX: 3000 }, { mood: 'hurt', hatch: 1 }, { rage: 1, mood: 'angry' }, { rage: 1, mood: 'laser', beam: 0 }, { rage: 1, mood: 'angry', fistOut: 1, fistX: 3000 }][i])(g), 0.5);
-  add('w8_fist', { w: 460, h: 240, ox: 300, oy: 120 }, 2, (g, i) => CY.rocketFist(g, 300, 120, 1.1, i * 0.05), 0.5);
-}
-
-// ---------- world 9 (Космос): prefix w9_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
-import * as SP from '/engine/spacelevel.js';
-{
-  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
-  add('w9_moon', BG, 1, g => { SP.spaceSky(g, 0.4); SP.moonMid(g, 0.4, 900); }, 1);
-  add('w9_space', BG, 1, g => { SP.spaceSky(g, 0.4); SP.dimBg(g, 'rgba(26,24,64,.25)'); }, 1);
-  add('w9_station', BG, 1, g => SP.stationBg(g, 0.4), 1);
-  for (const [k, kind] of [['moontop', 'moonTop'], ['moonrock', 'moonRock'], ['basetop', 'baseTop'], ['base', 'base'], ['ledge', 'ledge'], ['crate', 'crate'], ['floor', 'floor'], ['hull', 'hull'], ['beam', 'beam']])
-    add('w9_' + k, TC, 1, g => SP.tile(g, kind, 0, 0, 2, 0.4), 0.25);
-  add('w9_ceil', TC, 1, g => { g.translate(0, 192); g.scale(1, -1); SP.tile(g, 'floor', 0, 0, 2, 0.4); }, 0.25);
-  add('w9_grav', { w: 200, h: 280, ox: 4, oy: 276 }, 2, (g, i) => SP.gravPad(g, 4, 276, 1, i * 0.33, 2), 0.5);
-  // foes, side views face +x
-  add('w9_ufo', { w: 760, h: 620, ox: 460, oy: 300 }, 4, (g, i) => SP.ufoSide(g, { x: 460, y: 300, s: 2, t: [0, 0.4, 0.2, 0.2][i], facing: 1, angry: i > 1 ? 1 : 0, shoot: 0 }), 0.5);
-  add('w9_lball', { w: 200, h: 200, ox: 100, oy: 100 }, 2, (g, i) => SP.lightBall(g, 100, 100, 36, i * 0.3), 0.5);
-  add('w9_meteor', { w: 640, h: 560, ox: 420, oy: 540 }, 4, (g, i) => SP.meteorSide(g, { x: 420, y: 540, s: 1.8, t: i * 0.07, facing: 1, angry: 1, roll: [0, 0.6, 1.2, 1.8][i] }), 0.5);
-  add('w9_crab', { w: 800, h: 560, ox: 400, oy: 540 }, 4, (g, i) => SP.crabFront(g, { x: 400, y: 540, s: 2, t: i * 0.08, state: ['hide', 'out', 'out', 'snap'][i] }), 0.5);
-  add('w9_ray', { w: 860, h: 560, ox: 540, oy: 280 }, 3, (g, i) => SP.raySide(g, { x: 540, y: 280, s: 1.8, t: [0, 0.3, 0.1][i], facing: 1, dive: i === 2 ? 1 : 0 }), 0.5);
-  // props
-  add('w9_rocket', { w: 1400, h: 560, ox: 860, oy: 260 }, 2, (g, i) => SP.rocketSide(g, { x: 860, y: 260, s: 2, t: i * 0.05, facing: 1, clear: 1 }), 0.5);
-  add('w9_aster', { w: 280, h: 280, ox: 140, oy: 140 }, 1, g => SP.asteroid(g, 140, 140, 120, 0, 3), 0.5);
-  add('w9_aster2', { w: 280, h: 280, ox: 140, oy: 140 }, 1, g => SP.asteroid(g, 140, 140, 120, 0, 7), 0.5);
-  add('w9_junk', { w: 460, h: 240, ox: 230, oy: 120 }, 1, g => SP.junk(g, 230, 120, 1.6, 0), 0.5);
-  add('w9_jet', { w: 160, h: 360, ox: 80, oy: 130 }, 3, (g, i) => SP.jetpack(g, 80, 130, 1, i * 0.05, i ? 1 : 0), 0.5);
-  add('w9_fuel', { w: 120, h: 220, ox: 60, oy: 110 }, 5, (g, i) => SP.fuelGauge(g, 60, 116, i / 4, 0.2, 1.1), 0.5);
-  add('w9_orb', { w: 260, h: 260, ox: 130, oy: 130 }, 2, (g, i) => SP.fuelOrb(g, 130, 130, i * 0.3, 1.6), 0.5);
-  // boss Star Kraken (front view): idle x2, slam, stars, eye open; the same in rage (1 heart left)
-  const KC = { w: 1400, h: 1200, ox: 700, oy: 900 }, kr = o => g => SP.krakenFront(g, { x: KC.ox, y: KC.oy, s: 1.15, t: 0, ...o });
-  add('w9_kraken', KC, 8, (g, i) => kr([{}, { t: 0.5 }, { pose: 'slam' }, { pose: 'stars' }, { eye: 1, t: 0.15 }, { hp: 1 }, { hp: 1, pose: 'slam' }, { hp: 1, pose: 'stars' }][i])(g), 0.5);
-  add('w9_arm', { w: 260, h: 900, ox: 130, oy: 880 }, 1, g => SP.tentacle(g, 130, 20, [0, 0.05, -0.05, 0.04, -0.04, 0.05, -0.05, 0.04, -0.04], 120, 0, 0), 0.5);
-  add('w9_neb', { w: 760, h: 420, ox: 380, oy: 210 }, 1, g => SP.nebula(g, 380, 220, 640, 0.4), 0.5);
-  add('w9_srock', { w: 220, h: 420, ox: 110, oy: 360 }, 2, (g, i) => SP.starRock(g, 110, 360, 1.4, i * 0.05), 0.5);
-}

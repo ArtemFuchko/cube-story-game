@@ -125,7 +125,7 @@ function makeTrophy(scene) {
 // Top of a hero's head (on top of a hat or a hood) in a sprite's current frame. Read from the frame's pixels: the
 // highest solid row in a narrow column band over the head, so a thin feather, antenna or ponytail tie does not count.
 // All heroes face right in the textures with the head around x = 208 of the 410 px frame.
-const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76, marik: 106, sonya: 73, ira: 64 }, HEAD_X = 208;
+const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76, marik: 106, sonya: 73, ira: 64, kira: 73 }, HEAD_X = 208;
 function headTexY(scene, key, fname) {
   const ck = key + '#' + fname; if (ck in HEAD_CACHE) return HEAD_CACHE[ck];
   let y = null;
@@ -275,6 +275,7 @@ class ArenaRef {
       for (const k of [0, 1]) { const e = el - 250 - k * 300; if (e < 0) { live = true; continue; } const d = e * 0.5; if (d > 560) continue; live = true; if (tg.y >= AR.G - 12 && Math.abs(Math.abs(tg.x - sp.x) - d) < 40) return true; }
       return live ? null : false;
     }
+    if (sp.h === 'kira') { if (el < 500) return null; return Math.abs(tg.x - sp.x) < 300 && dy < 160; }   // «Сальто»: the ribbon spiral sweeps round her on landing, 300 px: keep away
     if (sp.h === 'ira') { if (el < 350) return null; return Math.abs(tg.x - sp.x) < 240 && dy < 180; }   // «Тисяча сердець»: a burst of hearts all around her, 240 px: keep away
     if (el < 240) return null; return dx > -30 && dx < 310 && dy < 100;   // sasha: dash-slash
   }
@@ -773,7 +774,7 @@ class ArenaMatch extends Phaser.Scene {
   superFx(m) {
     const F = this.F[m.s], h = m.h, gy = AR.G, objs = [], kill = () => objs.forEach(o => o.active && o.destroy());
     if (m.s !== this.slot && F instanceof Fighter && F.superT <= 0) F.startSuper();   // bot
-    this.time.delayedCall(h === 'alisa' || h === 'sasha' || h === 'marik' || h === 'sonya' || h === 'ira' ? 120 : 250, () => SFX.play(h));
+    this.time.delayedCall(h === 'alisa' || h === 'sasha' || h === 'marik' || h === 'sonya' || h === 'ira' || h === 'kira' ? 120 : 250, () => SFX.play(h));
     if (h === 'sava') {
       const f = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: dt => {
         f.t += dt; if (f.t < 0) return true;
@@ -833,6 +834,21 @@ class ArenaMatch extends Phaser.Scene {
           for (const sd of [-1, 1]) { g.fillStyle(cols[k], 0.9); g.fillRect(m.x + sd * d - 6, gy - 34, 12, 30); } }
         f.xs = xs.length ? xs : null; if (xs.length) { const me = this.mode === 'bot' ? this.opp : this.me; f.x = xs.reduce((a, x) => Math.abs(x - me.x) < Math.abs(a - me.x) ? x : a); }
         if (!live) { this.tweens.add({ targets: bb, alpha: 0, scale: 0.2, duration: 200, onComplete: kill }); return false; }
+        return true;
+      } };
+      this.fx.push(f);
+    } else if (h === 'kira') {   // «Сальто»: a pink ring marks the reach, she flips, then the ribbon spiral sweeps round her (keep away)
+      const mk = this.add.graphics().setDepth(6); mk.fillStyle(0xe0389a, 0.2); mk.fillEllipse(m.x, gy + 2, 600, 44); mk.lineStyle(4, 0xff8ad0, 1); mk.strokeEllipse(m.x, gy + 2, 600, 44); objs.push(mk);
+      this.tweens.add({ targets: mk, alpha: 0.4, yoyo: true, repeat: -1, duration: 110 });
+      const rib = this.add.graphics().setDepth(21); objs.push(rib);
+      const f = { zone: true, x: m.x, r: 300, t: 0, kill, upd: dt => {
+        f.t += dt; const v = Math.min(1, f.t / 700), R = 40 + v * 300, n = Math.floor(110 * Math.min(1, v * 1.6));
+        rib.clear(); rib.setAlpha(f.t > 700 ? Math.max(0, 1 - (f.t - 700) / 300) : 1);
+        for (const [w, c] of [[14, 0x1c1420], [9, 0xe0389a], [3, 0xff8ad0]]) { rib.lineStyle(w, c, 1); rib.beginPath();
+          for (let k = 0; k <= n; k++) { const u = k / 110, a = v * 4 + u * 2.4 * Math.PI * 2, rr = R * (0.15 + 0.85 * u), x = m.x + Math.cos(a) * rr, y = m.y - 110 + Math.sin(a) * rr * 0.45; k ? rib.lineTo(x, y) : rib.moveTo(x, y); }
+          rib.strokePath(); }
+        if (f.t >= 500 && !f.hit) { f.hit = true; mk.destroy(); this.cameras.main.shake(140, 0.005); }
+        if (f.t > 1000) { kill(); return false; }
         return true;
       } };
       this.fx.push(f);
