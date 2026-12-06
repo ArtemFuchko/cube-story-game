@@ -1,6 +1,9 @@
 services:
   leaderboard:
-    build: .
+    build:
+      context: .
+      additional_contexts:
+        game: ..                # the game scripts: the Dockerfile reads the level list from them
     restart: unless-stopped
     env_file: .env            # BOT_TOKEN lives only here, on the server
     environment:

@@ -8,21 +8,22 @@ import (
 // JSON shape of GET /api/stats. Times are ISO 8601 (UTC), durations are milliseconds.
 
 type StatsJSON struct {
-	Shop         *ShopSummary  `json:"shop,omitempty"` // purchases for Stars (shop.go), filled by handleStatsAPI
-	Now          time.Time     `json:"now"`
-	TZ           string        `json:"tz"`
-	MaxLevel     int           `json:"maxLevel"`
-	Players      int           `json:"players"`
-	PlayersToday int           `json:"playersToday"`
-	Players7d    int           `json:"players7d"`
-	Sessions     int           `json:"sessions"`
-	TotalMS      int64         `json:"totalMs"`
-	AvgSessionMS int64         `json:"avgSessionMs"`
-	Days         []DayJSON     `json:"days"`
-	Levels       []LevelJSON   `json:"levels"`
-	PlayerRows   []PlayerJSON  `json:"playerRows"`
-	Heroes       []HeroJSON    `json:"heroes"`
-	Recent       []SessionJSON `json:"recent"`
+	Shop         *ShopSummary   `json:"shop,omitempty"` // purchases for Stars (shop.go), filled by handleStatsAPI
+	Now          time.Time      `json:"now"`
+	TZ           string         `json:"tz"`
+	MaxLevel     int            `json:"maxLevel"`
+	LevelNames   map[int]string `json:"levelNames"`
+	Players      int            `json:"players"`
+	PlayersToday int            `json:"playersToday"`
+	Players7d    int            `json:"players7d"`
+	Sessions     int            `json:"sessions"`
+	TotalMS      int64          `json:"totalMs"`
+	AvgSessionMS int64          `json:"avgSessionMs"`
+	Days         []DayJSON      `json:"days"`
+	Levels       []LevelJSON    `json:"levels"`
+	PlayerRows   []PlayerJSON   `json:"playerRows"`
+	Heroes       []HeroJSON     `json:"heroes"`
+	Recent       []SessionJSON  `json:"recent"`
 }
 
 type DayJSON struct {
@@ -89,7 +90,7 @@ type AttemptJSON struct {
 // JSON converts the aggregated view to the API shape.
 func (v StatsView) JSON() StatsJSON {
 	out := StatsJSON{
-		Now: v.Now.UTC(), TZ: "UTC", MaxLevel: maxLevel,
+		Now: v.Now.UTC(), TZ: "UTC", MaxLevel: maxLevel, LevelNames: levelNames(),
 		Players: v.Players, PlayersToday: v.PlayersTd, Players7d: v.Players7d,
 		Sessions: v.Sessions, TotalMS: v.TotalMS, AvgSessionMS: v.AvgSession,
 		Days: []DayJSON{}, Levels: []LevelJSON{}, PlayerRows: []PlayerJSON{}, Heroes: []HeroJSON{}, Recent: []SessionJSON{},

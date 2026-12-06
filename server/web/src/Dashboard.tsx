@@ -4,7 +4,7 @@ import { Button, Card, Col, Empty, Flex, Grid, Progress, Row, Space, Statistic, 
 import type { TableColumnsType } from 'antd';
 import { LogoutOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { Attempt, DayRow, HeroRow, LevelRow, PlayerRow, Result, Session, Stats } from './api';
-import { clock, dayLabel, dur, HEROES, heroName, LEVEL_NAMES, pct, rateColor, when } from './format';
+import { clock, dayLabel, dur, HEROES, heroName, pct, rateColor, when } from './format';
 
 const { Text, Title } = Typography;
 
@@ -55,12 +55,12 @@ function Section({ title, extra, children, hint }: { title: string; extra?: Reac
   );
 }
 
-function TryChips({ s }: { s: Session }) {
+function TryChips({ s, names }: { s: Session; names: Record<number, string> }) {
   if (!s.tries.length) return <Text type="secondary">лише меню</Text>;
   return (
     <Space size={4} wrap>
       {s.tries.map((a) => (
-        <Tooltip key={a.aid} title={`${LEVEL_NAMES[a.level] ?? ''}, ${heroName(a.hero)}: ${RESULT[a.result]?.label ?? a.result}`}>
+        <Tooltip key={a.aid} title={`${names[a.level] ?? ''}, ${heroName(a.hero)}: ${RESULT[a.result]?.label ?? a.result}`}>
           <Tag className="try-chip" color={RESULT[a.result]?.color} bordered={false}>
             {a.result === 'win' ? '✅' : a.result === 'quit' ? '🚪' : '📴'} {a.level}
           </Tag>
@@ -79,7 +79,7 @@ export default function Dashboard({ stats, refreshing, onRefresh, onLogout }: {
   const levelCols: TableColumnsType<LevelRow> = [
     {
       title: 'Рівень', dataIndex: 'level', fixed: 'left', width: 140, sorter: (a, b) => a.level - b.level,
-      render: (l: number) => <span><b>{l}</b> <Text type="secondary">{LEVEL_NAMES[l] ?? ''}</Text></span>,
+      render: (l: number) => <span><b>{l}</b> <Text type="secondary">{stats.levelNames[l] ?? ''}</Text></span>,
     },
     { title: 'Спроб', dataIndex: 'attempts', align: 'right', sorter: (a, b) => a.attempts - b.attempts, render: num },
     {
@@ -111,7 +111,7 @@ export default function Dashboard({ stats, refreshing, onRefresh, onLogout }: {
     { title: 'Спроб', dataIndex: 'attempts', align: 'right', sorter: (a, b) => a.attempts - b.attempts, render: num },
     {
       title: 'Пройдено до рівня', dataIndex: 'maxWon', align: 'center', sorter: (a, b) => a.maxWon - b.maxWon,
-      render: (l: number) => (l ? <Tag color={l >= stats.maxLevel ? 'gold' : 'blue'} bordered={false}>{l} · {LEVEL_NAMES[l] ?? ''}</Tag> : dash),
+      render: (l: number) => (l ? <Tag color={l >= stats.maxLevel ? 'gold' : 'blue'} bordered={false}>{l} · {stats.levelNames[l] ?? ''}</Tag> : dash),
     },
     {
       title: 'Останній раз', dataIndex: 'lastSeen', defaultSortOrder: 'descend',
@@ -144,7 +144,7 @@ export default function Dashboard({ stats, refreshing, onRefresh, onLogout }: {
 
   const attemptCols: TableColumnsType<Attempt> = [
     { title: 'Час', dataIndex: 'start', render: (t: string) => <span className="num">{clock(t)}</span> },
-    { title: 'Рівень', dataIndex: 'level', render: (l: number) => <span><b>{l}</b> <Text type="secondary">{LEVEL_NAMES[l] ?? ''}</Text></span> },
+    { title: 'Рівень', dataIndex: 'level', render: (l: number) => <span><b>{l}</b> <Text type="secondary">{stats.levelNames[l] ?? ''}</Text></span> },
     { title: 'Герой', dataIndex: 'hero', render: (h: string) => <HeroTag id={h} /> },
     { title: 'Результат', dataIndex: 'result', render: (r: Result) => <Tag color={RESULT[r]?.color} bordered={false}>{RESULT[r]?.label ?? r}</Tag> },
     { title: 'Тривалість', dataIndex: 'ms', align: 'right', render: (ms: number) => <span className="num">{dur(ms)}</span> },
@@ -159,7 +159,7 @@ export default function Dashboard({ stats, refreshing, onRefresh, onLogout }: {
     { title: 'Коли', dataIndex: 'start', render: (t: string) => <span className="num">{when(t, now)}</span> },
     { title: 'Гравець', key: 'player', render: (_, s) => <PlayerName name={s.name} username={s.username} /> },
     { title: 'Тривалість', dataIndex: 'ms', align: 'right', render: (ms: number) => <span className="num">{dur(ms)}</span> },
-    { title: 'Спроби рівнів', key: 'tries', render: (_, s) => <TryChips s={s} /> },
+    { title: 'Спроби рівнів', key: 'tries', render: (_, s) => <TryChips s={s} names={stats.levelNames} /> },
   ];
 
   // on phones: when + player in one cell, so the attempts are visible without scrolling
@@ -173,7 +173,7 @@ export default function Dashboard({ stats, refreshing, onRefresh, onLogout }: {
         </div>
       ),
     },
-    { title: 'Спроби', key: 'tries', render: (_, s) => <TryChips s={s} /> },
+    { title: 'Спроби', key: 'tries', render: (_, s) => <TryChips s={s} names={stats.levelNames} /> },
   ];
 
   const tables = { size: 'small' as const, scroll: { x: 'max-content' as const } };

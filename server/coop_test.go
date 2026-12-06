@@ -48,7 +48,7 @@ func TestCoopRoomRelay(t *testing.T) {
 
 // co-op rooms work on every level (worlds 2-4 too), fights only on the 5 arenas
 func TestCoopRoomAnyLevel(t *testing.T) {
-	if !validArena(12, true) || !validArena(20, true) || validArena(21, true) || validArena(12, false) || !validArena(3, false) {
+	if !validArena(12, true) || !validArena(maxLevel, true) || validArena(maxLevel+1, true) || validArena(12, false) || !validArena(3, false) {
 		t.Fatal("validArena")
 	}
 }

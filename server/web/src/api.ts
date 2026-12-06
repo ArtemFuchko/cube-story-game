@@ -13,7 +13,7 @@ export type Result = 'win' | 'quit' | 'close';
 export interface Attempt { aid: number; level: number; hero: string; start: string; result: Result; ms: number; progress: number; deaths: number }
 export interface Session { sid: string; user: number; name: string; username?: string; start: string; ms: number; tries: Attempt[] }
 export interface Stats {
-  now: string; tz: string; maxLevel: number;
+  now: string; tz: string; maxLevel: number; levelNames: Record<number, string>;
   players: number; playersToday: number; players7d: number; sessions: number; totalMs: number; avgSessionMs: number;
   days: DayRow[]; levels: LevelRow[]; playerRows: PlayerRow[]; heroes: HeroRow[]; recent: Session[];
 }

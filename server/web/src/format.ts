@@ -1,6 +1,5 @@
 export const TZ = 'Europe/Rome';
 
-export const LEVEL_NAMES: Record<number, string> = { 1: 'Зомбі-село', 2: 'Острів', 3: 'Печера', 4: 'Незер', 5: 'Замок' };
 export const HEROES: Record<string, { name: string; color: string }> = {
   sava: { name: 'Сава', color: '#7fd0ff' },
   ilya: { name: 'Ілюша', color: '#9fe6a0' },

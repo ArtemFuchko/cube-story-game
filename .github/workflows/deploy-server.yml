@@ -1,11 +1,11 @@
-# Тести і деплой бекенду на VPS при кожному push у server/.
+# Тести і деплой бекенду на VPS при кожному push у server/ і при новому рівні гри (levels*.js: сервер знає кількість рівнів).
 # Ключ DEPLOY_KEY на сервері обмежений: він може лише запустити ~/deploy.sh.
 name: Deploy server
 
 on:
   push:
     branches: [main]
-    paths: ['server/**', '.github/workflows/deploy-server.yml']
+    paths: ['server/**', 'levels*.js', '.github/workflows/deploy-server.yml']
   workflow_dispatch:
 
 concurrency: deploy-server
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.24'
-      - run: go vet ./... && go test ./...
+      - run: node levels.mjs .. > levels.json && go vet ./... && go test ./...
         working-directory: server
 
   deploy:

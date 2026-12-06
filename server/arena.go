@@ -46,13 +46,10 @@ var skinRe = regexp.MustCompile(`^[a-z_]{2,24}$`)
 
 func validHero(h string) bool { return heroIDs[h] }
 
-// coopLevels: playing a level together works on every level of the game (arenas exist only for 1-5)
-const coopLevels = 20
-
-// validArena: a fight needs one of the arenas; a co-op room may be any level
+// validArena: a fight needs one of the arenas (they exist only for 1-5); a co-op room may be any level of the game
 func validArena(a int, coop bool) bool {
 	if coop {
-		return a >= 1 && a <= coopLevels
+		return a >= 1 && a <= maxLevel
 	}
 	return arenaCols[a] != [2]int{}
 }
