@@ -497,8 +497,8 @@ import * as QCT from '/engine/quietcity.js';
   add('w5_jelly', { w: 460, h: 760, ox: 230, oy: 320 }, 4, (g, i) => QCT.earJelly(g, { x: 230, y: 320, s: 1.6, t: i * 0.3, hear: i >> 1 }), 0.5);
   add('w5_ear', { w: 220, h: 240, ox: 110, oy: 230 }, 1, g => QCT.earIcon(g, 110, 120, 2, 0), 0.5);
   add('w5_vent', { w: 280, h: 140, ox: 140, oy: 136 }, 1, g => { g.save(); g.translate(140, 136); g.scale(2, 2); QCT.airVent(g, 0, 0, 0, 0); g.restore(); }, 0.5);
-  // Silent Guardian (side view, faces +x): 0-1 walk, 2 listening (ears lit), 3 angry
-  add('w5_guardian', { w: 1200, h: 1700, ox: 560, oy: 1660 }, 4, (g, i) => QCT.guardianSide(g, { x: 560, y: 1660, s: 1.5, t: [0, 0.9, 0, 0][i], facing: 1, listen: i === 2 ? 1 : 0, angry: i === 3 ? 1 : 0 }), 0.5);
+  // Silent Guardian (side view, faces +x): 0-1 walk, 2 listening (ears lit), 3 angry, 4 jaw half open, 5 roar
+  add('w5_guardian', { w: 1200, h: 1700, ox: 560, oy: 1660 }, 6, (g, i) => QCT.guardianSide(g, { x: 560, y: 1660, s: 1.5, t: [0, 0.9, 0, 0, 0.2, 0.4][i], facing: 1, listen: i === 2 ? 1 : 0, angry: i === 3 ? 1 : 0, roar: [0, 0, 0, 0, 0.45, 1][i] }), 0.5);
 }
 
 // ---------- world 6 (Мегаполіс): prefix w6_, streamed per level. Sheet scale -> cell scale: x1.6 (Sava at 0.62 on the sheets) ----------

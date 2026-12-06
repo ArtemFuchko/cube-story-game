@@ -120,8 +120,48 @@ function lanternHeart(g, x, y, t, k) {
   fill(g, x - 40, y - 46, 80, 92, alpha(Q.cyan, 0.5 + 0.4 * pulse)); fill(g, x - 18, y - 30, 36, 60, '#e8fdff');
   for (const dx of [-36, 0, 36]) box(g, x + dx - 8, y - 78, 16, 156, Q.stoneD, 5);
 }
+// roar: the jaw drops, the throat glows like the lantern heart, stone teeth top and bottom
+const fang = (g, x, y, w, h) => { T.poly(g, [[x, y], [x + w, y], [x + w / 2, y + h]]); T.ink(g, '#d8e2e6', 4); };
+function roarMouthFront(g, hy, r, t) {
+  const drop = 40 + r * 70, pulse = 0.75 + 0.25 * Math.sin(t * 30);
+  T.poly(g, [[-96, hy - 34], [96, hy - 34], [84, hy + drop], [-84, hy + drop]]); T.ink(g, '#06181c', 6);
+  glow(g, 0, hy + drop * 0.4, 150, Q.cyan, 0.7 * pulse); fill(g, -50, hy - 10, 100, drop - 6, alpha(Q.cyan, 0.55 * pulse)); fill(g, -24, hy, 48, drop - 24, '#e8fdff');
+  for (let i = 0; i < 5; i++) fang(g, -82 + i * 34, hy - 34, 28, 26);
+  stonePlate(g, [[-92, hy + drop], [92, hy + drop], [82, hy + drop + 36], [-82, hy + drop + 36]], Q.stoneD);
+  for (let i = 0; i < 4; i++) { const bx = -70 + i * 42; T.poly(g, [[bx, hy + drop + 2], [bx + 26, hy + drop + 2], [bx + 13, hy + drop - 22]]); T.ink(g, '#d8e2e6', 4); }
+}
+function roarMouthSide(g, hy, r, t) {
+  const drop = 30 + r * 80, pulse = 0.75 + 0.25 * Math.sin(t * 30);
+  T.poly(g, [[190, hy - 28], [334, hy - 30], [352, hy + drop], [204, hy + 24]]); T.ink(g, '#06181c', 6);
+  glow(g, 300, hy + drop * 0.4, 140, Q.cyan, 0.7 * pulse); T.poly(g, [[230, hy - 12], [330, hy - 14], [340, hy + drop - 10], [236, hy + 18]]); T.ink(g, alpha(Q.cyan, 0.6 * pulse), 0);
+  for (let i = 0; i < 4; i++) fang(g, 216 + i * 30, hy - 28, 24, 22);
+  g.save(); g.translate(204, hy + 24); g.rotate(0.12 + r * 0.32);
+  stonePlate(g, [[0, 0], [150, -10], [150, 30], [0, 34]], Q.stoneD);
+  for (let i = 0; i < 4; i++) { const bx = 20 + i * 30; T.poly(g, [[bx, -4], [bx + 22, -6], [bx + 11, -26]]); T.ink(g, '#d8e2e6', 4); }
+  g.restore();
+}
+// the forward roar: stone-shaking rings fly ahead of the mouth; k 0..1 = how far the front ring got.
+// Rings sit at head height, so a hero who crouches (▼) slips under them.
+export function roarWave(g, x, y, dir, k, len = 900) {
+  for (let i = 0; i < 5; i++) {
+    const p = Math.max(0, Math.min(1, k * 1.25 - i * 0.12)); if (p <= 0) continue;
+    const cx = x + dir * p * len, h = 70 + p * 120, w = 26 + p * 30, a = 1 - p * 0.75;
+    const pts = [[cx - dir * w, y - h], [cx, y - h * 0.55], [cx + dir * w * 0.6, y], [cx, y + h * 0.55], [cx - dir * w, y + h]];
+    g.save(); g.globalAlpha = a; T.line(g, pts, 26, INK); T.line(g, pts, 16, i % 2 ? Q.cyan : '#e8f6ff'); T.line(g, pts, 5, '#ffffff'); g.restore();
+  }
+  // shaken air: short streaks and stone dust in the roar
+  const r = rnd(77); for (let i = 0; i < 22; i++) { const p = r() * k, sx = x + dir * p * len, sy = y + (r() - 0.5) * 220 * p + 20;
+    g.save(); g.globalAlpha = 0.8 * (1 - p); T.line(g, [[sx, sy], [sx + dir * (40 + r() * 60), sy]], 6, '#bff8ff'); fill(g, sx + dir * 20, sy + 30, 10, 10, Q.stoneL); g.restore(); }
+  glow(g, x + dir * 40, y, 160, Q.cyan, 0.5 * (1 - k * 0.6));
+}
+// the roar seen from the front: square rings rush out of the mouth towards the viewer
+export function roarFront(g, x, y, k) {
+  for (let i = 0; i < 3; i++) { const p = (k + i / 3) % 1, w = 70 + p * 170, h = 40 + p * 110;
+    g.save(); g.globalAlpha = 0.85 * (1 - p); g.lineWidth = 16; g.strokeStyle = INK; g.strokeRect(x - w, y - h, w * 2, h * 2); g.lineWidth = 8; g.strokeStyle = i % 2 ? Q.cyan : '#e8f6ff'; g.strokeRect(x - w, y - h, w * 2, h * 2); g.restore(); }
+}
+
 export function guardianFront(g, o) {
-  const { x, y, s = 1, t = 0, listen = 0, angry = 0 } = o, br = Math.sin(t * 1.6) * 6, k = Math.max(listen, angry);
+  const { x, y, s = 1, t = 0, listen = 0, angry = 0, roar = 0 } = o, br = Math.sin(t * 1.6) * 6, k = Math.max(listen, angry, roar);
   g.save(); g.translate(x, y); g.scale(s, s);
   g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-300, -10, 600, 20);
   // legs: short, heavy
@@ -145,12 +185,13 @@ export function guardianFront(g, o) {
   stonePlate(g, [[-140, hy + 20], [-160, hy - 140], [-110, hy - 220], [110, hy - 220], [160, hy - 140], [140, hy + 20]], Q.stone, Q.stoneL);
   stonePlate(g, [[-150, hy - 150], [150, hy - 150], [140, hy - 112], [-140, hy - 112]], Q.stoneD);
   whiteEye(g, -110, hy - 112, 80, 52, t); whiteEye(g, 30, hy - 112, 80, 52, t);
-  stonePlate(g, [[-90, hy - 30], [90, hy - 30], [80, hy + 10], [-80, hy + 10]], Q.stoneD); for (let i = 0; i < 4; i++) fill(g, -70 + i * 42, hy - 22, 26, 14, '#9aa8b0');
+  if (roar > 0) roarMouthFront(g, hy, roar, t);
+  else { stonePlate(g, [[-90, hy - 30], [90, hy - 30], [80, hy + 10], [-80, hy + 10]], Q.stoneD); for (let i = 0; i < 4; i++) fill(g, -70 + i * 42, hy - 22, 26, 14, '#9aa8b0'); }
   T.line(g, [[60, hy - 200], [40, hy - 160]], 5, Q.stoneD); specks(g, -90, hy - 214, 180, 20, 21, 4, t);
   g.restore();
 }
 export function guardianSide(g, o) {
-  const { x, y, s = 1, t = 0, facing = 1, listen = 0, angry = 0 } = o, br = Math.sin(t * 1.6) * 6, k = Math.max(listen, angry);
+  const { x, y, s = 1, t = 0, facing = 1, listen = 0, angry = 0, roar = 0 } = o, br = Math.sin(t * 1.6) * 6, k = Math.max(listen, angry, roar);
   g.save(); g.translate(x, y); g.scale(s * facing, s);
   g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-300, -10, 600, 20);
   // back arm, back leg
@@ -170,7 +211,8 @@ export function guardianSide(g, o) {
   stonePlate(g, [[60, hy + 30], [40, hy - 150], [90, hy - 220], [290, hy - 200], [330, hy - 120], [320, hy + 30]], Q.stone, Q.stoneL);
   stonePlate(g, [[150, hy - 150], [330, hy - 140], [326, hy - 104], [150, hy - 112]], Q.stoneD);
   whiteEye(g, 220, hy - 104, 80, 52, t);
-  stonePlate(g, [[200, hy - 20], [326, hy - 24], [318, hy + 20], [200, hy + 20]], Q.stoneD); for (let i = 0; i < 3; i++) fill(g, 220 + i * 34, hy - 12, 22, 14, '#9aa8b0');
+  if (roar > 0) roarMouthSide(g, hy, roar, t);
+  else { stonePlate(g, [[200, hy - 20], [326, hy - 24], [318, hy + 20], [200, hy + 20]], Q.stoneD); for (let i = 0; i < 3; i++) fill(g, 220 + i * 34, hy - 12, 22, 14, '#9aa8b0'); }
   shellEar(g, 100, hy - 70, 1.05, -1, k);
   // front arm hanging forward with the block fist
   stonePlate(g, [[90, -720 + br], [190, -700 + br], [230, -470], [140, -470]], Q.stone, Q.stoneL);
