@@ -9,7 +9,7 @@ const W6 = ['w6_street', 'w6_bridge', 'w6_sewerbg', 'w6_flood', 'w6_site', 'w6_t
   'w6_beam', 'w6_sewer', 'w6_grate', 'w6_deck', 'w6_cobble', 'w6_rat', 'w6_bigrat', 'w6_sludge', 'w6_puddle', 'w6_pigeon', 'w6_nut', 'w6_bin',
   'w6_hydrant', 'w6_car', 'w6_carlit', 'w6_skate', 'w6_hook', 'w6_barrier', 'w6_cone', 'w6_manhole', 'w6_manhole_open', 'w6_exit', 'w6_airpipe',
   'w6_can', 'w6_bag', 'w6_lid', 'w6_ratking'];
-MODE_KEYS.push('cars', 'lanes', 'bounceT', 'hydrants', 'floods', 'junk', 'surfaces', 'inFlood', 'onHook', 'hookCd', 'hooks');
+MODE_KEYS.push('puddles', 'slipT', 'slipDir', 'cars', 'lanes', 'bounceT', 'hydrants', 'floods', 'junk', 'surfaces', 'inFlood', 'onHook', 'hookCd', 'hooks');
 const CITY = { '#': ['w6_kerb', 'w6_asphalt'], '=': 'w6_concrete', S: 'w6_brick', D: 'w6_asphalt', H: 'w6_sewer', C: 'w6_sewer', K: 'k5_spikes' };
 const CITY_BG = [['w6_street', 0, 0.25]];
 const CITY_LOOK = { tint: [0xffffff, 0xe8ecf0], haze: [0x9aaabc, 0.08], lip: [0xe8e8e0, 0.9] };
@@ -53,7 +53,8 @@ MOBS.bin = { tex: 'w6_bin', body: [60, 115, 150, 177], hp: 2, speed: 0, rate: 4,
 // ---------- props ----------
 EXT_ENTS.cone = (sc, x, y) => { sc.add.image(x, y + 2, 'w6_cone').setOrigin(0.5, 0.98).setScale(CS).setDepth(4); (sc.obstacles = sc.obstacles || []).push({ x, top: y - 70, w: 26, hit: false }); };
 EXT_ENTS.parked = (sc, x, y, e) => { sc.add.image(x, y + 2, 'w6_car', e.kind || 0).setOrigin(0.66, 0.97).setScale(CS).setDepth(4).setFlipX(true); (sc.obstacles = sc.obstacles || []).push({ x, top: y - 100, w: 120, hit: false }); };
-EXT_ENTS.puddle = (sc, x, y) => { const g = sc.add.graphics().setDepth(3); g.fillStyle(0x1c1420, 1); g.fillRect(x - 58, y - 6, 116, 8); g.fillRect(x - 40, y - 10, 80, 6);
+// puddle: stepping in it makes the hero slide forward a little with a splash, like a short patch of ice
+EXT_ENTS.puddle = (sc, x, y) => { (sc.puddles = sc.puddles || []).push({ x, y, cool: 0 }); const g = sc.add.graphics().setDepth(3); g.fillStyle(0x1c1420, 1); g.fillRect(x - 58, y - 6, 116, 8); g.fillRect(x - 40, y - 10, 80, 6);
   g.fillStyle(0x3a7ab0, 1); g.fillRect(x - 55, y - 4, 110, 4); g.fillRect(x - 37, y - 8, 74, 6); g.fillStyle(0x8ac8f0, 1); g.fillRect(x - 24, y - 7, 30, 2); };
 // barrier: the post and arm are one picture; the arm itself is a row of invisible solid tiles (R) from the builder
 EXT_ENTS.barrier = (sc, x, y) => sc.add.image(x - 20, y + 2, 'w6_barrier', 0).setOrigin(0.33, 0.98).setScale(CS).setDepth(3);
@@ -82,6 +83,24 @@ EXT_ENTS.manhole = (sc, x, y, e) => {
 EXT_ENTS.manholex = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id] = { x, y }; sc.add.image(x, y + 4, 'w6_manhole').setScale(CS).setDepth(3); };
 // exit plate under a light shaft: chevrons rise, standing on it climbs out
 EXT_ENTS.exitpad = (sc, x, y, e) => { sc.add.sprite(x, y + 4, 'w6_exit', 0).setOrigin(0.5, 0.97).setScale(CS).setDepth(3).play('w6_exit_up'); (sc.pads = sc.pads || []).push({ x, y, to: e.to }); };
+
+function splash(sc, x, y) {
+  for (let i = 0; i < 6; i++) { const r = sc.add.rectangle(x + Phaser.Math.Between(-20, 20), y - 6, 8, 8, 0x8ac8f0).setStrokeStyle(2, 0x1c1420).setDepth(12);
+    sc.tweens.add({ targets: r, x: r.x + Phaser.Math.Between(-50, 50), y: r.y - Phaser.Math.Between(30, 70), alpha: 0, duration: 450, ease: 'Quad.out', onComplete: () => r.destroy() }); }
+  SFX.tone(700, 300, 0.08, 'sine', 0.04);
+}
+MODES.bridge6 = {
+  update(sc, dt) {
+    const p = sc.player, onGround = p.body.blocked.down || p.body.touching.down; sc.slipT = Math.max(0, (sc.slipT || 0) - dt);
+    for (const d of sc.puddles || []) {
+      d.cool = Math.max(0, d.cool - dt);
+      if (d.cool > 0 || !onGround || Math.abs(p.x - d.x) > 50 || Math.abs(p.body.bottom - d.y) > 12) continue;
+      d.cool = 900; sc.slipT = 500; sc.slipDir = Math.sign(p.body.velocity.x) || p.facing || 1; splash(sc, p.x, d.y);
+    }
+    if (sc.slipT > 0 && !sc.respawning) p.setVelocityX(sc.slipDir * RUN * 1.3);
+  },
+  respawn(sc) { sc.slipT = 0; },
+};
 
 // ---------- 26: Під мостом (two tiers: the deck above, the embankment below; openings with one step each) ----------
 // Rows: ground 10, steps 6, deck 2 — three free rows under every platform (the hero is 2.3 rows tall), every jump is 4 rows.
@@ -331,7 +350,7 @@ function ratKingUpdate(sc, k, dt, time) {
 // ================= registry: world 6 =================
 function cityAnims(sc) { if (sc.textures.exists('w6_exit') && !sc.anims.exists('w6_exit_up')) sc.anims.create({ key: 'w6_exit_up', frames: sc.anims.generateFrameNumbers('w6_exit', { start: 0, end: 2 }), frameRate: 6, repeat: -1 }); }
 const cityLevel = (o) => ({ medal: [120, 170, 230], lazy: W6, bg: CITY_BG, tiles: CITY, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CITY_LOOK, ...o });
-defLevel(26, cityLevel({ name: tr('Під мостом'), build: buildLevel26, music: 'music_level1', medal: [110, 160, 220], bg: [['w6_bridge', 0, 0.2]],
+defLevel(26, cityLevel({ name: tr('Під мостом'), build: buildLevel26, mode: 'bridge6', music: 'music_level1', medal: [110, 160, 220], bg: [['w6_bridge', 0, 0.2]],
   tiles: { ...CITY, '#': ['w6_cobble', 'w6_cobble'], '=': 'w6_deck' }, winText: tr('Мости пройдено!') }));
 defLevel(27, cityLevel({ name: tr('Зустрічна смуга'), build: buildLevel27, mode: 'traffic6', music: 'music_level2', tiles: { ...CITY, '#': ['w6_road', 'w6_asphalt'], '=': 'w6_kerb' }, winText: tr('Дорогу перейдено!') }));
 defLevel(28, cityLevel({ name: tr('Люки'), build: buildLevel28, mode: 'sewer', music: 'music_level3', ckTile: 'w6_grate', tiles: { ...CITY, H: 'w6_sewer', C: 'w6_sewer' }, winText: tr('Каналізацію пройдено!') }));
