@@ -500,3 +500,46 @@ import * as QCT from '/engine/quietcity.js';
   // Silent Guardian (side view, faces +x): 0-1 walk, 2 listening (ears lit), 3 angry
   add('w5_guardian', { w: 1200, h: 1700, ox: 560, oy: 1660 }, 4, (g, i) => QCT.guardianSide(g, { x: 560, y: 1660, s: 1.5, t: [0, 0.9, 0, 0][i], facing: 1, listen: i === 2 ? 1 : 0, angry: i === 3 ? 1 : 0 }), 0.5);
 }
+
+// ---------- world 6 (Мегаполіс): prefix w6_, streamed per level. Sheet scale -> cell scale: x1.6 (Sava at 0.62 on the sheets) ----------
+import * as CT from '/engine/citylevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('w6_street', BG, 1, g => { CT.skyCity(g, 0.4); CT.farCity(g, 0.4, 640); CT.midCity(g, 0.4, 900); }, 1);
+  add('w6_bridge', BG, 1, g => CT.bridgeScene(g, 0.4, 192, 960), 1);
+  add('w6_sewerbg', BG, 1, g => CT.sewerCavern(g, 0.4, 1080), 1);
+  add('w6_flood', BG, 1, g => CT.floodedSewer(g, 0.4, 1080, []), 1);
+  add('w6_site', BG, 1, g => CT.siteSky(g, 0.4, 960), 1);
+  add('w6_throne', BG, 1, g => CT.throneHall(g, 0.4, 960, [420, 1500], 1380), 1);
+  for (const [k, kind] of [['kerb', 'kerbTop'], ['asphalt', 'asphalt'], ['road', 'road'], ['concrete', 'concrete'], ['brick', 'brick'], ['beam', 'beam'], ['sewer', 'sewer'], ['grate', 'grate'], ['stripe', 'stripe'], ['deck', 'deck'], ['cobble', 'cobble']])
+    add('w6_' + k, TC, 1, g => CT.tile(g, kind, 0, 0, 2), 0.25);
+  // street foes (side views face +x)
+  add('w6_rat', { w: 380, h: 180, ox: 170, oy: 172 }, 4, (g, i) => CT.ratSide(g, { x: 170, y: 172, s: 0.68, t: i * 0.112 }), 0.5);
+  add('w6_bigrat', { w: 580, h: 270, ox: 262, oy: 258 }, 4, (g, i) => CT.ratSide(g, { x: 262, y: 258, s: 1.06, t: i * 0.112, big: true }), 0.5);
+  add('w6_sludge', { w: 440, h: 430, ox: 220, oy: 370 }, 2, (g, i) => CT.sludge(g, { x: 220, y: 370, s: 1.45, t: 0.4, squash: i ? 0.4 : 0 }), 0.5);
+  add('w6_puddle', { w: 520, h: 110, ox: 260, oy: 100 }, 1, g => CT.sludgePuddle(g, { x: 260, y: 100, s: 1.45, t: 0.4 }), 0.5);
+  // pigeon: 0-1 flap, 2 holding a nut, 3 sitting
+  add('w6_pigeon', { w: 420, h: 370, ox: 215, oy: 330 }, 4, (g, i) => CT.pigeonSide(g, { x: 215, y: 330, s: 1.05, t: [0, 0.11, 0.05, 0][i], fly: i < 3 ? 1 : 0, nut: i === 2 ? 1 : 0 }), 0.5);
+  add('w6_nut', { w: 60, h: 60, ox: 30, oy: 30 }, 1, g => CT.hexNut(g, 30, 30, 22), 0.5);
+  // trash can: 0 closed, 1 peeking, 2 biting, 3 knocked over (resting)
+  add('w6_bin', { w: 540, h: 600, ox: 270, oy: 585 }, 4, (g, i) => CT.trashCanSide(g, { x: 270, y: 585, s: 1.45, t: 0.4, open: [0.12, 0.55, 1, 0.1][i], down: i === 3 ? 1 : 0 }), 0.5);
+  // hydrant: 0 calm, 1 angry (about to spray), 2 spraying (the jet reaches far to the right)
+  add('w6_hydrant', { w: 1070, h: 450, ox: 160, oy: 440 }, 3, (g, i) => CT.hydrantSide(g, { x: 160, y: 440, s: 1.3, t: 0.4, angry: i === 1 ? 1 : 0, spray: i === 2 ? 1 : 0 }), 0.5);
+  // cars: frames = kind (0 taxi, 1 hatchback, 2 van); w6_carlit = same cars flashing the headlights
+  add('w6_car', { w: 1390, h: 650, ox: 470, oy: 630 }, 3, (g, i) => CT.carSide(g, { x: 470, y: 630, s: 1.3, kind: i, t: 0.4 }), 0.5);
+  add('w6_carlit', { w: 1390, h: 650, ox: 470, oy: 630 }, 3, (g, i) => CT.carSide(g, { x: 470, y: 630, s: 1.3, kind: i, t: 0.4, flash: 1 }), 0.5);
+  // props
+  add('w6_skate', { w: 500, h: 140, ox: 250, oy: 130 }, 1, g => CT.skateboard(g, { x: 250, y: 90, s: 1.13 }), 0.5);
+  add('w6_hook', { w: 380, h: 540, ox: 190, oy: 0 }, 1, g => CT.craneHook(g, { x: 190, y: 0, s: 1.45 }), 0.5);
+  add('w6_barrier', { w: 580, h: 560, ox: 190, oy: 550 }, 2, (g, i) => CT.barrier(g, { x: 190, y: 550, s: 1.79, len: 192, t: i ? 0.25 : 0 }), 0.5);
+  add('w6_cone', { w: 220, h: 290, ox: 110, oy: 284 }, 1, g => CT.cone(g, { x: 110, y: 284, s: 1.6 }), 0.5);
+  add('w6_manhole', { w: 380, h: 90, ox: 190, oy: 55 }, 1, g => CT.manhole(g, { x: 190, y: 55, s: 1.6 }), 0.5);
+  add('w6_manhole_open', { w: 560, h: 440, ox: 200, oy: 385 }, 3, (g, i) => CT.manhole(g, { x: 170, y: 385, s: 1.6, open: 1, t: i / 3 }), 0.5);
+  add('w6_exit', { w: 240, h: 300, ox: 120, oy: 290 }, 3, (g, i) => CT.exitPad(g, { x: 120, y: 290, s: 1.6, t: i / 3 }), 0.5);
+  add('w6_airpipe', { w: 180, h: 260, ox: 90, oy: 250 }, 1, g => CT.airPipe(g, { x: 90, y: 250, s: 1.6, t: 0.99 }), 0.5);
+  add('w6_can', { w: 300, h: 560, ox: 150, oy: 300 }, 1, g => CT.tinCan(g, { x: 150, y: 420, s: 2 }), 0.5);
+  add('w6_bag', { w: 380, h: 520, ox: 190, oy: 260 }, 1, g => CT.bagJelly(g, { x: 190, y: 500, s: 1.8, t: 0.4, plain: 1 }), 0.5);
+  add('w6_lid', { w: 200, h: 60, ox: 100, oy: 30 }, 1, g => CT.manhole(g, { x: 100, y: 30, s: 0.85 }), 0.5);
+  // boss Rat King, side view: 0-1 calm (walk), 2-3 angry
+  add('w6_ratking', { w: 900, h: 1040, ox: 390, oy: 1025 }, 4, (g, i) => CT.ratKingSide(g, { x: 390, y: 1025, s: 1.32, t: (i % 2) * 1.2, angry: i >> 1 }), 0.5);
+}

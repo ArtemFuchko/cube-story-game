@@ -3904,5 +3904,356 @@
   "ox": 0.4666666666666667,
   "oy": 0.9764705882352941,
   "disp": 0.5
+ },
+ "w6_street": {
+  "key": "w6_street",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w6_bridge": {
+  "key": "w6_bridge",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w6_sewerbg": {
+  "key": "w6_sewerbg",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w6_flood": {
+  "key": "w6_flood",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w6_site": {
+  "key": "w6_site",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w6_throne": {
+  "key": "w6_throne",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w6_kerb": {
+  "key": "w6_kerb",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_asphalt": {
+  "key": "w6_asphalt",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_road": {
+  "key": "w6_road",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_concrete": {
+  "key": "w6_concrete",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_brick": {
+  "key": "w6_brick",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_beam": {
+  "key": "w6_beam",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_sewer": {
+  "key": "w6_sewer",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_grate": {
+  "key": "w6_grate",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_stripe": {
+  "key": "w6_stripe",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_deck": {
+  "key": "w6_deck",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_cobble": {
+  "key": "w6_cobble",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w6_rat": {
+  "key": "w6_rat",
+  "fw": 190,
+  "fh": 90,
+  "frames": 4,
+  "ox": 0.4473684210526316,
+  "oy": 0.9555555555555556,
+  "disp": 0.5
+ },
+ "w6_bigrat": {
+  "key": "w6_bigrat",
+  "fw": 290,
+  "fh": 135,
+  "frames": 4,
+  "ox": 0.4517241379310345,
+  "oy": 0.9555555555555556,
+  "disp": 0.5
+ },
+ "w6_sludge": {
+  "key": "w6_sludge",
+  "fw": 220,
+  "fh": 215,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.8604651162790697,
+  "disp": 0.5
+ },
+ "w6_puddle": {
+  "key": "w6_puddle",
+  "fw": 260,
+  "fh": 55,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9090909090909091,
+  "disp": 0.5
+ },
+ "w6_pigeon": {
+  "key": "w6_pigeon",
+  "fw": 210,
+  "fh": 185,
+  "frames": 4,
+  "ox": 0.5119047619047619,
+  "oy": 0.8918918918918919,
+  "disp": 0.5
+ },
+ "w6_nut": {
+  "key": "w6_nut",
+  "fw": 30,
+  "fh": 30,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w6_bin": {
+  "key": "w6_bin",
+  "fw": 270,
+  "fh": 300,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.975,
+  "disp": 0.5
+ },
+ "w6_hydrant": {
+  "key": "w6_hydrant",
+  "fw": 535,
+  "fh": 225,
+  "frames": 3,
+  "ox": 0.14953271028037382,
+  "oy": 0.9777777777777777,
+  "disp": 0.5
+ },
+ "w6_car": {
+  "key": "w6_car",
+  "fw": 695,
+  "fh": 325,
+  "frames": 3,
+  "ox": 0.3381294964028777,
+  "oy": 0.9692307692307692,
+  "disp": 0.5
+ },
+ "w6_carlit": {
+  "key": "w6_carlit",
+  "fw": 695,
+  "fh": 325,
+  "frames": 3,
+  "ox": 0.3381294964028777,
+  "oy": 0.9692307692307692,
+  "disp": 0.5
+ },
+ "w6_skate": {
+  "key": "w6_skate",
+  "fw": 250,
+  "fh": 70,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9285714285714286,
+  "disp": 0.5
+ },
+ "w6_hook": {
+  "key": "w6_hook",
+  "fw": 190,
+  "fh": 270,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0,
+  "disp": 0.5
+ },
+ "w6_barrier": {
+  "key": "w6_barrier",
+  "fw": 290,
+  "fh": 280,
+  "frames": 2,
+  "ox": 0.3275862068965517,
+  "oy": 0.9821428571428571,
+  "disp": 0.5
+ },
+ "w6_cone": {
+  "key": "w6_cone",
+  "fw": 110,
+  "fh": 145,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9793103448275862,
+  "disp": 0.5
+ },
+ "w6_manhole": {
+  "key": "w6_manhole",
+  "fw": 190,
+  "fh": 45,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.6111111111111112,
+  "disp": 0.5
+ },
+ "w6_manhole_open": {
+  "key": "w6_manhole_open",
+  "fw": 280,
+  "fh": 220,
+  "frames": 3,
+  "ox": 0.35714285714285715,
+  "oy": 0.875,
+  "disp": 0.5
+ },
+ "w6_exit": {
+  "key": "w6_exit",
+  "fw": 120,
+  "fh": 150,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9666666666666667,
+  "disp": 0.5
+ },
+ "w6_airpipe": {
+  "key": "w6_airpipe",
+  "fw": 90,
+  "fh": 130,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9615384615384616,
+  "disp": 0.5
+ },
+ "w6_can": {
+  "key": "w6_can",
+  "fw": 150,
+  "fh": 280,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5357142857142857,
+  "disp": 0.5
+ },
+ "w6_bag": {
+  "key": "w6_bag",
+  "fw": 190,
+  "fh": 260,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w6_lid": {
+  "key": "w6_lid",
+  "fw": 100,
+  "fh": 30,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w6_ratking": {
+  "key": "w6_ratking",
+  "fw": 450,
+  "fh": 520,
+  "frames": 4,
+  "ox": 0.43333333333333335,
+  "oy": 0.9855769230769231,
+  "disp": 0.5
  }
 }
