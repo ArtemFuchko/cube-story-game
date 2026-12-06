@@ -755,7 +755,7 @@ class Home extends Phaser.Scene {
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
     txt(this, w / 2, 48 + top, tr('КУБІЧНІ ІСТОРІЇ'), 44, '#ffd23f', 11);
-    this.walletTxt = txt(this, w - 20, 28 + top, '◆ ' + PROG.wallet, 24, '#9ff6ff', 6).setOrigin(1, 0.5);
+    this.walletTxt = gemAmount(this, w - 20, 28 + top, PROG.wallet, 26, '#ffffff', 0, 'right');
     cornerButtons(this, top);
     // your hero on the left: tap to change (the hero carousel)
     const hx = Math.max(150 + si, w * 0.22), gy = H - TILE * 2;
@@ -860,7 +860,7 @@ class Menu extends Phaser.Scene {
     this.layoutCards();
     // warm up the selected skins in the background
     for (const h of HEROES) { const pre = skinPre(h.id); if (pre !== h.id) ensureSkin(this, pre); }
-    const wl = this.walletTxt = txt(this, w - 20, 28 + top, '◆ ' + PROG.wallet, 24, '#9ff6ff', 6).setOrigin(1, 0.5);
+    const wl = this.walletTxt = gemAmount(this, w - 20, 28 + top, PROG.wallet, 26, '#ffffff', 0, 'right');
     cornerButtons(this, top);
     if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112, H - 46, tr('Друзі'), () => { if (this.picked || this.wardrobe) return; SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
     // «Арена» (PvP, arena.js): all arenas are open from the start
@@ -1016,8 +1016,11 @@ class Menu extends Phaser.Scene {
     const draw = (col, dy) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(can ? 0x6fe6ff : 0x5d5670, 0);
     const fit = (t, max) => { if (t.width > max) t.setScale(max / t.width); return t; };
-    const t1 = fit(this.add.text(x, y - 10, can ? tr('За діаманти') : tr('Ще ') + (price - PROG.wallet) + ' ◆', { fontFamily: FONT, fontSize: 15, fontStyle: '900', color: can ? '#1c1420' : '#ffb4a8' }).setOrigin(0.5).setDepth(207), bw - 14);
-    const t2 = this.add.text(x, y + 10, '◆ ' + price, { fontFamily: FONT, fontSize: bw < 130 ? 20 : 22, fontStyle: '900', color: can ? '#1c1420' : '#a99fbd' }).setOrigin(0.5).setDepth(207);
+    const t1 = fit(this.add.text(x, y - 11, can ? tr('За діаманти') : tr('Ще ') + (price - PROG.wallet), { fontFamily: FONT, fontSize: 15, fontStyle: '900', color: can ? '#1c1420' : '#ffb4a8' }).setOrigin(0.5).setDepth(207), bw - 14);
+    // the price: the blue diamond picture + number
+    const t2 = this.add.text(x, y + 10, String(price), { fontFamily: FONT, fontSize: bw < 130 ? 20 : 22, fontStyle: '900', color: can ? '#1c1420' : '#a99fbd' }).setOrigin(0.5).setDepth(207);
+    const gi = this.add.image(0, y + 10, 'diamond').setScale(0.3).setDepth(207); if (!can) gi.setAlpha(0.6);
+    { const tot = 22 + 4 + t2.width; gi.setX(x - tot / 2 + 11); t2.setX(x - tot / 2 + 26 + t2.width / 2); }
     if (!can) g.setAlpha(0.85);
     const z = this.add.zone(x, y, bw, bh + 6).setInteractive({ useHandCursor: can }).setDepth(208);
     z.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
@@ -1025,10 +1028,10 @@ class Menu extends Phaser.Scene {
       ev && ev.stopPropagation();
       if (this.buying || p.getDistance() > 12) return;   // a drag through the scrolling row, not a tap
       SFX.unlock();
-      if (PROG.wallet < price) { SFX.play('hurt'); this.tweens.add({ targets: [t1, t2], x: { from: x - 5, to: x + 5 }, duration: 60, yoyo: true, repeat: 2, onComplete: () => { t1.setX(x); t2.setX(x); } }); return; }
+      if (PROG.wallet < price) { SFX.play('hurt'); this.tweens.add({ targets: [g, t1, t2, gi], x: '+=5', duration: 60, yoyo: true, repeat: 2 }); return; }
       SFX.play('click'); this.gemConfirm(h, sk, price);
     });
-    return [g, t1, t2, z];
+    return [g, t1, t2, gi, z];
   }
   gemConfirm(h, sk, price) {
     const w = this.scale.width, objs = [], D = 230; this.buying = true;
@@ -1038,8 +1041,13 @@ class Menu extends Phaser.Scene {
     const pw = 420, ph = 220, px = w / 2 - pw / 2, py = H / 2 - ph / 2, pg = this.add.graphics().setDepth(D + 1);
     pg.fillStyle(0x1c1420, 1); pg.fillRoundedRect(px + 4, py + 6, pw, ph, 22);
     pg.fillStyle(0x2c2238, 1); pg.fillRoundedRect(px, py, pw, ph, 22); pg.lineStyle(5, 0x6fe6ff, 1); pg.strokeRoundedRect(px, py, pw, ph, 22);
-    objs.push(bl, pg, txt(this, w / 2, py + 50, tr('Купити за ') + price + ' ◆?', 32, '#ffffff', 8).setDepth(D + 2),
-      txt(this, w / 2, py + 92, sk.name + tr('   (у тебе ') + PROG.wallet + ' ◆)', 18, '#9ff6ff', 5).setDepth(D + 2));
+    // «Купити за 💎 600?» and «у тебе 💎 1478» with the real diamond picture
+    const q1 = txt(this, 0, py + 50, tr('Купити за'), 32, '#ffffff', 8).setOrigin(0, 0.5).setDepth(D + 2), qa = gemAmount(this, 0, py + 50, price, 32, '#ffffff', D + 2, 'left');
+    const q2 = txt(this, 0, py + 50, '?', 32, '#ffffff', 8).setOrigin(0, 0.5).setDepth(D + 2), qw = q1.width + 10 + (32 * 1.05 + 6 + qa.width) + 4 + q2.width, qx = w / 2 - qw / 2;
+    q1.setX(qx); qa.gemIcon.setX(qx + q1.width + 10 + 17); qa.setX(qx + q1.width + 10 + 32 * 1.05 + 6); q2.setX(qa.x + qa.width + 4);
+    const h1 = txt(this, 0, py + 92, sk.name + '   ' + tr('у тебе'), 18, '#9ff6ff', 5).setOrigin(0, 0.5).setDepth(D + 2), ha = gemAmount(this, 0, py + 92, PROG.wallet, 18, '#9ff6ff', D + 2, 'left');
+    const hw2 = h1.width + 8 + 18 * 1.05 + 6 + ha.width, hx = w / 2 - hw2 / 2; h1.setX(hx); ha.gemIcon.setX(hx + h1.width + 8 + 9.5); ha.setX(hx + h1.width + 8 + 18 * 1.05 + 6);
+    objs.push(bl, pg, q1, qa, qa.gemIcon, q2, h1, ha, ha.gemIcon);
     const btn = (bx, label, col, cb) => {
       const bw = 150, bh = 52, g = this.add.graphics().setDepth(D + 2), by = py + ph - 52;
       const draw = dy => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(bx - bw / 2 + 3, by - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(bx - bw / 2, by - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(bx - bw / 2, by - bh / 2 + dy, bw, bh, 14); };
@@ -1054,14 +1062,22 @@ class Menu extends Phaser.Scene {
       if (PROG.wallet < price || skinOpen(sk)) { if (this.wardrobe) this.openWardrobe(h); return; }
       PROG.wallet -= price; PROG.gemsSpent = (PROG.gemsSpent || 0) + price; PROG.gemSkins[sk.pre] = 1; saveProg();
       SHOP.gemUnlock(sk.pre);   // server record; retried on the next sync if offline
-      if (this.walletTxt && this.walletTxt.active) this.walletTxt.setText('◆ ' + PROG.wallet);
+      if (this.walletTxt && this.walletTxt.active) this.walletTxt.setAmount(PROG.wallet);
       SFX.play('win'); this.equipSkin(h, sk); this.openWardrobe(h); this.cameras.main.flash(250, 255, 240, 160);
       this.wardrobeToast(tr('Новий скін: ') + sk.name + '!', '#ffd23f');
     });
     btn(w / 2 + 92, tr('Ні'), 0xff8a7a, () => { SFX.play('click'); close(); });
+    this.onTop(objs);
+  }
+  // things over a scrolling skins row (the confirm box, toasts) go on a camera above the cards' camera
+  onTop(list) {
+    if (!this.wdCam) return;
+    if (!this.wdTop) { this.wdTop = this.cameras.add(0, 0, this.scale.width, H); this.topSet = new Set(); }
+    list.forEach(o => this.topSet.add(o));
+    this.wdTop.ignore(this.children.list.filter(o => !this.topSet.has(o))); this.cameras.main.ignore(list); this.wdCam.ignore(list);
   }
   wardrobeToast(s, color) {
-    const t = txt(this, this.scale.width / 2, H / 2, s, 28, color, 9).setDepth(220).setAlpha(0);
+    const t = txt(this, this.scale.width / 2, H / 2, s, 28, color, 9).setDepth(220).setAlpha(0); this.onTop([t]);
     this.tweens.add({ targets: t, alpha: 1, y: H / 2 - 20, duration: 220, hold: 1600, yoyo: true, onComplete: () => t.destroy() });
   }
   // a long row of skins: the cards live on their own camera over the panel and scroll with a finger drag / mouse wheel;
@@ -1085,9 +1101,20 @@ class Menu extends Phaser.Scene {
     };
     const wheel = (p, o, dx, dy) => set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy));
     this.input.on('pointermove', move); this.input.on('wheel', wheel);
-    this.wdCleanup = () => { this.input.off('pointermove', move); this.input.off('wheel', wheel); this.cameras.remove(cam); };
+    this.wdCam = cam;
+    this.wdCleanup = () => { this.input.off('pointermove', move); this.input.off('wheel', wheel); this.cameras.remove(cam); this.wdCam = null; if (this.wdTop) { this.cameras.remove(this.wdTop); this.wdTop = null; } };
   }
   closeWardrobe() { if (this.wdCleanup) { this.wdCleanup(); this.wdCleanup = null; } if (this.wardrobe) { this.wardrobe.forEach(o => o.destroy()); this.wardrobe = null; } }
+}
+
+// a number with the real blue diamond in front (kids tell diamonds from ⭐ Stars by the picture, not by a ◆ sign)
+function gemAmount(scene, x, y, n, size, color, depth = 0, align = 'center') {
+  const t = txt(scene, 0, y, String(n), size, color, Math.max(4, size / 4)).setOrigin(0, 0.5).setDepth(depth);
+  const ic = scene.add.image(0, y, 'diamond').setScale(size / 64).setDepth(depth), iw = size * 1.05, tot = iw + 6 + t.width;
+  const left = align === 'right' ? x - tot : align === 'left' ? x : x - tot / 2;
+  ic.setX(left + iw / 2); t.setX(left + iw + 6);
+  t.gemIcon = ic; t.setAmount = v => { t.setText(String(v)); if (align === 'right') { const tt = iw + 6 + t.width; ic.setX(x - tt + iw / 2); t.setX(x - tt + iw + 6); } return t; };
+  return t;
 }
 
 // ---------------- world map ----------------
