@@ -181,12 +181,12 @@ function buildLevel33() {
   // lower hall: spikes, darts, snakes from the roof, levers that open the gates
   b.ent('frog', 18); b.ground(24, 26, 'K', G); b.gems(24, 26, 6); b.ent('dart', 32, 7, { dir: -1, at: 40 }); b.ent('lever', 36);
   b.col(42, 5, 8, 'G'); b.ent('gate', 42, G, { id: 1 }); b.ent('check', 45);
-  b.ent('snake', 52, 5, { dir: 1 }); b.ent('frog', 58); b.ground(62, 64, 'K', G); b.plat(62, 64, 7, 'D'); b.gems(62, 64, 6);
-  b.ent('dart', 72, 8, { dir: -1, at: 80 }); b.ent('lever', 78, 7); b.plat(77, 79, 7, 'D');
+  b.ent('snake', 52, 5, { dir: 1 }); b.ent('frog', 58); b.ground(62, 64, 'K', G); b.gems(62, 64, 6);
+  b.ent('dart', 72, 8, { dir: -1, at: 80 }); b.ent('lever', 78);
   b.col(84, 5, 8, 'G'); b.ent('gate', 84, G, { id: 2 }); b.ent('check', 87);
   b.ent('monkey', 94); b.ent('snake', 100, 5, { dir: -1 }); b.ground(104, 106, 'K', G); b.ent('frog', 112);
   b.ent('dart', 118, 7, { dir: -1, at: 128 }); b.ent('lever', 126); b.col(132, 5, 8, 'G'); b.ent('gate', 132, G, { id: 3 }); b.ent('check', 135);
-  b.ent('snake', 142, 5, { dir: 1 }); b.ground(148, 150, 'K', G); b.plat(148, 150, 7, 'D'); b.ent('monkey', 156); b.ent('frog', 164);
+  b.ent('snake', 142, 5, { dir: 1 }); b.ground(148, 150, 'K', G); b.gems(148, 150, 6); b.ent('monkey', 156); b.ent('frog', 164);
   b.ent('dart', 170, 8, { dir: -1, at: 178 }); b.ent('lever', 176); b.col(182, 5, 8, 'G'); b.ent('gate', 182, G, { id: 4 }); b.ent('check', 185);
   // upper path on the roof: stone slabs, plank bridges over the gates, gems and chests, parrots and monkeys
   b.plat(9, 11, 6); for (const [a, e] of [[13, 40], [46, 80], [88, 128], [136, 178], [186, 196]]) roof(a, e);
@@ -235,11 +235,11 @@ function buildLevel34() {
   const b = mk(214), G = b.G;
   // one climb: ground at its start, lava pool under it, ledges stepping up to a top shelf with the checkpoint, then steps down
   const climb = (x0, fast) => {
-    b.ent('lzone', x0, G, { to: x0 + 31, fast });
+    b.ent('lzone', x0, G, { to: x0 + 27, fast });
     b.pool(x0 + 1, x0 + 46, 'L', G + 1);
-    const steps = [[x0 + 2, 8], [x0 + 7, 7], [x0 + 12, 6], [x0 + 17, 5], [x0 + 22, 4], [x0 + 27, 3]];
+    const steps = [[x0 + 2, 8], [x0 + 7, 7], [x0 + 12, 6], [x0 + 17, 5], [x0 + 22, 4]];
     steps.forEach(([sx, r], i) => { b.plat(sx, sx + 2, r); if (i % 2) b.gems(sx, sx + 2, r - 1); });
-    b.plat(x0 + 32, x0 + 37, 2, 'S'); b.ent('check', x0 + 34, 2); b.ent('chest', x0 + 36, 2);
+    b.plat(x0 + 27, x0 + 37, 3, 'S'); b.ent('check', x0 + 30, 3); b.ent('chest', x0 + 36, 3);
     for (const [sx, r] of [[x0 + 39, 4], [x0 + 42, 6], [x0 + 45, 8]]) b.plat(sx, sx + 1, r);
     b.ent('rockfall', x0 + 13); b.ent('rockfall', x0 + 24);
   };
