@@ -114,6 +114,36 @@ function makeMedal(scene, key, [dark, mid, face]) {
   g.fillStyle(0xffffff, 0.8); g.fillRect(c - 24, c - 10, 6, 6);
   g.generateTexture(key, S, S); g.destroy();
 }
+// Кіра's super: painted gymnastics ribbons (wavy bands, ink outline, a light stripe), 6 colours, the last one rainbow
+function ribbonTex(scene) {
+  if (scene.textures.exists('paint_rib0')) return;
+  const W = 150, Hh = 56, INK = 0x1c1420, cols = [[0xff4fa8, 0xffb0dc], [0x26d6e0, 0xb8f6ff], [0xffd23f, 0xfff2a8], [0x9a5cff, 0xd8c0ff], [0xff8a2a, 0xffd0a0], null];
+  const rain = [0xff4f6a, 0xff9a2a, 0xffd23f, 0x4fd66a, 0x26b6ff, 0x9a5cff];
+  const N = 40, mid = t => ({ x: 10 + t * (W - 20), y: Hh / 2 + Math.sin(t * Math.PI * 2.5) * 13 });
+  const band = (g, t0, t1, half, col) => {   // a filled piece of the band between t0 and t1
+    const top = [], bot = [];
+    for (let k = 0; k <= 8; k++) { const t = t0 + (t1 - t0) * k / 8, a = mid(t), b = mid(Math.min(1, t + 0.01)), c0 = mid(Math.max(0, t - 0.01));
+      const dx = b.x - c0.x, dy = b.y - c0.y, l = Math.hypot(dx, dy) || 1, w = half * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.15)));
+      top.push({ x: a.x - dy / l * w, y: a.y + dx / l * w }); bot.unshift({ x: a.x + dy / l * w, y: a.y - dx / l * w }); }
+    g.fillStyle(col, 1); g.fillPoints(top.concat(bot), true);
+  };
+  cols.forEach((cc, i) => {
+    const g = scene.make.graphics({ add: false });
+    for (let k = 0; k < N; k++) band(g, k / N, (k + 1.3) / N, 12, INK);
+    for (let k = 0; k < N; k++) band(g, k / N, (k + 1.3) / N, 8.5, cc ? cc[0] : rain[Math.floor(k / N * rain.length)]);
+    for (let k = 0; k < N; k++) band(g, k / N, (k + 1.3) / N, 2.6, cc ? cc[1] : 0xffffff);
+    g.generateTexture('paint_rib' + i, W, Hh); g.destroy();
+  });
+}
+// one painted ribbon flying from (x0,y0) to (tx,ty), spinning and fluttering, then fading
+function flyRibbon(scene, x0, y0, tx, ty, delay, dur, depth) {
+  const r = scene.add.image(x0, y0, 'paint_rib' + Phaser.Math.Between(0, 5)).setScale(0.25).setDepth(depth || 21).setAngle(Phaser.Math.Between(0, 360));
+  const sc = Phaser.Math.FloatBetween(0.7, 1.15), spin = Phaser.Math.RND.pick([-1, 1]) * Phaser.Math.Between(200, 420);
+  scene.tweens.add({ targets: r, x: tx, y: ty, scaleX: sc, angle: r.angle + spin, delay, duration: dur, ease: 'Cubic.out' });
+  scene.tweens.add({ targets: r, scaleY: { from: 0.25, to: sc }, delay, duration: dur * 0.5, ease: 'Sine.out', onComplete: () => r.active && scene.tweens.add({ targets: r, scaleY: -sc * 0.6, yoyo: true, repeat: 2, duration: 140 }) });
+  scene.tweens.add({ targets: r, alpha: 0, y: ty + 40, delay: delay + dur + Phaser.Math.Between(0, 250), duration: 450, onComplete: () => r.destroy() });
+  return r;
+}
 function saveProg() { store.set('progress', JSON.stringify(PROG)); }
 
 // ---------------- skins ----------------
@@ -1851,30 +1881,30 @@ class Game extends Phaser.Scene {
   }
   // «Денс-батл»: Соня spins a windmill next to a boombox; neon rings pulse out along the ground on the beat and cover the whole screen;
   // like the other supers it hits every enemy in view for 3 (bosses too)
-  // Кіра «Сальто»: she flips up in the air (tucked spin), a pink ribbon spiral unrolls around her, she lands and every enemy
-  // in view takes 3, like the other supers
+  // Кіра «Сальто»: she flips up in the air and painted ribbons burst out of her in every direction (like Іра's hearts);
+  // a ribbon homes in on every enemy in view for 3, like the other supers
   saltoRibbon(p) {
-    const cam = this.cameras.main, vw = this.scale.width, gy = p.y, f = p.facing || 1;
-    // the hero sprite spins in the air and comes back down
+    const cam = this.cameras.main, vw = this.scale.width, gy = p.y; ribbonTex(this);
     if (p.body.blocked.down) p.setVelocityY(-560);   // the hop for the somersault (the frames show the tucked spin and the landing)
-    const rib = this.add.graphics().setDepth(20), N = 120;
-    this.tweens.addCounter({ from: 0, to: 1, duration: 760, ease: 'Sine.out', onUpdate: tw => {
-      const v = tw.getValue(), R = 60 + v * vw * 0.55, turns = 2.4, a0 = v * 4, n = Math.max(4, Math.floor(N * Math.min(1, v * 1.6)));
-      rib.clear(); rib.setAlpha(1 - Math.max(0, v - 0.7) / 0.3);
-      for (const [w, c] of [[16, 0x1c1420], [11, 0xe0389a], [4, 0xff8ad0]]) { rib.lineStyle(w, c, 1); rib.beginPath();
-        for (let k = 0; k <= n; k++) { const u = k / N, a = a0 + u * turns * Math.PI * 2, rr = R * (0.15 + 0.85 * u); const x = p.x + Math.cos(a) * rr, y = gy - 110 + Math.sin(a) * rr * 0.45; k ? rib.lineTo(x, y) : rib.moveTo(x, y); }
-        rib.strokePath(); }
-    }, onComplete: () => rib.destroy() });
-    for (let i = 0; i < 10; i++) {
-      const s = txt(this, p.x, gy - 140, '✦', Phaser.Math.Between(26, 40), Phaser.Math.RND.pick(['#ffffff', '#ff8ad0', '#ffd23f']), 5).setDepth(21);
-      const an = Phaser.Math.FloatBetween(0, Math.PI * 2), d = Phaser.Math.Between(160, 420);
-      this.tweens.add({ targets: s, x: p.x + Math.cos(an) * d, y: gy - 140 + Math.sin(an) * d * 0.5, angle: 180, alpha: 0, delay: 100 + i * 40, duration: 800, onComplete: () => s.destroy() });
-    }
-    this.time.delayedCall(520, () => {
+    const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
+    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); };
+    // at the top of the flip the painted ribbons burst out of her in every direction and fill the screen
+    this.time.delayedCall(260, () => {
+      const x0 = p.x, y0 = p.y - 110;
       cam.shake(160, 0.006);
-      this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20).forEach(m => { this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); });
+      for (let i = 0; i < 70; i++) {
+        const an = i / 70 * Math.PI * 2 + Phaser.Math.FloatBetween(-0.05, 0.05), d = Phaser.Math.Between(180, vw * 0.75);
+        flyRibbon(this, x0, y0, x0 + Math.cos(an) * d, y0 + Math.sin(an) * d * 0.7, i * 3, Phaser.Math.Between(480, 760));
+      }
+      targets.forEach((m, i) => {   // a ribbon homes in on every enemy
+        const r = this.add.image(x0, y0, 'paint_rib' + (i % 6)).setScale(0.4).setDepth(22);
+        this.tweens.add({ targets: r, x: m.x, y: m.y - 50, scale: 1.3, angle: 540, delay: 60 + i * 30, duration: 380, ease: 'Sine.in', onComplete: () => {
+          strike(m); const bu = this.add.image(r.x, r.y, 'burst').setScale(0.25).setDepth(22).setTint(0xffb0dc); this.tweens.add({ targets: bu, scale: 0.6, alpha: 0, duration: 300, onComplete: () => bu.destroy() });
+          this.tweens.add({ targets: r, scale: 0, alpha: 0, duration: 200, onComplete: () => r.destroy() }); } });
+      });
       this.superSweep();
     });
+    this.time.delayedCall(1000, () => targets.forEach(strike));
   }
   danceBattle(p) {
     const cam = this.cameras.main, vw = this.scale.width, gy = p.y, f = p.facing || 1, beat = 180, R = vw * 1.15;

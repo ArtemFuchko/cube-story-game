@@ -837,17 +837,16 @@ class ArenaMatch extends Phaser.Scene {
         return true;
       } };
       this.fx.push(f);
-    } else if (h === 'kira') {   // «Сальто»: a pink ring marks the reach, she flips, then the ribbon spiral sweeps round her (keep away)
+    } else if (h === 'kira') {   // «Сальто»: a pink ring marks the reach, she flips, then painted ribbons burst out all around her (keep away)
+      ribbonTex(this);
       const mk = this.add.graphics().setDepth(6); mk.fillStyle(0xe0389a, 0.2); mk.fillEllipse(m.x, gy + 2, 600, 44); mk.lineStyle(4, 0xff8ad0, 1); mk.strokeEllipse(m.x, gy + 2, 600, 44); objs.push(mk);
       this.tweens.add({ targets: mk, alpha: 0.4, yoyo: true, repeat: -1, duration: 110 });
-      const rib = this.add.graphics().setDepth(21); objs.push(rib);
       const f = { zone: true, x: m.x, r: 300, t: 0, kill, upd: dt => {
-        f.t += dt; const v = Math.min(1, f.t / 700), R = 40 + v * 300, n = Math.floor(110 * Math.min(1, v * 1.6));
-        rib.clear(); rib.setAlpha(f.t > 700 ? Math.max(0, 1 - (f.t - 700) / 300) : 1);
-        for (const [w, c] of [[14, 0x1c1420], [9, 0xe0389a], [3, 0xff8ad0]]) { rib.lineStyle(w, c, 1); rib.beginPath();
-          for (let k = 0; k <= n; k++) { const u = k / 110, a = v * 4 + u * 2.4 * Math.PI * 2, rr = R * (0.15 + 0.85 * u), x = m.x + Math.cos(a) * rr, y = m.y - 110 + Math.sin(a) * rr * 0.45; k ? rib.lineTo(x, y) : rib.moveTo(x, y); }
-          rib.strokePath(); }
-        if (f.t >= 500 && !f.hit) { f.hit = true; mk.destroy(); this.cameras.main.shake(140, 0.005); }
+        f.t += dt;
+        if (f.t >= 500 && !f.hit) {
+          f.hit = true; mk.destroy(); this.cameras.main.shake(140, 0.005);
+          for (let i = 0; i < 44; i++) { const an = i / 44 * Math.PI * 2, d = Phaser.Math.Between(140, 320); objs.push(flyRibbon(this, m.x, m.y - 100, m.x + Math.cos(an) * d, m.y - 100 + Math.sin(an) * d * 0.6, i * 3, 520)); }
+        }
         if (f.t > 1000) { kill(); return false; }
         return true;
       } };
