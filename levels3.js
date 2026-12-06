@@ -13,7 +13,7 @@ const QUIET = { '#': ['w5_slatetop', 'w5_slate'], '=': 'w5_ledge', S: 'w5_brick'
 const QUIET_BG = [['w5_sky', 0, 0.03], ['w5_city', 0, 0.3]];
 const QUIET_LOOK = { tint: [0xffffff, 0xe0eef0], haze: [0x1d4048, 0.38], lip: [0x3ff0ff, 0.9] };
 const SILENT = { D: 1, H: 1 };
-const WAVE = { step: 170, land: 290, v: 460, every: 380 };
+const WAVE = { step: 330, land: 430, v: 620, every: 380 };
 
 // floor strip a..e at the ground row: ch on top (D moss, H rug), plain slate below
 function quietFloor(b, a, e, ch, top = b.G) { for (let x = a; x <= e; x++) { b.set(x, top, ch); for (let y = top + 1; y < ROWS; y++) b.set(x, y, 'C'); } }
