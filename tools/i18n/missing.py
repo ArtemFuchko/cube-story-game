@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print tr('...') keys used in the code that lang/en.json does not have yet (as JSON list)."""
 import json, re, sys
-src = ''.join(open(f).read() for f in ['game.js', 'levels2.js', 'levels3.js', 'levels4.js', 'levels5.js', 'arena.js', 'coop.js', 'lang.js'])
+src = ''.join(open(f).read() for f in ['game.js', 'levels2.js', 'levels3.js', 'levels4.js', 'levels5.js', 'levels6.js', 'arena.js', 'coop.js', 'lang.js'])
 keys = []
 for m in re.finditer(r"tr\('((?:[^'\\]|\\.)*)'", src):
     k = re.sub(r'\\u([0-9A-Fa-f]{4})', lambda x: chr(int(x.group(1), 16)), m.group(1)).replace("\\'", "'").replace('\\n', '\n')

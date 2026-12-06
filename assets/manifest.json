@@ -4256,6 +4256,240 @@
   "oy": 0.9855769230769231,
   "disp": 0.5
  },
+ "w8_city": {
+  "key": "w8_city",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w8_sky": {
+  "key": "w8_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w8_street": {
+  "key": "w8_street",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_streetdeep": {
+  "key": "w8_streetdeep",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_metaltop": {
+  "key": "w8_metaltop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_metal": {
+  "key": "w8_metal",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_glasstop": {
+  "key": "w8_glasstop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_glass": {
+  "key": "w8_glass",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_ledge": {
+  "key": "w8_ledge",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_vent": {
+  "key": "w8_vent",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_crate": {
+  "key": "w8_crate",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_holo": {
+  "key": "w8_holo",
+  "fw": 96,
+  "fh": 96,
+  "frames": 3,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w8_emit": {
+  "key": "w8_emit",
+  "fw": 60,
+  "fh": 75,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9333333333333333,
+  "disp": 0.5
+ },
+ "w8_dog": {
+  "key": "w8_dog",
+  "fw": 300,
+  "fh": 260,
+  "frames": 6,
+  "ox": 0.43333333333333335,
+  "oy": 0.9615384615384616,
+  "disp": 0.5
+ },
+ "w8_drone": {
+  "key": "w8_drone",
+  "fw": 320,
+  "fh": 240,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.4166666666666667,
+  "disp": 0.5
+ },
+ "w8_ball": {
+  "key": "w8_ball",
+  "fw": 80,
+  "fh": 80,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w8_turret": {
+  "key": "w8_turret",
+  "fw": 230,
+  "fh": 200,
+  "frames": 3,
+  "ox": 0.3695652173913043,
+  "oy": 0.975,
+  "disp": 0.5
+ },
+ "w8_beam": {
+  "key": "w8_beam",
+  "fw": 128,
+  "fh": 60,
+  "frames": 2,
+  "ox": 0,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w8_post": {
+  "key": "w8_post",
+  "fw": 70,
+  "fh": 45,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9333333333333333,
+  "disp": 0.5
+ },
+ "w8_terminal": {
+  "key": "w8_terminal",
+  "fw": 200,
+  "fh": 300,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9666666666666667,
+  "disp": 0.5
+ },
+ "w8_door": {
+  "key": "w8_door",
+  "fw": 210,
+  "fh": 290,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9827586206896551,
+  "disp": 0.5
+ },
+ "w8_car": {
+  "key": "w8_car",
+  "fw": 380,
+  "fh": 230,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.8478260869565217,
+  "disp": 0.5
+ },
+ "w8_pod": {
+  "key": "w8_pod",
+  "fw": 380,
+  "fh": 230,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.8478260869565217,
+  "disp": 0.5
+ },
+ "w8_mycar": {
+  "key": "w8_mycar",
+  "fw": 380,
+  "fh": 230,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.8478260869565217,
+  "disp": 0.5
+ },
+ "w8_mega": {
+  "key": "w8_mega",
+  "fw": 350,
+  "fh": 700,
+  "frames": 8,
+  "ox": 0.5571428571428572,
+  "oy": 0.9857142857142858,
+  "disp": 0.5
+ },
+ "w8_fist": {
+  "key": "w8_fist",
+  "fw": 230,
+  "fh": 120,
+  "frames": 2,
+  "ox": 0.6521739130434783,
+  "oy": 0.5,
+  "disp": 0.5
+ },
  "w7_jungle": {
   "key": "w7_jungle",
   "fw": 960,
