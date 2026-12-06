@@ -4255,5 +4255,284 @@
   "ox": 0.43333333333333335,
   "oy": 0.9855769230769231,
   "disp": 0.5
+ },
+ "w7_jungle": {
+  "key": "w7_jungle",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w7_volcano": {
+  "key": "w7_volcano",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w7_grasstop": {
+  "key": "w7_grasstop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_dirt": {
+  "key": "w7_dirt",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_templetop": {
+  "key": "w7_templetop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_temple": {
+  "key": "w7_temple",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_branch": {
+  "key": "w7_branch",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_plank": {
+  "key": "w7_plank",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_water": {
+  "key": "w7_water",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_mud": {
+  "key": "w7_mud",
+  "fw": 96,
+  "fh": 96,
+  "frames": 2,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_basalttop": {
+  "key": "w7_basalttop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_basalt": {
+  "key": "w7_basalt",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_ledge": {
+  "key": "w7_ledge",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_crust": {
+  "key": "w7_crust",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_lava": {
+  "key": "w7_lava",
+  "fw": 96,
+  "fh": 96,
+  "frames": 2,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_monkey": {
+  "key": "w7_monkey",
+  "fw": 300,
+  "fh": 260,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9615384615384616,
+  "disp": 0.5
+ },
+ "w7_coconut": {
+  "key": "w7_coconut",
+  "fw": 40,
+  "fh": 40,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w7_frog": {
+  "key": "w7_frog",
+  "fw": 340,
+  "fh": 260,
+  "frames": 2,
+  "ox": 0.5294117647058824,
+  "oy": 0.8076923076923077,
+  "disp": 0.5
+ },
+ "w7_snake": {
+  "key": "w7_snake",
+  "fw": 280,
+  "fh": 390,
+  "frames": 2,
+  "ox": 0.32142857142857145,
+  "oy": 0,
+  "disp": 0.5
+ },
+ "w7_parrot": {
+  "key": "w7_parrot",
+  "fw": 380,
+  "fh": 310,
+  "frames": 3,
+  "ox": 0.5263157894736842,
+  "oy": 0.7096774193548387,
+  "disp": 0.5
+ },
+ "w7_lizard": {
+  "key": "w7_lizard",
+  "fw": 360,
+  "fh": 150,
+  "frames": 3,
+  "ox": 0.5555555555555556,
+  "oy": 0.9333333333333333,
+  "disp": 0.5
+ },
+ "w7_fireball": {
+  "key": "w7_fireball",
+  "fw": 100,
+  "fh": 70,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w7_croc": {
+  "key": "w7_croc",
+  "fw": 410,
+  "fh": 170,
+  "frames": 2,
+  "ox": 0.4878048780487805,
+  "oy": 0.8529411764705882,
+  "disp": 0.5
+ },
+ "w7_log": {
+  "key": "w7_log",
+  "fw": 100,
+  "fh": 100,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.75,
+  "disp": 0.5
+ },
+ "w7_raft": {
+  "key": "w7_raft",
+  "fw": 380,
+  "fh": 130,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w7_vine": {
+  "key": "w7_vine",
+  "fw": 80,
+  "fh": 410,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0,
+  "disp": 0.5
+ },
+ "w7_rock": {
+  "key": "w7_rock",
+  "fw": 80,
+  "fh": 80,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w7_leaf": {
+  "key": "w7_leaf",
+  "fw": 110,
+  "fh": 60,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w7_totem": {
+  "key": "w7_totem",
+  "fw": 440,
+  "fh": 630,
+  "frames": 9,
+  "ox": 0.5,
+  "oy": 0.9841269841269841,
+  "disp": 0.5
+ },
+ "w7_river": {
+  "key": "w7_river",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w7_riverdeep": {
+  "key": "w7_riverdeep",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
  }
 }

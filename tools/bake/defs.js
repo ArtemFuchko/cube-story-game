@@ -543,3 +543,61 @@ import * as CT from '/engine/citylevel.js';
   // boss Rat King, side view: 0-1 calm (walk), 2-3 angry
   add('w6_ratking', { w: 900, h: 1040, ox: 390, oy: 1025 }, 4, (g, i) => CT.ratKingSide(g, { x: 390, y: 1025, s: 1.32, t: (i % 2) * 1.2, angry: i >> 1 }), 0.5);
 }
+
+// ---------- world 7 (Джунглі й вулкан): prefix w7_, streamed per level. Sheet scale -> cell scale: x1.6 (Sava at 0.62 on the sheets) ----------
+import * as JG from '/engine/junglelevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('w7_jungle', BG, 1, g => { JG.jungleSky(g, 0.4); JG.jungleFar(g, 0.4, 640); JG.jungleMid(g, 0.4, 880); }, 1);
+  add('w7_volcano', BG, 1, g => JG.volcanoBg(g, 0.4), 1);
+  for (const [k, kind] of [['grasstop', 'grassTop'], ['dirt', 'dirt'], ['templetop', 'templeTop'], ['temple', 'temple'], ['branch', 'branch'], ['plank', 'plank'], ['water', 'water'], ['river', 'river'], ['riverdeep', 'riverDeep']])
+    add('w7_' + k, TC, 1, g => JG.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  add('w7_mud', TC, 2, (g, i) => JG.tile(g, 'mud', 0, 0, 2, i * 0.33), 0.25);
+  for (const [k, kind] of [['basalttop', 'basaltTop'], ['basalt', 'basalt'], ['ledge', 'ledge'], ['crust', 'crust']]) add('w7_' + k, TC, 1, g => JG.vtile(g, kind, 0, 0, 2, 0.4), 0.25);
+  add('w7_lava', TC, 2, (g, i) => JG.vtile(g, 'lava', 0, 0, 2, i * 0.5), 0.25);
+  // foes, side views face +x
+  add('w7_monkey', { w: 600, h: 520, ox: 300, oy: 500 }, 3, (g, i) => JG.monkeySide(g, { x: 300, y: 500, s: 0.83, t: i * 0.16, pose: i < 2 ? 'walk' : 'throw' }), 0.5);
+  add('w7_coconut', { w: 80, h: 80, ox: 40, oy: 40 }, 1, g => JG.coconut(g, 40, 40, 32, 0.3), 0.5);
+  add('w7_frog', { w: 680, h: 520, ox: 360, oy: 420 }, 2, (g, i) => JG.frogSide(g, { x: 360, y: 420 - i * 130, s: 0.96, t: 0.4, jump: i, lift: 0 }), 0.5);
+  add('w7_snake', { w: 560, h: 780, ox: 180, oy: 0 }, 2, (g, i) => JG.snakeSide(g, { x: 180, y: 0, s: 0.9, t: 0.4, strike: i, len: 300 }), 0.5);
+  add('w7_parrot', { w: 760, h: 620, ox: 400, oy: 440 }, 3, (g, i) => JG.parrotSide(g, { x: 400, y: 440, s: 1.3, t: [0.1, 0.36, 0.4][i], dive: i === 2 ? 1 : 0 }), 0.5);
+  add('w7_lizard', { w: 720, h: 300, ox: 400, oy: 280 }, 3, (g, i) => JG.lizardSide(g, { x: 400, y: 280, s: 0.96, t: i * 0.13, spit: i === 2 ? 1 : 0, noBall: 1 }), 0.5);
+  add('w7_fireball', { w: 200, h: 140, ox: 100, oy: 70 }, 2, (g, i) => JG.fireball(g, 120, 70, 40, i * 0.5), 0.5);
+  add('w7_croc', { w: 820, h: 340, ox: 400, oy: 290 }, 2, (g, i) => JG.crocSide(g, { x: 400, y: 290, s: 1, t: 0.4, snap: i }), 0.5);
+  add('w7_log', { w: 200, h: 200, ox: 100, oy: 150 }, 1, g => JG.driftLog(g, { x: 100, y: 150, s: 1.3, t: 0, side: 1 }), 0.5);
+  add('w7_raft', { w: 760, h: 260, ox: 380, oy: 130 }, 1, g => JG.raft(g, { x: 380, y: 130 + 46 * 1.28, s: 1.28, t: 0, side: 1, flag: 0 }), 0.5);
+  add('w7_vine', { w: 160, h: 820, ox: 80, oy: 0 }, 1, g => JG.swingLiana(g, { x: 80, top: 0, len: 720, t: 0, lit: 0 }), 0.5);
+  add('w7_rock', { w: 160, h: 160, ox: 80, oy: 80 }, 1, g => JG.fallingRock(g, 80, 80, 60, 0.3), 0.5);
+  add('w7_leaf', { w: 220, h: 120, ox: 110, oy: 60 }, 1, g => JG.leafBoomerang(g, 110, 70, 1, 0), 0.5);
+  // boss Stone Totem, front view: frames 3 x [stand, crouch, mouth open] for 3, 2 and 1 heads left
+  add('w7_totem', { w: 880, h: 1260, ox: 440, oy: 1240 }, 9, (g, i) => JG.totemFront(g, { x: 440, y: 1240, s: 1.45, t: 0.4, heads: 3 - Math.floor(i / 3), crouch: i % 3 === 1 ? 1 : 0, open: i % 3 === 2 ? 1 : 0 }), 0.5);
+}
+
+// ---------- world 8 (Кіберпанк): prefix w8_, streamed per level. Sheet scale -> cell scale: x2 (Sava at 0.5 on the sheets), cars x1.61 (Sava 0.62) ----------
+import * as CY from '/engine/cyberlevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('w8_city', BG, 1, g => { CY.cyberSky(g, 0.4); CY.cyberMid(g, 0.4, 900); }, 1);
+  add('w8_sky', BG, 1, g => CY.cyberSky(g, 0.4), 1);
+  for (const [k, kind] of [['street', 'street'], ['streetdeep', 'streetDeep'], ['metaltop', 'metalTop'], ['metal', 'metal'], ['glasstop', 'glassTop'], ['glass', 'glass'], ['ledge', 'ledge'], ['vent', 'vent'], ['crate', 'crate']])
+    add('w8_' + k, TC, 1, g => CY.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  add('w8_holo', TC, 3, (g, i) => CY.holoTile(g, 0, 0, 192, i, 0.4), 0.25);
+  add('w8_emit', { w: 120, h: 150, ox: 60, oy: 140 }, 2, (g, i) => CY.holoEmitter(g, 60, 140, 1.8, i ? 0 : 1), 0.5);
+  // foes, side views face +x
+  add('w8_dog', { w: 600, h: 520, ox: 260, oy: 500 }, 6, (g, i) => CY.robodogSide(g, { x: 260, y: 500, s: 1.24, t: (i % 4) * 0.112, facing: 1, walk: 1, angry: i > 3 ? 1 : 0, bark: i === 5 ? 1 : 0 }), 0.5);
+  add('w8_drone', { w: 640, h: 480, ox: 320, oy: 200 }, 4, (g, i) => CY.droneSide(g, { x: 320, y: 200, s: 1.7, t: [0, 0.05, 0.3, 0.3][i], facing: 1, alert: i > 1 ? 1 : 0, drop: i === 3 ? 1 : 0 }), 0.5);
+  add('w8_ball', { w: 160, h: 160, ox: 80, oy: 80 }, 2, (g, i) => CY.energyBall(g, 80, 80, 34, i * 0.3, CY.C.red), 0.5);
+  add('w8_turret', { w: 460, h: 400, ox: 170, oy: 390 }, 3, (g, i) => CY.turretSide(g, { x: 170, y: 390, s: 1.4, t: 0.4, facing: 1, mode: i }), 0.5);
+  add('w8_beam', { w: 256, h: 120, ox: 0, oy: 60 }, 2, (g, i) => CY.laserBeam(g, 0, 60, 256, i * 0.05, CY.C.red, 44), 0.5);
+  add('w8_post', { w: 140, h: 90, ox: 70, oy: 84 }, 2, (g, i) => CY.barrierPost(g, 70, 84, 2, i ? 0 : 1), 0.5);
+  add('w8_terminal', { w: 400, h: 600, ox: 200, oy: 580 }, 3, (g, i) => CY.terminalFront(g, { x: 200, y: 580, s: 1.4, t: 0.4, state: i }), 0.5);
+  add('w8_door', { w: 420, h: 580, ox: 210, oy: 570 }, 2, (g, i) => CY.labDoor(g, { x: 210, y: 570, s: 1.6, open: i }), 0.5);
+  // flying cars (lift 0: anchored at the hover discs)
+  add('w8_car', { w: 760, h: 460, ox: 380, oy: 390 }, 2, (g, i) => CY.hoverCarSide(g, { x: 380, y: 390, s: 1, t: i * 0.05, kind: 'taxi', lift: 0 }), 0.5);
+  add('w8_pod', { w: 760, h: 460, ox: 380, oy: 390 }, 2, (g, i) => CY.hoverCarSide(g, { x: 380, y: 390, s: 1, t: i * 0.05, kind: 'pod', lift: 0 }), 0.5);
+  add('w8_mycar', { w: 760, h: 460, ox: 380, oy: 390 }, 2, (g, i) => CY.hoverCarSide(g, { x: 380, y: 390, s: 1, t: i * 0.05, kind: 'player', lift: 0, noSeat: 1 }), 0.5);
+  // boss: about 3x Sava in the game (the sheet shows 3.7x, it would not fit the screen height)
+  const MC = { w: 700, h: 1400, ox: 390, oy: 1380 }, MS = 1.1, mega = o => g => CY.megaSide(g, { x: MC.ox, y: MC.oy, s: MS, facing: 1, t: 0, ...o });
+  add('w8_mega', MC, 8, (g, i) => mega([{}, { t: 0.5 }, { mood: 'laser', beam: 0 }, { mood: 'angry', fistOut: 1, fistX: 3000 }, { mood: 'hurt', hatch: 1 }, { rage: 1, mood: 'angry' }, { rage: 1, mood: 'laser', beam: 0 }, { rage: 1, mood: 'angry', fistOut: 1, fistX: 3000 }][i])(g), 0.5);
+  add('w8_fist', { w: 460, h: 240, ox: 300, oy: 120 }, 2, (g, i) => CY.rocketFist(g, 300, 120, 1.1, i * 0.05), 0.5);
+}
