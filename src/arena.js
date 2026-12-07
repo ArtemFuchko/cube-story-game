@@ -984,14 +984,14 @@ class ArenaMatch extends Phaser.Scene {
 // pause (bot match) or «leave?» (online, the match keeps running)
 class ArenaPause extends Phaser.Scene {
   constructor() { super('arenaPause'); }
-  init(d) { this.net = !!(d && d.net); }
+  init(d) { this.net = !!(d && d.net); this.host = (d && d.host) || 'arenaMatch'; }
   create() {
-    const w = this.scale.width, m = () => this.scene.get('arenaMatch');
+    const w = this.scale.width, m = () => this.scene.get(this.host);
     this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive();
     const head = [txt(this, w / 2, 140, this.net ? tr('Вийти з бою?') : tr('ПАУЗА'), this.net ? 46 : 60, '#ffd23f', 12)];
     if (this.net) head.push(txt(this, w / 2, 196, tr('Перемога дістанеться суперникові'), 20, '#ffffff', 6));
     head.forEach(t => fitText(t, w - 40));
-    const resume = () => { this.scene.stop(); if (!this.net) this.scene.resume('arenaMatch'); };
+    const resume = () => { this.scene.stop(); if (!this.net) this.scene.resume(this.host); };
     const main = [...head, arBtn(this, w / 2, 270, this.net ? tr('Грати далі') : tr('Продовжити'), resume, { w: 300 }),
       arBtn(this, w / 2, 350, tr('Вийти'), () => this.net ? m().quit() : show(true), { w: 300, fill: 0xc9c0dc })];   // online this screen already is the «leave?» question: one confirmation only
     // «are you sure?» before leaving the fight
@@ -1439,8 +1439,8 @@ class ArenaLobby extends Phaser.Scene {
     const pl = (p, mine) => ({ name: p.name, hero: p.hero, pre: p.pre || p.hero, id: p.id });
     this.cameras.main.fadeOut(200);
     if (info.coop) { store.set('hero', me.hero); this.time.delayedCall(210, () => this.scene.start('game', { hero: me.hero, level: info.arena, coop: { slot, room: info.id, partner: pl(op, false) } })); return; }
-    if (MINI[info.mode]) { this.time.delayedCall(210, () => this.scene.start(MINI[info.mode].scene, { mode: 'net', lvl: info.arena, slot, me: pl(me, true), opp: pl(op, false), room: info.id, quick: info.quick })); return; }
-    this.time.delayedCall(210, () => this.scene.start('arenaMatch', { mode: 'net', lvl: info.arena, slot, mir: slot === 1, me: pl(me, true), opp: pl(op, false), room: info.id, quick: info.quick }));
+    const key = MINI[info.mode] ? MINI[info.mode].scene : 'arenaMatch';
+    this.time.delayedCall(210, () => this.scene.start(key, { mode: 'net', lvl: info.arena, slot, mir: slot === 1, me: pl(me, true), opp: pl(op, false), room: info.id, quick: info.quick }));
   }
   update() { this.bg.forEach((b, i) => b.tilePositionX = 60 * (i + 1) + this.time.now * 0.004 * (i + 1)); }
 }
@@ -1470,7 +1470,7 @@ const ARINV = {
   topScene() { const s = game.scene.getScenes(true); return s.length ? s[s.length - 1] : null; },
   // invites reach a player anywhere in the menus (map, arena menu, an arena waiting room…); only a running fight
   // (a level or an arena match) blocks them: there a friend asks to join instead
-  inFight() { const k = (this.topScene() || { scene: {} }).scene.key; return k === 'game' || k === 'pause' || k === 'arenaMatch' || k === 'arenaPause'; },
+  inFight() { const k = (this.topScene() || { scene: {} }).scene.key; return k === 'game' || k === 'pause' || k === 'arenaMatch' || k === 'arenaPause' || Object.values(MINI).some(g => g.scene === k); },
   // leaving my own waiting room before going to a friend's one
   leaveRoom() { if (NET.ws && NET.room) { try { NET.send({ t: 'leave' }); } catch (e) {} } },
   show(iv) {

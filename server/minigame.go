@@ -16,7 +16,7 @@ type miniGame interface {
 type miniCtor func(field int, heroes [2]string, seed int64, emit func(int, msg)) miniGame
 
 // miniGames: mode -> constructor. The field is an arena level (arenaCols): its world is the backdrop.
-var miniGames = map[string]miniCtor{}
+var miniGames = map[string]miniCtor{"foot": newFootball}
 
 func validMode(games map[string]miniCtor, mode string) bool {
 	return mode == "" || mode == "coop" || games[mode] != nil
