@@ -59,7 +59,7 @@ const COOP = {
     if (time - c.last > 66) {
       c.last = time;
       const key = p.anims.currentAnim ? p.anims.currentAnim.key : '', a = key.slice(key.lastIndexOf('_') + 1);
-      this.send({ k: 'st', x: Math.round(p.x), y: Math.round(p.y), f: p.flipX ? 1 : 0, a, ko: sc.ko ? 1 : 0, w: sc.won ? 1 : 0 });
+      this.send({ k: 'st', x: Math.round(p.x), y: Math.round(p.y), f: p.flipX ? 1 : 0, a, ko: sc.ko ? 1 : 0, w: sc.won ? 1 : 0, v: this.vehState(sc) });
     }
     // partner: smooth towards the last state
     const P = sc.partner;
@@ -69,6 +69,7 @@ const COOP = {
       if (sc.anims.exists(want) && (!P.anims.currentAnim || P.anims.currentAnim.key !== want)) P.play(want);
       P.setAngle(c.tgt.ko ? -80 : 0).setAlpha(c.gone ? 0.35 : 1);
       if (Math.abs(c.tgt.x - P.x) > 600) { P.x = c.tgt.x; P.y = c.tgt.y; }
+      this.drawPartnerVeh(sc, c.tgt.v);
     }
     sc.myTag.setPosition(p.x, p.y - 214).setVisible(!sc.won);
     sc.pTag.setPosition(P.x, P.y - (c.tgt && c.tgt.ko ? 120 : 214) - (Math.abs(P.x - p.x) < 130 && Math.abs(P.y - p.y) < 60 ? 24 : 0)).setVisible(!c.gone);
@@ -104,6 +105,20 @@ const COOP = {
     const gap = c.tgt.x - p.x;
     if (gap > 1100 || (gap > 300 && !this.auto(sc))) this.hopTo(sc);
     else if (gap > 260 && this.auto(sc)) sc.catchK = 1.6;
+  },
+  // the vehicle I sit in (cart, board, Phantom, wings…) as seen relative to me, so the partner can draw a copy of it
+  vehState(sc) {
+    const p = sc.player, o = sc.vehicle || (sc.riding && sc.board) || (sc.flying && sc.mount);
+    if (!o || !o.visible) return null;
+    return { t: o.texture.key, fr: o.frame.name, s: +o.scaleX.toFixed(3), dx: Math.round(o.x - p.x), dy: Math.round(o.y - p.y), fx: o.flipX ? 1 : 0, ox: +o.originX.toFixed(3), oy: +o.originY.toFixed(3), an: Math.round(o.angle), z: o.depth - p.depth, cr: p.isCropped ? +(p._crop.height / p.frame.height).toFixed(3) : 0 };
+  },
+  drawPartnerVeh(sc, v) {
+    const P = sc.partner;
+    if (!v || !sc.textures.exists(v.t)) { if (sc.pVeh) sc.pVeh.setVisible(false); if (P.isCropped) P.setCrop(); return; }
+    if (!sc.pVeh || sc.pVeh.texture.key !== v.t) { if (sc.pVeh) sc.pVeh.destroy(); sc.pVeh = sc.add.sprite(0, 0, v.t); }
+    if (sc.pVeh.frame.name !== v.fr && sc.textures.get(v.t).has(v.fr)) sc.pVeh.setFrame(v.fr);
+    sc.pVeh.setVisible(true).setOrigin(v.ox, v.oy).setScale(v.s).setPosition(P.x + v.dx, P.y + v.dy).setFlipX(!!v.fx).setAngle(v.an).setDepth(P.depth + v.z).setAlpha(P.alpha);
+    if (v.cr) P.setCrop(0, 0, P.frame.width, P.frame.height * v.cr); else if (P.isCropped) P.setCrop();
   },
   autoLevel(sc) { const m = sc.LV && sc.LV.mode; return m === 'fly' || m === 'glide' || m === 'surf' || m === 'ride'; },
   hopTo(sc) {
@@ -169,7 +184,7 @@ const COOP = {
   },
   // the partner left for good: back to a plain solo run, so someone (or the same friend) can join again
   solo(sc) {
-    for (const k of ['partner', 'myTag', 'pTag', 'revRing', 'revTxt', 'pArrow']) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
+    for (const k of ['partner', 'pVeh', 'myTag', 'pTag', 'revRing', 'revTxt', 'pArrow']) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
     if (sc.ko) this.reviveMe(sc, false);
     sc.coop = null; sc.coopRoom = null; if (this.sc === sc) this.sc = null; NET.handler = null; NET.close();
   },
