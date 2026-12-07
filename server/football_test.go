@@ -79,6 +79,24 @@ func TestFootball_Kick_FarFromLastState_Ignored(t *testing.T) {
 	}
 }
 
+func TestFootball_KickBurst_ChargesTheMeterOnce(t *testing.T) {
+	g, _ := newTestFootball(t)
+	g.ball = fbBall{x: 200, y: fbG - fbR}
+	g.state(0, inMsg{X: 160, Y: fbG, F: 1})
+	for range 5 {
+		g.kick(0, inMsg{T: "k", X: 160, F: 1})
+	}
+	if g.sup[0] != 1 {
+		t.Fatalf("5 kicks in one tick: sup %d, want 1", g.sup[0])
+	}
+	g.clock += fbKickGap
+	g.ball = fbBall{x: 200, y: fbG - fbR}
+	g.kick(0, inMsg{T: "k", X: 160, F: 1})
+	if g.sup[0] != 2 {
+		t.Fatalf("a kick after %d ms: sup %d, want 2", fbKickGap, g.sup[0])
+	}
+}
+
 func TestFootball_SuperKick_NeedsFullMeter(t *testing.T) {
 	g, _ := newTestFootball(t)
 	g.ball = fbBall{x: 200, y: fbG - fbR}
@@ -87,7 +105,7 @@ func TestFootball_SuperKick_NeedsFullMeter(t *testing.T) {
 	if g.ball.glow != 0 || g.ball.vx != fbKickVX {
 		t.Fatalf("super with an empty meter: glow %d, vx %v; want a plain kick", g.ball.glow, g.ball.vx)
 	}
-	g.ball, g.sup[0] = fbBall{x: 200, y: fbG - fbR}, arSuperMax
+	g.ball, g.sup[0], g.clock = fbBall{x: 200, y: fbG - fbR}, arSuperMax, g.clock+fbKickGap
 	g.kick(0, inMsg{T: "k", X: 160, F: 1, K: "sup"})
 	if g.ball.glow != 1 || g.ball.vx != fbSuperVX || g.sup[0] != 0 {
 		t.Fatalf("super with a full meter: glow %d, vx %v, sup %d", g.ball.glow, g.ball.vx, g.sup[0])

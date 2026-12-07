@@ -31,6 +31,7 @@ const (
 	tnFirstMs   = 1200
 	tnServeX    = 150.0
 	tnServeY    = 300.0
+	tnHitGapMs  = 150 // clients swing every 260 ms at most; a faster hit is a forged burst that charges the super
 	tnStepMs    = 1000.0 / tnStepHz
 	tnHistSteps = tnHistMs * tnStepHz / 1000
 )
@@ -104,6 +105,7 @@ type tennis struct {
 	server  int
 	score   [2]int
 	sup     [2]int
+	nextHit [2]int64 // clock from which each side may hit again
 }
 
 func newTennis(_ int, _ [2]string, _ int64, emit func(int, msg)) miniGame {
@@ -194,9 +196,10 @@ func (g *tennis) hit(s int, h tnHit) bool {
 	if h.Sup && g.sup[s] < tnSupFull {
 		return false
 	}
-	if !g.sawBallNear(h.X, h.Y) {
+	if g.clock < g.nextHit[s] || !g.sawBallNear(h.X, h.Y) {
 		return false
 	}
+	g.nextHit[s] = g.clock + tnHitGapMs
 	g.ball = tnBall{x: h.X, y: h.Y, vx: h.VX, vy: h.VY, side: s}
 	g.hist = g.hist[:0]
 	g.deadAt = -1

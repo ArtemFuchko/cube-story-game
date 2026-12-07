@@ -31,6 +31,7 @@ const (
 	fbBlockMax = 3
 	fbTrapFrom = 20000
 	fbStepMS   = 10
+	fbKickGap  = 150 // clients swing every 260 ms at most; a faster kick is a forged burst that charges the super
 )
 
 const (
@@ -60,6 +61,7 @@ type fbPlayer struct {
 	low      bool
 	seen     bool
 	bumpT    int64
+	kickT    int64 // clock from which the hero may kick the ball again
 }
 
 type fbTrap struct {
@@ -208,7 +210,7 @@ func (g *football) state(s int, m inMsg) bool {
 	if !finite(m.X) || !finite(m.Y) || !finite(m.VX) || m.X < -60 || m.X > fbW+60 || m.Y < -400 || m.Y > fbG+200 {
 		return false
 	}
-	g.p[s] = fbPlayer{x: m.X, y: m.Y, vx: clampF(m.VX, -1400, 1400), f: sign(m.F), low: m.L == 1, seen: true, bumpT: g.p[s].bumpT}
+	g.p[s] = fbPlayer{x: m.X, y: m.Y, vx: clampF(m.VX, -1400, 1400), f: sign(m.F), low: m.L == 1, seen: true, bumpT: g.p[s].bumpT, kickT: g.p[s].kickT}
 	return true
 }
 
@@ -235,9 +237,10 @@ func (g *football) kick(s int, m inMsg) {
 	g.breakBlocks(s, p)
 	b := &g.ball
 	fx, fy := p.x+float64(p.f)*28, p.y-40
-	if math.Hypot(b.x-fx, b.y-fy) > fbReach {
+	if g.clock < p.kickT || math.Hypot(b.x-fx, b.y-fy) > fbReach {
 		return
 	}
+	g.p[s].kickT = g.clock + fbKickGap
 	if m.K == "sup" && g.sup[s] >= arSuperMax {
 		g.sup[s] = 0
 		b.vx, b.vy, b.glow = float64(p.f)*fbSuperVX, -160, s+1

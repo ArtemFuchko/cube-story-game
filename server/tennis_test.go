@@ -109,6 +109,23 @@ func TestTennisHitChecks(t *testing.T) {
 	}
 }
 
+func TestTennisHitBurstChargesTheMeterOnce(t *testing.T) {
+	g, rec := newTestTennis(t)
+	g.Tick(100)
+	x, y := g.ball.x, g.ball.y
+	for range 5 {
+		g.OnMsg(0, hitMsg(t, tnHit{X: x, Y: y, VX: 500, VY: 500}))
+	}
+	if g.sup[0] != 1 || rec.last("tfix") == nil {
+		t.Fatalf("5 hits in one tick: sup %d, want 1 and a tfix for the rest", g.sup[0])
+	}
+	g.Tick(tnHitGapMs)
+	g.OnMsg(0, hitMsg(t, tnHit{X: g.ball.x, Y: g.ball.y, VX: 500, VY: 500}))
+	if g.sup[0] != 2 {
+		t.Fatalf("a hit after %d ms: sup %d, want 2", tnHitGapMs, g.sup[0])
+	}
+}
+
 func TestTennisSuperShotSpendsTheMeter(t *testing.T) {
 	g, rec := newTestTennis(t)
 	g.sup[0] = tnSupFull
