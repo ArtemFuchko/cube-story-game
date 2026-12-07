@@ -17,7 +17,7 @@ class Boot extends Phaser.Scene {
       for (const k in man) {
         const m = man[k];
         if (SKIN_PRE_RE.test(k)) continue;   // secret skins are streamed lazily (ensureSkin)
-        if (/^w[234]_/.test(k)) continue;    // worlds 2-4 art is loaded by the level that needs it (Game.preload)
+        if (/^w[2-9]_/.test(k)) continue;    // worlds 2-9 art is loaded by the level that needs it (Game.preload)
         if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh });
         else this.load.image(k, `assets/${k}.png?v=${VER}`);
       }
