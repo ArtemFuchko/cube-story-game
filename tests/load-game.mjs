@@ -21,7 +21,7 @@ export function loadGame({ random = Math.random } = {}) {
     tr: (s, ...a) => (a.length ? s.replace(/\{(\d+)\}/g, (m, i) => (a[i] !== undefined ? a[i] : m)) : s),
     Phaser: {
       Scene: class {}, Game: class {}, AUTO: 0, Scale: {}, Display: { Color: {} }, Geom: { Rectangle: class {}, Intersects: {} }, Utils: { Array: { GetRandom: a => a[0] } },
-      Math: { Clamp, Between: (a, b) => a, FloatBetween: (a, b) => a, Linear: (a, b, t) => a + (b - a) * t, DegToRad: d => d * Math.PI / 180, Distance: { Between: (a, b, c, d) => Math.hypot(c - a, d - b) }, Vector2: class {}, RND: { pick: a => a[0], between: a => a } },
+      Math: { Clamp, Between: a => a, FloatBetween: a => a, Linear: (a, b, t) => a + (b - a) * t, DegToRad: d => d * Math.PI / 180, Distance: { Between: (a, b, c, d) => Math.hypot(c - a, d - b) }, Vector2: class {}, RND: { pick: a => a[0], between: a => a } },
     },
   };
   ctx.window = ctx; ctx.self = ctx; ctx.addEventListener = noop;

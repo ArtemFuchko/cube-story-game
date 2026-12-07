@@ -1,12 +1,12 @@
-# Checks the game code (src/) on every push and pull request: the arena rules tests (tests/, node --test).
+# Checks the game code on every push and pull request: ESLint (eslint.config.mjs) and the arena rules tests (tests/).
 name: Test client
 
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'tests/**', 'server/arena.go', '.github/workflows/test-client.yml']
+    paths: ['src/**', 'tests/**', 'lang.js', 'sw.js', 'deploy/build-site.mjs', 'server/arena.go', 'package.json', 'package-lock.json', 'eslint.config.mjs', '.github/workflows/test-client.yml']
   pull_request:
-    paths: ['src/**', 'tests/**', 'server/arena.go', '.github/workflows/test-client.yml']
+    paths: ['src/**', 'tests/**', 'lang.js', 'sw.js', 'deploy/build-site.mjs', 'server/arena.go', 'package.json', 'package-lock.json', 'eslint.config.mjs', '.github/workflows/test-client.yml']
 
 jobs:
   test:
@@ -16,4 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test

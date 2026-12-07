@@ -25,7 +25,7 @@ const hash = f => crypto.createHash('md5').update(fs.readFileSync(f)).digest('he
 const V = {};
 for (const dir of HASHED) for (const f of fs.readdirSync(path.join(OUT, dir))) if (fs.statSync(path.join(OUT, dir, f)).isFile()) V[`${dir}/${f}`] = hash(path.join(OUT, dir, f));
 
-let cwebp = true; try { execFileSync('cwebp', ['-version'], { stdio: 'ignore' }); } catch (e) { cwebp = false; }
+let cwebp = true; try { execFileSync('cwebp', ['-version'], { stdio: 'ignore' }); } catch { cwebp = false; }
 if (cwebp) {
   fs.mkdirSync(CACHE, { recursive: true });
   const pngs = Object.keys(V).filter(f => f.endsWith('.png')), used = new Set();
@@ -49,7 +49,7 @@ if (cwebp) {
   console.log(`webp: ${pngs.length} PNGs, ${encoded} encoded now, ${(saved / 1e6).toFixed(1)} MB smaller`);
 } else console.log('webp: cwebp not found, PNG only');
 
-const has = (cmd, args) => { try { execFileSync(cmd, args, { stdio: 'ignore' }); return true; } catch (e) { return false; } };
+const has = (cmd, args) => { try { execFileSync(cmd, args, { stdio: 'ignore' }); return true; } catch { return false; } };
 const aac = has('ffmpeg', ['-version']) ? (i, o) => run('ffmpeg', ['-v', 'error', '-y', '-i', i, '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', '-f', 'mp4', o])
   : fs.existsSync('/usr/bin/afconvert') ? (i, o) => run('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '64000', i, o]) : null;
 if (aac) {
