@@ -7675,5 +7675,284 @@
   "ox": 0.5,
   "oy": 0.95,
   "disp": 0.5
+ },
+ "w17_dream": {
+  "key": "w17_dream",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w17_fall": {
+  "key": "w17_fall",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w17_room": {
+  "key": "w17_room",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w17_cloudtop": {
+  "key": "w17_cloudtop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_cloud": {
+  "key": "w17_cloud",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_quilttop": {
+  "key": "w17_quilttop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_quilt": {
+  "key": "w17_quilt",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_ledge": {
+  "key": "w17_ledge",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_star": {
+  "key": "w17_star",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_floortop": {
+  "key": "w17_floortop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_floor": {
+  "key": "w17_floor",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_drawer": {
+  "key": "w17_drawer",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_shelf": {
+  "key": "w17_shelf",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_dplat": {
+  "key": "w17_dplat",
+  "fw": 96,
+  "fh": 96,
+  "frames": 3,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_rplat": {
+  "key": "w17_rplat",
+  "fw": 96,
+  "fh": 96,
+  "frames": 3,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w17_moonbtn": {
+  "key": "w17_moonbtn",
+  "fw": 180,
+  "fh": 180,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w17_turn": {
+  "key": "w17_turn",
+  "fw": 210,
+  "fh": 180,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5277777777777778,
+  "disp": 0.5
+ },
+ "w17_fence": {
+  "key": "w17_fence",
+  "fw": 200,
+  "fh": 140,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9642857142857143,
+  "disp": 0.5
+ },
+ "w17_bed": {
+  "key": "w17_bed",
+  "fw": 380,
+  "fh": 260,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9615384615384616,
+  "disp": 0.5
+ },
+ "w17_sheep": {
+  "key": "w17_sheep",
+  "fw": 320,
+  "fh": 230,
+  "frames": 5,
+  "ox": 0.4375,
+  "oy": 0.9565217391304348,
+  "disp": 0.5
+ },
+ "w17_walker": {
+  "key": "w17_walker",
+  "fw": 380,
+  "fh": 280,
+  "frames": 6,
+  "ox": 0.5263157894736842,
+  "oy": 0.9642857142857143,
+  "disp": 0.5
+ },
+ "w17_alarm": {
+  "key": "w17_alarm",
+  "fw": 360,
+  "fh": 320,
+  "frames": 4,
+  "ox": 0.4305555555555556,
+  "oy": 0.96875,
+  "disp": 0.5
+ },
+ "w17_wave": {
+  "key": "w17_wave",
+  "fw": 210,
+  "fh": 210,
+  "frames": 2,
+  "ox": 0.14285714285714285,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w17_bat": {
+  "key": "w17_bat",
+  "fw": 340,
+  "fh": 300,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.43333333333333335,
+  "disp": 0.5
+ },
+ "w17_blot": {
+  "key": "w17_blot",
+  "fw": 340,
+  "fh": 340,
+  "frames": 3,
+  "ox": 0.5294117647058824,
+  "oy": 0.9705882352941176,
+  "disp": 0.5
+ },
+ "w17_thunder": {
+  "key": "w17_thunder",
+  "fw": 380,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.37142857142857144,
+  "disp": 0.5
+ },
+ "w17_pillow": {
+  "key": "w17_pillow",
+  "fw": 280,
+  "fh": 230,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.6956521739130435,
+  "disp": 0.5
+ },
+ "w17_feather": {
+  "key": "w17_feather",
+  "fw": 100,
+  "fh": 100,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w17_dstar": {
+  "key": "w17_dstar",
+  "fw": 90,
+  "fh": 90,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w17_boss": {
+  "key": "w17_boss",
+  "fw": 620,
+  "fh": 560,
+  "frames": 5,
+  "ox": 0.4838709677419355,
+  "oy": 0.9642857142857143,
+  "disp": 0.5
+ },
+ "w17_peek": {
+  "key": "w17_peek",
+  "fw": 310,
+  "fh": 500,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.98,
+  "disp": 0.5
  }
 }

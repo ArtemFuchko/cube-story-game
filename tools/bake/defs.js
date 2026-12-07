@@ -907,3 +907,38 @@ import * as FR from '/engine/forestlevel.js';
   add('w15_circle', { w: 800, h: 760, ox: 400, oy: 400 }, 2, (g, i) => FR.runeCircle(g, 400, 400, 480, i * 0.26), 0.5);
   for (const k of ['bounce', 'shrink', 'freeze']) add('w15_orb' + k[0], { w: 280, h: 200, ox: 180, oy: 100 }, 2, (g, i) => FR.magicOrb(g, 180, 100, 46, k, i * 0.25), 0.5);
 }
+
+// ---------- world 17 (Країна снів): prefix w17_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
+import * as DR from '/engine/dreamlevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('w17_dream', BG, 1, g => { DR.dreamSky(g, 0.4); DR.dreamMid(g, 0.4, 900); }, 1);
+  add('w17_fall', BG, 1, g => { DR.dreamSky(g, 0.4); DR.dreamFar(g, 0.4, 1300); DR.dimBg(g); }, 1);
+  add('w17_room', BG, 1, g => DR.bedroomBg(g, 0.4, 0, 1060), 1);
+  for (const [k, kind] of [['cloudtop', 'cloudTop'], ['cloud', 'cloud'], ['quilttop', 'quiltTop'], ['quilt', 'quilt'], ['ledge', 'ledge'], ['star', 'starBlock']])
+    add('w17_' + k, TC, 1, g => DR.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  for (const [k, kind] of [['floortop', 'floorTop'], ['floor', 'floor'], ['drawer', 'drawer'], ['shelf', 'shelf']])
+    add('w17_' + k, TC, 1, g => DR.roomTile(g, kind, 0, 0, 2, 0.4), 0.25);
+  // sleep / wake platforms, one tile wide: solid, then the see-through ghost in two blinks
+  add('w17_dplat', TC, 3, (g, i) => { g.scale(2, 2); DR.dreamPlat(g, 2, 4, 92, i === 0, [0, 0, 0.4][i]); }, 0.25);
+  add('w17_rplat', TC, 3, (g, i) => { g.scale(2, 2); DR.realPlat(g, 2, 4, 92, i === 0, [0, 0, 0.4][i]); }, 0.25);
+  add('w17_moonbtn', { w: 360, h: 360, ox: 180, oy: 180 }, 4, (g, i) => DR.moonButton(g, 180, 190, i < 2 ? 'sleep' : 'awake', 1.6, (i % 2) * 0.3), 0.5);
+  add('w17_turn', { w: 420, h: 360, ox: 210, oy: 190 }, 2, (g, i) => DR.turnWarn(g, 210, 190, 1, i ? 0.16 : 0, 1.4), 0.5);
+  add('w17_fence', { w: 400, h: 280, ox: 200, oy: 270 }, 1, g => DR.fence(g, 200, 270, 2), 0.5);
+  add('w17_bed', { w: 760, h: 520, ox: 380, oy: 500 }, 1, g => DR.landingBed(g, 80, 500, 600), 0.5);
+  // friends and foes, side views face +x
+  add('w17_sheep', { w: 640, h: 460, ox: 280, oy: 440 }, 5, (g, i) => DR.sheepSide(g, { x: 280, y: 440, s: 2, t: [0, 0.1, 0.2, 0.3, 0][i], facing: 1, hop: i === 4 ? 1 : 0 }), 0.5);
+  add('w17_walker', { w: 760, h: 560, ox: 400, oy: 540 }, 6, (g, i) => DR.walkerSide(g, { x: 400, y: 540, s: 2, t: [0, 0.1, 0.2, 0.3, 0, 0.1][i], facing: 1, awake: i > 3 ? 1 : 0 }), 0.5);
+  add('w17_alarm', { w: 720, h: 640, ox: 310, oy: 620 }, 4, (g, i) => DR.alarmSide(g, { x: 310, y: 620, s: 1.6, t: [0, 0.2, 0, 0.06][i], facing: 1, ring: i > 1 ? 1 : 0 }), 0.5);
+  add('w17_wave', { w: 420, h: 420, ox: 60, oy: 210 }, 2, (g, i) => DR.soundWave(g, 60, 210, 1, i * 0.2, 1.6), 0.5);
+  add('w17_bat', { w: 680, h: 600, ox: 340, oy: 260 }, 3, (g, i) => DR.batSide(g, { x: 340, y: 260, s: 2, t: [0, 0.12, 0][i], facing: 1, dive: i === 2 ? 1 : 0 }), 0.5);
+  add('w17_blot', { w: 680, h: 680, ox: 360, oy: 660 }, 3, (g, i) => DR.blotSide(g, { x: 360, y: 660, s: 2, t: [0, 0.2, 0][i], facing: 1, jump: i === 2 ? 1 : 0 }), 0.5);
+  add('w17_thunder', { w: 760, h: 700, ox: 380, oy: 260 }, 2, (g, i) => DR.thunderCloud(g, 380, 260, 1.8, i * 0.2, i), 0.5);
+  add('w17_pillow', { w: 560, h: 460, ox: 280, oy: 320 }, 2, (g, i) => DR.pillow(g, 280, 320, 2, 0, i), 0.5);
+  add('w17_feather', { w: 200, h: 200, ox: 100, oy: 100 }, 1, g => DR.feather(g, 100, 100, 2, 0.4), 0.5);
+  add('w17_dstar', { w: 180, h: 180, ox: 90, oy: 90 }, 2, (g, i) => DR.dreamStar(g, 90, 90, i * 0.3, 1.6), 0.5);
+  // boss (sheet 0.6 -> cell 1.2): idle x2, throw, sneeze, sneeze facing left (the word stays readable); wardrobe peek x2
+  const NC = { w: 1240, h: 1120, ox: 600, oy: 1080 }, nm = o => g => DR.nightmareSide(g, { x: NC.ox, y: NC.oy, s: 1.2, facing: 1, t: 0, ...o });
+  add('w17_boss', NC, 5, (g, i) => nm([{}, { t: 0.6 }, { mode: 'throw' }, { mode: 'sneeze', t: 0.2 }, { mode: 'sneeze', t: 0.2, facing: -1 }][i])(g), 0.5);
+  add('w17_peek', { w: 620, h: 1000, ox: 310, oy: 980 }, 2, (g, i) => DR.nightmarePeek(g, 310, 980, 1.6, i * 0.4), 0.5);
+}
