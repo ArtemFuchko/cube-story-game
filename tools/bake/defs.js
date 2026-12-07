@@ -692,3 +692,41 @@ import * as DN from '/engine/dinolevel.js';
   add('w10_wave', { w: 640, h: 300, ox: 320, oy: 280 }, 2, (g, i) => DN.stompWave(g, 320, 280, 1, i * 0.25, 1.2), 0.5);
   add('w10_rock', { w: 240, h: 240, ox: 120, oy: 120 }, 1, g => DN.rock(g, 120, 120, 2, 0), 0.5);
 }
+
+// ---------- world 11 (Піратське море): prefix w11_, streamed per level. Sheets have Sava at 0.5 (props) or 0.62 (foes): cells x2 / x1.6 ----------
+import * as PR from '/engine/piratelevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('w11_deck', BG, 1, g => { PR.seaSky(g, 0.4); PR.seaFar(g, 0.4, 560); PR.deckMid(g, 0.4, 880); PR.dimBg(g); }, 1);
+  add('w11_sea', BG, 1, g => { PR.seaSky(g, 0.4); PR.seaFar(g, 0.4, 600); PR.dimBg(g, 'rgba(40,70,96,.18)'); }, 1);
+  add('w11_bsea', BG, 1, g => { PR.seaSky(g, 0.4); PR.seaFar(g, 0.4, 420); }, 1);
+  add('w11_isle', BG, 1, g => { PR.seaSky(g, 0.4); PR.seaFar(g, 0.4, 560); PR.islandMid(g, 0.4, 900); }, 1);
+  add('w11_hold', BG, 1, g => PR.holdBg(g, 0.4), 1);
+  for (const [k, kind] of [['decktop', 'deckTop'], ['planks', 'deck'], ['hull', 'hull'], ['crate', 'crate'], ['rail', 'rail'], ['beam', 'beam'], ['hatch', 'hatch'],
+    ['sandtop', 'sandTop'], ['sand', 'sand'], ['rocktop', 'rockTop'], ['rock', 'rock'], ['cave', 'cave']])
+    add('w11_' + k, TC, 1, g => PR.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  // foes, side views face +x: 0-3 walk, 4-5 attack
+  add('w11_crab', { w: 640, h: 500, ox: 320, oy: 480 }, 6, (g, i) => PR.crabSide(g, { x: 320, y: 480, s: 1, t: (i % 4) * 0.08, facing: 1, attack: i > 3 ? 1 : 0, walk: i > 3 ? 0 : 1 }), 0.5);
+  add('w11_fish', { w: 720, h: 760, ox: 300, oy: 740 }, 6, (g, i) => PR.fishSide(g, { x: 300, y: 740, s: 1, t: (i % 4) * 0.1, facing: 1, attack: i > 3 ? 1 : 0 }), 0.5);
+  // gull: 0-3 flap with a crab in the feet, 4-5 flap empty (the crab was dropped)
+  add('w11_gull', { w: 560, h: 560, ox: 280, oy: 280 }, 6, (g, i) => PR.gullSide(g, { x: 300, y: 300, s: 1.1, t: (i % 4) * 0.2, facing: 1, carry: i < 4 ? 1 : 0, drop: 0 }), 0.5);
+  // props
+  add('w11_barrel', { w: 200, h: 200, ox: 100, oy: 190 }, 4, (g, i) => PR.barrel(g, { x: 100, y: 190, s: 1.4, spin: i * Math.PI / 8, rolling: 1 }), 0.5);
+  add('w11_cannon', { w: 700, h: 620, ox: 240, oy: 600 }, 6, (g, i) => PR.cannonSide(g, { x: 240, y: 600, s: 1.4, ang: 0.15 + i * 0.2, facing: 1 }), 0.5);
+  add('w11_flash', { w: 360, h: 300, ox: 100, oy: 170 }, 2, (g, i) => { PR.flash(g, 100, 170, 90); PR.smokePuff(g, 180, 130, 60 + i * 10, i * 0.3); }, 0.5);
+  add('w11_ball', { w: 160, h: 160, ox: 80, oy: 80 }, 2, (g, i) => PR.cannonball(g, 80, 80, 40, i), 0.5);
+  add('w11_ship', { w: 1000, h: 660, ox: 520, oy: 620 }, 8, (g, i) => PR.shipSide(g, { x: 520, y: 620, s: 0.9, t: 0, ...[{ size: 1 }, { size: 2 }, { size: 3 }, { size: 3, hit: 1 }, { size: 3, hit: 2 }, { size: 1, hit: 1 }, { size: 2, hit: 1 }, { size: 3, hit: 3 }][i] }), 0.5);
+  add('w11_raft', { w: 380, h: 340, ox: 190, oy: 300 }, 2, (g, i) => PR.fisherRaft(g, { x: 190, y: 300, s: 1, t: i * 0.4 }, R2), 0.5);
+  add('w11_flag', { w: 300, h: 300, ox: 30, oy: 290 }, 3, (g, i) => PR.windFlag(g, 30, 290, 1, [0.2, 0.6, 1][i], 0.2), 0.5);
+  add('w11_dig', { w: 520, h: 220, ox: 260, oy: 200 }, 3, (g, i) => { g.translate(260, 200); g.scale(1.6, 1.6); PR.digSpot(g, 0, 0, i, 0.2); }, 0.5);
+  add('w11_chest', { w: 460, h: 460, ox: 230, oy: 440 }, 2, (g, i) => PR.chest(g, { x: 230, y: 440, s: 1.3, open: i, t: 0.3 }), 0.5);
+  add('w11_ring', { w: 300, h: 80, ox: 150, oy: 60 }, 2, (g, i) => PR.landRing(g, 150, 56, 240, i ? 0.4 : 1.2), 0.5);
+  add('w11_bubble', { w: 340, h: 460, ox: 170, oy: 170 }, 3, (g, i) => PR.airBubble(g, 170, 170, 70, i * 0.4), 0.5);
+  add('w11_ladder', { w: 180, h: 760, ox: 90, oy: 0 }, 1, g => PR.ropeLadder(g, 90, 0, 760, 0.2, 110), 0.5);
+  add('w11_tilt', { w: 240, h: 180, ox: 120, oy: 140 }, 1, g => PR.tiltArrow(g, 120, 140, 1, 80), 0.5);
+  add('w11_ink', { w: 760, h: 620, ox: 380, oy: 330 }, 1, g => PR.inkCloud(g, 380, 340, 200, 0.3), 0.5);
+  add('w11_tent', { w: 560, h: 520, ox: 380, oy: 510 }, 2, (g, i) => PR.railGrab(g, 380, 250, i * 0.4, 1), 0.5);
+  // boss Captain Octopus (front view): idle x2, four sabres, throw, ink, dizzy
+  const OC = { w: 1300, h: 1150, ox: 650, oy: 1110 }, oc = o => g => PR.octoFront(g, { x: OC.ox, y: OC.oy, s: 0.95, t: 0, ...o });
+  add('w11_octo', OC, 6, (g, i) => oc([{}, { t: 0.5 }, { pose: 'swipe' }, { pose: 'throw' }, { pose: 'ink' }, { pose: 'dizzy', t: 0.2 }][i])(g), 0.5);
+}
