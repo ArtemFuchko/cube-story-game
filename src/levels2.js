@@ -9,8 +9,8 @@ function loadArt(scene, keys, done) {
   for (const k of keys) {
     if (scene.textures.exists(k) || !man[k]) continue;
     const m = man[k]; n++;
-    if (m.frames > 1) scene.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh });
-    else scene.load.image(k, `assets/${k}.png?v=${VER}`);
+    if (m.frames > 1) scene.load.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: m.fw, frameHeight: m.fh });
+    else scene.load.image(k, assetUrl(`assets/${k}.png`));
   }
   if (done) { if (!n) done(); else { scene.load.once('complete', done); if (!scene.load.isLoading()) scene.load.start(); } }
 }

@@ -10,7 +10,7 @@ class Boot extends Phaser.Scene {
     this.add.rectangle(w / 2, H / 2, 304, 20).setStrokeStyle(3, 0xffd23f);
     this.add.text(w / 2, H / 2 - 50, tr('Кубічні історії'), { fontFamily: FONT, fontSize: 36, color: '#ffd23f', fontStyle: '900' }).setOrigin(0.5);
     this.load.on('progress', p => bar.width = 300 * p);
-    this.load.json('man', 'assets/manifest.json?v=' + VER);
+    this.load.json('man', assetUrl('assets/manifest.json'));
     this.load.on('loaderror', () => {});
     this.load.once('filecomplete-json-man', () => {
       const man = this.cache.json.get('man');
@@ -18,8 +18,8 @@ class Boot extends Phaser.Scene {
         const m = man[k];
         if (SKIN_PRE_RE.test(k)) continue;   // secret skins are streamed lazily (ensureSkin)
         if (/^w[2-9]_/.test(k)) continue;    // worlds 2-9 art is loaded by the level that needs it (Game.preload)
-        if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh });
-        else this.load.image(k, `assets/${k}.png?v=${VER}`);
+        if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: m.fw, frameHeight: m.fh });
+        else this.load.image(k, assetUrl(`assets/${k}.png`));
       }
     });
   }

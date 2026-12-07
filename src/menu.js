@@ -489,7 +489,7 @@ class WorldMap extends Phaser.Scene {
         this.add.circle(x, y, 23).setStrokeStyle(4, 0x1c1420);
         if (!won) txt(this, x + 16, y + 16, '🔒\uFE0E', 14, '#ffffff', 4);
       };
-      if (this.textures.exists(k)) put(); else if (man[k]) { this.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: man[k].fw, frameHeight: man[k].fh }); this.load.once('filecomplete-spritesheet-' + k, put); if (!this.load.isLoading()) this.load.start(); }
+      if (this.textures.exists(k)) put(); else if (man[k]) { this.load.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: man[k].fw, frameHeight: man[k].fh }); this.load.once('filecomplete-spritesheet-' + k, put); if (!this.load.isLoading()) this.load.start(); }
       if (won) { bg.setInteractive({ useHandCursor: true }); bg.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId, world: 1 }); }); }
     });
   }

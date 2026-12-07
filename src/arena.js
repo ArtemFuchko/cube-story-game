@@ -225,7 +225,7 @@ function arGround(scene, lvl, rows = 1) {
   const w = scene.scale.width, T = LVL[lvl].tiles['#'];
   for (let x = 0; x < w + TILE; x += TILE) for (let r = 0; r < rows; r++) scene.add.image(x, H - TILE * (rows - r), r === 0 ? T[0] : T[1]).setOrigin(0).setDisplaySize(TILE, TILE);
 }
-function loadArenaThumbs(scene) { for (const a of ARENAS) if (!scene.textures.exists('arena_' + a.lvl)) scene.load.image('arena_' + a.lvl, `assets/arena_${a.lvl}.jpg?v=${VER}`); }
+function loadArenaThumbs(scene) { for (const a of ARENAS) if (!scene.textures.exists('arena_' + a.lvl)) scene.load.image('arena_' + a.lvl, assetUrl(`assets/arena_${a.lvl}.jpg`)); }
 function thumbImg(scene, lvl, x, y, w, h, r = 10) {
   if (!scene.textures.exists('arena_' + lvl)) return scene.add.rectangle(x, y, w, h, 0x3a3048);
   const im = scene.add.image(x, y, 'arena_' + lvl).setDisplaySize(w, h);

@@ -4,6 +4,10 @@ const tg = window.Telegram && window.Telegram.WebApp;
 try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && (tg.platform === 'ios' || tg.platform === 'android' || /Android|iPhone|iPad/i.test(navigator.userAgent))) tg.requestFullscreen(); } catch (e) {}
 
 const VER = (document.currentScript && document.currentScript.src.split('v=')[1]) || Date.now();
+// asset URL: the deploy build (deploy/build-site.mjs) puts each file's content hash into window.ASSET_V, so a file
+// keeps its URL and stays in the player's cache until it changes; a local run without the build falls back to VER
+const ASSET_V = window.ASSET_V || {};
+const assetUrl = f => f + '?v=' + (ASSET_V[f] || VER);
 const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
 const FONT = 'Rubik, "Arial Black", Arial, sans-serif';
 const CS = 0.56;                       // character scale (baked texture -> world)
@@ -201,7 +205,7 @@ function ensureSkin(scene, pre, cb) {
   if (SKIN_WAIT[pre].loading) return false;
   SKIN_WAIT[pre].loading = true;
   const man = scene.cache.json.get('man') || {}, ld = scene.load;
-  for (const a of HERO_ANIMS) { const k = pre + '_' + a, m = man[k]; if (m && !scene.textures.exists(k)) ld.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh }); }
+  for (const a of HERO_ANIMS) { const k = pre + '_' + a, m = man[k]; if (m && !scene.textures.exists(k)) ld.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: m.fw, frameHeight: m.fh }); }
   const done = () => { if (!skinReady(scene, pre)) return; ld.off('filecomplete', onFile); makeHeroAnims(scene, pre); const cbs = SKIN_WAIT[pre] || []; delete SKIN_WAIT[pre]; cbs.forEach(f => { try { f(pre); } catch (e) {} }); };
   const onFile = () => done();
   ld.on('filecomplete', onFile);
@@ -413,7 +417,7 @@ const SFX = {
     if (owner === scene) return;
     this.loading[key] = scene;
     const ld = scene.load, file = key.replace('music_', '');
-    ld.audio(key, [`music/${file}.mp3?v=${VER}`]);
+    ld.audio(key, [assetUrl(`music/${file}.mp3`)]);
     ld.once('filecomplete-audio-' + key, () => { this.loading[key] = null; start(); });
     ld.once('loaderror', f => { if (f && f.key === key) { this.failed[key] = true; this.loading[key] = null; } });
     if (!ld.isLoading()) ld.start();
