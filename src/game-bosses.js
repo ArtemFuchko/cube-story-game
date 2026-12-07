@@ -27,7 +27,6 @@ mixin(Game, class {
     this.cameras.main.setBounds(cx - bw / 2, 0, bw, WORLD_H);
     this.banner(k.introName || (k.kind === 'captain' ? tr('Капітан-скелет!') : k.kind === 'queen' ? tr('Павучиха!') : tr('Зомбі-король!')), 40);
     this.cameras.main.shake(300, 0.006); SFX.play('sava');
-    SFX.playMusic(this, 'music_boss');
     this.bossBar(true);
   }
   bossBar(create) {

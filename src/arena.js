@@ -508,7 +508,7 @@ class ArenaMatch extends Phaser.Scene {
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,SPACE,A,D,W,S,J,K,X,C,Z,L') : null;
     this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => { this.scale.off('resize', this.layoutUI, this); this.cleanup(); });
     this.cameras.main.fadeIn(250);
-    SFX.playMusic(this, 'music_boss');
+    SFX.playMusic(this, (LVL[this.lvl] && LVL[this.lvl].music) || 'music_menu');
     if (this.mode === 'bot') {
       this.ref = new ArenaRef(this.lvl, this.slot === 0 ? [me.hero, op.hero] : [op.hero, me.hero], m => this.onMsg(m));
       this.send = (s, m) => this.ref.input(s, m);
