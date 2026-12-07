@@ -837,6 +837,39 @@ import * as CA from '/engine/candylevel.js';
   add('w13_fire', { w: 200, h: 200, ox: 100, oy: 100 }, 2, (g, i) => CA.fireball(g, 100, 100, 44, i * 0.07), 0.5);
   add('w13_wave', { w: 460, h: 320, ox: 160, oy: 300 }, 1, g => { g.translate(160, 300); g.scale(1.6, 1.6); CA.creamWave(g, 0, 0, 120, -1); }, 0.5);
   add('w13_cherry', { w: 200, h: 260, ox: 100, oy: 160 }, 2, (g, i) => CA.cherryBomb(g, 100, 160, 1.8, i * 0.25), 0.5);
+// ---------- world 16 (Арктика): prefix w16_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
+import * as AR from '/engine/arcticlevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  // draw a sheet-scale prop into a cell: origin at (ox, oy), everything x2
+  const x2 = (ox, oy, fn) => g => { g.save(); g.translate(ox, oy); g.scale(2, 2); fn(g); g.restore(); };
+  add('w16_bg', BG, 1, g => { AR.arcticSky(g, 0.4); AR.arcticMid(g, 0.4, 900); }, 1);
+  add('w16_lair', BG, 1, g => { AR.arcticSky(g, 1.2); AR.arcticMid(g, 1.2, 900); AR.dimBg(g, 'rgba(30,20,70,.3)'); }, 1);
+  for (const [k, kind] of [['snowtop', 'snowTop'], ['snow', 'snow'], ['icetop', 'iceTop'], ['ice', 'ice'], ['bergtop', 'bergTop'], ['berg', 'berg'],
+    ['shelf', 'shelf'], ['plate', 'plate'], ['platep', 'platePressed']])
+    add('w16_' + k, TC, 1, g => AR.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  // snowball (radius 100 on the sheet scale): 4 spin frames; the game scales it by size
+  add('w16_ball', { w: 440, h: 440, ox: 220, oy: 430 }, 4, (g, i) => x2(220, 430, g => AR.snowball(g, 0, 0, 100, i * Math.PI / 4))(g), 0.5);
+  add('w16_shot', { w: 120, h: 80, ox: 60, oy: 40 }, 1, x2(60, 40, g => AR.shot(g, 0, 0, 1)), 0.5);
+  // ice gate 3 rows high (288 on the sheet): shut .. open
+  add('w16_gate', { w: 340, h: 680, ox: 60, oy: 650 }, 4, (g, i) => x2(60, 650, g => AR.gate(g, 0, 0, 288, i / 3))(g), 0.5);
+  // icicle: hang, fall (cell origin = its root at the ceiling); bridge 3 tiles long
+  add('w16_icicle', { w: 340, h: 660, ox: 170, oy: 20 }, 2, (g, i) => x2(170, 20, g => AR.icicle(g, 0, 0, 260, i ? 'fall' : 'hang'))(g), 0.5);
+  add('w16_bridge', { w: 640, h: 100, ox: 10, oy: 20 }, 1, x2(10, 20, g => AR.icicle(g, 0, 0, 300, 'bridge')), 0.5);
+  // seesaw 4 tiles wide: flat, left end down (ball on it), right end down
+  add('w16_seesaw', { w: 860, h: 400, ox: 430, oy: 380 }, 3, (g, i) => x2(430, 380, g => AR.seesaw(g, 0, 0, 384, [0, -1, 1][i]))(g), 0.5);
+  add('w16_snowman', { w: 600, h: 720, ox: 300, oy: 700 }, 3, (g, i) => x2(300, 700, g => AR.snowman(g, 0, 0, 0.85, { awake: i ? 1 : 0, t: 0.4, wave: i === 2 ? 1 : 0 }))(g), 0.5);
+  add('w16_chick', { w: 440, h: 480, ox: 220, oy: 460 }, 3, (g, i) => x2(220, 460, g => AR.chick(g, 0, 0, 1, [{ inIce: true }, { inIce: true, broken: true }, { t: 0.1 }][i]))(g), 0.5);
+  add('w16_floe', { w: 440, h: 120, ox: 220, oy: 20 }, 2, (g, i) => x2(220, 20, g => AR.floe(g, -95, 0, 190, 0, i * 0.5))(g), 0.5);
+  // foes, side views face +x
+  add('w16_seal', { w: 720, h: 480, ox: 340, oy: 460 }, 4, (g, i) => AR.sealSide(g, { x: 340, y: 460, s: 1.4, t: (i % 2) * 0.5, facing: 1, pose: i < 2 ? 'idle' : 'slide' }), 0.5);
+  add('w16_fox', { w: 660, h: 460, ox: 310, oy: 440 }, 6, (g, i) => AR.foxSide(g, { x: 310, y: 440, s: 1.5, t: i < 4 ? i * 0.06 : (i - 4) * 0.15, facing: 1, pose: i < 4 ? 'run' : 'sneak' }), 0.5);
+  add('w16_owl', { w: 720, h: 720, ox: 380, oy: 440 }, 4, (g, i) => AR.owlSide(g, { x: 340, y: 360, s: 1.3, t: i * 0.1, facing: 1, pose: i < 3 ? 'fly' : 'dive' }), 0.5);
+  // boss Walrus Giant (front): idle x2, slam, dizzy, dive
+  const WC = { w: 1000, h: 900, ox: 500, oy: 860 };
+  add('w16_walrus', WC, 5, (g, i) => AR.walrusFront(g, { x: WC.ox, y: WC.oy, s: 1.2, t: [0, 0.8, 0, 0.4, 0][i], pose: ['idle', 'idle', 'slam', 'dizzy', 'dive'][i] }), 0.5);
+  // shard that pops up in the slam wave
+  add('w16_spike', { w: 160, h: 200, ox: 80, oy: 190 }, 1, x2(80, 95, g => { T.poly(g, [[-30, 0], [-8, -80], [12, -56], [30, 0]]); T.ink(g, '#cfeefa', 5); T.poly(g, [[-8, -80], [12, -56], [4, 0], [-10, 0]]); T.ink(g, '#8ccbe6', 0); }), 0.5);
 }
 
 // ---------- world 15 (Зачарований ліс): prefix w15_, streamed per level. Sheets have Sava at 0.62, so cells are x1.6 ----------
