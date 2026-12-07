@@ -1054,3 +1054,38 @@ import * as AQ from '/engine/aqualevel.js';
   const SC = { w: 1500, h: 1000, ox: 780, oy: 900 }, sk = o => g => AQ.sharkSide(g, { x: SC.ox, y: SC.oy, s: 1.7, t: 0, facing: 1, ...o });
   add('w20_shark', SC, 5, (g, i) => sk([{}, { t: 1.309 }, { mouth: 1 }, { slap: 1 }, { deflate: 1, t: 0.2 }][i])(g), 0.5);
 }
+// ---------- mini-game «Теніс» (approved tennis-sheets): stadium with the court and the net, ball, fx icons, heroes with rackets ----------
+import * as TN from '/engine/tennis.js';
+{
+  const st = T.POSE.stand;
+  const TP = {
+    ready: { ...st, hB: -0.25, kB: 0.35, hF: 0.35, kF: -0.4, sF: 0.45, eF: 1.75, sB: -0.5, eB: 0.6, lean: 0.12 },
+    wind: { ...st, hB: -0.3, kB: 0.3, hF: 0.3, kF: -0.3, sF: -1.5, eF: 0.5, sB: 0.6, eB: 0.4, lean: -0.08 },
+    hit: { ...st, hB: -0.35, kB: 0.1, hF: 0.45, kF: -0.35, sF: 1.45, eF: 0.15, sB: -0.7, eB: 0.4, lean: 0.14 },
+    follow: { ...st, hB: -0.3, kB: 0.1, hF: 0.4, kF: -0.2, sF: 2.7, eF: 0.6, sB: -0.4, eB: 0.5, lean: 0.06 },
+    smash: { ...st, hB: -0.6, kB: 1.1, hF: 0.9, kF: -1.3, sF: 3.0, eF: -0.4, sB: 1.4, eB: 0.4, lean: -0.1 },
+  };
+  add('tn_bg', { w: 1920, h: 1080, ox: 0, oy: 0 }, 1, g => { TN.stadiumBg(g, 0.4, 900); TN.courtFloor(g, 900, { base: [150, 1770], marks: [540, 1380], rows: 2 }); TN.netGame(g, 900, 900, { t: 0.4 }); }, 0.5);
+  add('tn_ball', { w: 72, h: 72, ox: 36, oy: 36 }, 4, (g, i) => TN.ball(g, 36, 36, 24, { spin: i * Math.PI / 8 }), 0.5);
+  // fx icons for the super-shot trails: flame, heart, note, bolt, square, star
+  add('tn_fx', { w: 80, h: 80, ox: 40, oy: 40 }, 6, (g, i) => {
+    if (i === 0) { T.poly(g, [[22, 66], [40, 8], [58, 66]]); T.ink(g, '#ff7a1a', 5); T.poly(g, [[32, 66], [40, 34], [48, 66]]); T.ink(g, '#ffd23f', 0); }
+    else if (i === 1) TN.heartIcon(g, 40, 40, 26);
+    else if (i === 2) { TN.box(g, 30, 22, 10, 40, '#ff4fb0', 4); TN.box(g, 30, 18, 30, 12, '#ff4fb0', 4); TN.box(g, 18, 52, 22, 16, '#ff4fb0', 4); }
+    else if (i === 3) T.line(g, [[30, 8], [52, 34], [34, 42], [50, 72]], 9, '#ffd23f');
+    else if (i === 4) TN.box(g, 22, 22, 36, 36, '#3fd8c8', 5);
+    else { const p = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? 14 : 32; p.push([40 + Math.cos(a) * q, 40 + Math.sin(a) * q]); } T.poly(g, p); T.ink(g, '#ffd23f', 5); }
+  }, 0.5);
+  const RK = id => ({ tool: 'racket', toolCol: TN.RACKET_COL[id], backTool: id === 'marik' ? 'fists' : null });
+  const tnHero = { ...heroes, matvii: (g, o) => MV.matvii(g, { ...o, pose: undefined }) };
+  // frames: 0 ready, 1-4 run, 5 wind-up, 6 hit, 7 follow-through, 8 smash in the air
+  for (const id of ['sava', 'ilya', 'alisa', 'sasha', 'marik', 'sonya', 'ira', 'kira', 'matvii']) {
+    const base = { x: HERO_CELL.ox, y: HERO_CELL.oy, s: 1, facing: 1, shadow: false, t: 0.3, ...RK(id) };
+    const poses = [TP.ready, T.runPose(0), T.runPose(Math.PI / 2), T.runPose(Math.PI), T.runPose(Math.PI * 1.5), TP.wind, TP.hit, TP.follow, TP.smash];
+    add(`tn_${id}`, HERO_CELL, 9, (g, i) => {
+      const run = i >= 1 && i <= 4, p = poses[i], o = { ...base, pose: run ? { ...p, sF: 0.6, eF: 1.5 } : p, expr: i >= 5 ? 'focus' : 'grin' };
+      if (id === 'matvii') return tnHero.matvii(g, { ...o, lift: i === 8 ? 60 : 0, toolRot: [0, 0, 0, 0, 0, -1.2, 0.4, 1.0, -0.6][i] });
+      tnHero[id](g, { ...o, y: o.y - (run ? Math.abs(Math.sin(i * Math.PI / 2)) * 12 : 0), autoGround: id === 'sonya' || id === 'marik' || id === 'kira' || id === 'ira' ? false : undefined });
+    });
+  }
+}
