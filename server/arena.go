@@ -39,14 +39,19 @@ const (
 )
 
 // arena columns (level boss arenas, see buildLevelN().arena in game.js)
-var arenaCols = map[int][2]int{1: {127, 145}, 2: {122, 142}, 3: {113, 133}, 4: {119, 143}, 5: {126, 148}}
-var arenaHazard = map[int]string{1: "hands", 2: "barrel", 3: "stal", 4: "fire", 5: "wave"}
+var arenaCols = map[int][2]int{1: {127, 145}, 2: {122, 142}, 3: {113, 133}, 4: {119, 143}, 5: {126, 148},
+	10: {204, 232}, 15: {119, 143}, 20: {106, 150}, 25: {99, 129}, 30: {117, 155}, 35: {99, 129}, 40: {108, 132}, 45: {106, 134}}
+var arenaHazard = map[int]string{1: "hands", 2: "barrel", 3: "stal", 4: "fire", 5: "wave",
+	10: "bolt", 15: "icicle", 20: "dfire", 25: "swave", 30: "brick", 35: "boulder", 40: "laser", 45: "meteor"}
+
+// hazards that roll in from a side of the arena; every other kind strikes one point
+var arenaRollHazard = map[string]bool{"barrel": true, "wave": true, "swave": true, "boulder": true}
 var heroIDs = map[string]bool{"marik": true, "sava": true, "ilya": true, "alisa": true, "sasha": true, "sonya": true, "ira": true, "kira": true, "matvii": true}
 var skinRe = regexp.MustCompile(`^[a-z_]{2,24}$`)
 
 func validHero(h string) bool { return heroIDs[h] }
 
-// validArena: a fight needs one of the arenas (they exist only for 1-5); a co-op room may be any level of the game
+// validArena: a fight needs one of the arenas (levels 1-5 and the last level of every next world); a co-op room may be any level of the game
 func validArena(a int, coop bool) bool {
 	if coop {
 		return a >= 1 && a <= maxLevel
@@ -442,7 +447,7 @@ func (r *Referee) Winner() int {
 func (r *Referee) spawnHazard() {
 	r.hzID++
 	kind := arenaHazard[r.arena]
-	if kind == "barrel" || kind == "wave" {
+	if arenaRollHazard[kind] {
 		dir := 1
 		if r.rng.Intn(2) == 0 {
 			dir = -1

@@ -10,6 +10,11 @@ const ARENAS = [
   { lvl: 4, name: tr('Незер'), boss: tr('Лавовий голем'), hz: 'fire' },
   { lvl: 5, name: tr('Замок'), boss: tr('Темний лицар'), hz: 'wave' },
 ];
+// the last level of every next world is an arena too: its world's name on the card, the level's name under it
+for (const [lvl, hz] of [[10, 'bolt'], [15, 'icicle'], [20, 'dfire'], [25, 'swave'], [30, 'brick'], [35, 'boulder'], [40, 'laser'], [45, 'meteor']]) {
+  ARENAS.push({ lvl, hz, get name() { return (WORLDS[lvl / 5 - 1] || {}).name || ''; }, get boss() { return (LEVELS.find(l => l.id === lvl) || {}).name || ''; } });
+}
+const AR_ROLL = { barrel: 1, wave: 1, swave: 1, boulder: 1 }, HOT_HZ = { fire: 1, dfire: 1, meteor: 1, bolt: 1, laser: 1 };
 const AR_INK = 0x1c1420, AR_GOLD = 0xffd23f, AR_PANEL = 0x2c2238, AR_CARD = 0x3a2e4a;
 const AR_PAL = [0x4aa8f0, 0xff8a2a, 0x3fd27a, 0xb06aff, 0xff7fd0, 0xff5a5a];
 const ANIM_CODES = ['idle', 'run', 'up', 'down', 'attack', 'hurt', 'super', 'slide'];
@@ -19,6 +24,8 @@ const AR_GEO = {};
 function arenaGeo(lvl) {
   if (AR_GEO[lvl]) return AR_GEO[lvl];
   const L = (LVL[lvl] || LVL[1]).build(), A = L.arena;
+  // a sky arena (the Phantom flight) has no ground of its own: give the fight one
+  for (let c = A.x0; c <= A.x1; c++) if (!isSolid(L.grid[9][c])) for (let r = 9; r < ROWS; r++) L.grid[r][c] = '#';
   return (AR_GEO[lvl] = { L, c0: A.x0, c1: A.x1, X0: A.x0 * TILE, X1: A.x1 * TILE, M: (A.x0 + A.x1) * TILE });
 }
 const myName = () => (ME && (ME.first_name || ME.username)) || tr('Ти');
@@ -297,7 +304,7 @@ class ArenaRef {
   }
   spawnHazard() {
     const g = this.geo, id = ++this.hzId, kind = this.hzKind;
-    if (kind === 'barrel' || kind === 'wave') {
+    if (AR_ROLL[kind]) {
       const dir = Math.random() < 0.5 ? 1 : -1; this.hz.push({ id, roll: true, dir, x0: dir > 0 ? g.X0 : g.X1, at: this.clock + 1000, hit: [false, false] });
       this.emit({ t: 'hz', id, k: 'roll', dir, d: 1000 });
     } else {
@@ -469,6 +476,7 @@ class RemoteFighter {
 // arena mirrored (x -> M - x); toC/fromC convert to/from the server's canonical frame.
 class ArenaMatch extends Phaser.Scene {
   constructor() { super('arenaMatch'); }
+  preload() { const LV = LVL[this.lvl]; if (LV && LV.preload) LV.preload(this); }
   init(d) {
     this.d = d; this.mode = d.mode || 'bot'; this.lvl = d.lvl || 1; this.slot = d.slot || 0; this.op = 1 - this.slot; this.mir = !!d.mir;
     this.phase = 'go'; this.hp = [AR.HP, AR.HP]; this.sup = [0, 0]; this.wins = [0, 0]; this.round = 0; this.left = AR.ROUND_MS; this.gold = false;
@@ -739,8 +747,8 @@ class ArenaMatch extends Phaser.Scene {
       this.tweens.add({ targets: [ex, ar], alpha: 0.3, yoyo: true, repeat: -1, duration: 150 });
       const f = { ground: true, dir: m.dir, x: x0, t: -(m.d || 1000), kill, upd: dt => {
         f.t += dt; if (f.t < 0) return true;
-        if (!f.o) { ex.destroy(); ar.destroy(); f.o = kind === 'wave' ? this.add.sprite(x0, gy + 2, 'k5_wave').setOrigin(0.5, 145 / 150).setScale(0.75, 0.9).setDepth(9).play('k5wave').setFlipX(m.dir < 0) : this.add.image(x0, gy - 30, 'i2_barrel').setScale(0.8).setDepth(12); objs.push(f.o); }
-        f.x = x0 + m.dir * f.t * 0.33; f.o.x = f.x; if (kind !== 'wave') f.o.angle += m.dir * dt * 0.5;
+        if (!f.o) { ex.destroy(); ar.destroy(); f.o = kind === 'wave' || kind === 'swave' ? this.add.sprite(x0, gy + 2, 'k5_wave').setOrigin(0.5, 145 / 150).setScale(0.75, 0.9).setDepth(9).play('k5wave').setFlipX(m.dir < 0) : kind === 'boulder' ? this.add.image(x0, gy - 34, 'n4_rock').setScale(1.1).setDepth(12).setTint(0x9a9080) : this.add.image(x0, gy - 30, 'i2_barrel').setScale(0.8).setDepth(12); if (kind === 'swave') f.o.setTint(0xb48cff); objs.push(f.o); }
+        f.x = x0 + m.dir * f.t * 0.33; f.o.x = f.x; if (kind !== 'wave' && kind !== 'swave') f.o.angle += m.dir * dt * 0.5;
         if (f.x < geo.X0 - 30 || f.x > geo.X1 + 30) { kill(); return false; }
         return true;
       } };
@@ -749,11 +757,14 @@ class ArenaMatch extends Phaser.Scene {
     const x = m.x, [mk, ex] = warn(x, gy - 30), d = m.d || 1000;
     const f = { zone: true, x, r: 48, t: -d, kill, upd: dt => {
       f.t += dt;
-      if (kind === 'fire' || kind === 'stal') {   // falling from the sky, lands exactly at the strike
+      if (kind !== 'hands') {   // falling from the sky, lands exactly at the strike
         if (f.t > -320 && !f.o) {
           const top = this.cameras.main.scrollY - 60;
           if (m.web) f.o = this.add.image(x, top, 'c3_web').setScale(1.6).setDepth(19);
-          else if (kind === 'fire') f.o = this.add.sprite(x, top, 'n4_fireball').setScale(0.6).setDepth(19).play('fireb');
+          else if (kind === 'fire' || kind === 'dfire' || kind === 'meteor') { f.o = this.add.sprite(x, top, 'n4_fireball').setScale(kind === 'meteor' ? 0.75 : 0.6).setDepth(19).play('fireb'); if (kind !== 'fire') f.o.setTint(kind === 'dfire' ? 0xb06aff : 0x9ff6ff); }
+          else if (kind === 'bolt' || kind === 'laser') { f.o = this.add.sprite(x, top, 'bolt').setScale(0.9).setDepth(19).play('bolt'); if (kind === 'laser') f.o.setTint(0xff4a4a); }
+          else if (kind === 'brick') f.o = this.add.image(x, top, 'n4_rock').setScale(0.8).setDepth(19).setTint(0xd0704a);
+          else if (kind === 'icicle') { f.o = this.add.graphics().setDepth(19); f.o.fillStyle(AR_INK, 1); f.o.fillTriangle(-20, -60, 20, -60, 0, 24); f.o.fillStyle(0x9fe8ff, 1); f.o.fillTriangle(-14, -56, 14, -56, 0, 14); f.o.fillStyle(0xe8fbff, 1); f.o.fillTriangle(-8, -56, 0, -56, -1, 4); f.o.setPosition(x, top); }
           else { f.o = this.add.graphics().setDepth(19); f.o.fillStyle(AR_INK, 1); f.o.fillTriangle(-20, -60, 20, -60, 0, 24); f.o.fillStyle(0x8a8296, 1); f.o.fillTriangle(-14, -56, 14, -56, 0, 14); f.o.fillStyle(0xb8b0c4, 1); f.o.fillTriangle(-8, -56, 0, -56, -1, 4); f.o.setPosition(x, top); }
           objs.push(f.o); this.tweens.add({ targets: f.o, y: gy - 30, duration: 320, ease: 'Quad.in' });
         }
@@ -762,7 +773,7 @@ class ArenaMatch extends Phaser.Scene {
       }
       if (f.t >= 0 && !f.hit) {
         f.hit = true; mk.destroy(); ex.destroy(); SFX.play(m.web ? 'swing' : 'hit'); if (!m.web) this.cameras.main.shake(100, 0.005);
-        for (let i = 0; i < 7; i++) { const c = this.add.rectangle(x + Phaser.Math.Between(-20, 20), gy - 20, Phaser.Math.Between(8, 14), Phaser.Math.Between(6, 12), kind === 'fire' ? (i % 2 ? 0xff8a2a : 0xffd23f) : i % 2 ? 0x8a8296 : 0x5a4a3a).setDepth(13); this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-70, 70), y: c.y - Phaser.Math.Between(20, 70), angle: 200, alpha: 0, duration: 500, onComplete: () => c.destroy() }); }
+        for (let i = 0; i < 7; i++) { const c = this.add.rectangle(x + Phaser.Math.Between(-20, 20), gy - 20, Phaser.Math.Between(8, 14), Phaser.Math.Between(6, 12), HOT_HZ[kind] ? (i % 2 ? 0xff8a2a : 0xffd23f) : i % 2 ? 0x8a8296 : 0x5a4a3a).setDepth(13); this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-70, 70), y: c.y - Phaser.Math.Between(20, 70), angle: 200, alpha: 0, duration: 500, onComplete: () => c.destroy() }); }
         if (f.o && kind !== 'hands') this.tweens.add({ targets: f.o, alpha: 0, scale: (f.o.scale || 1) * 1.4, duration: 260 });
         if (f.o && kind === 'hands') this.time.delayedCall(300, () => f.o.active && f.o.playReverse('zriser_rise'));   // back under the ground, not a death
       }
@@ -1082,11 +1093,10 @@ function arenaShare(scene, win) {
 // ---------------- arena menu (mockup 01) ----------------
 class ArenaMenu extends Phaser.Scene {
   constructor() { super('arenaMenu'); }
-  preload() { loadArenaThumbs(this); }
+  preload() { loadArenaThumbs(this); this.sel = +store.get('arenaLvl') || 1; if (!ARENAS.some(a => a.lvl === this.sel)) this.sel = 1; loadWorldArt(this, [this.sel]); }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20); makeLockTexture(this); makeTrophy(this);
-    SFX.playMusic(this, 'music_menu');
-    this.sel = Phaser.Math.Clamp(+(store.get('arenaLvl') || 1), 1, 5); this.hero = store.get('hero') || 'sava'; if (!HEROES.some(h => h.id === this.hero)) this.hero = 'sava';
+    SFX.playMusic(this, 'music_menu'); this.hero = store.get('hero') || 'sava'; if (!HEROES.some(h => h.id === this.hero)) this.hero = 'sava';
     // the backdrop is the selected arena's own world, crossfading when another arena is picked
     this.bd = levelBackdrop(this, this.sel, { ground: 1, shade: 0.3 });
     swordsIcon(this, w / 2 - 118, 44 + top, 0.62); txt(this, w / 2 + 14, 44 + top, tr('АРЕНА'), 48, '#ffd23f', 11);
@@ -1100,14 +1110,44 @@ class ArenaMenu extends Phaser.Scene {
     this.cardG = [];
     ARENAS.forEach((a, i) => {
       const x = x0 + i * (cw + gap), g = this.add.graphics(), b = this.add.graphics();
-      thumbImg(this, a.lvl, x + cw / 2, cy + 6 + (chh - 12) / 2, cw - 12, chh - 12, 10);
+      const th = thumbImg(this, a.lvl, x + cw / 2, cy + 6 + (chh - 12) / 2, cw - 12, chh - 12, 10);
       const nm = fitText(txt(this, x + cw / 2, cy + chh + 8, a.name, Math.min(19, cw / 8.5), '#ffffff', 5), cw - 10, { minSize: 10 }), bs = fitText(txt(this, x + cw / 2, cy + chh + 28, a.boss, 13, '#ffe9a0', 4), cw - 10, { minSize: 9 });
       const ck = this.add.circle(x + cw - 10, cy + 8, 15, AR_GOLD).setStrokeStyle(4, AR_INK), ct = txt(this, x + cw - 10, cy + 9, '✓', 18, '#1c1420', 0);
-      g.setDepth(-1); const card = { a, x, g, b, nm, ck, ct };
-      this.add.zone(x + cw / 2, cy + (chh + 38) / 2, cw, chh + 38).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.sel = a.lvl; store.set('arenaLvl', a.lvl); this.drawCards(); this.bd.set(a.lvl); });
+      g.setDepth(-1);
+      const z = this.add.zone(x + cw / 2, cy + (chh + 38) / 2, cw, chh + 38).setInteractive({ useHandCursor: true });
+      const card = { a, x, g, b, nm, ck, ct, th, z, ts: [th, nm, bs, ck, ct, z] };
+      // on release, so a sideways drag through the row doesn't pick an arena; the world's art loads before the backdrop changes
+      z.on('pointerup', p => {
+        if (p.getDistance() > 12) return; SFX.play('click'); this.sel = a.lvl; store.set('arenaLvl', a.lvl); this.drawCards();
+        loadWorldArt(this, [a.lvl], () => { if (this.sys.isActive() && this.sel === a.lvl) this.bd.set(a.lvl); });
+      });
       this.cardG.push(card);
     });
     this.cardDims = { cw, chh, cy }; this.drawCards();
+    const cMax = Math.max(0, ARENAS.length * (cw + gap) - gap - (w - 2 * x0)), cTop = cy, cBot = cy + chh + 38;
+    if (cMax) {
+      const chev = this.add.graphics().setDepth(5), ccy = cy + chh / 2;
+      let sc = Phaser.Math.Clamp(ARENAS.findIndex(a => a.lvl === this.sel) * (cw + gap) + cw / 2 - (w / 2 - x0), 0, cMax), d = null;
+      const set = v => {
+        sc = Phaser.Math.Clamp(v, 0, cMax);
+        for (const c of this.cardG) {
+          const cx = c.x + cw / 2 - sc, al = Phaser.Math.Clamp(Math.min(cx - 10, w - 10 - cx) / 60, 0, 1);
+          for (const o of c.ts) { if (o.baseX == null) o.baseX = o.x; o.setX(o.baseX - sc); if (o.setAlpha) o.setAlpha(al); }
+          if (c.th.mask) c.th.mask.geometryMask.x = -sc;
+          c.g.setX(-sc).setAlpha(al); c.b.setX(-sc).setAlpha(al); if (c.z.input) c.z.input.enabled = al > 0.5;
+        }
+        chev.clear(); for (const [on, x, dir] of [[sc > 2, 28, -1], [sc < cMax - 2, w - 28, 1]]) if (on) {
+          chev.fillStyle(AR_INK, 0.75); chev.fillCircle(x, ccy, 20); chev.fillStyle(AR_GOLD, 1); chev.fillTriangle(x + dir * 9, ccy, x - dir * 5, ccy - 10, x - dir * 5, ccy + 10);
+        }
+      };
+      set(sc);
+      this.input.on('pointermove', p => {
+        if (!p.isDown) { d = null; return; }
+        if (!d || d.t !== p.downTime) d = p.downY > cTop && p.downY < cBot ? { t: p.downTime, x: p.downX, s: sc } : { t: p.downTime, off: true };
+        if (!d.off && Math.abs(p.x - d.x) > 10) set(d.s - (p.x - d.x));
+      });
+      this.input.on('wheel', (p, o, dx, dy) => { if (p.y > cTop && p.y < cBot) set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy)); });
+    }
     // heroes (all of them, with their chosen skins)
     // too many heroes to fit: they keep a readable size and the row scrolls sideways (drag / wheel, ◀ ▶ chevrons)
     const panelW = Math.min(310, w * 0.32), avail = w - panelW - 40, nH = HEROES.length, fit = (avail - 20) / nH, sp = fit < 100 ? 104 : Math.min(128, fit), hx0 = 20 + sp / 2, gy = H - TILE + 4, hk = Math.min(1, sp / 112);
@@ -1281,7 +1321,7 @@ ArenaMatch.prototype.hideWait = function () { if (this.waitOv) { this.waitOv.for
 class ArenaLobby extends Phaser.Scene {
   constructor() { super('arenaLobby'); }
   init(d) { this.d = d || {}; this.info = null; this.cards = []; this.cdObjs = null; this.searchT = 0; this.offer = null; this.leaving = false; this.started = false; }
-  preload() { loadArenaThumbs(this); }
+  preload() { loadArenaThumbs(this); const d = this.d; loadWorldArt(this, [(d.first && d.first.arena) || d.lvl || +(store.get('arenaLvl') || 1)]); }
   create() {
     const w = this.scale.width, d = this.d;
     this.lvl = (d.first && d.first.arena) || d.lvl || +(store.get('arenaLvl') || 1);
