@@ -506,3 +506,26 @@ func TestRefereeKiraSuper(t *testing.T) {
 		t.Fatal("rival 200 px away must be hit")
 	}
 }
+
+func TestRefereeMatviiSuper(t *testing.T) {
+	r, _ := fight(t, 6000, 6200)
+	r.heroes[0] = "matvii"
+	r.sup[0] = arSuperMax
+	if !r.Super(0, inMsg{X: 6000, Y: arG, F: 1}) {
+		t.Fatal("super must start")
+	}
+	sp := r.sups[len(r.sups)-1]
+	if r.superHit(sp, 100) != nil {
+		t.Fatal("too early")
+	}
+	if h := r.superHit(sp, 290); h == nil || !*h {
+		t.Fatal("standing rival 200 px away must be hit")
+	}
+	if h := r.superHit(sp, 800); h == nil || *h {
+		t.Fatal("dash past 640 px must end")
+	}
+	r.State(1, inMsg{X: 6200, Y: arG - 150, F: -1})
+	if r.superHit(sp, 290) != nil {
+		t.Fatal("jumping rival must be safe")
+	}
+}

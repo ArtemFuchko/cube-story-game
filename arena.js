@@ -125,7 +125,7 @@ function makeTrophy(scene) {
 // Top of a hero's head (on top of a hat or a hood) in a sprite's current frame. Read from the frame's pixels: the
 // highest solid row in a narrow column band over the head, so a thin feather, antenna or ponytail tie does not count.
 // All heroes face right in the textures with the head around x = 208 of the 410 px frame.
-const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76, marik: 106, sonya: 73, ira: 64, kira: 73 }, HEAD_X = 208;
+const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76, marik: 106, sonya: 73, ira: 64, kira: 73, matvii: 72 }, HEAD_X = 208;
 function headTexY(scene, key, fname) {
   const ck = key + '#' + fname; if (ck in HEAD_CACHE) return HEAD_CACHE[ck];
   let y = null;
@@ -275,6 +275,7 @@ class ArenaRef {
       for (const k of [0, 1]) { const e = el - 250 - k * 300; if (e < 0) { live = true; continue; } const d = e * 0.5; if (d > 560) continue; live = true; if (tg.y >= AR.G - 12 && Math.abs(Math.abs(tg.x - sp.x) - d) < 40) return true; }
       return live ? null : false;
     }
+    if (sp.h === 'matvii') { if (el < 120) return null; const d = (el - 120) * 1.2; if (d > 640) return false; return tg.y >= AR.G - 12 && Math.abs(tg.x - (sp.x + sp.f * d)) < 50 ? true : null; }   // «Турбо-ривок»: he races forward along the ground, jump over him
     if (sp.h === 'kira') { if (el < 500) return null; return Math.abs(tg.x - sp.x) < 300 && dy < 160; }   // «Сальто»: the ribbon spiral sweeps round her on landing, 300 px: keep away
     if (sp.h === 'ira') { if (el < 350) return null; return Math.abs(tg.x - sp.x) < 240 && dy < 180; }   // «Тисяча сердець»: a burst of hearts all around her, 240 px: keep away
     if (el < 240) return null; return dx > -30 && dx < 310 && dy < 100;   // sasha: dash-slash
@@ -774,7 +775,7 @@ class ArenaMatch extends Phaser.Scene {
   superFx(m) {
     const F = this.F[m.s], h = m.h, gy = AR.G, objs = [], kill = () => objs.forEach(o => o.active && o.destroy());
     if (m.s !== this.slot && F instanceof Fighter && F.superT <= 0) F.startSuper();   // bot
-    this.time.delayedCall(h === 'alisa' || h === 'sasha' || h === 'marik' || h === 'sonya' || h === 'ira' || h === 'kira' ? 120 : 250, () => SFX.play(h));
+    this.time.delayedCall(h === 'alisa' || h === 'sasha' || h === 'marik' || h === 'sonya' || h === 'ira' || h === 'kira' || h === 'matvii' ? 120 : 250, () => SFX.play(h));
     if (h === 'sava') {
       const f = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: dt => {
         f.t += dt; if (f.t < 0) return true;
@@ -848,6 +849,20 @@ class ArenaMatch extends Phaser.Scene {
           for (let i = 0; i < 44; i++) { const an = i / 44 * Math.PI * 2, d = Phaser.Math.Between(140, 320); objs.push(flyRibbon(this, m.x, m.y - 100, m.x + Math.cos(an) * d, m.y - 100 + Math.sin(an) * d * 0.6, i * 3, 520)); }
         }
         if (f.t > 1000) { kill(); return false; }
+        return true;
+      } };
+      this.fx.push(f);
+    } else if (h === 'matvii') {   // «Турбо-ривок»: a lightning copy of him on the scooter races forward along the ground, a neon trail behind (jump over it)
+      const key = ((F && F.ak) || h) + '_super', ghost = this.add.sprite(m.x, gy - 4, key).setOrigin(0.5, 335 / 350).setScale(CS).setFlipX(m.f < 0).setDepth(21).setVisible(false); objs.push(ghost);
+      if (this.anims.exists(key)) ghost.play(key);
+      const trail = this.add.graphics().setDepth(20).setBlendMode('ADD'); objs.push(trail);
+      const f = { ground: true, t: -120, x: m.x, dir: m.f, kill, upd: dt => {
+        f.t += dt; if (f.t < 0) return true;
+        const d = f.t * 1.2; f.x = m.x + m.f * d;
+        if (!ghost.visible) { ghost.setVisible(true); this.cameras.main.shake(120, 0.005); }
+        ghost.x = f.x; trail.clear();
+        for (const [dy, w, col, al] of [[-62, 16, 0x3fe8ff, 0.8], [-44, 12, 0xff4fd8, 0.75], [-54, 4, 0xffffff, 1], [-28, 8, 0x3fe8ff, 0.7]]) { trail.lineStyle(w, col, al); trail.beginPath(); trail.moveTo(m.x, gy + dy); trail.lineTo(f.x, gy + dy); trail.strokePath(); }
+        if (d > 640) { this.tweens.add({ targets: [ghost, trail], alpha: 0, duration: 200, onComplete: kill }); return false; }
         return true;
       } };
       this.fx.push(f);

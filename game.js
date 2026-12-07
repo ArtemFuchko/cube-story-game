@@ -15,6 +15,7 @@ const HEROES = [
   { id: 'sava', name: tr('Сава'), col: '#7fd0ff', superName: tr('Удар по землі') },
   { id: 'ilya', name: tr('Ілюша'), col: '#9fd8ff', superName: tr('Блискавки') },
   { id: 'alisa', name: tr('Аліса'), col: '#ff7fd0', superName: tr('Звукова хвиля') },
+  { id: 'matvii', name: tr('Матвій'), col: '#ff8a2a', superName: tr('Турбо-ривок'), tall: 38 },
   { id: 'sasha', name: tr('Саша'), col: '#ff6a5a', superName: tr('Знак Зоро'), tall: 44 },
   { id: 'sonya', name: tr('Соня'), col: '#3fe0cf', superName: tr('Денс-батл'), tall: 36 },
   { id: 'ira', name: tr('Іра'), col: '#ff7f9e', superName: tr('Тисяча сердець'), tall: 46 },
@@ -167,6 +168,7 @@ const SKINS = {
     { id: 'anime', pre: 'marik_anime', name: tr('Марік-Сьонен'), paid: true }, { id: 'techno', pre: 'marik_techno', name: tr('Кібер-Марік'), paid: true }, { id: 'space', pre: 'marik_space', name: tr('Марік-Астронавт'), paid: true },
     { id: 'skate', pre: 'marik_skate', name: tr('Марік-Скейтер'), paid: true }],
   kira: [{ id: 'base', pre: 'kira', name: tr('Звичайний') }],
+  matvii: [{ id: 'base', pre: 'matvii', name: tr('Звичайний') }],
   sonya: [{ id: 'base', pre: 'sonya', name: tr('Звичайний') },
     { id: 'anime', pre: 'sonya_anime', name: tr('Соня-Айдол'), paid: true }, { id: 'techno', pre: 'sonya_techno', name: tr('Неон-Соня'), paid: true }, { id: 'space', pre: 'sonya_space', name: tr('Соня-Комета'), paid: true },
     { id: 'build', pre: 'sonya_build', name: tr('Соня-Будівельниця'), paid: true }],
@@ -384,6 +386,7 @@ const SFX = {
       case 'kick': this.noise(0.12, 0.16, 2400); this.noise(0.07, 0.26, 600, 0.06); this.tone(160, 70, 0.08, 'sine', 0.12, 0.06); break;
       case 'bag': this.noise(0.14, 0.14, 1800); this.noise(0.1, 0.3, 450, 0.08); this.tone(240, 110, 0.1, 'triangle', 0.08, 0.08); break;
       case 'sonya': [0, 0.18, 0.36, 0.54].forEach((d, i) => { this.tone(150, 45, 0.16, 'sine', 0.32, d); if (i % 2) this.noise(0.1, 0.22, 5200, d); }); [392, 494, 587, 784].forEach((f, i) => this.tone(f, f, 0.12, 'square', 0.05, 0.09 + i * 0.18)); break;
+      case 'matvii': this.tone(160, 1800, 0.45, 'sawtooth', 0.07); this.tone(320, 2400, 0.4, 'square', 0.04, 0.05); [0, 0.1, 0.2, 0.3].forEach(d => this.noise(0.06, 0.18, 6000, d)); [880, 1175, 1568].forEach((f, i) => this.tone(f, f * 1.5, 0.12, 'triangle', 0.08, 0.42 + i * 0.07)); break;
       case 'kira': [0, 0.14, 0.28].forEach((d, i) => { this.noise(0.12, 0.2, 3200, d); this.tone(500 + i * 160, 900 + i * 200, 0.12, 'sine', 0.1, d); }); [659, 880, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.02, 0.22, 'triangle', 0.08, 0.45 + i * 0.06)); break;
       case 'ira': [784, 988, 1175, 1319, 1568, 1976].forEach((f, i) => this.tone(f, f * 1.02, 0.25, 'triangle', 0.07, i * 0.05)); this.tone(330, 660, 0.35, 'sine', 0.12); break;
       case 'alisa': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.01, 0.22, 'triangle', 0.1, i * 0.07)); break;
@@ -1490,7 +1493,7 @@ class Game extends Phaser.Scene {
     const down = T.down || q.down; if (q.down) this.downHeld = false;
     p.slideCd = Math.max(0, p.slideCd - dt);
     const onGround = p.body.blocked.down || p.body.touching.down;
-    p.inv = Math.max(0, p.inv - dt); p.setAlpha(p.inv > 0 && Math.floor(time / 80) % 2 ? 0.45 : 1);
+    p.inv = Math.max(0, p.inv - dt); p.setAlpha(p.dash ? 0 : p.inv > 0 && Math.floor(time / 80) % 2 ? 0.45 : 1);
     if (this.won) { p.setVelocityX(0); return; }
     const modeMoved = this.mode && this.mode.move && p.hurtT <= 0 && p.superT <= 0 && this.mode.move(this, { left, right, jump, attack, sup, down }, dt, time, onGround);
     if (modeMoved) { if (attack && !this.attackHeld && p.attacking <= 0) { if (this.mode.attack && this.mode.attack(this)) {} else this.swing(); } this.attackHeld = attack; if (sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper(); this.superHeld = sup; this.jumpHeld = jump; this.downHeld = down; }   // keep «held» flags fresh, or a stale ▼ blocks the next slide
@@ -1797,8 +1800,8 @@ class Game extends Phaser.Scene {
   graceMob(m, ms) { m.graceUntil = this.time.now + ms; m.setAlpha(0.45); this.tweens.add({ targets: m, alpha: 1, duration: 100, yoyo: true, repeat: Math.floor(ms / 200) - 1, onComplete: () => m.active && m.setAlpha(1) }); }
   graced(m) { return m.graceUntil > this.time.now; }
   doSuper() {
-    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' || id === 'marik' || id === 'sonya' || id === 'ira' || id === 'kira' ? 120 : 250, () => SFX.play(id));
-    p.superT = 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(this.ak + '_super', true);
+    const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' || id === 'marik' || id === 'sonya' || id === 'ira' || id === 'kira' || id === 'matvii' ? 120 : 250, () => SFX.play(id));
+    p.superT = id === 'matvii' ? 900 : 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(this.ak + '_super', true);
     const inView = () => this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + this.scale.width + 20);
     if (id === 'sava') {
       this.time.delayedCall(260, () => {
@@ -1840,6 +1843,8 @@ class Game extends Phaser.Scene {
       this.heartStorm(p);
     } else if (id === 'kira') {
       this.saltoRibbon(p);
+    } else if (id === 'matvii') {
+      this.turboDash(p);
     } else {
       this.time.delayedCall(150, () => {
         for (let k = 0; k < 3; k++) {
@@ -1874,6 +1879,32 @@ class Game extends Phaser.Scene {
     this.cameras.main.shake(180, 0.006);
   }
   // shared by the screen-wide supers: break the arrows and open the (non-secret) chests in view
+  // Матвій «Турбо-ривок»: a lightning copy of him on the scooter races to the screen edge, comes back in from the other edge
+  // to where he stands, and leaves a neon trail; every enemy in view it passes flies up (3 damage, like the other supers)
+  turboDash(p) {
+    const f = p.facing || 1, cam = this.cameras.main, vw = this.scale.width, y = p.y, key = this.ak + '_super';
+    const edgeA = f > 0 ? cam.scrollX + vw + 140 : cam.scrollX - 140, edgeB = f > 0 ? cam.scrollX - 140 : cam.scrollX + vw + 140;
+    const ghost = this.add.sprite(p.x, y, key).setOrigin(p.originX, p.originY).setScale(p.scaleX, p.scaleY).setFlipX(p.flipX).setDepth(p.depth + 1).play(key);
+    p.dash = true;
+    const trail = this.add.graphics().setDepth(p.depth).setBlendMode('ADD'), legs = [[p.x, p.x]];
+    const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
+    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); if (m.active && m.body && !m.isBoss && m.alive) m.setVelocityY(-520); };
+    const draw = () => {
+      trail.clear(); const leg = legs[legs.length - 1]; leg[1] = ghost.x;
+      for (const [a, b] of legs) for (const [dy, w, col, al] of [[-62, 16, 0x3fe8ff, 0.8], [-44, 12, 0xff4fd8, 0.75], [-54, 4, 0xffffff, 1], [-28, 8, 0x3fe8ff, 0.7]]) {
+        trail.lineStyle(w, col, al); trail.beginPath(); trail.moveTo(a, y + dy); trail.lineTo(b, y + dy); trail.strokePath(); }
+      for (const m of targets) if (Math.abs(m.x - ghost.x) < 40) strike(m);
+      if (Math.random() < 0.6) { const sp = this.add.star(ghost.x - f * 30, y - Phaser.Math.Between(20, 110), 4, 3, 10, Phaser.Math.RND.pick([0xffffff, 0x3fe8ff, 0xffe680])).setDepth(20).setBlendMode('ADD'); this.tweens.add({ targets: sp, alpha: 0, scale: 0.2, angle: 180, duration: 380, onComplete: () => sp.destroy() }); }
+    };
+    this.cameras.main.shake(160, 0.005);
+    this.tweens.add({ targets: ghost, x: edgeA, duration: 340, delay: 120, ease: 'Quad.in', onUpdate: draw, onComplete: () => {
+      ghost.x = edgeB; legs.push([edgeB, edgeB]);
+      this.tweens.add({ targets: ghost, x: p.x, duration: 320, ease: 'Quad.out', onUpdate: draw, onComplete: () => {
+        targets.forEach(strike); ghost.destroy(); p.dash = false; this.superSweep();
+        this.tweens.add({ targets: trail, alpha: 0, duration: 300, onComplete: () => trail.destroy() });
+      } });
+    } });
+  }
   superSweep() {
     const cam = this.cameras.main, x0 = cam.scrollX - 20, x1 = cam.scrollX + this.scale.width + 20;
     for (const a of this.arrows.getChildren()) if (a.active && a.body.enable && a.x > x0 && a.x < x1) { this.sparkle(a.x, a.y); this.breakArrow(a); }
