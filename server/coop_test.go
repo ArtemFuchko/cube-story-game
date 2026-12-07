@@ -46,6 +46,19 @@ func TestCoopRoomRelay(t *testing.T) {
 	}
 }
 
+func TestCoopQuickPairsOnlyOneLevel(t *testing.T) {
+	_, hs := arenaServer(t)
+	now := time.Now()
+	quick := func(id int64, level int) *wsc {
+		return dialWS(t, hs, msg{"t": "auth", "init": makeInitData(t, TgUser{ID: id, FirstName: "Гравець"}, "", now), "quick": true, "mode": "coop", "arena": level})
+	}
+	quick(61, 7).wait("queue", 3*time.Second)
+	quick(62, 9).wait("queue", 3*time.Second)
+	if r := quick(63, 9).wait("room", 3*time.Second); r["arena"] != 9.0 || r["coop"] != true {
+		t.Fatalf("co-op room for level 9: %v", r)
+	}
+}
+
 // co-op rooms work on every level (worlds 2-4 too), fights only on the 5 arenas
 func TestCoopRoomAnyLevel(t *testing.T) {
 	if !validArena(12, true) || !validArena(maxLevel, true) || validArena(maxLevel+1, true) || validArena(12, false) || !validArena(3, false) {
