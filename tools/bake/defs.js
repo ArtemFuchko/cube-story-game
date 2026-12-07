@@ -731,6 +731,52 @@ import * as PR from '/engine/piratelevel.js';
   add('w11_octo', OC, 6, (g, i) => oc([{}, { t: 0.5 }, { pose: 'swipe' }, { pose: 'throw' }, { pose: 'ink' }, { pose: 'dizzy', t: 0.2 }][i])(g), 0.5);
 }
 
+// ---------- world 14 (Дикий Захід): prefix w14_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
+import * as WS from '/engine/westlevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 }, GY = 870;
+  add('w14_town', BG, 1, g => { WS.westSky(g, 0.4); WS.townMid(g, 0.4, GY); }, 1);
+  add('w14_dunes', BG, 1, g => WS.dunesBg(g, 0.4, GY), 1);
+  add('w14_canyon', BG, 1, g => WS.canyonBg(g, 0.4, GY), 1);
+  add('w14_rail', BG, 1, g => WS.trainScenery(g, 0, GY), 1);
+  for (const [k, kind] of [['sandtop', 'sandTop'], ['sandrock', 'sandRock'], ['plank', 'plank'], ['woodtop', 'woodTop'], ['wood', 'wood'], ['crate', 'crate'], ['barrel', 'barrel'], ['cactus', 'cactus']])
+    add('w14_' + k, TC, 1, g => WS.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  for (const [k, kind] of [['cantop', 'canyonTop'], ['canrock', 'canyonRock']]) add('w14_' + k, TC, 1, g => WS.ctile(g, kind, 0, 0, 2, 0.4), 0.25);
+  for (const [k, kind] of [['roof', 'roof'], ['wall', 'wall'], ['floor', 'floor'], ['coupler', 'coupler'], ['ladder', 'ladder']]) add('w14_' + k, TC, 1, g => WS.ttile(g, kind, 0, 0, 2, 0.4), 0.25);
+  add('w14_chassis', TC, 1, g => { WS.box(g, 0, 0, 192, 192, '#3a3a44', 10); WS.oct(g, 96, 110, 56, '#5a5a66', 8); WS.oct(g, 96, 110, 20, '#c8443a', 6); }, 0.25);
+  add('w14_tunnel', TC, 1, g => { WS.box(g, 0, 0, 192, 192, '#6a5048', 10); WS.box(g, 8, 12, 112, 80, '#7a5e54', 6); WS.box(g, 72, 104, 112, 80, '#7a5e54', 6); }, 0.25);
+  add('w14_hook', { w: 192, h: 240, ox: 96, oy: 192 }, 1, g => WS.ctile(g, 'hook', 0, 48, 2, 0), 0.5);
+  // foes, side views face +x. Bandit: walk x4, shoot, hit. Cactus: walk x2, shoot. Snake: rattle x2, strike. Vulture: glide x2, dive, sit
+  const BC = { w: 760, h: 620, ox: 300, oy: 600 };
+  add('w14_bandit', BC, 6, (g, i) => WS.banditSide(g, { x: BC.ox, y: BC.oy, s: 1.1, t: [0, 0.087, 0.175, 0.262, 0, 1.1][i], facing: 1, state: i < 4 ? 'walk' : i === 4 ? 'shoot' : 'hit' }), 0.5);
+  const DF = { w: 940, h: 620, ox: 380, oy: 600 };
+  add('w14_bandf', DF, 2, (g, i) => WS.banditFront(g, { x: DF.ox, y: DF.oy, s: 1.1, t: 0, state: i ? 'shoot' : 'stand' }), 0.5);
+  const CC = { w: 640, h: 560, ox: 320, oy: 540 };
+  add('w14_cact', CC, 3, (g, i) => WS.cactusSide(g, { x: CC.ox, y: CC.oy, s: 1.24, t: [0, 0.2, 0][i], facing: 1, state: i < 2 ? 'walk' : 'shoot' }), 0.5);
+  const SC = { w: 820, h: 420, ox: 380, oy: 400 };
+  add('w14_snake', SC, 3, (g, i) => WS.snakeSide(g, { x: SC.ox, y: SC.oy, s: 1.24, t: [0, 0.3, 0][i], facing: 1, state: i < 2 ? 'rattle' : 'strike' }), 0.5);
+  const VC = { w: 820, h: 740, ox: 410, oy: 500 };
+  add('w14_vulture', VC, 4, (g, i) => WS.vultureSide(g, { x: VC.ox, y: VC.oy, s: 1.2, t: [0, 0.25, 0, 0][i], facing: 1, state: ['glide', 'glide', 'dive', 'sit'][i] }), 0.5);
+  // mini-games: bell (quiet, ringing), bottle (whole, broken), chicken cut-out, tap hand, sliding post, pop-gun (ready, fired), cork
+  add('w14_bell', { w: 560, h: 340, ox: 280, oy: 40 }, 2, (g, i) => WS.bell(g, 280, 40, i, 0.1, 1.4), 0.5);
+  add('w14_bottle', { w: 260, h: 300, ox: 130, oy: 280 }, 2, (g, i) => { g.translate(130, 280); g.scale(1.3, 1.3); WS.bottle(g, 0, 0, '#5aa85a', i, 0); }, 0.5);
+  add('w14_chick', { w: 240, h: 440, ox: 110, oy: 420 }, 1, g => { g.translate(110, 420); g.scale(1.9, 1.9); WS.chickenTarget(g, 0, 0, 0); }, 0.5);
+  add('w14_tap', { w: 240, h: 300, ox: 120, oy: 150 }, 2, (g, i) => WS.tapIcon(g, 120, 150, i * 0.33, 1.4), 0.5);
+  add('w14_post', { w: 640, h: 360, ox: 320, oy: 340 }, 1, g => { g.translate(320, 340); g.scale(1.8, 1.8); WS.slidePost(g, 0, 0, 0); }, 0.5);
+  add('w14_gun', { w: 520, h: 180, ox: 60, oy: 100 }, 2, (g, i) => WS.popGun(g, 60, 100, 0, i, 1.1), 0.5);
+  add('w14_cork', { w: 100, h: 100, ox: 50, oy: 50 }, 1, g => WS.cork(g, 50, 50, 1.4), 0.5);
+  // tumbleweed ball (Sava rides inside; the game turns the sprite) and a wind panel (2 frames)
+  add('w14_ball', { w: 600, h: 600, ox: 300, oy: 300 }, 1, g => WS.tumbleBall(g, 300, 560, 260, 0.4, null, 0), 0.5);
+  add('w14_wind', { w: 480, h: 700, ox: 0, oy: 0 }, 2, (g, i) => WS.windGust(g, 0, 0, 480, 700, -1, i * 0.12), 0.5);
+  // boss Black Hat (side, faces +x): stand, throw, dizzy; the steam engine (2 frames of wheels and smoke); barrel and coal
+  const KC = { w: 900, h: 920, ox: 420, oy: 860 };
+  add('w14_boss', KC, 3, (g, i) => WS.bossSide(g, { x: KC.ox, y: KC.oy, s: 1.1, t: [0, 0, 0.3][i], facing: 1, state: ['stand', 'throw', 'dizzy'][i] }), 0.5);
+  const LC = { w: 1900, h: 1420, ox: 950, oy: 1360 };
+  add('w14_loco', LC, 2, (g, i) => WS.locomotive(g, LC.ox, LC.oy, i * 0.13, 1.9), 0.5);
+  add('w14_keg', { w: 200, h: 200, ox: 100, oy: 100 }, 1, g => WS.tile(g, 'barrel', 14, 14, 1.8, 0), 0.5);
+  add('w14_coal', { w: 120, h: 120, ox: 60, oy: 60 }, 1, g => WS.coal(g, 60, 60, 1.6), 0.5);
+}
+
 // ---------- world 12 (Іграшкова кімната): prefix w12_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
 import * as TY from '/engine/toylevel.js';
 {
