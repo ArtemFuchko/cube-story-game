@@ -661,3 +661,34 @@ import * as SP from '/engine/spacelevel.js';
   add('w9_neb', { w: 760, h: 420, ox: 380, oy: 210 }, 1, g => SP.nebula(g, 380, 220, 640, 0.4), 0.5);
   add('w9_srock', { w: 220, h: 420, ox: 110, oy: 360 }, 2, (g, i) => SP.starRock(g, 110, 360, 1.4, i * 0.05), 0.5);
 }
+
+// ---------- world 10 (Динозаври): prefix w10_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
+import * as DN from '/engine/dinolevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 }, GY = 870;
+  add('w10_sky', BG, 1, g => DN.dinoSky(g, 0.4), 1);
+  add('w10_mid', BG, 1, g => DN.dinoMid(g, 0.4, GY), 1);
+  add('w10_lair', BG, 1, g => { DN.dinoMid(g, 1.3, GY); DN.dimBg(g, 'rgba(110,30,20,.22)'); }, 1);
+  for (const [k, kind] of [['sandtop', 'sandTop'], ['sand', 'sand'], ['fossil', 'fossil'], ['springtop', 'springTop'], ['spring', 'spring'], ['vent', 'vent'], ['ledge', 'ledge'], ['bone', 'bone']])
+    add('w10_' + k, TC, 1, g => DN.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  // geyser at the mouth (y = cell bottom - 40): calm x2, warn x2, blast x2 at full height (the game slides it up and crops it)
+  const GC = { w: 900, h: 1700, ox: 450, oy: 1640 }, GMAX = 6.4 * 96;
+  add('w10_gey', GC, 6, (g, i) => { g.translate(GC.ox, GC.oy); g.scale(2, 2); DN.geyser(g, 0, 0, [0.2, 0.2, 0.55, 0.55, 0.8, 0.8][i], [0, 0.5, 0.1, 0.35, 0.2, 0.45][i], GMAX); }, 0.5);
+  // diplodocus (sheet 0.7 -> cell 1.4): the body walks (4 frames), the neck with the head is separate (7 frames, neck 0..1)
+  const DS = 1.4, DB = { w: 1720, h: 760, ox: 1290, oy: 720 }, DNK = { w: 1300, h: 1340, ox: 40, oy: 1300 };
+  add('w10_diplo', DB, 4, (g, i) => DN.diploSide(g, { x: DB.ox, y: DB.oy, s: DS, t: i * 0.49, facing: 1, part: 'body' }), 0.5);
+  add('w10_neck', DNK, 7, (g, i) => DN.diploSide(g, { x: DNK.ox, y: DNK.oy, s: DS, t: 0, facing: 1, neck: i / 6, part: 'neck' }), 0.5);
+  // foes, side views face +x
+  add('w10_compy', { w: 600, h: 460, ox: 300, oy: 440 }, 4, (g, i) => DN.compySide(g, { x: 300, y: 440, s: 2, t: [0.05, 0.12, 0.2, 0][i], facing: 1, pose: i === 3 ? 'nip' : 'hop' }), 0.5);
+  add('w10_raptor', { w: 1060, h: 720, ox: 640, oy: 700 }, 7, (g, i) => DN.raptorSide(g, { x: 640, y: 700, s: 1.6, t: [0, 0.055, 0.11, 0.165, 0, 0, 0.055][i], facing: 1, pose: i < 4 ? 'run' : i === 4 ? 'leap' : 'egg' }), 0.5);
+  add('w10_ptero', { w: 1100, h: 760, ox: 560, oy: 400 }, 4, (g, i) => DN.pteroSide(g, { x: 560, y: 400, s: 2, t: [0, 0.2, 0.4, 0][i], facing: 1, pose: i === 3 ? 'dive' : 'glide' }), 0.5);
+  add('w10_egg', { w: 220, h: 220, ox: 110, oy: 200 }, 2, (g, i) => DN.egg(g, 110, 200, 2, i * 0.1, 0), 0.5);
+  add('w10_nest', { w: 760, h: 300, ox: 380, oy: 280 }, 2, (g, i) => DN.nest(g, 380, 280, 2, 0, i + 1), 0.5);
+  add('w10_heart', { w: 120, h: 120, ox: 60, oy: 60 }, 1, g => DN.heart(g, 60, 60, 2), 0.5);
+  // T-Rex (sheet 0.6 -> cell 1.2): walk x4, stomp, roar; the King: walk x2, stomp, roar, dizzy
+  const RC = { w: 1600, h: 1000, ox: 880, oy: 970 }, rx = o => g => DN.rexSide(g, { x: RC.ox, y: RC.oy, s: 1.2, facing: 1, ...o });
+  add('w10_rex', RC, 6, (g, i) => rx([{ t: 0 }, { t: 0.2 }, { t: 0.4 }, { t: 0.6 }, { pose: 'stomp' }, { pose: 'roar' }][i])(g), 0.5);
+  add('w10_king', RC, 5, (g, i) => rx({ king: 1, ...[{ t: 0 }, { t: 0.4 }, { pose: 'stomp' }, { pose: 'roar' }, { pose: 'dizzy', t: 0.3 }][i] })(g), 0.5);
+  add('w10_wave', { w: 640, h: 300, ox: 320, oy: 280 }, 2, (g, i) => DN.stompWave(g, 320, 280, 1, i * 0.25, 1.2), 0.5);
+  add('w10_rock', { w: 240, h: 240, ox: 120, oy: 120 }, 1, g => DN.rock(g, 120, 120, 2, 0), 0.5);
+}

@@ -5830,5 +5830,221 @@
   "ox": 0.5,
   "oy": 0.9428571428571428,
   "disp": 0.64
+ },
+ "w10_sky": {
+  "key": "w10_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w10_mid": {
+  "key": "w10_mid",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w10_lair": {
+  "key": "w10_lair",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w10_sandtop": {
+  "key": "w10_sandtop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w10_sand": {
+  "key": "w10_sand",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w10_fossil": {
+  "key": "w10_fossil",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w10_springtop": {
+  "key": "w10_springtop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w10_spring": {
+  "key": "w10_spring",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w10_vent": {
+  "key": "w10_vent",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w10_ledge": {
+  "key": "w10_ledge",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w10_bone": {
+  "key": "w10_bone",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w10_gey": {
+  "key": "w10_gey",
+  "fw": 450,
+  "fh": 850,
+  "frames": 6,
+  "ox": 0.5,
+  "oy": 0.9647058823529412,
+  "disp": 0.5
+ },
+ "w10_diplo": {
+  "key": "w10_diplo",
+  "fw": 860,
+  "fh": 380,
+  "frames": 4,
+  "ox": 0.75,
+  "oy": 0.9473684210526315,
+  "disp": 0.5
+ },
+ "w10_neck": {
+  "key": "w10_neck",
+  "fw": 650,
+  "fh": 670,
+  "frames": 7,
+  "ox": 0.03076923076923077,
+  "oy": 0.9701492537313433,
+  "disp": 0.5
+ },
+ "w10_compy": {
+  "key": "w10_compy",
+  "fw": 300,
+  "fh": 230,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9565217391304348,
+  "disp": 0.5
+ },
+ "w10_raptor": {
+  "key": "w10_raptor",
+  "fw": 530,
+  "fh": 360,
+  "frames": 7,
+  "ox": 0.6037735849056604,
+  "oy": 0.9722222222222222,
+  "disp": 0.5
+ },
+ "w10_ptero": {
+  "key": "w10_ptero",
+  "fw": 550,
+  "fh": 380,
+  "frames": 4,
+  "ox": 0.509090909090909,
+  "oy": 0.5263157894736842,
+  "disp": 0.5
+ },
+ "w10_egg": {
+  "key": "w10_egg",
+  "fw": 110,
+  "fh": 110,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9090909090909091,
+  "disp": 0.5
+ },
+ "w10_nest": {
+  "key": "w10_nest",
+  "fw": 380,
+  "fh": 150,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9333333333333333,
+  "disp": 0.5
+ },
+ "w10_heart": {
+  "key": "w10_heart",
+  "fw": 60,
+  "fh": 60,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w10_rex": {
+  "key": "w10_rex",
+  "fw": 800,
+  "fh": 500,
+  "frames": 6,
+  "ox": 0.55,
+  "oy": 0.97,
+  "disp": 0.5
+ },
+ "w10_king": {
+  "key": "w10_king",
+  "fw": 800,
+  "fh": 500,
+  "frames": 5,
+  "ox": 0.55,
+  "oy": 0.97,
+  "disp": 0.5
+ },
+ "w10_wave": {
+  "key": "w10_wave",
+  "fw": 320,
+  "fh": 150,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9333333333333333,
+  "disp": 0.5
+ },
+ "w10_rock": {
+  "key": "w10_rock",
+  "fw": 120,
+  "fh": 120,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
  }
 }
