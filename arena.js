@@ -757,16 +757,16 @@ class ArenaMatch extends Phaser.Scene {
           else { f.o = this.add.graphics().setDepth(19); f.o.fillStyle(AR_INK, 1); f.o.fillTriangle(-20, -60, 20, -60, 0, 24); f.o.fillStyle(0x8a8296, 1); f.o.fillTriangle(-14, -56, 14, -56, 0, 14); f.o.fillStyle(0xb8b0c4, 1); f.o.fillTriangle(-8, -56, 0, -56, -1, 4); f.o.setPosition(x, top); }
           objs.push(f.o); this.tweens.add({ targets: f.o, y: gy - 30, duration: 320, ease: 'Quad.in' });
         }
-      } else if (f.t > -150 && !f.o) {   // zombie hands from under the ground
+      } else if (f.t > -670 && !f.o) {   // a zombie climbs out (4 frames at 6 fps) to stand up right at the strike
         f.o = this.add.sprite(x, gy + 6, 'zriser_rise', 0).setOrigin(0.5, 0.97).setScale(CS * 0.8).setDepth(8).play('zriser_rise'); objs.push(f.o);
       }
       if (f.t >= 0 && !f.hit) {
         f.hit = true; mk.destroy(); ex.destroy(); SFX.play(m.web ? 'swing' : 'hit'); if (!m.web) this.cameras.main.shake(100, 0.005);
         for (let i = 0; i < 7; i++) { const c = this.add.rectangle(x + Phaser.Math.Between(-20, 20), gy - 20, Phaser.Math.Between(8, 14), Phaser.Math.Between(6, 12), kind === 'fire' ? (i % 2 ? 0xff8a2a : 0xffd23f) : i % 2 ? 0x8a8296 : 0x5a4a3a).setDepth(13); this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-70, 70), y: c.y - Phaser.Math.Between(20, 70), angle: 200, alpha: 0, duration: 500, onComplete: () => c.destroy() }); }
         if (f.o && kind !== 'hands') this.tweens.add({ targets: f.o, alpha: 0, scale: (f.o.scale || 1) * 1.4, duration: 260 });
-        if (f.o && kind === 'hands') this.tweens.add({ targets: f.o, y: gy + 90, alpha: 0, delay: 450, duration: 400 });
+        if (f.o && kind === 'hands') this.time.delayedCall(300, () => f.o.active && f.o.playReverse('zriser_rise'));   // back under the ground, not a death
       }
-      if (f.t > 900) { kill(); return false; }
+      if (f.t > (kind === 'hands' ? 1050 : 900)) { kill(); return false; }
       return true;
     } };
     this.fx.push(f);
