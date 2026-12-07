@@ -7207,5 +7207,248 @@
   "ox": 0.5,
   "oy": 0.5,
   "disp": 0.5
+ },
+ "w15_far": {
+  "key": "w15_far",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w15_mid": {
+  "key": "w15_mid",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w15_mosstop": {
+  "key": "w15_mosstop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w15_soil": {
+  "key": "w15_soil",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w15_root": {
+  "key": "w15_root",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w15_crack": {
+  "key": "w15_crack",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w15_rune": {
+  "key": "w15_rune",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w15_stonetop": {
+  "key": "w15_stonetop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w15_mushcap": {
+  "key": "w15_mushcap",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w15_branch": {
+  "key": "w15_branch",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w15_tree": {
+  "key": "w15_tree",
+  "fw": 280,
+  "fh": 260,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9615384615384616,
+  "disp": 0.5
+ },
+ "w15_stump": {
+  "key": "w15_stump",
+  "fw": 280,
+  "fh": 280,
+  "frames": 4,
+  "ox": 0.4642857142857143,
+  "oy": 0.9464285714285714,
+  "disp": 0.5
+ },
+ "w15_shroom": {
+  "key": "w15_shroom",
+  "fw": 360,
+  "fh": 280,
+  "frames": 3,
+  "ox": 0.3888888888888889,
+  "oy": 0.9464285714285714,
+  "disp": 0.5
+ },
+ "w15_spore": {
+  "key": "w15_spore",
+  "fw": 100,
+  "fh": 100,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w15_fly": {
+  "key": "w15_fly",
+  "fw": 340,
+  "fh": 250,
+  "frames": 3,
+  "ox": 0.5735294117647058,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w15_vine": {
+  "key": "w15_vine",
+  "fw": 380,
+  "fh": 360,
+  "frames": 4,
+  "ox": 0.2894736842105263,
+  "oy": 0.9722222222222222,
+  "disp": 0.5
+ },
+ "w15_pgrow": {
+  "key": "w15_pgrow",
+  "fw": 150,
+  "fh": 160,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9375,
+  "disp": 0.5
+ },
+ "w15_pshrink": {
+  "key": "w15_pshrink",
+  "fw": 150,
+  "fh": 160,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9375,
+  "disp": 0.5
+ },
+ "w15_stone": {
+  "key": "w15_stone",
+  "fw": 210,
+  "fh": 230,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.8695652173913043,
+  "disp": 0.5
+ },
+ "w15_ring": {
+  "key": "w15_ring",
+  "fw": 150,
+  "fh": 150,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w15_speck": {
+  "key": "w15_speck",
+  "fw": 32,
+  "fh": 32,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w15_leaf": {
+  "key": "w15_leaf",
+  "fw": 24,
+  "fh": 16,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w15_wiz": {
+  "key": "w15_wiz",
+  "fw": 550,
+  "fh": 570,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9736842105263158,
+  "disp": 0.5
+ },
+ "w15_circle": {
+  "key": "w15_circle",
+  "fw": 400,
+  "fh": 380,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5263157894736842,
+  "disp": 0.5
+ },
+ "w15_orbb": {
+  "key": "w15_orbb",
+  "fw": 140,
+  "fh": 100,
+  "frames": 2,
+  "ox": 0.6428571428571429,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w15_orbs": {
+  "key": "w15_orbs",
+  "fw": 140,
+  "fh": 100,
+  "frames": 2,
+  "ox": 0.6428571428571429,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w15_orbf": {
+  "key": "w15_orbf",
+  "fw": 140,
+  "fh": 100,
+  "frames": 2,
+  "ox": 0.6428571428571429,
+  "oy": 0.5,
+  "disp": 0.5
  }
 }
