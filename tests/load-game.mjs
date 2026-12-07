@@ -3,8 +3,9 @@
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-// the order of lang.js, without main.js (it starts Phaser) and coop.js (network)
-const FILES = ['core', 'levels1', 'ui', 'menu', 'game', 'game-mobs', 'game-hero', 'game-bosses', 'screens', 'levels2', 'levels3', 'levels4', 'levels5', 'levels6', 'levels7', 'arena'];
+// the scripts in the order of lang.js, without main.js (it starts Phaser) and coop.js (network)
+const LIST = fs.readFileSync(path.join(ROOT, 'lang.js'), 'utf8').match(/\[('core'[^\]]*)\]\.forEach/)[1];
+const FILES = [...LIST.matchAll(/'([\w-]+)'/g)].map(m => m[1]).filter(f => f !== 'main' && f !== 'coop');
 
 export function loadGame({ random = Math.random } = {}) {
   const noop = () => {}, store = new Map();
