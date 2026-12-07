@@ -631,7 +631,7 @@ func (h *Hub) Enqueue(c *arClient) {
 		if now.Sub(w.since) > quickWaitMax || w.c == c {
 			continue
 		}
-		if mate == nil && w.c.user.ID != c.user.ID && w.c.quick.mode == c.quick.mode {
+		if mate == nil && w.c.user.ID != c.user.ID && sameQuickGame(w.c, c) {
 			mate = w
 			continue
 		}
@@ -660,6 +660,12 @@ func (h *Hub) Enqueue(c *arClient) {
 	}
 	go r.run()
 	r.in <- roomEv{kind: 4}
+}
+
+// sameQuickGame: a co-op pair plays one campaign level, so both must have picked it; fights and mini-games
+// take the first player's arena as a backdrop and pair across arenas.
+func sameQuickGame(a, b *arClient) bool {
+	return a.quick.mode == b.quick.mode && (a.quick.mode != "coop" || a.quick.arena == b.quick.arena)
 }
 
 func (h *Hub) Dequeue(c *arClient) {
