@@ -1,5 +1,5 @@
 // Rules of the arena referee (ArenaRef in src/arena.js). The cases mirror server/arena_test.go: online the Go server
-// judges, in a bot match ArenaRef does, and both must give the same result. Run: node --test tests/
+// judges, in a bot match ArenaRef does, and both must give the same result. Run: npm test
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { loadGame } from './load-game.mjs';
 
