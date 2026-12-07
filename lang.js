@@ -24,9 +24,10 @@
   document.documentElement.lang = code;
   const run = () => {
     const rot = document.querySelector('#rotate div:last-child'); if (rot) rot.textContent = tr('Поверни телефон горизонтально');
-    ['core', 'levels1', 'ui', 'menu', 'game', 'game-mobs', 'game-hero', 'game-bosses', 'screens', 'main', 'levels2', 'levels3', 'levels4', 'levels5', 'levels6', 'levels7', 'arena', 'coop'].reduce((p, f) => p.then(() => new Promise(ok => {
-      const el = document.createElement('script'); el.src = 'src/' + f + '.js?v=' + V; el.async = false; el.onload = el.onerror = ok; document.body.appendChild(el);
-    })), Promise.resolve());
+    ['core', 'levels1', 'ui', 'menu', 'game', 'game-mobs', 'game-hero', 'game-bosses', 'screens', 'main', 'levels2', 'levels3', 'levels4', 'levels5', 'levels6', 'levels7', 'arena', 'coop'].forEach(f => {
+      // async = false: the browser downloads all scripts at once and runs them in this order
+      const el = document.createElement('script'); el.src = 'src/' + f + '.js?v=' + V; el.async = false; document.body.appendChild(el);
+    });
   };
   if (code === 'uk') { run(); return; }
   // one retry: without the file the game would silently show Ukrainian
