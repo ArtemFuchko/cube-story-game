@@ -1,10 +1,11 @@
-# Checks the game code on every pull request and on pushes that touch it: ESLint (eslint.config.mjs) and the arena rules tests (tests/).
+# Checks the game code on every pull request and on pushes that touch it: ESLint (eslint.config.mjs), the tests (tests/)
+# and the Go server (vet, tests with the race detector), so a broken server never reaches main.
 name: Test client
 
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'tests/**', 'lang.js', 'sw.js', 'deploy/build-site.mjs', 'server/arena.go', 'package.json', 'package-lock.json', 'eslint.config.mjs', '.github/workflows/test-client.yml']
+    paths: ['src/**', 'tests/**', 'lang.js', 'sw.js', 'deploy/build-site.mjs', 'server/**', 'package.json', 'package-lock.json', 'eslint.config.mjs', '.github/workflows/test-client.yml']
   # no paths filter: main requires this check, and a PR without it could never merge
   pull_request:
 
@@ -20,3 +21,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm test
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - run: node levels.mjs .. > levels.json && go vet ./... && go test -race ./...
+        working-directory: server
