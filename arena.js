@@ -1109,16 +1109,43 @@ class ArenaMenu extends Phaser.Scene {
     });
     this.cardDims = { cw, chh, cy }; this.drawCards();
     // heroes (all of them, with their chosen skins)
-    const panelW = Math.min(310, w * 0.32), avail = w - panelW - 40, nH = HEROES.length, sp = Math.min(128, (avail - 20) / nH), hx0 = 20 + sp / 2, gy = H - TILE + 4, hk = Math.min(1, sp / 112);
-    txt(this, hx0 + sp * (nH - 1) / 2, 292 + top * 0.5, tr('Обери героя'), 22, '#ffffff', 6);
+    // too many heroes to fit: they keep a readable size and the row scrolls sideways (drag / wheel, ◀ ▶ chevrons)
+    const panelW = Math.min(310, w * 0.32), avail = w - panelW - 40, nH = HEROES.length, fit = (avail - 20) / nH, sp = fit < 100 ? 104 : Math.min(128, fit), hx0 = 20 + sp / 2, gy = H - TILE + 4, hk = Math.min(1, sp / 112);
+    const rowL = 10, rowR = 30 + avail, maxS = Math.max(0, nH * sp - (rowR - rowL - 20)), rowTop = 300 + top * 0.5;
+    txt(this, maxS ? (rowL + rowR) / 2 : hx0 + sp * (nH - 1) / 2, 292 + top * 0.5, tr('Обери героя'), 22, '#ffffff', 6);
     this.heroCards = HEROES.map((h, i) => {
       const x = hx0 + i * sp, ring = this.add.ellipse(x, gy, Math.min(112, sp - 8), 22, 0xffffff, 0.25);
       const s = heroSprite(this, x, gy, h.id, skinPre(h.id), CS * 0.85 * hk);
       const nm = fitText(txt(this, x, 328 + top * 0.5, h.name, 21, h.col, 6), (sp - 6) / 1.12), su = fitText(txt(this, x, 349 + top * 0.5, h.superName, 12, '#ffffff', 4), sp - 6, { minSize: 9 });
-      this.add.zone(x, gy - 90, sp, 210).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.hero = h.id; store.set('hero', h.id); this.drawHeroes(); });
-      return { h, x, ring, s, nm, hk };
+      const z = this.add.zone(x, gy - 90, sp, 210).setInteractive({ useHandCursor: true });
+      // on release, so a sideways drag through the row doesn't pick a hero
+      z.on('pointerup', p => { if (p.getDistance() > 12) return; SFX.play('click'); this.hero = h.id; store.set('hero', h.id); this.drawHeroes(); });
+      return { h, x, ring, s, nm, su, z, hk };
     });
     this.drawHeroes();
+    if (maxS) {
+      const chev = this.add.graphics().setDepth(5), cy = gy - 90;
+      let sc = Phaser.Math.Clamp(hx0 + HEROES.findIndex(h => h.id === this.hero) * sp - (rowL + rowR) / 2, 0, maxS), d = null;
+      const set = v => {
+        sc = Phaser.Math.Clamp(v, 0, maxS);
+        for (const c of this.heroCards) {
+          const x = c.x - sc, a = Phaser.Math.Clamp(Math.min(x - rowL, rowR - x) / 50, 0, 1);
+          for (const o of [c.ring, c.s, c.nm, c.su]) o.setX(x).setAlpha(a);
+          c.z.setX(x); if (c.z.input) c.z.input.enabled = a > 0.5;
+        }
+        chev.clear(); for (const [on, x, dir] of [[sc > 2, rowL + 20, -1], [sc < maxS - 2, rowR - 20, 1]]) if (on) {
+          chev.fillStyle(AR_INK, 0.75); chev.fillCircle(x, cy, 20); chev.fillStyle(AR_GOLD, 1); chev.fillTriangle(x + dir * 9, cy, x - dir * 5, cy - 10, x - dir * 5, cy + 10);
+        }
+      };
+      set(sc);
+      // the hero zones swallow pointerdown, so the drag is read from pointermove alone (downX = where the finger landed)
+      this.input.on('pointermove', p => {
+        if (!p.isDown) { d = null; return; }
+        if (!d || d.t !== p.downTime) d = p.downX > rowL && p.downX < rowR && p.downY > rowTop ? { t: p.downTime, x: p.downX, s: sc } : { t: p.downTime, off: true };
+        if (!d.off && Math.abs(p.x - d.x) > 10) set(d.s - (p.x - d.x));
+      });
+      this.input.on('wheel', (p, o, dx, dy) => { if (p.y > rowTop && p.x < rowR) set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy)); });
+    }
     // actions
     // the panel starts below the arena cards (so the 5th card's name and boss stay visible) and fills down to the
     // bottom; buttons get as tall as fits, up to 64 (>= ~44 screen px on a 390 px tall phone)
