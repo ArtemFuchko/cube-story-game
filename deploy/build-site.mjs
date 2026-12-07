@@ -4,7 +4,9 @@
 //   keeps its URL, so players do not download it again after a deploy;
 // - adds a .webp next to every PNG (the smaller of lossless and quality 90), when cwebp is installed. ASSET_V then
 //   holds "pngHash:webpHash" and assetUrl() picks the .webp on devices that can show it.
-// Encoded files are kept in WEBP_CACHE (default .webp-cache) by PNG hash, so a deploy encodes only new or changed PNGs.
+// - adds an AAC .m4a (64 kbps, ~40% smaller) next to every music .mp3, with ffmpeg (CI) or afconvert (macOS);
+//   ASSET_V holds "mp3Hash:m4aHash" and the game offers both files, the browser takes the first it can play.
+// Encoded files are kept in WEBP_CACHE (default .webp-cache) by source hash, so a deploy encodes only new or changed files.
 // Usage: node deploy/build-site.mjs [out dir]
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import os from 'node:os';
 import { execFile, execFileSync } from 'node:child_process'; import { promisify } from 'node:util';
@@ -43,9 +45,24 @@ if (cwebp) {
   };
   const queue = [...pngs], workers = Array.from({ length: os.cpus().length }, async () => { while (queue.length) await one(queue.shift()); });
   await Promise.all(workers);
-  for (const f of fs.readdirSync(CACHE)) if (!used.has(f)) fs.rmSync(path.join(CACHE, f));
+  for (const f of fs.readdirSync(CACHE)) if (f.endsWith('.webp') && !used.has(f)) fs.rmSync(path.join(CACHE, f));
   console.log(`webp: ${pngs.length} PNGs, ${encoded} encoded now, ${(saved / 1e6).toFixed(1)} MB smaller`);
 } else console.log('webp: cwebp not found, PNG only');
+
+const has = (cmd, args) => { try { execFileSync(cmd, args, { stdio: 'ignore' }); return true; } catch (e) { return false; } };
+const aac = has('ffmpeg', ['-version']) ? (i, o) => run('ffmpeg', ['-v', 'error', '-y', '-i', i, '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', '-f', 'mp4', o])
+  : fs.existsSync('/usr/bin/afconvert') ? (i, o) => run('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '64000', i, o]) : null;
+if (aac) {
+  fs.mkdirSync(CACHE, { recursive: true });
+  let saved = 0;
+  for (const f of Object.keys(V).filter(f => f.endsWith('.mp3'))) {
+    const src = path.join(OUT, f), cached = path.join(CACHE, V[f] + '.m4a');
+    if (!fs.existsSync(cached)) { await aac(src, cached + '.tmp'); fs.renameSync(cached + '.tmp', cached); }
+    if (fs.statSync(cached).size >= fs.statSync(src).size) continue;
+    fs.copyFileSync(cached, src.replace(/\.mp3$/, '.m4a')); V[f] += ':' + hash(cached); saved += fs.statSync(src).size - fs.statSync(cached).size;
+  }
+  console.log(`music: m4a ${(saved / 1e6).toFixed(1)} MB smaller`);
+} else console.log('music: no ffmpeg or afconvert, MP3 only');
 
 const idx = path.join(OUT, 'index.html');
 const html = fs.readFileSync(idx, 'utf8');

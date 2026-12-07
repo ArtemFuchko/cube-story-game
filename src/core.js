@@ -6,12 +6,14 @@ try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalS
 const VER = (document.currentScript && document.currentScript.src.split('v=')[1]) || Date.now();
 // asset URL: the deploy build (deploy/build-site.mjs) puts each file's content hash into window.ASSET_V, so a file
 // keeps its URL and stays in the player's cache until it changes; a local run without the build falls back to VER.
-// "pngHash:webpHash" means the build also made a smaller .webp of that PNG.
-const ASSET_V = window.ASSET_V || {};
-const assetUrl = f => {
-  const [h, w] = (ASSET_V[f] || '').split(':');
-  return w && window.WEBP_OK ? f.replace(/\.png$/, '.webp') + '?v=' + w : f + '?v=' + (h || VER);
+// "hash:altHash" means the build also made a smaller copy: .webp of a PNG, .m4a of an MP3.
+const ASSET_V = window.ASSET_V || {}, ASSET_ALT = { png: 'webp', mp3: 'm4a' };
+// [smaller copy, original] when the build made one, else [original]
+const assetUrls = f => {
+  const [h, a] = (ASSET_V[f] || '').split(':'), main = f + '?v=' + (h || VER);
+  return a ? [f.replace(/\.(\w+)$/, (m, e) => '.' + ASSET_ALT[e]) + '?v=' + a, main] : [main];
 };
+const assetUrl = f => { const u = assetUrls(f); return u.length > 1 && window.WEBP_OK ? u[0] : u[u.length - 1]; };
 const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
 const FONT = 'Rubik, "Arial Black", Arial, sans-serif';
 const CS = 0.56;                       // character scale (baked texture -> world)
@@ -421,7 +423,7 @@ const SFX = {
     if (owner === scene) return;
     this.loading[key] = scene;
     const ld = scene.load, file = key.replace('music_', '');
-    ld.audio(key, [assetUrl(`music/${file}.mp3`)]);
+    ld.audio(key, assetUrls(`music/${file}.mp3`));
     ld.once('filecomplete-audio-' + key, () => { this.loading[key] = null; start(); });
     ld.once('loaderror', f => { if (f && f.key === key) { this.failed[key] = true; this.loading[key] = null; } });
     if (!ld.isLoading()) ld.start();
