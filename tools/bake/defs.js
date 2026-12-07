@@ -994,3 +994,34 @@ import * as RM from '/engine/romelevel.js';
   // one sand wave (the right half of the stomp ring)
   add('w18_wave', { w: 120, h: 130, ox: 60, oy: 120 }, 1, sc2(60, 120, g => { g.beginPath(); g.rect(-40, -80, 80, 90); g.clip(); RM.stompWave(g, -80, 0, 0); }), 0.5);
 }
+
+// ---------- world 19 (Хелоуін): prefix w19_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
+import * as HW from '/engine/halloweenlevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  const sc2 = fn => (g, i) => { g.save(); g.scale(2, 2); fn(g, i); g.restore(); };
+  add('w19_sky', BG, 1, g => { HW.halloweenSky(g, 0.4); HW.halloweenMid(g, 0.4, 900); }, 1);
+  add('w19_house', BG, 1, g => HW.houseBg(g, 0.4, 470), 1);
+  for (const [k, kind] of [['soiltop', 'soilTop'], ['soil', 'soil'], ['ledge', 'ledge'], ['hay', 'hay'], ['pbox', 'pumpkinBlock'], ['stone', 'stone']])
+    add('w19_' + k, TC, 1, g => HW.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  for (const [k, kind] of [['boardtop', 'boardTop'], ['board', 'board'], ['bricktop', 'brickTop'], ['brick', 'brick'], ['beam', 'beam']])
+    add('w19_' + k, TC, 1, g => HW.houseTile(g, kind, 0, 0, 2, 0.4), 0.25);
+  // doors: 3 colours x (closed, knock, knock, open)
+  add('w19_door', { w: 680, h: 920, ox: 340, oy: 900 }, 12, (g, i) => HW.door(g, 340, 900, ['closed', 'knock', 'knock', 'candy'][i % 4], [0.4, 0.4, 0.425, 0.4][i % 4], 1.6, Math.floor(i / 4)), 0.5);
+  add('w19_candy', { w: 200, h: 120, ox: 100, oy: 60 }, 4, (g, i) => HW.candy(g, 100, 60, i, 2), 0.5);
+  add('w19_lantern', { w: 160, h: 220, ox: 80, oy: 30 }, 2, (g, i) => HW.lantern(g, 80, 40, 2, i * 0.13, 1), 0.5);
+  add('w19_gstep', { w: 420, h: 170, ox: 20, oy: 60 }, 3, sc2((g, i) => HW.ghostStep(g, 10, 30, 192, i ? 1 : 0, [0, 0, 0.65][i])), 0.5);
+  add('w19_candle', { w: 160, h: 360, ox: 80, oy: 340 }, 5, (g, i) => HW.soulCandle(g, 80, 340, [1, 0.75, 0.5, 0.25, 0.04][i], 0.2, 1.6), 0.5);
+  add('w19_gbtn', { w: 200, h: 140, ox: 100, oy: 130 }, 2, sc2((g, i) => HW.ghostButton(g, 50, 65, i, 0.2)), 0.5);
+  add('w19_gate', { w: 180, h: 680, ox: 0, oy: 660 }, 1, sc2(g => HW.gate(g, 10, 330, 288, 0)), 0.5);
+  add('w19_scare', { w: 640, h: 680, ox: 300, oy: 660 }, 6, (g, i) => HW.scarecrowSide(g, { x: 300, y: 660, s: 1.4, t: [0, 0.05, 0.1, 0.15, 0, 0.1][i], facing: 1, angry: i > 3 ? 1 : 0 }), 0.5);
+  add('w19_bat', { w: 600, h: 560, ox: 300, oy: 320 }, 4, (g, i) => i === 3 ? HW.batFront(g, { x: 300, y: 260, s: 1.6, t: 0.2, sleep: 1 }) : HW.batSide(g, { x: 300, y: 320, s: 1.8, t: [0, 0.13, 0][i], facing: 1, dive: i === 2 ? 1 : 0 }), 0.5);
+  add('w19_spider', { w: 600, h: 420, ox: 300, oy: 340 }, 3, (g, i) => HW.spiderFront(g, { x: 300, y: 340, s: 1.8, t: [0, 0.1, 0][i], drop: i === 2 ? 1 : 0, len: 96 }), 0.5);
+  add('w19_skel', { w: 600, h: 660, ox: 300, oy: 640 }, 5, (g, i) => i === 4 ? HW.skeletonFront(g, { x: 300, y: 640, s: 1.5, t: 0.4, pile: 1 }) : HW.skeletonFront(g, { x: 300, y: 640, s: 1.5, t: [0, 0.26, 0.52, 0.78][i] }), 0.5);
+  // boss Pumpkin King (front view): idle x2, throw, dizzy (candle out)
+  const KC = { w: 1400, h: 1460, ox: 700, oy: 1420 }, kg = o => g => HW.kingFront(g, { x: KC.ox, y: KC.oy, s: 1.9, t: 0, hearts: false, ...o });
+  add('w19_king', KC, 4, (g, i) => kg([{}, { t: 0.5 }, { pose: 'throw' }, { candle: 0, t: 0.2 }][i])(g), 0.5);
+  add('w19_rollp', { w: 160, h: 160, ox: 80, oy: 80 }, 1, g => HW.pumpkin(g, 80, 125, 56, { face: 'grin', lw: 8 }), 0.5);
+  add('w19_vine', { w: 220, h: 720, ox: 80, oy: 700 }, 2, sc2((g, i) => HW.vineWhip(g, 40, 350, 320, i * 0.2)), 0.5);
+  add('w19_vwarn', { w: 240, h: 200, ox: 120, oy: 180 }, 2, sc2((g, i) => HW.vineWarn(g, 60, 90, i ? 1 : 0.3, i * 0.1)), 0.5);
+}
