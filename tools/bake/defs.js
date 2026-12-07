@@ -942,3 +942,55 @@ import * as DR from '/engine/dreamlevel.js';
   add('w17_boss', NC, 5, (g, i) => nm([{}, { t: 0.6 }, { mode: 'throw' }, { mode: 'sneeze', t: 0.2 }, { mode: 'sneeze', t: 0.2, facing: -1 }][i])(g), 0.5);
   add('w17_peek', { w: 620, h: 1000, ox: 310, oy: 980 }, 2, (g, i) => DR.nightmarePeek(g, 310, 980, 1.6, i * 0.4), 0.5);
 }
+
+// ---------- world 18 (Римляни): prefix w18_, streamed per level. Sheets have Sava at 0.5 (tile 96 = one row), so cells are x2 ----------
+import * as RM from '/engine/romelevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 }, GY = 870;
+  const sc2 = (ox, oy, fn) => (g, i) => { g.save(); g.translate(ox, oy); g.scale(2, 2); fn(g, i); g.restore(); };
+  add('w18_sky', BG, 1, g => RM.romeSky(g, 0.4), 1);
+  add('w18_mid', BG, 1, g => RM.romeMid(g, 0.4, GY), 1);
+  add('w18_circus', BG, 1, g => RM.circusBg(g, 0.4, GY - 60), 1);
+  add('w18_arena', BG, 1, g => RM.arenaBg(g, 0.4, GY + 60), 1);
+  for (const [k, kind] of [['stonetop', 'stoneTop'], ['stone', 'stone'], ['brick', 'brick'], ['road', 'road'], ['rooftop', 'roofTop'],
+    ['marble', 'marble'], ['capital', 'capital'], ['chantop', 'channelTop'], ['chandry', 'channelDry'], ['arch', 'arch']])
+    add('w18_' + k, TC, 1, g => RM.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  for (const [k, kind] of [['tufa', 'tufa'], ['grate', 'grate']])
+    add('w18_' + k, TC, 1, g => { g.scale(2, 2); RM.tunnelTile(g, kind, 0, 0, 0.4); }, 0.25);
+  for (const [k, kind] of [['asandtop', 'sandTop'], ['asand', 'sand'], ['hatch', 'hatch'], ['hatchopen', 'hatchOpen']])
+    add('w18_' + k, TC, 1, g => { g.scale(2, 2); RM.arenaTile(g, kind, 0, 0, 0.4); }, 0.25);
+  add('w18_track', TC, 1, g => { g.scale(2, 2); RM.trackTile(g, 'sand', 0, 0, 0.4); }, 0.25);
+  add('w18_finish', TC, 1, g => { g.scale(2, 2); RM.trackTile(g, 'finish', 0, 0, 0.4); }, 0.25);
+  // aqueduct: the gate (closed, half, open), falling water (5 rows tall, 2 frames), the mill wheel (no post, the game turns it), the lift
+  add('w18_sluice', { w: 300, h: 600, ox: 40, oy: 570 }, 3, sc2(40, 570, (g, i) => RM.sluice(g, 0, 0, [0, 0.5, 1][i], 0.2)), 0.5);
+  add('w18_pour', { w: 220, h: 1000, ox: 110, oy: 0 }, 2, sc2(110, 0, (g, i) => RM.pour(g, -28, 0, 480, 0.2 + i * 0.12)), 0.5);
+  add('w18_wheel', { w: 600, h: 600, ox: 300, oy: 300 }, 1, sc2(300, 300, g => RM.millWheel(g, 0, 0, 120, 0, 1, false)), 0.5);
+  add('w18_lift', { w: 400, h: 90, ox: 200, oy: 4 }, 1, sc2(8, 4, g => RM.liftPlat(g, 0, 0, 0, 192)), 0.5);
+  // testudo: legionary side, walk x4 with the shield forward then x4 with the shield up; the hero's own shield (forward, up); arrow; ram
+  add('w18_legion', { w: 400, h: 920, ox: 180, oy: 900 }, 8, (g, i) => RM.legionary(g, { x: 180, y: 900, s: 2, t: (i % 4) * 0.028, walk: 1, shield: i < 4 ? 'front' : 'up' }), 0.5);
+  add('w18_shield', { w: 400, h: 400, ox: 200, oy: 200 }, 2, sc2(200, 200, (g, i) => RM.scutum(g, 0, 0, 0.84, i ? Math.PI / 2 : 0, 1)), 0.5);
+  add('w18_arrow', { w: 260, h: 60, ox: 130, oy: 30 }, 1, sc2(130, 30, g => RM.arrow(g, 0, 0, 0, 0.9)), 0.5);
+  add('w18_ram', { w: 860, h: 640, ox: 430, oy: 620 }, 2, (g, i) => RM.ram(g, { x: 430, y: 620, s: 2 * 0.8, t: i * 0.15, facing: -1 }), 0.5);
+  // chariot race: the hero's chariot with no driver, and the two rivals (blue, green) with a legionary driving; 4 gallop frames each
+  const CH = { w: 1160, h: 720, ox: 200, oy: 690 };
+  add('w18_chariot', CH, 4, (g, i) => RM.chariot(g, { x: CH.ox, y: CH.oy, s: 2, t: i * 0.13 }), 0.5);
+  const rival = team => (g, i) => RM.chariot(g, { x: CH.ox, y: CH.oy, s: 2, t: i * 0.13, team: RM.TEAMS[team], coat: 'bay', coat2: 'white', driver: (c, x, y) => RM.legionary(c, { x, y, s: 0.7, shield: 'none', team: RM.TEAMS[team] }) });
+  add('w18_rivalb', CH, 4, rival('blue'), 0.5); add('w18_rivalg', CH, 4, rival('green'), 0.5);
+  add('w18_cones', { w: 400, h: 440, ox: 200, oy: 420 }, 1, sc2(200, 420, g => RM.turnPost(g, 0, 0, 1)), 0.5);
+  add('w18_laurel', { w: 260, h: 260, ox: 130, oy: 130 }, 1, sc2(130, 120, g => RM.laurel(g, 0, 0, 1)), 0.5);
+  // roofs and tunnels: amphora (whole, breaking, broken with the coin)
+  add('w18_amphora', { w: 260, h: 420, ox: 130, oy: 400 }, 3, sc2(130, 400, (g, i) => RM.amphora(g, 0, 0, 1, [0, 0.5, 1][i])), 0.5);
+  // foes: goose walk x4, honk x2, run x2 (sheet 0.8 -> 1.6); dummy idle, wind-up, strike; catapult loaded, half, thrown; melon, splat; lion idle, spit x2
+  add('w18_goose', { w: 520, h: 420, ox: 220, oy: 400 }, 8, (g, i) => RM.gooseSide(g, { x: 220, y: 400, s: 1.6, t: [0, 0.03, 0.06, 0.09, 0, 0.12, 0, 0.03][i], mode: i < 4 ? 'walk' : i < 6 ? 'honk' : 'run' }), 0.5);
+  add('w18_dummy', { w: 420, h: 760, ox: 200, oy: 740 }, 3, (g, i) => RM.dummySide(g, { x: 200, y: 740, s: 2, t: 0, hop: 0, swing: [0.3, 0, 1][i] }), 0.5);
+  add('w18_catapult', { w: 640, h: 560, ox: 320, oy: 540 }, 3, (g, i) => RM.catapultSide(g, { x: 320, y: 540, s: 2, t: 0, arm: [0, 0.5, 1][i] }), 0.5);
+  add('w18_melon', { w: 160, h: 160, ox: 80, oy: 80 }, 1, sc2(80, 80, g => RM.melon(g, 0, 0, 1)), 0.5);
+  add('w18_splat', { w: 320, h: 120, ox: 160, oy: 100 }, 1, sc2(160, 100, g => RM.melon(g, 0, 0, 1, 1)), 0.5);
+  add('w18_lion', { w: 1060, h: 580, ox: 280, oy: 560 }, 3, (g, i) => RM.lionSide(g, { x: 280, y: 560, s: 2, t: i * 0.05, mode: i ? 'spit' : 'idle' }), 0.5);
+  // boss: front view; idle x2, throw, stomp, stuck (sunk to the waist); the disc, the sand wave
+  const BC = { w: 1200, h: 1840, ox: 600, oy: 1800 }, bz = o => g => RM.colossusFront(g, { x: BC.ox, y: BC.oy, s: 2, ...o });
+  add('w18_boss', BC, 5, (g, i) => bz([{ t: 0 }, { t: 0.8 }, { pose: 'throw', t: 0 }, { pose: 'stomp' }, { pose: 'stuck', t: 0.2 }][i])(g), 0.5);
+  add('w18_disc', { w: 220, h: 220, ox: 110, oy: 110 }, 1, sc2(110, 154, g => RM.disc(g, 0, 0, 44, 0)), 0.5);
+  // one sand wave (the right half of the stomp ring)
+  add('w18_wave', { w: 120, h: 130, ox: 60, oy: 120 }, 1, sc2(60, 120, g => { g.beginPath(); g.rect(-40, -80, 80, 90); g.clip(); RM.stompWave(g, -80, 0, 0); }), 0.5);
+}
