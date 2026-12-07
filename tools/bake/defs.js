@@ -730,3 +730,34 @@ import * as PR from '/engine/piratelevel.js';
   const OC = { w: 1300, h: 1150, ox: 650, oy: 1110 }, oc = o => g => PR.octoFront(g, { x: OC.ox, y: OC.oy, s: 0.95, t: 0, ...o });
   add('w11_octo', OC, 6, (g, i) => oc([{}, { t: 0.5 }, { pose: 'swipe' }, { pose: 'throw' }, { pose: 'ink' }, { pose: 'dizzy', t: 0.2 }][i])(g), 0.5);
 }
+
+// ---------- world 12 (Іграшкова кімната): prefix w12_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
+import * as TY from '/engine/toylevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('w12_room', BG, 1, g => TY.roomBg(g, 0.4, 900), 1);
+  add('w12_lair', BG, 1, g => { TY.roomBg(g, 1.1, 900); TY.dimBg(g, 'rgba(60,30,70,.3)'); }, 1);
+  for (const [k, kind] of [['floor', 'floor'], ['floord', 'floorD'], ['book', 'book'], ['bookb', 'bookB'], ['bookg', 'bookG'], ['block', 'block'], ['box', 'box'],
+    ['brickr', 'brick_red'], ['brickb', 'brick_blue'], ['bricky', 'brick_yellow'], ['brickg', 'brick_green']])
+    add('w12_' + k, TC, 1, g => TY.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  // big book over a pit: closed, opening x3, open (cell origin = spine bottom)
+  add('w12_bigbook', { w: 1080, h: 1060, ox: 540, oy: 1000 }, 5, (g, i) => TY.bigBook(g, 540, 1000, i / 4, 'blue', 2, 0.4), 0.5);
+  add('w12_bag', { w: 300, h: 340, ox: 150, oy: 320 }, 2, (g, i) => TY.brickBag(g, 150, 320, 3, 1.6, i * 0.3), 0.5);
+  // RC car (side, faces +x): idle, drive x3; remote on a stand; floor button up/down; gate shut..open
+  add('w12_car', { w: 1000, h: 520, ox: 520, oy: 500 }, 4, (g, i) => TY.carSide(g, { x: 520, y: 500, s: 2, t: i * 0.06, facing: 1, drive: i ? 1 : 0 }), 0.5);
+  add('w12_remote', { w: 300, h: 320, ox: 150, oy: 300 }, 2, (g, i) => { TY.box(g, 120, 160, 60, 140, TY.C.woodD, 6); TY.remote(g, 150, 150, 1.5, i ? 0.3 : 0.05); }, 0.5);
+  add('w12_button', { w: 280, h: 100, ox: 140, oy: 90 }, 2, (g, i) => TY.floorButton(g, 140, 90, i, 2), 0.5);
+  add('w12_gate', { w: 440, h: 660, ox: 50, oy: 640 }, 4, (g, i) => TY.toyGate(g, 50, 640, i / 3, 2), 0.5);
+  // pogo spring under the hero: squashed, mid, stretched
+  add('w12_pogo', { w: 220, h: 300, ox: 110, oy: 290 }, 3, (g, i) => TY.pogo(g, 110, 290, i / 2, 1.8), 0.5);
+  // foes, side views face +x
+  add('w12_soldier', { w: 760, h: 820, ox: 380, oy: 800 }, 6, (g, i) => TY.soldierSide(g, { x: 380, y: 800, s: 1.5, t: (i % 4) * 0.2, facing: 1, walk: i < 4 ? 1 : 0, attack: i < 4 ? 0 : i - 3 }), 0.5);
+  add('w12_ball', { w: 680, h: 460, ox: 340, oy: 440 }, 3, (g, i) => TY.ballFoe(g, { x: 340, y: 440, s: 2, t: i * 0.2, side: 1, facing: 1, squash: i === 2 ? 1 : 0 }), 0.5);
+  add('w12_jack', { w: 700, h: 1100, ox: 350, oy: 1080 }, 4, (g, i) => TY.jackBox(g, { x: 350, y: 1080, s: 1.8, t: [0, 0.05, 0, 0.3][i], side: 1, facing: 1, open: i > 1 ? 1 : 0 }), 0.5);
+  add('w12_top', { w: 800, h: 640, ox: 400, oy: 620 }, 5, (g, i) => TY.topFoe(g, { x: i === 4 ? 300 : 400, y: 620, s: 2, t: i * 0.05, side: 1, facing: 1, fallen: i === 4 ? 1 : 0 }), 0.5);
+  // boss Plush Bear (front): idle x2, throw, ripped; for hp 3, 2, 1
+  const BC = { w: 1100, h: 1300, ox: 550, oy: 1260 }, bear = o => g => TY.bearFront(g, { x: BC.ox, y: BC.oy, s: 1.1, t: 0, ...o });
+  add('w12_bear', BC, 12, (g, i) => bear({ hp: 3 - Math.floor(i / 4), ...[{}, { t: 0.8 }, { pose: 'throw' }, { pose: 'ripped', t: 0.3 }][i % 4] })(g), 0.5);
+  add('w12_pillow', { w: 380, h: 300, ox: 190, oy: 150 }, 1, g => TY.pillow(g, 190, 150, 1, 0), 0.5);
+  add('w12_fluff', { w: 560, h: 320, ox: 280, oy: 300 }, 2, (g, i) => TY.fluff(g, 280, 300, 1.8, i * 0.5), 0.5);
+}

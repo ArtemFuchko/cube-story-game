@@ -6370,5 +6370,248 @@
   "ox": 0.5,
   "oy": 0.9652173913043478,
   "disp": 0.5
+ },
+ "w12_room": {
+  "key": "w12_room",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w12_lair": {
+  "key": "w12_lair",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w12_floor": {
+  "key": "w12_floor",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_floord": {
+  "key": "w12_floord",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_book": {
+  "key": "w12_book",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_bookb": {
+  "key": "w12_bookb",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_bookg": {
+  "key": "w12_bookg",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_block": {
+  "key": "w12_block",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_box": {
+  "key": "w12_box",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_brickr": {
+  "key": "w12_brickr",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_brickb": {
+  "key": "w12_brickb",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_bricky": {
+  "key": "w12_bricky",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_brickg": {
+  "key": "w12_brickg",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w12_bigbook": {
+  "key": "w12_bigbook",
+  "fw": 540,
+  "fh": 530,
+  "frames": 5,
+  "ox": 0.5,
+  "oy": 0.9433962264150944,
+  "disp": 0.5
+ },
+ "w12_bag": {
+  "key": "w12_bag",
+  "fw": 150,
+  "fh": 170,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9411764705882353,
+  "disp": 0.5
+ },
+ "w12_car": {
+  "key": "w12_car",
+  "fw": 500,
+  "fh": 260,
+  "frames": 4,
+  "ox": 0.52,
+  "oy": 0.9615384615384616,
+  "disp": 0.5
+ },
+ "w12_remote": {
+  "key": "w12_remote",
+  "fw": 150,
+  "fh": 160,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9375,
+  "disp": 0.5
+ },
+ "w12_button": {
+  "key": "w12_button",
+  "fw": 140,
+  "fh": 50,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9,
+  "disp": 0.5
+ },
+ "w12_gate": {
+  "key": "w12_gate",
+  "fw": 220,
+  "fh": 330,
+  "frames": 4,
+  "ox": 0.11363636363636363,
+  "oy": 0.9696969696969697,
+  "disp": 0.5
+ },
+ "w12_pogo": {
+  "key": "w12_pogo",
+  "fw": 110,
+  "fh": 150,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9666666666666667,
+  "disp": 0.5
+ },
+ "w12_soldier": {
+  "key": "w12_soldier",
+  "fw": 380,
+  "fh": 410,
+  "frames": 6,
+  "ox": 0.5,
+  "oy": 0.975609756097561,
+  "disp": 0.5
+ },
+ "w12_ball": {
+  "key": "w12_ball",
+  "fw": 340,
+  "fh": 230,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9565217391304348,
+  "disp": 0.5
+ },
+ "w12_jack": {
+  "key": "w12_jack",
+  "fw": 350,
+  "fh": 550,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9818181818181818,
+  "disp": 0.5
+ },
+ "w12_top": {
+  "key": "w12_top",
+  "fw": 400,
+  "fh": 320,
+  "frames": 5,
+  "ox": 0.5,
+  "oy": 0.96875,
+  "disp": 0.5
+ },
+ "w12_bear": {
+  "key": "w12_bear",
+  "fw": 550,
+  "fh": 650,
+  "frames": 12,
+  "ox": 0.5,
+  "oy": 0.9692307692307692,
+  "disp": 0.5
+ },
+ "w12_pillow": {
+  "key": "w12_pillow",
+  "fw": 190,
+  "fh": 150,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w12_fluff": {
+  "key": "w12_fluff",
+  "fw": 280,
+  "fh": 160,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9375,
+  "disp": 0.5
  }
 }
