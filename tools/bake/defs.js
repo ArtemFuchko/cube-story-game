@@ -871,3 +871,39 @@ import * as AR from '/engine/arcticlevel.js';
   // shard that pops up in the slam wave
   add('w16_spike', { w: 160, h: 200, ox: 80, oy: 190 }, 1, x2(80, 95, g => { T.poly(g, [[-30, 0], [-8, -80], [12, -56], [30, 0]]); T.ink(g, '#cfeefa', 5); T.poly(g, [[-8, -80], [12, -56], [4, 0], [-10, 0]]); T.ink(g, '#8ccbe6', 0); }), 0.5);
 }
+
+// ---------- world 15 (Зачарований ліс): prefix w15_, streamed per level. Sheets have Sava at 0.62, so cells are x1.6 ----------
+import * as FR from '/engine/forestlevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 }, GY = 900;
+  // two parallax layers: far (sky, wizard tower, spruces, fog) and mid (oaks with eyes, glowing mushrooms, ferns; transparent, with the dim veil)
+  add('w15_far', BG, 1, g => { FR.forestSky(g, 0.4); FR.forestFar(g, 0.4, 700); }, 1);
+  add('w15_mid', BG, 1, g => FR.forestMid(g, 0.4, GY), 1);
+  for (const [k, kind] of [['mosstop', 'mossTop'], ['soil', 'soil'], ['root', 'root'], ['crack', 'crack'], ['rune', 'runeStone'], ['stonetop', 'stoneTop'], ['mushcap', 'mushCap'], ['branch', 'leafBranch']])
+    add('w15_' + k, TC, 1, g => FR.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  // walking tree (side, faces +x): 4 step frames; the crown is the platform
+  const WC = { w: 560, h: 520, ox: 280, oy: 500 };
+  add('w15_tree', WC, 4, (g, i) => FR.walkTreeSide(g, { x: WC.ox, y: WC.oy, s: 0.9, t: i * 0.21, facing: 1 }), 0.5);
+  // foes, side views face +x. Stump: walk x2, charge x2. Mushroom: idle x2, puff. Firefly: fly x2, dive. Vine: hidden, up x2, lash
+  const SC = { w: 560, h: 560, ox: 260, oy: 530 };
+  add('w15_stump', SC, 4, (g, i) => FR.stumpSide(g, { x: SC.ox, y: SC.oy, s: 1.28, t: [0, 0.26, 0, 0.13][i], facing: 1, charge: i > 1 ? 1 : 0 }), 0.5);
+  const MC = { w: 720, h: 560, ox: 280, oy: 530 };
+  add('w15_shroom', MC, 3, (g, i) => FR.shroomSide(g, { x: MC.ox, y: MC.oy, s: 1.44, t: [0, 0.5, 0][i], facing: 1, puff: i === 2 ? 1 : 0 }), 0.5);
+  add('w15_spore', { w: 200, h: 200, ox: 100, oy: 100 }, 2, (g, i) => FR.sporeCloud(g, 100, 100, 60, i * 0.8), 0.5);
+  const FC = { w: 680, h: 500, ox: 390, oy: 250 };
+  add('w15_fly', FC, 3, (g, i) => FR.fireflySide(g, { x: FC.ox, y: FC.oy, s: 1.44, t: [0, 0.04, 0][i], facing: 1, dive: i === 2 ? 1 : 0 }), 0.5);
+  const VC = { w: 760, h: 720, ox: 220, oy: 700 };
+  add('w15_vine', VC, 4, (g, i) => FR.vineSide(g, { x: VC.ox, y: VC.oy, s: 1.44, t: [0, 0, 0.8, 0][i], facing: 1, up: i ? 1 : 0, lash: i === 3 ? 1 : 0 }), 0.5);
+  // potions (grow, shrink: 2 glow frames each), swap stone (dim, lit), tap ring, a firefly speck for the backdrop motion
+  add('w15_pgrow', { w: 300, h: 320, ox: 150, oy: 300 }, 2, (g, i) => FR.potion(g, 150, 300, 'grow', 1.3, i * 0.4), 0.5);
+  add('w15_pshrink', { w: 300, h: 320, ox: 150, oy: 300 }, 2, (g, i) => FR.potion(g, 150, 300, 'shrink', 1.3, i * 0.4), 0.5);
+  add('w15_stone', { w: 420, h: 460, ox: 210, oy: 400 }, 2, (g, i) => FR.swapStone(g, 210, 400, 1.6, 0.4, i), 0.5);
+  add('w15_ring', { w: 300, h: 300, ox: 150, oy: 150 }, 3, (g, i) => FR.tapRing(g, 150, 150, 90, i * 0.25), 0.5);
+  add('w15_speck', { w: 64, h: 64, ox: 32, oy: 32 }, 1, g => { FR.glow(g, 32, 32, 30, FR.C.flyG, 0.7); g.fillStyle = '#fffbd0'; g.fillRect(28, 28, 8, 8); }, 0.5);
+  add('w15_leaf', { w: 48, h: 32, ox: 24, oy: 16 }, 2, (g, i) => { g.translate(24, 16); g.scale(1.6, 1.6); FR.box(g, -10, -5, 20, 10, i ? '#d8a040' : '#9ab85a', 3); }, 0.5);
+  // boss Dragon-Wizard (front): idle x2, cast x3 (orb colour per kind), angry idle, angry cast, teleport (fading); rune circle x2; orbs
+  const DC = { w: 1100, h: 1140, ox: 550, oy: 1110 }, dw = o => g => FR.wizardFront(g, { x: DC.ox, y: DC.oy, s: 1.3, t: 0, ...o });
+  add('w15_wiz', DC, 8, (g, i) => dw([{}, { t: 0.5 }, { phase: 'cast', orb: FR.ORB.bounce }, { phase: 'cast', orb: FR.ORB.shrink }, { phase: 'cast', orb: FR.ORB.freeze }, { angry: 1 }, { phase: 'cast', angry: 1, orb: FR.ORB.shrink }, { phase: 'teleport' }][i])(g), 0.5);
+  add('w15_circle', { w: 800, h: 760, ox: 400, oy: 400 }, 2, (g, i) => FR.runeCircle(g, 400, 400, 480, i * 0.26), 0.5);
+  for (const k of ['bounce', 'shrink', 'freeze']) add('w15_orb' + k[0], { w: 280, h: 200, ox: 180, oy: 100 }, 2, (g, i) => FR.magicOrb(g, 180, 100, 46, k, i * 0.25), 0.5);
+}
