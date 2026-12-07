@@ -8611,5 +8611,194 @@
   "ox": 0.5,
   "oy": 0.9,
   "disp": 0.5
+ },
+ "w20_sky": {
+  "key": "w20_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w20_pooltop": {
+  "key": "w20_pooltop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w20_pool": {
+  "key": "w20_pool",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w20_decktop": {
+  "key": "w20_decktop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w20_deck": {
+  "key": "w20_deck",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w20_ledge": {
+  "key": "w20_ledge",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w20_ladder": {
+  "key": "w20_ladder",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w20_water": {
+  "key": "w20_water",
+  "fw": 96,
+  "fh": 96,
+  "frames": 4,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w20_pistol": {
+  "key": "w20_pistol",
+  "fw": 130,
+  "fh": 100,
+  "frames": 3,
+  "ox": 0.34615384615384615,
+  "oy": 0.6,
+  "disp": 0.5
+ },
+ "w20_ring": {
+  "key": "w20_ring",
+  "fw": 200,
+  "fh": 100,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.75,
+  "disp": 0.5
+ },
+ "w20_valve": {
+  "key": "w20_valve",
+  "fw": 120,
+  "fh": 300,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9666666666666667,
+  "disp": 0.5
+ },
+ "w20_wmach": {
+  "key": "w20_wmach",
+  "fw": 260,
+  "fh": 300,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9333333333333333,
+  "disp": 0.5
+ },
+ "w20_foam": {
+  "key": "w20_foam",
+  "fw": 115,
+  "fh": 115,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w20_cannon": {
+  "key": "w20_cannon",
+  "fw": 180,
+  "fh": 150,
+  "frames": 1,
+  "ox": 0.2222222222222222,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w20_frog": {
+  "key": "w20_frog",
+  "fw": 360,
+  "fh": 300,
+  "frames": 3,
+  "ox": 0.5833333333333334,
+  "oy": 0.9333333333333333,
+  "disp": 0.5
+ },
+ "w20_octo": {
+  "key": "w20_octo",
+  "fw": 380,
+  "fh": 310,
+  "frames": 3,
+  "ox": 0.4473684210526316,
+  "oy": 0.9354838709677419,
+  "disp": 0.5
+ },
+ "w20_otter": {
+  "key": "w20_otter",
+  "fw": 280,
+  "fh": 310,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.8709677419354839,
+  "disp": 0.5
+ },
+ "w20_pel": {
+  "key": "w20_pel",
+  "fw": 430,
+  "fh": 280,
+  "frames": 3,
+  "ox": 0.46511627906976744,
+  "oy": 0.6071428571428571,
+  "disp": 0.5
+ },
+ "w20_ball": {
+  "key": "w20_ball",
+  "fw": 60,
+  "fh": 60,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w20_wball": {
+  "key": "w20_wball",
+  "fw": 100,
+  "fh": 70,
+  "frames": 1,
+  "ox": 0.6,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w20_shark": {
+  "key": "w20_shark",
+  "fw": 750,
+  "fh": 500,
+  "frames": 5,
+  "ox": 0.52,
+  "oy": 0.9,
+  "disp": 0.5
  }
 }

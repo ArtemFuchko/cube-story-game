@@ -1025,3 +1025,32 @@ import * as HW from '/engine/halloweenlevel.js';
   add('w19_vine', { w: 220, h: 720, ox: 80, oy: 700 }, 2, sc2((g, i) => HW.vineWhip(g, 40, 350, 320, i * 0.2)), 0.5);
   add('w19_vwarn', { w: 240, h: 200, ox: 120, oy: 180 }, 2, sc2((g, i) => HW.vineWarn(g, 60, 90, i ? 1 : 0.3, i * 0.1)), 0.5);
 }
+
+// ---------- world 20 (Аквапарк): prefix w20_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
+import * as AQ from '/engine/aqualevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  const sc2 = fn => (g, i) => { g.save(); g.scale(2, 2); fn(g, i); g.restore(); };
+  add('w20_sky', BG, 1, g => { AQ.aquaSky(g, 0.4); AQ.aquaMid(g, 0.4, 900); }, 1);
+  for (const [k, kind] of [['pooltop', 'poolTop'], ['pool', 'pool'], ['decktop', 'deckTop'], ['deck', 'deck'], ['ledge', 'ledge'], ['ladder', 'ladder']])
+    add('w20_' + k, TC, 1, g => AQ.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  add('w20_water', TC, 4, (g, i) => AQ.tile(g, 'water', 0, 16, 2, i * 0.25), 0.25);
+  // the pistol in the hero's hand: full, half, empty (the tank shows the water left)
+  add('w20_pistol', { w: 260, h: 200, ox: 90, oy: 120 }, 3, (g, i) => AQ.pistol(g, 90, 110, 1.4, 1, [0.85, 0.45, 0.04][i]), 0.5);
+  add('w20_ring', { w: 400, h: 200, ox: 200, oy: 150 }, 1, g => AQ.ringFront(g, 200, 160, 1.7), 0.5);
+  // the tap at a fork: arrow up / down, two turns of the wheel each
+  add('w20_valve', { w: 240, h: 600, ox: 120, oy: 580 }, 4, (g, i) => AQ.valve(g, 120, 580, i < 2 ? -1 : 1, 0, (i % 2) * 0.4, 2 * 0.62), 0.5);
+  add('w20_wmach', { w: 520, h: 600, ox: 260, oy: 560 }, 2, (g, i) => AQ.waveMachine(g, 260, 560, i ? 0.6 : 1.3, 2), 0.5);
+  add('w20_foam', { w: 230, h: 230, ox: 115, oy: 115 }, 4, (g, i) => AQ.foam(g, 0, 0, 230, [1, 0.62, 0.32, 1][i], [0.4, 0.4, 0.4, 0.9][i], i === 3 ? 5 : 3), 0.5);
+  add('w20_cannon', { w: 360, h: 300, ox: 80, oy: 150 }, 1, g => AQ.foamCannon(g, 100, 150, 0.4, 1, 2), 0.5);
+  // foes, side views look to +x
+  add('w20_frog', { w: 720, h: 600, ox: 420, oy: 560 }, 3, (g, i) => AQ.frogSide(g, { x: 420, y: i === 2 ? 470 : 540, s: 1.6, t: [0, 0.26, 0][i], jump: i === 2 ? 1 : 0 }), 0.5);
+  add('w20_octo', { w: 760, h: 620, ox: 340, oy: 580 }, 3, (g, i) => AQ.octoSide(g, { x: 340, y: 570, s: 1.4, t: [0, 0.5, 0][i], shoot: i === 2 ? 1 : 0, fx: false }), 0.5);
+  add('w20_otter', { w: 560, h: 620, ox: 280, oy: 540 }, 3, (g, i) => AQ.otterFront(g, { x: 280, y: 540, s: 1.4, t: [0, 1.05, 0][i], toss: i === 2 ? 1 : 0 }), 0.5);
+  add('w20_pel', { w: 860, h: 560, ox: 400, oy: 340 }, 3, (g, i) => AQ.pelicanSide(g, { x: 400, y: 340, s: 1.3, t: [0, 0.4, 0.2][i], drop: i === 2 ? 1 : 0, fx: false }), 0.5);
+  add('w20_ball', { w: 120, h: 120, ox: 60, oy: 60 }, 1, g => AQ.beachBall(g, 60, 60, 46, 0.3), 0.5);
+  add('w20_wball', { w: 200, h: 140, ox: 120, oy: 70 }, 1, g => { g.save(); g.translate(120, 70); g.scale(1.6, 1.6); AQ.waterBall(g, 0, 0, 34, 0.2); g.restore(); }, 0.5);
+  // boss Shark Bully (side view): idle x2, mouth open, tail slap, plug open (ring goes flat)
+  const SC = { w: 1500, h: 1000, ox: 780, oy: 900 }, sk = o => g => AQ.sharkSide(g, { x: SC.ox, y: SC.oy, s: 1.7, t: 0, facing: 1, ...o });
+  add('w20_shark', SC, 5, (g, i) => sk([{}, { t: 1.309 }, { mouth: 1 }, { slap: 1 }, { deflate: 1, t: 0.2 }][i])(g), 0.5);
+}
