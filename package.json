@@ -2,7 +2,7 @@
   "private": true,
   "description": "Checks for the game code: npm test (arena rules), npm run lint (ESLint on src/)",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.mjs",
     "lint": "eslint src lang.js sw.js tests deploy/build-site.mjs eslint.config.mjs"
   },
   "devDependencies": {
