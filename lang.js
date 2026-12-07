@@ -24,7 +24,7 @@
   document.documentElement.lang = code;
   const run = () => {
     const rot = document.querySelector('#rotate div:last-child'); if (rot) rot.textContent = tr('Поверни телефон горизонтально');
-    ['core', 'levels1', 'ui', 'menu', 'game', 'game-mobs', 'game-hero', 'game-bosses', 'screens', 'main', 'levels2', 'levels3', 'levels4', 'levels5', 'levels6', 'levels7', 'levels8', 'levels9', 'levels10', 'levels11', 'levels12', 'levels13', 'levels14', 'levels15', 'levels16', 'arena', 'coop'].forEach(f => {
+    ['core', 'levels1', 'ui', 'menu', 'game', 'game-mobs', 'game-hero', 'game-bosses', 'screens', 'main', 'levels2', 'levels3', 'levels4', 'levels5', 'levels6', 'levels7', 'levels8', 'levels9', 'levels10', 'levels11', 'levels12', 'levels13', 'levels14', 'levels15', 'levels16', 'levels17', 'arena', 'coop'].forEach(f => {
       // async = false: the browser downloads all scripts at once and runs them in this order
       const el = document.createElement('script'); el.src = 'src/' + f + '.js?v=' + V; el.async = false; document.body.appendChild(el);
     });
