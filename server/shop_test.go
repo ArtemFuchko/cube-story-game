@@ -495,14 +495,25 @@ func TestCatalogPricing(t *testing.T) {
 			n++
 		}
 	}
+	// skins outside the ladder, priced for 300 diamonds (= 5 Stars)
+	for _, id := range []string{"sava_home"} {
+		it, ok := shopItem(id)
+		if !ok {
+			t.Fatalf("%s missing", id)
+		}
+		if it.Price != 5 || it.Gems != SkinGemPrice {
+			t.Errorf("%s: price %d, gems %d, want 5 and %d", id, it.Price, it.Gems, SkinGemPrice)
+		}
+		n++
+	}
 	if n != len(shopCatalog) {
 		t.Fatalf("catalog has %d items, want %d", len(shopCatalog), n)
 	}
-	// catalog order = wardrobe order: ascending price within each hero
+	// catalog order = wardrobe order: price never goes down within each hero
 	last := map[string]int{}
 	for _, it := range shopCatalog {
 		h := strings.SplitN(it.ID, "_", 2)[0]
-		if it.Price <= last[h] {
+		if it.Price < last[h] {
 			t.Errorf("%s is out of order", it.ID)
 		}
 		last[h] = it.Price

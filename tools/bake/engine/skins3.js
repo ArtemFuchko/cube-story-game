@@ -262,6 +262,62 @@ const ALISA_HOLO = { ...A.ALISA, hood: CHROME, hoodSh: CHROME_SH, hoodHi: '#ffff
 const ILYA_HOLO = { ...T.CLOAK, hood: '#f4f5fa', hoodSh: '#c8cdda', hoodHi: '#ffffff', pants: '#d8dce8', pantsSh: '#b0b8c8', shoe: '#e8ecf4', sole: HPINK, skin: '#dfe3ee', skinSh: '#b8c0d0' };
 const SONYA_BUILD = { ...SO.SONYA, hood: STREET, hoodSh: '#d86a10', hoodHi: '#ffb060', pants: '#3a5a8a', pantsSh: '#2a4268', shoe: '#8a5a2c', sole: '#3a2a1a' };
 
+// ---------- за діаманти: домашній Сава (футболка, шорти, махровий халат з капюшоном-єнотом) ----------
+const ROBE = '#8c929c', ROBE_SH = '#6e747e', ROBE_HI = '#aeb4be', ROBE_DK = '#4e545e';
+const terry = (g, x0, y0, x1, y1) => { g.save(); g.fillStyle = alpha(ROBE_HI, 0.75); for (let y = y0; y < y1; y += 9) for (let x = x0 + ((y / 9) % 2) * 4.5; x < x1; x += 9) { g.beginPath(); g.arc(x, y, 1.7, 0, Math.PI * 2); g.fill(); } g.restore(); };
+// the hood itself is the raccoon head (like a kids' animal robe): ears on the hood, mask and eyes on its brow, snout over the face
+const raccoonHood = view => (g, lw) => {
+  const side = view === 'side', fx = side ? 18 : 0, rx = side ? 62 : 74;
+  const ear = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); poly(g, [[-26, 10], [0, -42], [26, 10]]); ink(g, ROBE_DK, lw); poly(g, [[-14, 4], [0, -24], [14, 4]]); g.fillStyle = '#ffb0c0'; g.fill(); g.restore(); };
+  if (side) { ear(-58, -128, -0.5); ear(4, -150, 0.15); } else { ear(-70, -128, -0.35); ear(70, -128, 0.35); }
+  for (const sd of side ? [-1] : [-1, 1]) { const x0 = side ? -96 : sd * 96; poly(g, [[x0, 0], [x0 + sd * 26, 12], [x0 + sd * 10, 22], [x0 + sd * 30, 36], [x0 + sd * 4, 42], [x0 + sd * 16, 58], [x0 - sd * 14, 52]]); ink(g, '#f4f1ea', lw * 0.8); }
+  const outer = () => { g.beginPath();
+    if (side) { g.moveTo(-104, 40); g.quadraticCurveTo(-112, -120, -20, -150); g.quadraticCurveTo(70, -160, 96, -70); g.quadraticCurveTo(102, -30, 88, 6); g.lineTo(64, 72); g.lineTo(-60, 86); g.closePath(); }
+    else { g.moveTo(-104, 60); g.quadraticCurveTo(-118, -126, 0, -152); g.quadraticCurveTo(118, -126, 104, 60); g.lineTo(70, 86); g.lineTo(-70, 86); g.closePath(); } };
+  outer(); g.ellipse(fx, 22, rx, 72, 0, 0, Math.PI * 2, true);
+  g.fillStyle = ROBE; g.fill('evenodd'); g.save(); g.clip('evenodd'); terry(g, -120, -160, 120, 90);
+  g.beginPath(); g.ellipse(fx, 22, rx + 10, 82, 0, 0, Math.PI * 2); g.strokeStyle = ROBE_DK; g.lineWidth = 12; g.stroke();
+  // forehead stripe + black mask band across the brow of the hood
+  if (side) { poly(g, [[-20, -150], [-4, -150], [10, -96], [-8, -96]]); g.fillStyle = ROBE_DK; g.fill(); }
+  else { poly(g, [[-9, -152], [9, -152], [7, -96], [-7, -96]]); g.fillStyle = ROBE_DK; g.fill(); }
+  g.restore();
+  if (side) { blob(g, [[22, -104], [60, -112], [98, -96], [100, -70], [64, -66], [26, -76]]); ink(g, '#2e3238', lw * 0.7);
+    blob(g, [[34, -118], [58, -126], [76, -114], [56, -108]]); g.fillStyle = '#f4f1ea'; g.fill();
+    ell(g, 64, -88, 12, 12); ink(g, '#ffffff', 3); ell(g, 67, -87, 7, 8); g.fillStyle = '#1b1424'; g.fill(); ell(g, 69, -90, 2.5, 2.5); g.fillStyle = '#ffffff'; g.fill();
+    blob(g, [[80, -70], [104, -70], [112, -54], [96, -44], [80, -50]]); ink(g, '#f4f1ea', lw * 0.7); ell(g, 108, -60, 7, 6); g.fillStyle = '#1b1424'; g.fill(); }
+  else { blob(g, [[-80, -84], [-40, -106], [0, -94], [40, -106], [80, -84], [64, -62], [0, -70], [-64, -62]]); ink(g, '#2e3238', lw * 0.7);
+    for (const sd of [-1, 1]) { blob(g, [[sd * 14, -118], [sd * 34, -126], [sd * 58, -114], [sd * 40, -106]]); g.fillStyle = '#f4f1ea'; g.fill();
+      ell(g, sd * 36, -86, 12, 12); ink(g, '#ffffff', 3); ell(g, sd * 36 + 2, -85, 7, 8); g.fillStyle = '#1b1424'; g.fill(); ell(g, sd * 36 + 4, -88, 2.5, 2.5); g.fillStyle = '#ffffff'; g.fill(); }
+    blob(g, [[-22, -72], [0, -78], [22, -72], [18, -50], [0, -44], [-18, -50]]); ink(g, '#f4f1ea', lw * 0.7); ell(g, 0, -64, 9, 6); g.fillStyle = '#1b1424'; g.fill(); ell(g, -3, -66, 3, 2); g.fillStyle = '#ffffff'; g.fill(); }
+  outer(); g.lineWidth = lw; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke();
+  g.beginPath(); g.ellipse(fx, 22, rx, 72, 0, 0, Math.PI * 2); g.lineWidth = lw * 0.8; g.stroke();
+};
+// open robe: the whole football shirt (blue and white stripes) and the shorts show between the flaps
+const homeRobe = (g, o) => {
+  // smooth blue-white marble: blue base plus soft white and deep-blue clouds at fixed pseudo-random spots
+  const stripes = (x0, x1, y0, y1) => { const w = x1 - x0, h = y1 - y0; g.fillStyle = '#3a76e0'; g.fillRect(x0, y0, w, h);
+    const spots = [[0.2, 0.2, 0.38, '#ffffff'], [0.8, 0.35, 0.34, '#ffffff'], [0.45, 0.55, 0.4, '#1f4aa8'], [0.75, 0.85, 0.32, '#ffffff'], [0.1, 0.75, 0.36, '#1f4aa8'], [0.55, 0.0, 0.3, '#1f4aa8'], [0.35, 0.95, 0.28, '#ffffff']];
+    for (const [fx, fy, fr, c] of spots) { const cx = x0 + fx * w, cy = y0 + fy * h, r = fr * Math.max(w, h); const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r); gr.addColorStop(0, c); gr.addColorStop(1, c + '00'); g.fillStyle = gr; g.fillRect(x0, y0, w, h); } };
+  if (o.view === 'side') {
+    clipped(g, o, () => { stripes(-60, 64, -130, 4); poly(g, [[4, -128], [24, -128], [14, -110]]); g.fillStyle = '#1f4aa8'; g.fill(); });
+    const P = [[-62, -130], [-30, -130], [-34, -40], [-44, 40], [-74, 40]]; poly(g, P); ink(g, ROBE, o.lw); g.save(); poly(g, P); g.clip(); terry(g, -76, -130, -28, 42); g.restore();
+    line(g, [[-30, -128], [-34, -40], [-44, 38]], 8, ROBE_HI);
+  } else {
+    const hw = o.hw;
+    clipped(g, o, () => { stripes(-hw - 16, hw + 16, -340, -150); poly(g, [[-18, -336], [18, -336], [0, -306]]); g.fillStyle = '#1f4aa8'; g.fill(); line(g, [[-20, -334], [0, -304], [20, -334]], 5, '#ffffff'); });
+    for (const sd of [-1, 1]) { const P = [[sd * (hw + 10), -342], [sd * hw * 0.66, -342], [sd * hw * 0.74, -250], [sd * hw * 0.9, -146], [sd * (hw + 30), -146]];
+      poly(g, P); ink(g, sd < 0 ? ROBE : ROBE_SH, o.lw); g.save(); poly(g, P); g.clip(); terry(g, -hw - 34, -342, hw + 34, -144); g.restore();
+      line(g, [[sd * hw * 0.66, -340], [sd * hw * 0.74, -250], [sd * hw * 0.9, -148]], 9, ROBE_HI);
+      poly(g, [[sd * hw * 0.9 + sd * 2, -206], [sd * (hw + 22), -206], [sd * (hw + 24), -170], [sd * hw * 0.94 + sd * 2, -170]]); ink(g, ROBE_SH, o.lw * 0.5); }
+  }
+};
+const robeBack = (g, o) => {
+  if (o.view === 'side') { const P = [[-64, -128], [6, -128], [20, 40], [-78, 44]]; poly(g, P); ink(g, ROBE_SH, o.lw); g.save(); poly(g, P); g.clip(); terry(g, -80, -130, 22, 46); g.restore(); }
+  else { const P = [[-o.hw - 10, -340], [o.hw + 10, -340], [o.hw + 30, -146], [-o.hw - 30, -146]]; poly(g, P); ink(g, ROBE_SH, o.lw); }
+};
+const robeCuff = (g, o) => { const w = o.w + 8, L = o.len; poly(g, [[-w / 2, L * 0.68], [w / 2, L * 0.68], [w / 2 + 2, L * 0.9], [-w / 2 - 2, L * 0.9]]); ink(g, o.back ? ROBE_SH : ROBE_HI, o.lw * 0.6); };
+const SAVA_HOME = { ...T.SAVA, hood: ROBE, hoodSh: ROBE_SH, hoodHi: ROBE_HI, pants: '#e4e7ec', pantsSh: '#c4c9d2', boot: T.SAVA.skin, bootSh: T.SAVA.skinSh, shoe: '#c8ccd6', sole: '#8a909a' };
+
 const SAVA_QUIET = { ...T.SAVA, hood: '#3e5260', hoodSh: '#2c3c48', hoodHi: '#5f7a88', pants: '#344450', pantsSh: '#26333e', shoe: '#26323c', sole: QTEAL };
 
 // ---------- skins ----------
@@ -292,7 +348,9 @@ export const SKINS3 = {
   ilya_holo: skin('ilya', 8, 'Голо-Ілюша', 30, 'Білий плащ мерехтить, як голограма, очі світяться рожевим, тризуб із голо-ліній, біля плеча літає маленький дрон.',
     { colors: ILYA_HOLO, cloakBack: '#d8dce8', cloakTrim: true, trim: HVIO, tool: 'holoTrident', glow: 0.9, torsoExtra: holoCloak, armExtra: holoCuff, backExtra: droneBack,
       hoodPal: { hood: '#f4f5fa', rim: 'rgba(167,123,255,.6)', trim: HPINK, face: ['#1a0a2a', '#120820', '#24123a'], glow: ['rgba(255,240,250,.95)', 'rgba(255,106,213,.3)', 'rgba(255,106,213,0)'] } }),
+  sava_home: skin('sava', 'gems', 'Сава-Єнот', 5, 'Синьо-біла футбольна футболка, світло-сірі шорти, сірий махровий халат з капюшоном, на капюшоні голова єнота.',
+    { colors: SAVA_HOME, armor: false, jersey: true, shorts: true, cape: null, tool: 'sword', torsoExtra: homeRobe, backExtra: robeBack, armExtra: robeCuff }, { ...H(raccoonHood), front: { headExtra: raccoonHood('front'), outfit: 'hoodie' } }),
 };
-export const WORLD_LABEL = { 5: 'Тихе місто', 6: 'Мегаполіс', 7: 'Джунглі й вулкан', 8: 'Кіберпанк' };
+export const WORLD_LABEL = { gems: 'За діаманти', 5: 'Тихе місто', 6: 'Мегаполіс', 7: 'Джунглі й вулкан', 8: 'Кіберпанк' };
 export const SKIN_LIST = Object.keys(SKINS3);
 export function drawSkin(key, view, g, o) { const sk = SKINS3[key]; return BASE[sk.hero][view](g, { ...sk[view], ...o }); }

@@ -51,9 +51,11 @@ func init() {
 }
 
 // Per hero the skins go up in price by 5 Stars: the secret skin 5 (also free after the finale), then Аніме, ТехноПанк, Космічне майбутнє, then the world skins.
+// Сава-Єнот (sava_home) is outside the ladder: 5 Stars = 300 diamonds, right after the secret skin.
 // Саша, Марік, Соня and Іра have no secret skin, so theirs start at 5. The game's wardrobe (game.js SKINS) shows them in this order.
 var shopCatalog = []ShopItem{
 	{ID: "sava_gold", Title: "Золотий Сава", Description: "Скін «Золотий лицар» для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
+	{ID: "sava_home", Title: "Сава-Єнот", Description: "Скін «Сава-Єнот» (домашній халат з капюшоном-єнотом) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
 	{ID: "sava_anime", Title: "Сава-Самурай", Description: "Скін «Сава-Самурай» (Аніме) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 10},
 	{ID: "sava_techno", Title: "Кібер-Сава", Description: "Скін «Кібер-Сава» (ТехноПанк) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15},
 	{ID: "sava_space", Title: "Сава-Астронавт", Description: "Скін «Сава-Астронавт» (Космічне майбутнє) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},

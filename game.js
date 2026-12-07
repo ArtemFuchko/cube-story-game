@@ -152,7 +152,7 @@ function saveProg() { store.set('progress', JSON.stringify(PROG)); }
 // gems: can also be unlocked for this many diamonds (server/shop.go SkinGemPrice; the server catalog value wins once synced)
 const GEM_PRICE = 300;
 const SKINS = {
-  sava: [{ id: 'base', pre: 'sava', name: tr('Звичайний') }, { id: 'gold', pre: 'sava_gold', name: tr('Золотий лицар'), secret: true, gems: GEM_PRICE },
+  sava: [{ id: 'base', pre: 'sava', name: tr('Звичайний') }, { id: 'gold', pre: 'sava_gold', name: tr('Золотий лицар'), secret: true, gems: GEM_PRICE }, { id: 'home', pre: 'sava_home', name: tr('Сава-Єнот'), paid: true, gems: GEM_PRICE },
     { id: 'anime', pre: 'sava_anime', name: tr('Сава-Самурай'), paid: true }, { id: 'techno', pre: 'sava_techno', name: tr('Кібер-Сава'), paid: true }, { id: 'space', pre: 'sava_space', name: tr('Сава-Астронавт'), paid: true },
     { id: 'quiet', pre: 'sava_quiet', name: tr('Сава-Сторож тиші'), paid: true }, { id: 'lava', pre: 'sava_lava', name: tr('Сава-Вождь вулкана'), paid: true }],
   ilya: [{ id: 'base', pre: 'ilya', name: tr('Звичайний') }, { id: 'light', pre: 'ilya_light', name: tr('Світлий плащ'), secret: true, gems: GEM_PRICE },
