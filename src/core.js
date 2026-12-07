@@ -5,9 +5,13 @@ try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalS
 
 const VER = (document.currentScript && document.currentScript.src.split('v=')[1]) || Date.now();
 // asset URL: the deploy build (deploy/build-site.mjs) puts each file's content hash into window.ASSET_V, so a file
-// keeps its URL and stays in the player's cache until it changes; a local run without the build falls back to VER
+// keeps its URL and stays in the player's cache until it changes; a local run without the build falls back to VER.
+// "pngHash:webpHash" means the build also made a smaller .webp of that PNG.
 const ASSET_V = window.ASSET_V || {};
-const assetUrl = f => f + '?v=' + (ASSET_V[f] || VER);
+const assetUrl = f => {
+  const [h, w] = (ASSET_V[f] || '').split(':');
+  return w && window.WEBP_OK ? f.replace(/\.png$/, '.webp') + '?v=' + w : f + '?v=' + (h || VER);
+};
 const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
 const FONT = 'Rubik, "Arial Black", Arial, sans-serif';
 const CS = 0.56;                       // character scale (baked texture -> world)

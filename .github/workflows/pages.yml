@@ -27,6 +27,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: sudo apt-get install -y --no-install-recommends webp
+      # encoded .webp files by PNG hash: a deploy encodes only new or changed PNGs (the first run takes ~6 min)
+      - uses: actions/cache@v4
+        with:
+          path: .webp-cache
+          key: webp-${{ github.sha }}
+          restore-keys: webp-
       - run: node deploy/build-site.mjs _site
       - uses: actions/upload-pages-artifact@v3
         with:
