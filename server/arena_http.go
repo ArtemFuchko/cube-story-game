@@ -78,6 +78,11 @@ func (s *Server) handleArenaWS(w http.ResponseWriter, r *http.Request) {
 	if err := s.store.Touch(d, s.now()); err != nil {
 		log.Printf("store touch: %v", err)
 	}
+	if first.Quick && !validMode(s.hub.games, first.Mode) {
+		_ = conn.Write(ctx, websocket.MessageText, mustJSON(msg{"t": "err", "e": "mode"})) // best-effort: the connection closes anyway
+		conn.Close(websocket.StatusPolicyViolation, "bad mode")
+		return
+	}
 	c := &arClient{user: d.User, send: make(chan []byte, 128), conn: conn}
 
 	// 2) writer
@@ -105,7 +110,7 @@ func (s *Server) handleArenaWS(w http.ResponseWriter, r *http.Request) {
 		if !validArena(arena, first.Mode == "coop") {
 			arena = 1
 		}
-		c.quick.arena, c.quick.hero, c.quick.pre, c.quick.coop = arena, hero, validSkin(hero, first.Pre), first.Mode == "coop"
+		c.quick.arena, c.quick.hero, c.quick.pre, c.quick.mode = arena, hero, validSkin(hero, first.Pre), first.Mode
 		s.hub.Enqueue(c)
 		defer s.hub.Dequeue(c)
 	} else {
