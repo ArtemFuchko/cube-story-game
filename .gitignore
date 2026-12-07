@@ -2,3 +2,4 @@ server/server
 .DS_Store
 _site/
 .webp-cache/
+deploy/phaser/node_modules/

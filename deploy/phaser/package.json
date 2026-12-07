@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "description": "Tools for deploy/phaser/build.mjs (the custom lib/phaser.min.js)",
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "phaser": "3.80.1",
+    "terser": "5.37.0"
+  }
+}
