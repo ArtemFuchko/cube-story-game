@@ -31,7 +31,7 @@ type arClient struct {
 	quick struct {
 		arena     int
 		hero, pre string
-		coop      bool
+		mode      string
 	}
 	// rate limit: token bucket, 40 msg/s, burst 80
 	tokens float64
@@ -118,14 +118,16 @@ type Room struct {
 	id      string
 	arena   int
 	quick   bool
-	coop    bool  // co-op: a campaign level together, the server only relays
-	owner   int64 // who created the room (friend invites)
+	coop    bool   // co-op: a campaign level together, the server only relays
+	mode    string // "" arena | coop | a mini-game (miniGames)
+	owner   int64  // who created the room (friend invites)
 	hub     *Hub
 	in      chan roomEv
 	p       [2]*arPlayer
 	state   string // lobby | countdown | match | end | closed
 	created time.Time
 	ref     *Referee
+	mini    miniGame
 	cd      int64 // countdown ms
 	cdSent  int64
 	last    time.Time
@@ -154,7 +156,7 @@ func (r *Room) info(now time.Time) {
 			}
 			ps = append(ps, msg{"id": p.id, "name": p.name, "hero": p.hero, "pre": p.pre, "ready": p.ready, "on": p.online(now, false)})
 		}
-		r.send(s, msg{"t": "room", "id": r.id, "arena": r.arena, "quick": r.quick, "coop": r.coop, "state": r.state, "you": s, "players": ps})
+		r.send(s, msg{"t": "room", "id": r.id, "arena": r.arena, "quick": r.quick, "coop": r.coop, "mode": r.mode, "state": r.state, "you": s, "players": ps})
 	}
 }
 
@@ -221,7 +223,10 @@ func (r *Room) handle(ev roomEv, now time.Time) {
 		if r.state == "match" && r.paused && r.waitS == ev.slot {
 			r.resume()
 		}
-		if r.state == "match" && r.coop {
+		if r.state == "match" && r.mini != nil {
+			r.send(ev.slot, msg{"t": "start", "arena": r.arena, "you": ev.slot, "mode": r.mode, "resume": true})
+			r.mini.Resume(ev.slot)
+		} else if r.state == "match" && r.coop {
 			r.send(ev.slot, msg{"t": "start", "arena": r.arena, "you": ev.slot, "coop": true, "resume": true})
 		} else if r.state == "match" { // tell the returning player where things stand
 			r.send(ev.slot, msg{"t": "start", "arena": r.arena, "you": ev.slot, "resume": true})
@@ -254,6 +259,9 @@ func (r *Room) onMsg(s int, m inMsg, now time.Time) {
 		return
 	}
 	p.lastMsg = now
+	if r.mini != nil && r.state == "match" && !r.paused && r.mini.OnMsg(s, m) {
+		return
+	}
 	switch m.T {
 	case "c":
 		if r.coop && r.state == "match" && len(m.D) > 0 && len(m.D) < 3000 {
@@ -319,7 +327,7 @@ func (r *Room) leave(s int, now time.Time) {
 			r.state, r.start = "end", now
 			return
 		}
-		r.ref.Forfeit(s)
+		r.forfeit(s)
 	case "lobby", "countdown":
 		if s == 1 && !r.quick { // a friend leaves: the host keeps the room
 			if p.c != nil {
@@ -363,6 +371,14 @@ func (r *Room) startMatch(now time.Time) {
 		}
 		return
 	}
+	if ctor := r.hub.games[r.mode]; ctor != nil {
+		r.mini = ctor(r.arena, [2]string{r.p[0].hero, r.p[1].hero}, now.UnixNano(), r.emitRef)
+		for s := 0; s < 2; s++ {
+			r.send(s, msg{"t": "start", "arena": r.arena, "you": s, "mode": r.mode})
+		}
+		r.mini.Start()
+		return
+	}
 	r.ref = NewReferee(r.arena, [2]string{r.p[0].hero, r.p[1].hero}, now.UnixNano(), r.emitRef)
 	for s := 0; s < 2; s++ {
 		r.send(s, msg{"t": "start", "arena": r.arena, "you": s})
@@ -396,7 +412,7 @@ func (r *Room) onEnd(m msg) {
 			if win {
 				want = rewardWin
 			}
-			got, wins, err := r.hub.store.ArenaResult(p.id, win, want, now)
+			got, wins, err := r.result(p.id, win, want, now)
 			if err != nil {
 				log.Printf("arena reward: %v", err)
 			}
@@ -409,6 +425,21 @@ func (r *Room) onEnd(m msg) {
 		out["reward"] = rew
 		r.send(s, out)
 	}
+}
+
+func (r *Room) result(user int64, win bool, want int, now time.Time) (int, int, error) {
+	if r.mini != nil {
+		return r.hub.store.MiniResult(r.mode, user, win, want, now)
+	}
+	return r.hub.store.ArenaResult(user, win, want, now)
+}
+
+func (r *Room) forfeit(s int) {
+	if r.mini != nil {
+		r.mini.Forfeit(s)
+		return
+	}
+	r.ref.Forfeit(s)
 }
 
 func (r *Room) pause(s int, now time.Time) {
@@ -455,7 +486,7 @@ func (r *Room) step(now time.Time) {
 					r.send(1-r.waitS, msg{"t": "gone", "s": r.waitS})
 					r.state = "end"
 				} else {
-					r.ref.Forfeit(r.waitS)
+					r.forfeit(r.waitS)
 				}
 			}
 			return
@@ -466,7 +497,9 @@ func (r *Room) step(now time.Time) {
 				return
 			}
 		}
-		if r.ref != nil {
+		if r.mini != nil {
+			r.mini.Tick(dt)
+		} else if r.ref != nil {
 			r.ref.Tick(dt)
 		}
 	case "end":
@@ -504,10 +537,11 @@ type Hub struct {
 	queue []*quickReq
 	store *Store
 	now   func() time.Time
+	games map[string]miniCtor
 }
 
 func NewHub(st *Store, now func() time.Time) *Hub {
-	return &Hub{rooms: map[string]*Room{}, store: st, now: now}
+	return &Hub{rooms: map[string]*Room{}, store: st, now: now, games: miniGames}
 }
 
 func (h *Hub) remove(r *Room) {
@@ -597,7 +631,7 @@ func (h *Hub) Enqueue(c *arClient) {
 		if now.Sub(w.since) > quickWaitMax || w.c == c {
 			continue
 		}
-		if mate == nil && w.c.user.ID != c.user.ID && w.c.quick.coop == c.quick.coop {
+		if mate == nil && w.c.user.ID != c.user.ID && w.c.quick.mode == c.quick.mode {
 			mate = w
 			continue
 		}
@@ -616,7 +650,7 @@ func (h *Hub) Enqueue(c *arClient) {
 		c.push(msg{"t": "err", "e": "busy"})
 		return
 	}
-	r.coop = c.quick.coop
+	r.mode, r.coop = c.quick.mode, c.quick.mode == "coop"
 	for s, cl := range []*arClient{mate.c, c} {
 		r.p[s] = &arPlayer{id: cl.user.ID, name: firstName(cl.user), hero: cl.quick.hero, pre: cl.quick.pre, ready: true, c: cl, lastMsg: now}
 		cl.setRoom(r, s)

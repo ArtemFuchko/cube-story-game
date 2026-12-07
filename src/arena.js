@@ -1310,7 +1310,7 @@ class ArenaLobby extends Phaser.Scene {
   init(d) { this.d = d || {}; this.info = null; this.cards = []; this.cdObjs = null; this.searchT = 0; this.offer = null; this.leaving = false; this.started = false; }
   preload() { loadArenaThumbs(this); const d = this.d; loadWorldArt(this, [(d.first && d.first.arena) || d.lvl || +(store.get('arenaLvl') || 1)]); }
   create() {
-    const w = this.scale.width, d = this.d;
+    const w = this.scale.width, d = this.d, mini = d.mode && MINI[d.mode];
     this.lvl = (d.first && d.first.arena) || d.lvl || +(store.get('arenaLvl') || 1);
     this.hero = d.hero || store.get('hero') || 'sava'; if (!HEROES.some(h => h.id === this.hero)) this.hero = 'sava';
     SFX.playMusic(this, 'music_menu');
@@ -1318,11 +1318,11 @@ class ArenaLobby extends Phaser.Scene {
     this.add.rectangle(0, 0, w, H, AR_INK, 0.35).setOrigin(0);
     txt(this, 30, 40, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
     this.add.zone(44, 40, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.leave());
-    fitText(txt(this, w / 2, 40, d.coop ? (d.quick || (d.first && d.first.quick) ? tr('ШВИДКА ГРА РАЗОМ') : tr('ГРАЄМО РАЗОМ')) : d.quick || (d.first && d.first.quick) ? tr('ШВИДКА ГРА') : tr('КІМНАТА АРЕНИ'), 38, '#ffd23f', 10), w - 220);
+    fitText(txt(this, w / 2, 40, mini ? mini.name.toUpperCase() : d.coop ? (d.quick || (d.first && d.first.quick) ? tr('ШВИДКА ГРА РАЗОМ') : tr('ГРАЄМО РАЗОМ')) : d.quick || (d.first && d.first.quick) ? tr('ШВИДКА ГРА') : tr('КІМНАТА АРЕНИ'), 38, '#ffd23f', 10), w - 220);
     // arena panel: grows to fit the arena name (never cut), shrinks the font only if it would not fit the screen
     const A = arenaOf(this.lvl), ay = 70;
     const LVn = (LEVELS.find(l => l.id === this.lvl) || LEVELS[0]).name;
-    const an = txt(this, 0, ay + 22, d.coop ? tr('Рівень: ') + LVn : tr('Арена: ') + A.name, 20, '#ffffff', 5).setOrigin(0, 0.5), ar = txt(this, 0, ay + 44, d.coop ? tr('проходите вдвох') : tr('3 раунди · до 2 перемог'), 14, '#ffe9a0', 4).setOrigin(0, 0.5);
+    const an = txt(this, 0, ay + 22, d.coop ? tr('Рівень: ') + LVn : mini ? tr('Поле: ') + A.name : tr('Арена: ') + A.name, 20, '#ffffff', 5).setOrigin(0, 0.5), ar = txt(this, 0, ay + 44, d.coop ? tr('проходите вдвох') : mini ? mini.rules : tr('3 раунди · до 2 перемог'), 14, '#ffe9a0', 4).setOrigin(0, 0.5);
     const maxTw = Math.min(w - 200, 560) - 116; fitText(an, maxTw, { minSize: 13 }); fitText(ar, maxTw, { minSize: 10 });
     const tw = Math.max(an.width * an.scaleX, ar.width * ar.scaleX), pw = Math.max(300, 100 + tw + 16), ax = w / 2 - pw / 2;
     arPanel(this, ax, ay, pw, 62, AR_GOLD, AR_PANEL, 0.95, 14, 4); an.setDepth(1); ar.setDepth(1);
@@ -1338,7 +1338,7 @@ class ArenaLobby extends Phaser.Scene {
     if (d.connected) { if (d.first) this.onNet(d.first); NET.flushPending(); }
     else {
       const pre = skinPre(this.hero);
-      if (d.quick) { NET.connect({ quick: true, arena: this.lvl, hero: this.hero, pre, mode: d.coop ? 'coop' : undefined }); this.searching(); }
+      if (d.quick) { NET.connect({ quick: true, arena: this.lvl, hero: this.hero, pre, mode: d.coop ? 'coop' : d.mode }); this.searching(); }
       else { NET.connect({ room: d.room, hero: this.hero, pre }); this.status.setText(tr('Підключення…')); }
     }
     this.drawCards();
@@ -1356,11 +1356,12 @@ class ArenaLobby extends Phaser.Scene {
     o.push(arPanel(this, w / 2 - 250, 150, 500, 230, AR_GOLD).setDepth(51));
     o.push(fitText(txt(this, w / 2, 200, this.d.coop ? tr('Напарника не знайдено') : tr('Суперника не знайдено'), 30, '#ffd23f', 8), 460).setDepth(52), fitText(txt(this, w / 2, 240, this.d.coop ? tr('Пройдеш рівень сам?') : tr('Зіграєш з ботом?'), 24, '#ffffff', 6), 460).setDepth(52));
     if (this.d.coop) { o.push(arBtn(this, w / 2 - 115, 320, tr('Грати сам'), () => { NET.close(); this.scene.start('game', { hero: this.hero, level: this.lvl }); }, { w: 200, h: 56, size: 22 }).setDepth(52)); o.push(arBtn(this, w / 2 + 115, 320, tr('Чекати ще'), () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52)); return; }
-    o.push(arBtn(this, w / 2 - 115, 320, tr('З ботом'), () => { NET.close(); const oh = botHero(this.hero); this.scene.start('arenaMatch', { mode: 'bot', lvl: this.lvl, slot: 0, mir: false, me: { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id }, opp: { name: tr('Бот'), hero: oh, pre: oh, bot: true } }); }, { w: 200, h: 56, size: 24 }).setDepth(52));
+    o.push(arBtn(this, w / 2 - 115, 320, tr('З ботом'), () => { NET.close(); if (this.d.mode) return MINI[this.d.mode].bot(this, this.lvl, this.hero); const oh = botHero(this.hero); this.scene.start('arenaMatch', { mode: 'bot', lvl: this.lvl, slot: 0, mir: false, me: { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id }, opp: { name: tr('Бот'), hero: oh, pre: oh, bot: true } }); }, { w: 200, h: 56, size: 24 }).setDepth(52));
     o.push(arBtn(this, w / 2 + 115, 320, tr('Чекати ще'), () => { this.offer.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52));
   }
   fail(s) { this.status.setText(s).setColor('#ff9a8a'); NET.close(); }
-  leave() { if (this.leaving) return; this.leaving = true; SFX.play('click'); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); this.scene.start(this.d.coop ? 'map' : 'arenaMenu', { hero: this.hero }); }
+  leave() { if (this.leaving) return; this.leaving = true; SFX.play('click'); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); this.scene.start(this.menuScene(), { hero: this.hero }); }
+  menuScene() { return this.d.coop ? 'map' : this.d.mode ? 'miniMenu' : 'arenaMenu'; }
   onNet(m) {
     if (!this.sys || !this.sys.settings || this.started) return;
     switch (m.t) {
@@ -1374,7 +1375,7 @@ class ArenaLobby extends Phaser.Scene {
       case 'count': this.showCount(m.n); break;
       case 'queue': break;
       case 'start': this.go(m); break;
-      case 'gone': this.status.setText(tr('Друг вийшов з кімнати')); this.time.delayedCall(1600, () => this.sys.isActive() && this.scene.start(this.d.coop ? 'map' : 'arenaMenu', { hero: this.hero })); break;
+      case 'gone': this.status.setText(tr('Друг вийшов з кімнати')); this.time.delayedCall(1600, () => this.sys.isActive() && this.scene.start(this.menuScene(), { hero: this.hero })); break;
       case 'err': this.fail(m.e === 'nf' ? tr('Кімнату не знайдено. Попроси нове запрошення') : m.e === 'full' ? tr('У кімнаті вже двоє гравців') : m.e === 'auth' ? tr('Не вдалося увійти') : tr('Сервер зайнятий, спробуй пізніше')); break;
       case 'net': if (m.dead) this.fail(tr('Немає звʼязку з сервером')); else if (!m.on) this.status.setText(tr('Підключення…')); break;
     }
@@ -1428,7 +1429,7 @@ class ArenaLobby extends Phaser.Scene {
     const ring = this.add.graphics(); ring.fillStyle(AR_INK, 1); ring.fillCircle(w / 2, 338, 62); ring.fillStyle(AR_GOLD, 1); ring.fillCircle(w / 2, 338, 55);
     ring.lineStyle(10, 0xffffff, 0.9); ring.beginPath(); ring.arc(w / 2, 338, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * n / 3); ring.strokePath();
     const t = txt(this, w / 2, 340, String(n), 62, '#1c1420', 0).setScale(1.4); this.tweens.add({ targets: t, scale: 1, duration: 250, ease: 'Back.out' });
-    o.push(ring, t, txt(this, w / 2, 418, tr('Бій почнеться…'), 18, '#ffffff', 5)); this.status.setText(''); SFX.play('check');
+    o.push(ring, t, txt(this, w / 2, 418, this.d.mode ? tr('Гра почнеться…') : tr('Бій почнеться…'), 18, '#ffffff', 5)); this.status.setText(''); SFX.play('check');
   }
   hideCount() { if (this.cdObjs) { this.cdObjs.forEach(x => x.destroy()); this.cdObjs = null; } }
   go(m) {
@@ -1438,6 +1439,7 @@ class ArenaLobby extends Phaser.Scene {
     const pl = (p, mine) => ({ name: p.name, hero: p.hero, pre: p.pre || p.hero, id: p.id });
     this.cameras.main.fadeOut(200);
     if (info.coop) { store.set('hero', me.hero); this.time.delayedCall(210, () => this.scene.start('game', { hero: me.hero, level: info.arena, coop: { slot, room: info.id, partner: pl(op, false) } })); return; }
+    if (MINI[info.mode]) { this.time.delayedCall(210, () => this.scene.start(MINI[info.mode].scene, { mode: 'net', lvl: info.arena, slot, me: pl(me, true), opp: pl(op, false), room: info.id, quick: info.quick })); return; }
     this.time.delayedCall(210, () => this.scene.start('arenaMatch', { mode: 'net', lvl: info.arena, slot, mir: slot === 1, me: pl(me, true), opp: pl(op, false), room: info.id, quick: info.quick }));
   }
   update() { this.bg.forEach((b, i) => b.tilePositionX = 60 * (i + 1) + this.time.now * 0.004 * (i + 1)); }

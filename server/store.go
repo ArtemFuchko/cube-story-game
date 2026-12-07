@@ -31,6 +31,7 @@ type dbFile struct {
 	Scores  map[string]map[string]Score `json:"scores"`          // user -> level -> best
 	Friends map[string]map[string]bool  `json:"friends"`         // user -> friend -> true
 	Arena   map[string]*ArenaStat       `json:"arena,omitempty"` // user -> online arena results
+	Mini    map[string]*ArenaStat       `json:"mini,omitempty"`  // "mode:user" -> online mini-game results
 }
 
 type Store struct {
@@ -247,11 +248,24 @@ func (s *Store) ArenaResult(user int64, win bool, want int, now time.Time) (int,
 	if s.db.Arena == nil {
 		s.db.Arena = map[string]*ArenaStat{}
 	}
-	u := key(user)
-	st := s.db.Arena[u]
+	return s.resultLocked(s.db.Arena, key(user), win, want, now)
+}
+
+// MiniResult is ArenaResult for a mini-game: its own wins and its own daily cap per game.
+func (s *Store) MiniResult(mode string, user int64, win bool, want int, now time.Time) (int, int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.db.Mini == nil {
+		s.db.Mini = map[string]*ArenaStat{}
+	}
+	return s.resultLocked(s.db.Mini, mode+":"+key(user), win, want, now)
+}
+
+func (s *Store) resultLocked(stats map[string]*ArenaStat, k string, win bool, want int, now time.Time) (int, int, error) {
+	st := stats[k]
 	if st == nil {
 		st = &ArenaStat{}
-		s.db.Arena[u] = st
+		stats[k] = st
 	}
 	day := now.UTC().Format("2006-01-02")
 	if st.Day != day {

@@ -48,6 +48,7 @@ class Home extends Phaser.Scene {
     button(this, cx, cy + 120, tr('🗺\uFE0E Карта'), () => { if (this.going) return; SFX.play('click'); this.scene.start('map', { hero: h.id }); }, 200);
     if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112 + si, H - 46, tr('Друзі'), () => { SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
     if (typeof arBtn === 'function') arBtn(this, w - 112 - si, H - 46, tr('Арена'), () => { if (this.going) return; this.going = true; this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
+    if (typeof MINI !== 'undefined' && miniOrder().length) arBtn(this, w - 112 - si, H - 116, tr('Міні-ігри'), () => { if (this.going) return; this.going = true; this.scene.start('miniMenu'); }, { w: 190, h: 56, size: 24, fill: 0x7fd0ff, icon: (sc, x, y) => ballIcon(sc, x - 4, y, 0.8) });
     if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', play);
   }
   update(t) { this.bd.update(t); }
@@ -132,6 +133,7 @@ class Menu extends Phaser.Scene {
     if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112, H - 46, tr('Друзі'), () => { if (this.picked || this.wardrobe) return; SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
     // «Арена» (PvP, arena.js): all arenas are open from the start
     if (typeof arBtn === 'function') this.arenaBtn = arBtn(this, w - 112, H - 46, tr('Арена'), () => { if (this.picked || this.wardrobe) return; this.picked = true; store.set('hero', HEROES[this.idx].id); this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
+    if (typeof MINI !== 'undefined' && miniOrder().length) arBtn(this, w - 112, H - 116, tr('Міні-ігри'), () => { if (this.picked || this.wardrobe) return; this.picked = true; store.set('hero', HEROES[this.idx].id); this.scene.start('miniMenu'); }, { w: 190, h: 56, size: 24, fill: 0x7fd0ff, icon: (sc, x, y) => ballIcon(sc, x - 4, y, 0.8) });
   }
   // place every card by the current scroll: the centred one is full size, neighbours shrink and fade
   layoutCards() {
