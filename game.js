@@ -2163,7 +2163,10 @@ class Game extends Phaser.Scene {
     if (k && k.bossReset) { k.bossReset(); return; }
     if (k && k.kind === 'dknight') { this.tweens.killTweensOf(k); k.setAngle(0); k.combo = 0; k.ph2 = k.hp <= k.maxHp / 2; }
     if (k && k.alive && k.kind === 'queen') this.resetQueen(k);
-    else if (k && k.alive) { this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim); k.anims.pause(); k.setFlipX(true); }
+    else if (k && k.alive) {
+      // a golem caught mid-jump flies through blocks: without this he falls under the map
+      if (k.kind === 'lavagolem') { k.noCollide = false; k.setScale(CS * 1.3); }
+      this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim); k.anims.pause(); k.setFlipX(true); }
   }
   killBoss(k) { if (k.bossKill) return k.bossKill(); if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else if (k.kind === 'dknight') this.killDK(k); else this.killKing(k); }
   // ---------- boss: Павучиха ----------
