@@ -6613,5 +6613,239 @@
   "ox": 0.5,
   "oy": 0.9375,
   "disp": 0.5
+ },
+ "w13_land": {
+  "key": "w13_land",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w13_castle": {
+  "key": "w13_castle",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w13_caketop": {
+  "key": "w13_caketop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_cake": {
+  "key": "w13_cake",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_chocotop": {
+  "key": "w13_chocotop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_choco": {
+  "key": "w13_choco",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_wafer": {
+  "key": "w13_wafer",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_caramel": {
+  "key": "w13_caramel",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_ginger": {
+  "key": "w13_ginger",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_gingertop": {
+  "key": "w13_gingertop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_icing": {
+  "key": "w13_icing",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_jelly": {
+  "key": "w13_jelly",
+  "fw": 96,
+  "fh": 96,
+  "frames": 2,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_frozen": {
+  "key": "w13_frozen",
+  "fw": 96,
+  "fh": 96,
+  "frames": 4,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_river": {
+  "key": "w13_river",
+  "fw": 96,
+  "fh": 96,
+  "frames": 4,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w13_bear": {
+  "key": "w13_bear",
+  "fw": 280,
+  "fh": 280,
+  "frames": 5,
+  "ox": 0.5,
+  "oy": 0.9642857142857143,
+  "disp": 0.5
+ },
+ "w13_snake": {
+  "key": "w13_snake",
+  "fw": 450,
+  "fh": 350,
+  "frames": 5,
+  "ox": 0.4666666666666667,
+  "oy": 0.9714285714285714,
+  "disp": 0.5
+ },
+ "w13_cup": {
+  "key": "w13_cup",
+  "fw": 280,
+  "fh": 450,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9777777777777777,
+  "disp": 0.5
+ },
+ "w13_splat": {
+  "key": "w13_splat",
+  "fw": 210,
+  "fh": 80,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.8125,
+  "disp": 0.5
+ },
+ "w13_cone": {
+  "key": "w13_cone",
+  "fw": 120,
+  "fh": 160,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9375,
+  "disp": 0.5
+ },
+ "w13_scoop": {
+  "key": "w13_scoop",
+  "fw": 100,
+  "fh": 60,
+  "frames": 2,
+  "ox": 0.7,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w13_cones": {
+  "key": "w13_cones",
+  "fw": 100,
+  "fh": 170,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w13_fort": {
+  "key": "w13_fort",
+  "fw": 750,
+  "fh": 570,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9649122807017544,
+  "disp": 0.5
+ },
+ "w13_candle": {
+  "key": "w13_candle",
+  "fw": 60,
+  "fh": 210,
+  "frames": 5,
+  "ox": 0.5,
+  "oy": 0.9047619047619048,
+  "disp": 0.5
+ },
+ "w13_fire": {
+  "key": "w13_fire",
+  "fw": 100,
+  "fh": 100,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w13_wave": {
+  "key": "w13_wave",
+  "fw": 230,
+  "fh": 160,
+  "frames": 1,
+  "ox": 0.34782608695652173,
+  "oy": 0.9375,
+  "disp": 0.5
+ },
+ "w13_cherry": {
+  "key": "w13_cherry",
+  "fw": 100,
+  "fh": 130,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.6153846153846154,
+  "disp": 0.5
  }
 }

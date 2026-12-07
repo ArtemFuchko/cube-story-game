@@ -761,3 +761,34 @@ import * as TY from '/engine/toylevel.js';
   add('w12_pillow', { w: 380, h: 300, ox: 190, oy: 150 }, 1, g => TY.pillow(g, 190, 150, 1, 0), 0.5);
   add('w12_fluff', { w: 560, h: 320, ox: 280, oy: 300 }, 2, (g, i) => TY.fluff(g, 280, 300, 1.8, i * 0.5), 0.5);
 }
+
+// ---------- world 13 (Цукеркова країна): prefix w13_, streamed per level. Sheets have Sava at 0.5, so cells are x2 ----------
+import * as CA from '/engine/candylevel.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 }, TC = { w: 192, h: 192, ox: 0, oy: 0 };
+  add('w13_land', BG, 1, g => { CA.candySky(g, 0.4); CA.candyMid(g, 0.4, 900); }, 1);
+  add('w13_castle', BG, 1, g => CA.castleBg(g, 0.4), 1);
+  for (const [k, kind] of [['caketop', 'cakeTop'], ['cake', 'cake'], ['chocotop', 'chocoTop'], ['choco', 'choco'], ['wafer', 'wafer'], ['caramel', 'caramel']])
+    add('w13_' + k, TC, 1, g => CA.tile(g, kind, 0, 0, 2, 0.4), 0.25);
+  for (const kind of ['ginger', 'gingerTop']) add('w13_' + kind.toLowerCase(), TC, 1, g => CA.castleTile(g, kind, 0, 0, 2), 0.25);
+  add('w13_icing', TC, 1, g => { CA.tile(g, 'wafer', 0, 0, 2, 0.4); CA.castleTile(g, 'icing', 0, 0, 2); }, 0.25);
+  add('w13_jelly', TC, 2, (g, i) => CA.tile(g, 'jelly', 0, 0, 2, 0.4, { squash: i }), 0.25);
+  add('w13_frozen', TC, 4, (g, i) => CA.tile(g, 'frozen', 0, 0, 2, 0.4, { melt: [0, 0.35, 0.65, 0.9][i] }), 0.25);
+  add('w13_river', TC, 4, (g, i) => { g.scale(2, 2); CA.chocoRiver(g, 0, 96, 14, i * 0.52, 96); }, 0.25);
+  // foes, side views face +x
+  add('w13_bear', { w: 560, h: 560, ox: 280, oy: 540 }, 5, (g, i) => CA.bearSide(g, { x: 280, y: 540, s: 1.6, t: [0, 0.2, 0.4, 0.6, 0][i], facing: 1, angry: 1, squash: i === 4 ? 1 : 0 }), 0.5);
+  add('w13_snake', { w: 900, h: 700, ox: 420, oy: 680 }, 5, (g, i) => CA.snakeSide(g, { x: 420, y: 680, s: 1.6, t: [0, 0.25, 0.5, 0, 0.2][i], facing: 1, rear: i >= 3 ? 1 : 0, angry: i === 4 ? 1 : 0 }), 0.5);
+  add('w13_cup', { w: 560, h: 900, ox: 280, oy: 880 }, 3, (g, i) => CA.cupSide(g, { x: 280, y: 880, s: 1.6, t: 0.4, facing: 1, angry: 1, squash: i === 1 ? 1 : 0, jump: i === 2 ? 1 : 0 }), 0.5);
+  add('w13_splat', { w: 420, h: 160, ox: 210, oy: 130 }, 1, g => CA.creamSplat(g, 210, 130, 1.6), 0.5);
+  // ice cream: the cone pickup, the thrown scoop, the HUD cone with 0..3 scoops
+  add('w13_cone', { w: 240, h: 320, ox: 120, oy: 300 }, 2, (g, i) => CA.coneItem(g, 120, 300, 2, i * 0.5), 0.5);
+  add('w13_scoop', { w: 200, h: 120, ox: 140, oy: 60 }, 2, (g, i) => CA.scoopShot(g, 140, 60, 1.4, i * 0.13), 0.5);
+  add('w13_cones', { w: 200, h: 340, ox: 100, oy: 170 }, 4, (g, i) => { g.save(); if (!i) g.globalAlpha = 0.35; CA.coneItem(g, 100, 330, 1.5, 0); g.restore(); for (let k = 1; k < i; k++) CA.bev(g, 56, 150 - k * 62, 88, 70, 22, CA.IC.scoop, 6); }, 0.5);
+  // boss Cake Fortress (sheet 0.8 -> cell 1.6), candles are separate sprites: idle, mouth open, hurt
+  const KC = { w: 1500, h: 1140, ox: 750, oy: 1100 }, ck = o => g => CA.cakeFront(g, { x: KC.ox, y: KC.oy, s: 1.6, t: 0, noCandles: 1, ...o });
+  add('w13_fort', KC, 3, (g, i) => ck([{}, { open: 1 }, { hurt: 1, angry: 0 }][i])(g), 0.5);
+  add('w13_candle', { w: 120, h: 420, ox: 60, oy: 380 }, 5, (g, i) => { g.translate(60, 380); g.scale(1.6, 1.6); CA.candle(g, 0, 0, 90, [0, 0.13, 0.1, 0.2, 0.9][i], i >= 3, i === 2, 0); }, 0.5);
+  add('w13_fire', { w: 200, h: 200, ox: 100, oy: 100 }, 2, (g, i) => CA.fireball(g, 100, 100, 44, i * 0.07), 0.5);
+  add('w13_wave', { w: 460, h: 320, ox: 160, oy: 300 }, 1, g => { g.translate(160, 300); g.scale(1.6, 1.6); CA.creamWave(g, 0, 0, 120, -1); }, 0.5);
+  add('w13_cherry', { w: 200, h: 260, ox: 100, oy: 160 }, 2, (g, i) => CA.cherryBomb(g, 100, 160, 1.8, i * 0.25), 0.5);
+}
