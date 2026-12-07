@@ -29,6 +29,8 @@
       const el = document.createElement('script'); el.src = 'src/' + f + '.js?v=' + V; el.async = false; document.body.appendChild(el);
     });
   };
+  // offline play and fast repeat visits (sw.js); after the page has loaded, so it does not slow down the first start
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   if (code === 'uk') { run(); return; }
   // one retry: without the file the game would silently show Ukrainian
   const get = () => fetch('lang/' + code + '.json?v=' + V).then(r => { if (!r.ok) throw 0; return r.json(); });
