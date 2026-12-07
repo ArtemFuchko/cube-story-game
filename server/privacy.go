@@ -69,7 +69,7 @@ const privacyHTML = `<!doctype html>
 <ul>
 <li>Telegram account data that Telegram passes to the game: id, name, username.</li>
 <li>Profile photo: fetched via Telegram and cached for up to a day to show it on the leaderboard.</li>
-<li>Progress and records: finished levels, best times, diamonds, stars, friends who joined via your invite.</li>
+<li>Progress and records: finished levels, best times, diamonds, stars, friends you added in the game.</li>
 <li>Gameplay events: app launch, level start and end, play time. We use them to see where the game is too hard and improve it.</li>
 <li>Purchases: which skin, how many Stars, when, and the Telegram payment id (needed for refunds).</li>
 </ul>

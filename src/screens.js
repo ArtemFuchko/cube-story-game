@@ -41,7 +41,6 @@ class Records extends Phaser.Scene {
     });
     this.listTop = 134 + top;
     this.status = txt(this, w / 2, H / 2, tr('Завантаження…'), 24, '#ffffff', 6);
-    button(this, w / 2, H - 40, tr('🤝\uFE0E Запросити друга'), () => { SFX.play('click'); inviteFriend(this); }, 300);
     makeMedalTexture(this);
     API.board(this.level, this.scope).then(res => this.show((res && res.entries) || [])).catch(() => this.status.setText(tr('Немає зв\u02BCязку з сервером рекордів')));
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ level: this.level, hero: this.heroId, scope: this.scope }));

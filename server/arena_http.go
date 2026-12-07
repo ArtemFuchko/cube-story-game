@@ -20,7 +20,7 @@ type roomReq struct {
 	Mode  string `json:"mode"`
 }
 
-// POST /api/arena/room: an invite room; the link t.me/<bot>/game?startapp=arena_<room> opens it for a friend.
+// POST /api/arena/room: an invite room; the owner invites online friends to it in the game (POST /api/arena/invite).
 func (s *Server) handleArenaRoom(w http.ResponseWriter, r *http.Request) {
 	d, ok := s.auth(w, r)
 	if !ok {

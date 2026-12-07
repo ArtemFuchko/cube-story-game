@@ -85,8 +85,7 @@ func (s *Store) saveLocked() error {
 
 func key(id int64) string { return strconv.FormatInt(id, 10) }
 
-// Touch records/updates a player and, if they arrived via a friend's invite
-// (start_param "ref_<id>"), links both players as friends.
+// Touch records/updates a player.
 func (s *Store) Touch(d InitData, now time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -98,11 +97,6 @@ func (s *Store) Touch(d InitData, now time.Time) error {
 	}
 	p.TgUser = d.User
 	p.SeenAt = now
-	if strings.HasPrefix(d.StartParam, "ref_") {
-		if ref, err := strconv.ParseInt(strings.TrimPrefix(d.StartParam, "ref_"), 10, 64); err == nil && ref != d.User.ID && ref > 0 {
-			s.linkLocked(me, key(ref))
-		}
-	}
 	return s.saveLocked()
 }
 

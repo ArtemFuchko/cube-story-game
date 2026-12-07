@@ -38,10 +38,7 @@ class Boot extends Phaser.Scene {
     A('mutant_angry', 'mutant_angry', 10);
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
-    // deep link from a friend's arena invite: t.me/...?startapp=arena_<room> opens the room straight away
-    const sp = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) { return ''; } })();
-    const room = /^arena_([A-Za-z0-9]{4,12})$/.exec(sp);
-    let n = 2; const go = () => { if (--n === 0) { if (room && this.scene.get('arenaLobby')) this.scene.start('arenaLobby', { room: room[1], join: true }); else this.scene.start(store.get('hero') ? 'home' : 'menu'); } };
+    let n = 2; const go = () => { if (--n === 0) this.scene.start(store.get('hero') ? 'home' : 'menu'); };
     loadProg(go);
     if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('900 20px Rubik'), new Promise(r => setTimeout(r, 1500))]).then(go, go); else go();
   }

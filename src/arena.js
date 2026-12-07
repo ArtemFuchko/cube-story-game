@@ -1052,8 +1052,7 @@ class ArenaResult extends Phaser.Scene {
     const bx = w - 150, net = d.mode === 'net';
     this.rem = arBtn(this, bx, 214 + top, tr('Реванш'), () => this.rematch(), { w: 240, h: 66, size: 30 });
     if (net && d.left) this.rem.setEnabled(false);
-    arBtn(this, bx, 296 + top, tr('Поділитися'), () => arenaShare(this, win), { w: 240, h: 54, size: 24, fill: 0x7fd0ff });
-    arBtn(this, bx, 368 + top, tr('Вийти'), () => { if (net) { NET.send({ t: 'leave' }); NET.close(); } this.scene.start('arenaMenu'); }, { w: 240, h: 54, size: 24, fill: 0xc9c0dc });
+    arBtn(this, bx, 296 + top, tr('Вийти'), () => { if (net) { NET.send({ t: 'leave' }); NET.close(); } this.scene.start('arenaMenu'); }, { w: 240, h: 54, size: 24, fill: 0xc9c0dc });
     this.badgeY = 170 + top; this.bx = bx;
     if (net) { NET.handler = m => this.netMsg(m); NET.flushPending(); }
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(win ? 'success' : 'warning'); } catch (e) {}
@@ -1083,12 +1082,6 @@ class ArenaResult extends Phaser.Scene {
   update(t) { this.bg.forEach((b, i) => b.tilePositionX = t * 0.01 * (i + 1)); }
 }
 function botHero(not) { const o = HEROES.filter(h => h.id !== not); return o[Math.floor(Math.random() * o.length)].id; }
-function arenaShare(scene, win) {
-  const url = inviteLink(), text = win ? tr('Я переміг на Арені в «Кубічних історіях»! Викликаю тебе на бій') : tr('Зіграймо на Арені в «Кубічних історіях»! Викликаю тебе на бій');
-  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
-  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url }).catch(() => {}); return; } } catch (e) {}
-  try { navigator.clipboard.writeText(text + ' ' + url); arToast(scene, tr('Посилання скопійовано!')); } catch (e) {}
-}
 
 // ---------------- arena menu (mockup 01) ----------------
 class ArenaMenu extends Phaser.Scene {
@@ -1235,12 +1228,6 @@ class ArenaMenu extends Phaser.Scene {
   quick() { this.scene.start('arenaLobby', { quick: true, lvl: this.sel, hero: this.hero }); }
   update(t) { this.bd.update(t); }
 }
-function arenaInvite(room) {
-  const url = GAME_LINK + '?startapp=arena_' + room, text = tr('Викликаю тебе на бій на Арені в «Кубічних історіях»! Натисни, щоб зайти в мою кімнату');
-  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
-  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url }).catch(() => {}); return; } } catch (e) {}
-  try { navigator.clipboard.writeText(text + ' ' + url); } catch (e) {}
-}
 
 // analytics hooks (server/events.go: match_start / match_end)
 STATS.arenaStart = function (sc) { sc.statAid = ++this.aid; sc.statT0 = Date.now(); this.push({ type: 'match_start', aid: sc.statAid, level: sc.lvl, hero: sc.d.me.hero, mode: sc.mode === 'bot' ? 'bot' : sc.d.quick ? 'quick' : 'friend' }); };
@@ -1317,7 +1304,7 @@ ArenaMatch.prototype.showWait = function (s, secs) {
 ArenaMatch.prototype.hideWait = function () { if (this.waitOv) { this.waitOv.forEach(o => o.destroy()); this.waitOv = null; } };
 
 // ---------------- lobby (mockup 02): an invite room or the quick-match search ----------------
-// data: {room, lvl, hero, host} | {room, join: true} (deep link) | {quick: true, lvl, hero} | {connected: true, first: roomMsg}
+// data: {room, lvl, hero, host} | {room, join: true} (in-game invite) | {quick: true, lvl, hero} | {connected: true, first: roomMsg}
 class ArenaLobby extends Phaser.Scene {
   constructor() { super('arenaLobby'); }
   init(d) { this.d = d || {}; this.info = null; this.cards = []; this.cdObjs = null; this.searchT = 0; this.offer = null; this.leaving = false; this.started = false; }

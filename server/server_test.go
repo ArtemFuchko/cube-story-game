@@ -49,7 +49,7 @@ func TestValidateInitData(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.User.ID != 42 || d.User.FirstName != "Сава" || d.StartParam != "ref_7" {
+	if d.User.ID != 42 || d.User.FirstName != "Сава" {
 		t.Fatalf("unexpected %+v", d)
 	}
 	if _, err := ValidateInitData(raw, "999:other", 24*time.Hour, now); err != ErrBadHash {
@@ -92,9 +92,11 @@ func TestFriendsAndLeaderboard(t *testing.T) {
 	st, _ := OpenStore("")
 	now := time.Now()
 	st.Touch(InitData{User: TgUser{ID: 1, FirstName: "Сава"}}, now)
-	st.Touch(InitData{User: TgUser{ID: 2, FirstName: "Ілюша"}, StartParam: "ref_1"}, now)
+	st.Touch(InitData{User: TgUser{ID: 2, FirstName: "Ілюша"}}, now)
+	st.Link(1, 2)
 	st.Touch(InitData{User: TgUser{ID: 3, FirstName: "Чужий"}}, now)
-	st.Touch(InitData{User: TgUser{ID: 4, FirstName: "Сам"}, StartParam: "ref_4"}, now) // self-invite ignored
+	st.Touch(InitData{User: TgUser{ID: 4, FirstName: "Сам"}}, now)
+	st.Link(4, 4) // self-link ignored
 	st.Submit(1, 1, Score{TimeMS: 100_000})
 	st.Submit(2, 1, Score{TimeMS: 90_000})
 	st.Submit(3, 1, Score{TimeMS: 50_000})
@@ -107,7 +109,7 @@ func TestFriendsAndLeaderboard(t *testing.T) {
 		t.Fatalf("all board wrong: %+v", all)
 	}
 	if len(st.db.Friends["4"]) != 0 {
-		t.Fatal("self invite must not create friendship")
+		t.Fatal("self link must not create friendship")
 	}
 	top1 := st.Leaderboard(1, 1, "all", 1)
 	if len(top1) != 2 || !top1[1].Me {
@@ -121,7 +123,8 @@ func TestHTTPFlow(t *testing.T) {
 	h := srv.Routes()
 	now := time.Now()
 	sava := makeInitData(t, TgUser{ID: 1, FirstName: "Сава", PhotoURL: "https://t.me/i/userpic/320/x.svg"}, "", now)
-	ilya := makeInitData(t, TgUser{ID: 2, FirstName: "Ілюша"}, "ref_1", now)
+	ilya := makeInitData(t, TgUser{ID: 2, FirstName: "Ілюша"}, "", now)
+	st.Link(1, 2)
 
 	do := func(method, path, init, body string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, path, strings.NewReader(body))

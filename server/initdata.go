@@ -25,9 +25,8 @@ type TgUser struct {
 
 // InitData is a validated Telegram Mini App launch payload.
 type InitData struct {
-	User       TgUser
-	StartParam string
-	AuthDate   time.Time
+	User     TgUser
+	AuthDate time.Time
 }
 
 var (
@@ -98,6 +97,5 @@ func ValidateInitData(raw, botToken string, maxAge time.Duration, now time.Time)
 	if err := json.Unmarshal([]byte(v.Get("user")), &out.User); err != nil || out.User.ID == 0 {
 		return out, ErrNoUser
 	}
-	out.StartParam = v.Get("start_param")
 	return out, nil
 }

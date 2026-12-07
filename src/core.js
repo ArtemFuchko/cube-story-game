@@ -266,10 +266,8 @@ function loadProg(cb) {
 const API_SERVER = 'https://176-103-48-121.sslip.io';   // ← адреса сервера рекордів, напр. 'https://api.твій-домен.com'
 const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
 const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
-const GAME_LINK = 'https://t.me/cube_story_game_bot/game';
 // the real player's first name from Telegram, shown over the heroes in the menu («Гравець» in a plain browser)
 const playerName = () => ((ME && (ME.first_name || ME.username)) || tr('Гравець')).trim() || tr('Гравець');
-const inviteLink = () => GAME_LINK + (ME && ME.id ? '?startapp=ref_' + ME.id : '');
 const API = {
   on: () => !!API_URL,
   async call(path, opts = {}) {
@@ -352,18 +350,6 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => STATS.snap(true));
 setInterval(() => { if (STATS.visible && STATS.cur) STATS.snap(false); }, 60000); // heartbeat while a level is being played
-function inviteFriend(scene) {
-  const text = tr('Грай зі мною в «Кубічні історії»! Хто швидше пройде рівень?');
-  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(inviteLink()) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
-  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url: inviteLink() }).catch(() => {}); return; } } catch (e) {}
-  try { navigator.clipboard.writeText(text + ' ' + inviteLink()); } catch (e) {}
-}
-function shareGame(scene, lvlName = tr('Зомбі-село')) {
-  const url = inviteLink(), text = tr('Я пройшов «{0}» в Кубічних історіях! Спробуй і ти', lvlName);
-  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
-  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url }).catch(() => {}); return; } } catch (e) {}
-  try { navigator.clipboard.writeText(text + ' ' + url); scene.banner && scene.banner(tr('Посилання скопійовано!'), 24); } catch (e) {}
-}
 
 // ---------------- sound: synthesized chiptune sfx + optional music ----------------
 const SFX = {
