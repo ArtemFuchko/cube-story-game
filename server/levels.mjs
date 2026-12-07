@@ -6,6 +6,7 @@ const src = fs.readdirSync(path.join(dir, 'src')).filter(f => /^(core|levels\d*)
 const levels = new Map();
 for (const m of src.matchAll(/\{ id: (\d+), name: tr\('([^']+)'\)/g)) levels.set(+m[1], m[2]);
 for (const m of src.matchAll(/defLevel\((\d+),[^\n]*?name: tr\('([^']+)'\)/g)) levels.set(+m[1], m[2]);
+for (const m of src.matchAll(/\[(\d+), \{ name: tr\('([^']+)'\)/g)) levels.set(+m[1], m[2]);
 const ids = [...levels.keys()].sort((a, b) => a - b);
 if (!ids.length || ids.some((id, i) => id !== i + 1)) { console.error('levels must go 1..N without gaps, got', ids.join(',')); process.exit(1); }
 process.stdout.write(JSON.stringify(ids.map(id => ({ id, name: levels.get(id) }))) + '\n');
