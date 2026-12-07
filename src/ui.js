@@ -1,0 +1,183 @@
+// Boot scene (loads the art) and UI helpers shared by all scenes: text, buttons, joystick, backdrops.
+'use strict';
+
+// ---------------- boot ----------------
+class Boot extends Phaser.Scene {
+  constructor() { super('boot'); }
+  preload() {
+    const w = this.scale.width;
+    const bar = this.add.rectangle(w / 2 - 150, H / 2, 0, 16, 0xffd23f).setOrigin(0, 0.5);
+    this.add.rectangle(w / 2, H / 2, 304, 20).setStrokeStyle(3, 0xffd23f);
+    this.add.text(w / 2, H / 2 - 50, tr('Кубічні історії'), { fontFamily: FONT, fontSize: 36, color: '#ffd23f', fontStyle: '900' }).setOrigin(0.5);
+    this.load.on('progress', p => bar.width = 300 * p);
+    this.load.json('man', 'assets/manifest.json?v=' + VER);
+    this.load.on('loaderror', () => {});
+    this.load.once('filecomplete-json-man', () => {
+      const man = this.cache.json.get('man');
+      for (const k in man) {
+        const m = man[k];
+        if (SKIN_PRE_RE.test(k)) continue;   // secret skins are streamed lazily (ensureSkin)
+        if (/^w[234]_/.test(k)) continue;    // worlds 2-4 art is loaded by the level that needs it (Game.preload)
+        if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh });
+        else this.load.image(k, `assets/${k}.png?v=${VER}`);
+      }
+    });
+  }
+  create() {
+    const A = (key, tex, rate, rep = -1, frames) => this.anims.create({ key, frames: this.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep });
+    for (const h of HEROES) makeHeroAnims(this, h.id);
+    for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' || k === 'hspider' ? 12 : k === 'bat' ? 12 : 8);
+    A('water3', 'c3_water', 6); A('queen_walk', 'c3_queen_walk', 7); A('queen_hang', 'c3_queen_hang', 1, 0, [0]); A('queen_tell', 'c3_queen_hang', 8, -1, [0, 1]); A('exit', 'c3_exit', 2);
+    A('lava', 'tile_lava', 6); A('water', 'tile_water', 6); A('bolt', 'bolt', 18); A('waves', 'waves', 12);
+    A('chicken', 'chicken', 3); if (this.textures.exists('football_fire')) A('fball', 'football_fire', 10);
+    this.anims.remove('archer_walk'); A('archer_walk', 'archer_shoot', 1, 0, [0]); A('archer_draw', 'archer_shoot', 5, 0, [1, 2]);
+    A('zriser_rise', 'zriser_rise', 6, 0);
+    A('water2', 'i2_water', 6); A('drowned_rise', 'i2_drowned_rise', 6, 0); A('cap_walk', 'i2_cap_walk', 6); A('cap_tell', 'i2_cap_tell', 8); A('raft', 'i2_raft', 2);
+    if (this.textures.exists('n4_lava')) { A('lava4', 'n4_lava', 6); A('lgolem_walk', 'n4_golem_walk', 5); A('lgolem_angry', 'n4_golem_angry', 7); A('portal', 'n4_portal', 3); A('fireb', 'n4_fireball', 10); A('bubble', 'n4_bubble', 8); A('ifrit_tell', 'n4_ifrit_tell', 8); }
+    if (this.textures.exists('k5_dk_walk')) { A('dk_walk', 'k5_dk_walk', 8); A('dk_aura', 'k5_dk_aura', 8); A('k5wave', 'k5_wave', 10); }
+    A('mutant_angry', 'mutant_angry', 10);
+    A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
+    makeChestTextures(this);
+    // deep link from a friend's arena invite: t.me/...?startapp=arena_<room> opens the room straight away
+    const sp = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ''; } catch (e) { return ''; } })();
+    const room = /^arena_([A-Za-z0-9]{4,12})$/.exec(sp);
+    let n = 2; const go = () => { if (--n === 0) { if (room && this.scene.get('arenaLobby')) this.scene.start('arenaLobby', { room: room[1], join: true }); else this.scene.start(store.get('hero') ? 'home' : 'menu'); } };
+    loadProg(go);
+    if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('900 20px Rubik'), new Promise(r => setTimeout(r, 1500))]).then(go, go); else go();
+  }
+}
+
+function makeChestTextures(scene) {
+  for (const open of [0, 1]) {
+    const g = scene.make.graphics({ x: 0, y: 0, add: false }), W = 72, Hh = 72, ink = 0x1c1420;
+    const box = (x, y, w, h, c) => { g.fillStyle(c, 1); g.fillRect(x, y, w, h); g.lineStyle(4, ink, 1); g.strokeRect(x, y, w, h); };
+    if (open) { g.fillStyle(0xfff1a0, 0.9); g.fillTriangle(16, 34, 56, 34, 36, 0); g.fillStyle(0xffd23f, 1); g.fillRect(14, 30, 44, 8); }
+    box(6, 34, 60, 34, 0xa5683c);                     // body
+    g.fillStyle(0x8a522c, 1); g.fillRect(8, 50, 56, 3);
+    box(6, 34, 8, 34, 0xffd23f); box(58, 34, 8, 34, 0xffd23f); // gold corners
+    if (open) { box(4, 6, 64, 14, 0xb87644); box(4, 6, 8, 14, 0xffd23f); box(60, 6, 8, 14, 0xffd23f); }
+    else { box(4, 18, 64, 18, 0xb87644); box(4, 18, 8, 18, 0xffd23f); box(60, 18, 8, 18, 0xffd23f); box(30, 30, 12, 14, 0xffd23f); }
+    g.generateTexture('chest' + open, W, Hh); g.destroy();
+  }
+}
+function txt(scene, x, y, s, size, color = '#ffffff', stroke = 8) {
+  return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
+}
+// left/right safe area (the camera notch of a phone held sideways), in game units; phones get a small margin even if Telegram reports none
+function sideInset() {
+  try {
+    const k = (typeof game !== 'undefined' ? game.scale.width : 960) / Math.max(1, window.innerWidth);
+    const a = Math.max((tg.safeAreaInset && (tg.safeAreaInset.left || tg.safeAreaInset.right)) || 0, (tg.contentSafeAreaInset && (tg.contentSafeAreaInset.left || tg.contentSafeAreaInset.right)) || 0);
+    const phone = tg && (tg.platform === 'ios' || tg.platform === 'android') && Math.min(window.innerWidth, window.innerHeight) < 600;
+    return Math.min(80, Math.max(a * k, phone ? 34 : 0));
+  } catch (e) { return 0; }
+}
+function topInset() {
+  if (ROT.on) return 0;   // rotated phone: the Telegram bar is handled by the rotation offset
+  try { const k = H / Math.max(1, window.innerHeight); return Math.min(70, (((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0)) * k); } catch (e) { return 0; }
+}
+// ---------- touch joystick (default; «🕹 Керування» in the pause switches to the old buttons) ----------
+// The left part of the screen is the stick: where the finger lands the ring appears, drag to move.
+// Sideways = walk, up = jump / swim up / fly up, down = slide / dive.
+const CTL = { stick: () => store.get('ctl') !== 'buttons' };
+function stickSetup(scene, ui, btn) {
+  const on = CTL.stick(); scene.stickG = on ? scene.add.graphics() : null; scene.stickPtr = null;
+  if (on) ui.add(scene.stickG);
+  for (const id of ['left', 'right']) if (btn[id]) btn[id].setVisible(!on);   // ▲ and ▼ stay on the right as buttons too
+}
+function stickRead(scene, st) {
+  const g = scene.stickG; if (!g) return null;
+  const w = scene.scale.width, R = 62;
+  let sp = scene.stickPtr; if (sp && !sp.isDown) sp = scene.stickPtr = null;
+  if (!sp) for (const ptr of scene.input.manager.pointers) if (ptr.isDown && ptr.downX < w * 0.45 && ptr.downY > H * 0.3) { sp = scene.stickPtr = ptr; break; }
+  let bx = 120 + sideInset() * 0.5, by = H - 112, kx = bx, ky = by;
+  if (sp) {
+    bx = sp.downX; by = sp.downY; const dx = sp.x - bx, dy = sp.y - by, d = Math.hypot(dx, dy), k = d > R ? R / d : 1; kx = bx + dx * k; ky = by + dy * k;
+    if (dx > 16) st.right = true; if (dx < -16) st.left = true;
+    if (dy < -36 && -dy > Math.abs(dx) * 0.55) st.jump = true;
+    if (dy > 36 && dy > Math.abs(dx) * 0.55) st.down = true;
+  }
+  g.clear();
+  g.fillStyle(0x1c1420, sp ? 0.32 : 0.2); g.fillCircle(bx, by, R); g.lineStyle(4, 0xffffff, sp ? 0.75 : 0.45); g.strokeCircle(bx, by, R);
+  g.fillStyle(0xffffff, sp ? 0.8 : 0.5); g.fillCircle(kx, ky, 28); g.lineStyle(3, 0x1c1420, 0.5); g.strokeCircle(kx, ky, 28);
+  return sp;
+}
+function button(scene, x, y, label, cb, w = 240) {
+  const c = scene.add.container(x, y), g = scene.add.graphics();
+  g.fillStyle(0x1c1420, 1); g.fillRoundedRect(-w / 2 + 4, -28 + 6, w, 60, 18); g.fillStyle(0xffd23f, 1); g.fillRoundedRect(-w / 2, -30, w, 60, 18); g.lineStyle(5, 0x1c1420, 1); g.strokeRoundedRect(-w / 2, -30, w, 60, 18);
+  const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: 28, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5);
+  const z = scene.add.zone(0, 0, w, 64).setInteractive({ useHandCursor: true }); c.add([g, t, z]);
+  z.on('pointerdown', () => { c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
+  // input hit-testing uses each child's own scrollFactor, so keep the zone in sync with the container
+  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (x, y) => { sf(x, y); z.setScrollFactor(x, y); g.setScrollFactor(x, y); t.setScrollFactor(x, y); return c; };
+  return c;
+}
+function bgLayers(scene, lvl = 1) {
+  const w = scene.scale.width;
+  const lk = LOOK[lvl] || LOOK[1];
+  const ls = (LVL[lvl] || LVL[1]).bg.map(([k, y, par], i) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0).setScrollFactor(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); return t; });
+  // flat haze in the level's atmosphere colour between the backdrop and the play layer (wide enough for any resize)
+  scene.add.rectangle(-200, 0, 6000, H, lk.haze[0], lk.haze[1]).setOrigin(0).setScrollFactor(0);
+  return ls;
+}
+// One level's own backdrop (its parallax layers from LVL[].bg + optional rows of its ground tiles) in a container,
+// so menus can show and crossfade it. opts: { ground: rows of ground tiles at the bottom (0 = none), depth }.
+function drawLevelBackdrop(scene, lvl = 1, opts = {}) {
+  const w = scene.scale.width, L = LVL[lvl] || LVL[1], c = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100);
+  const lk = LOOK[lvl] || LOOK[1];
+  c.layers = L.bg.map((b, i) => [...b, i]).filter(([k]) => scene.textures.exists(k)).map(([k, y, par, i]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); c.add(t); return t; });
+  c.add(scene.add.rectangle(-200, 0, w + 400, H, lk.haze[0], lk.haze[1]).setOrigin(0));   // same recess as in play
+  const rows = opts.ground || 0, T = L.tiles['#'];
+  for (let r = 0; r < rows; r++) for (let x = 0; x < w + TILE; x += TILE) c.add(scene.add.image(x, H - TILE * (rows - r), r === 0 ? T[0] : T[1]).setOrigin(0).setDisplaySize(TILE, TILE));
+  if (rows) { const y = H - TILE * rows; c.add(scene.add.rectangle(0, y - 3, w + TILE, 4, EDGE_INK).setOrigin(0)); c.add(scene.add.rectangle(0, y + 1, w + TILE, 4, lk.lip[0], lk.lip[1]).setOrigin(0)); }
+  c.lvl = lvl; return c;
+}
+// A menu backdrop that follows the selected level: set(lvl) crossfades to that level's backdrop (~350 ms) and destroys
+// the old one after the fade, so at most two backdrops ever exist. update(t) gives the layers a slow parallax drift.
+function levelBackdrop(scene, lvl, opts = {}) {
+  const bd = { cur: drawLevelBackdrop(scene, lvl, opts), old: null, tw: null };
+  const shade = opts.shade == null ? 0.22 : opts.shade, d = (opts.depth != null ? opts.depth : -100) + 1, w = scene.scale.width;
+  if (shade > 0) { // readability: soft dark bands at the top (title) and bottom (cards/buttons) plus an overall tint
+    const g = scene.add.graphics().setDepth(d); g.fillStyle(0x1c1420, shade * 0.5); g.fillRect(0, 0, w, H);
+    for (let i = 0; i < 8; i++) { const a = shade * (1 - i / 8) * 0.55; g.fillStyle(0x1c1420, a); g.fillRect(0, i * 12, w, 12); g.fillRect(0, H - (i + 1) * 14, w, 14); }
+  }
+  bd.lvl = () => bd.cur.lvl;
+  bd.set = l => {
+    if (l === bd.cur.lvl) return;
+    if (bd.tw) { bd.tw.stop(); bd.tw = null; }
+    if (bd.old) { bd.old.destroy(); bd.old = null; }
+    bd.cur.setAlpha(1); bd.old = bd.cur;
+    const n = bd.cur = drawLevelBackdrop(scene, l, opts); n.setAlpha(0); bd.update(scene.time.now);
+    bd.tw = scene.tweens.add({ targets: n, alpha: 1, duration: 350, ease: 'Sine.inOut', onComplete: () => { bd.tw = null; if (bd.old) { bd.old.destroy(); bd.old = null; } } });
+  };
+  bd.update = t => { for (const c of [bd.old, bd.cur]) if (c) for (const s of c.layers) s.tilePositionX = t * (0.002 + s.par * 0.05); };
+  scene.events.once('shutdown', () => { if (bd.tw) bd.tw.stop(); if (bd.old) bd.old.destroy(); bd.old = null; });
+  return bd;
+}
+
+// wallet-side round buttons of the main screens: sound on/off and language
+function cornerButtons(scene, top) {
+  const w = scene.scale.width;
+    // sound on/off: a round speaker button under the wallet
+    {
+      const sx = w - 46, sy = 86 + top, g = scene.add.graphics().setDepth(20);
+      const draw = () => {
+        g.clear(); g.fillStyle(0x1c1420, 1); g.fillCircle(sx + 2, sy + 4, 30); g.fillStyle(SFX.on ? 0xffd23f : 0x9a90ae, 1); g.fillCircle(sx, sy, 30); g.lineStyle(4, 0x1c1420, 1); g.strokeCircle(sx, sy, 30);
+        g.fillStyle(0x1c1420, 1); g.fillRect(sx - 15, sy - 7, 9, 14); g.fillTriangle(sx - 8, sy - 7, sx + 4, sy - 16, sx + 4, sy + 16); g.fillRect(sx - 8, sy - 7, 12, 14);
+        g.lineStyle(4, 0x1c1420, 1);
+        if (SFX.on) { g.beginPath(); g.arc(sx + 6, sy, 8, -0.9, 0.9); g.strokePath(); g.beginPath(); g.arc(sx + 6, sy, 15, -0.9, 0.9); g.strokePath(); }
+        else { g.lineBetween(sx + 9, sy - 8, sx + 21, sy + 8); g.lineBetween(sx + 21, sy - 8, sx + 9, sy + 8); }
+      };
+      draw();
+      const z = scene.add.zone(sx, sy, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
+      z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.toggle(); draw(); if (SFX.on) { SFX.play('click'); SFX.playMusic(scene, 'music_menu'); } });
+    }
+    // language: round button under the sound one, cycles UA → EN → IT and reloads
+    {
+      const lx = w - 46, ly = 158 + top, g = scene.add.graphics().setDepth(20);
+      g.fillStyle(0x1c1420, 1); g.fillCircle(lx + 2, ly + 4, 30); g.fillStyle(0x7fd0ff, 1); g.fillCircle(lx, ly, 30); g.lineStyle(4, 0x1c1420, 1); g.strokeCircle(lx, ly, 30);
+      scene.add.text(lx, ly + 1, LANG.label, { fontFamily: FONT, fontSize: 22, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(21);
+      const z = scene.add.zone(lx, ly, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
+      z.on('pointerdown', (p, a, b, ev) => { ev && ev.stopPropagation(); SFX.play('click'); LANG.next(); });
+    }
+}

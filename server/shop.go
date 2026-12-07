@@ -41,7 +41,7 @@ type ShopItem struct {
 }
 
 // SkinGemPrice is the diamond price of a 5 Star skin; every skin can be unlocked for diamonds, priced in step with Stars
-// (5⭐ = 300◆, 10⭐ = 600◆, 15⭐ = 900◆, 20⭐ = 1200◆). game.js GEM_PRICE mirrors the base.
+// (5⭐ = 300◆, 10⭐ = 600◆, 15⭐ = 900◆, 20⭐ = 1200◆). src/core.js GEM_PRICE mirrors the base.
 const SkinGemPrice = 300
 
 func init() {
@@ -52,7 +52,7 @@ func init() {
 
 // Per hero the skins go up in price by 5 Stars: the secret skin 5 (also free after the finale), then Аніме, ТехноПанк, Космічне майбутнє, then the world skins.
 // Сава-Єнот (sava_home) is outside the ladder: 5 Stars = 300 diamonds, right after the secret skin.
-// Саша, Марік, Соня and Іра have no secret skin, so theirs start at 5. The game's wardrobe (game.js SKINS) shows them in this order.
+// Саша, Марік, Соня and Іра have no secret skin, so theirs start at 5. The game's wardrobe (src/core.js SKINS) shows them in this order.
 var shopCatalog = []ShopItem{
 	{ID: "sava_gold", Title: "Золотий Сава", Description: "Скін «Золотий лицар» для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},
 	{ID: "sava_home", Title: "Сава-Єнот", Description: "Скін «Сава-Єнот» (домашній халат з капюшоном-єнотом) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5},

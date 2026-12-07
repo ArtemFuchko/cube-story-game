@@ -24,8 +24,8 @@
   document.documentElement.lang = code;
   const run = () => {
     const rot = document.querySelector('#rotate div:last-child'); if (rot) rot.textContent = tr('Поверни телефон горизонтально');
-    ['game.js', 'levels2.js', 'levels3.js', 'levels4.js', 'levels5.js', 'levels6.js', 'levels7.js', 'arena.js', 'coop.js'].reduce((p, f) => p.then(() => new Promise(ok => {
-      const el = document.createElement('script'); el.src = f + '?v=' + V; el.async = false; el.onload = el.onerror = ok; document.body.appendChild(el);
+    ['core', 'levels1', 'ui', 'menu', 'game', 'game-mobs', 'game-hero', 'game-bosses', 'screens', 'main', 'levels2', 'levels3', 'levels4', 'levels5', 'levels6', 'levels7', 'arena', 'coop'].reduce((p, f) => p.then(() => new Promise(ok => {
+      const el = document.createElement('script'); el.src = 'src/' + f + '.js?v=' + V; el.async = false; el.onload = el.onerror = ok; document.body.appendChild(el);
     })), Promise.resolve());
   };
   if (code === 'uk') { run(); return; }

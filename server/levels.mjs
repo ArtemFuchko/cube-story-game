@@ -2,7 +2,7 @@
 // Usage: node levels.mjs <game dir> > levels.json
 import fs from 'node:fs'; import path from 'node:path';
 const dir = process.argv[2] || '..';
-const src = ['game.js', ...fs.readdirSync(dir).filter(f => /^levels\d*\.js$/.test(f)).sort()].map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+const src = fs.readdirSync(path.join(dir, 'src')).filter(f => /^(core|levels\d*)\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(dir, 'src', f), 'utf8')).join('\n');
 const levels = new Map();
 for (const m of src.matchAll(/\{ id: (\d+), name: tr\('([^']+)'\)/g)) levels.set(+m[1], m[2]);
 for (const m of src.matchAll(/defLevel\((\d+),[^\n]*?name: tr\('([^']+)'\)/g)) levels.set(+m[1], m[2]);

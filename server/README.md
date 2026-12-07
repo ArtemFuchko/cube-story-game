@@ -43,7 +43,7 @@ BOT_TOKEN=123:abc DB_PATH=./data/scores.json AVATAR_DIR=./data/avatars ALLOWED_O
    curl https://api.твій-домен.com/api/health   # має відповісти {"ok":true}
    ```
    Caddy сам отримає сертифікат Let's Encrypt.
-6. **Увімкни таблицю в грі.** У `game.js` у рядку `const API_SERVER = ''` впиши `'https://api.твій-домен.com'`, закоміть і запуш. Після цього в грі з'являться кнопки «Рекорди» й «Запросити друга».
+6. **Увімкни таблицю в грі.** У `src/core.js` у рядку `const API_SERVER = ''` впиши `'https://api.твій-домен.com'`, закоміть і запуш. Після цього в грі з'являться кнопки «Рекорди» й «Запросити друга».
 7. **Оновлення сервера:**
    ```bash
    git pull && docker compose up -d --build

@@ -12,7 +12,7 @@ RUN npm run build
 FROM node:22-alpine AS levels
 WORKDIR /lv
 COPY levels.mjs ./
-COPY --from=game game.js levels*.js ./game/
+COPY --from=game src/ ./game/src/
 RUN node levels.mjs game > levels.json
 
 # 3) Go server with the dashboard and the level list embedded (go:embed web/dist, levels.json)

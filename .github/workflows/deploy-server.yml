@@ -1,11 +1,11 @@
-# Тести і деплой бекенду на VPS при кожному push у server/ і при новому рівні гри (levels*.js: сервер знає кількість рівнів).
+# Тести і деплой бекенду на VPS при кожному push у server/ і при новому рівні гри (src/core.js, src/levels*.js: сервер знає кількість рівнів).
 # Ключ DEPLOY_KEY на сервері обмежений: він може лише запустити ~/deploy.sh.
 name: Deploy server
 
 on:
   push:
     branches: [main]
-    paths: ['server/**', 'levels*.js', '.github/workflows/deploy-server.yml']
+    paths: ['server/**', 'src/core.js', 'src/levels*.js', '.github/workflows/deploy-server.yml']
   workflow_dispatch:
 
 concurrency: deploy-server

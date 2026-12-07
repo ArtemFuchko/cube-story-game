@@ -1,0 +1,424 @@
+// Кубічні історії: гра. Phaser 3, assets baked from the clip rigs (2d-video/tools/bake).
+'use strict';
+const tg = window.Telegram && window.Telegram.WebApp;
+try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && (tg.platform === 'ios' || tg.platform === 'android' || /Android|iPhone|iPad/i.test(navigator.userAgent))) tg.requestFullscreen(); } catch (e) {}
+
+const VER = (document.currentScript && document.currentScript.src.split('v=')[1]) || Date.now();
+const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
+const FONT = 'Rubik, "Arial Black", Arial, sans-serif';
+const CS = 0.56;                       // character scale (baked texture -> world)
+const GRAV = 1500, JUMP = 820, RUN = 270;
+const LOW_H = 105, SLIDE_MS = 450, SLIDE_V = 520, SLIDE_V2 = 260, CRAWL_V = 110;
+const SUPER_MAX = 6, HEARTS = 5;
+const HEROES = [
+  { id: 'marik', name: tr('Марік'), col: '#ff9a3a', superName: tr('Гол!') },
+  { id: 'sava', name: tr('Сава'), col: '#7fd0ff', superName: tr('Удар по землі') },
+  { id: 'ilya', name: tr('Ілюша'), col: '#9fd8ff', superName: tr('Блискавки') },
+  { id: 'alisa', name: tr('Аліса'), col: '#ff7fd0', superName: tr('Звукова хвиля') },
+  { id: 'matvii', name: tr('Матвій'), col: '#ff8a2a', superName: tr('Турбо-ривок'), tall: 38 },
+  { id: 'sasha', name: tr('Саша'), col: '#ff6a5a', superName: tr('Знак Зоро'), tall: 44 },
+  { id: 'sonya', name: tr('Соня'), col: '#3fe0cf', superName: tr('Денс-батл'), tall: 36 },
+  { id: 'ira', name: tr('Іра'), col: '#ff7f9e', superName: tr('Тисяча сердець'), tall: 46 },
+  { id: 'kira', name: tr('Кіра'), col: '#ff6ac0', superName: tr('Сальто'), tall: 36 },
+];
+// texture-space bodies: [x, y, w, h] inside one frame
+const MOBS = {
+  zombie: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55 },
+  skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 2, speed: 75 },
+  spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
+  // the big mutant is a tank: hits don't push him back; near the hero he stops for a moment, gets angry (red, flailing arms) and charges 30% faster
+  mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45, upd(sc, m, dt) {
+    const p = sc.player, dx = p.x - m.x, near = Math.abs(dx) < 270 && Math.abs(p.y - m.y) < 160, far = Math.abs(dx) > 480;
+    const row = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], ground = c => row && isSolid(row[Math.floor(c / TILE)]);
+    if (m.rage > 0) { m.rage -= dt; m.setVelocityX(0); m.x += Math.sin(sc.time.now / 25) * 1.5; if (m.rage <= 0) { m.angry = true; m.play('mutant_angry'); } return; }
+    if (!m.angry && near && !m.calmT) { m.rage = 500; m.anims.pause(); if (m.preFX) { if (!m.rageFx) m.rageFx = m.preFX.addGlow(0xff3a2a, 6, 0, false, 0.1, 12); } else m.setTint(0xff8a7a); SFX.play('ready'); m.dir = Math.sign(dx) || m.dir; m.setFlipX(m.dir < 0);
+      const mk = txt(sc, m.x + 30, m.body.y - 20, '💢', 30, '#ff4a3a', 0).setDepth(14); sc.tweens.add({ targets: mk, y: mk.y - 30, alpha: 0, delay: 500, duration: 500, onComplete: () => mk.destroy() }); return; }
+    if (m.angry && far) { m.angry = false; m.clearTint(); if (m.rageFx) { m.preFX.remove(m.rageFx); m.rageFx = null; } m.play('mutant_walk'); m.calmT = 1500; }
+    if (m.calmT) { m.calmT = Math.max(0, m.calmT - dt); }
+    if (m.angry) { m.dir = Math.sign(dx) || m.dir; if (!m.preFX && !m.isTinted) m.setTint(0xff8a7a); if (Math.abs(dx) < 135 && Math.abs(p.y - m.y) < 120 && p.inv <= 0 && !sc.graced(m)) sc.hurt(Math.sign(dx) || 1); }   // the flailing arms reach further than the body
+    const ahead = m.x + m.dir * 50;
+    if (!ground(ahead) || m.body.blocked.left || m.body.blocked.right) { if (m.angry) { m.setVelocityX(0); m.setFlipX(m.dir < 0); return; } m.dir *= -1; }
+    m.setVelocityX(m.dir * m.speed * (m.angry ? 1.3 : 1)); m.setFlipX(m.dir < 0);
+  } },
+  zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'zriser_rise', riseAnim: 'zriser_rise' },
+  jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 70 },
+  archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0 },
+  crab: { tex: 'i2_crab_walk', body: [45, 45, 120, 75], hp: 1, speed: 170 },
+  drowned: { tex: 'i2_drowned_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'i2_drowned_rise', riseAnim: 'drowned_rise' },
+  gull: { tex: 'i2_gull_fly', body: [80, 90, 90, 55], hp: 1, speed: 0 },
+  bat: { tex: 'c3_bat', body: [75, 55, 95, 60], hp: 1, speed: 0 },
+  slime: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 2, speed: 60 },
+  slimeS: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 1, speed: 80 },
+  golem: { tex: 'c3_golem', body: [60, 45, 100, 165], hp: 4, speed: 35 },
+  hspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 100 },
+  pirate: { tex: 'i2_pirate_walk', body: [118, 165, 70, 175], hp: 2, speed: 65 },
+  pigw: { tex: 'n4_pigw_walk', body: [135, 215, 70, 180], hp: 2, speed: 62 },
+  brute: { tex: 'n4_brute_walk', body: [165, 270, 80, 215], hp: 5, speed: 34 },
+  ifrit: { tex: 'n4_ifrit', body: [110, 130, 80, 140], hp: 2, speed: 0 },
+  guard: { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 3, speed: 40 },
+  sknight: { tex: 'k5_sknight_walk', body: [125, 180, 70, 185], hp: 3, speed: 60 },
+  ghost: { tex: 'k5_ghost', body: [170, 150, 100, 170], hp: 2, speed: 0 },
+  larmor: { tex: 'k5_armor_walk', body: [180, 175, 75, 205], hp: 3, speed: 55 },
+};
+const store = {
+  get(k) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem('csg_' + k, v); } catch (e) {} try { tg && tg.CloudStorage && tg.CloudStorage.setItem(k, String(v)); } catch (e) {} },
+};
+
+// ---------------- progress: unlocked levels, stars, diamond wallet ----------------
+const LEVELS = [
+  { id: 1, name: tr('Зомбі-село'), ready: true }, { id: 2, name: tr('Острів'), ready: true }, { id: 3, name: tr('Печера'), ready: true }, { id: 4, name: tr('Незер'), ready: true }, { id: 5, name: tr('Замок'), ready: true },
+];
+// worlds = pages of the map (5 levels each); levels2.js adds worlds 2-4
+const WORLDS = [{ name: tr('Пригода') }];
+// copies the methods of a class body onto C.prototype, as class methods (not enumerable): lets one scene live in several files
+function mixin(C, M) { for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(C.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k)); }
+const fitW = (t, maxW) => { if (t.width > maxW) t.setScale(maxW / t.width); return t; };
+const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {} };
+// medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
+const MEDAL_TIMES = [120, 180, 240];
+const MEDALS = { 3: { key: 'medal_gold', name: tr('Золотий годинник!') }, 2: { key: 'medal_silver', name: tr('Срібний годинник!') }, 1: { key: 'medal_bronze', name: tr('Бронзовий годинник!') } };
+const medalTier = (ms, mt = MEDAL_TIMES) => ms <= mt[0] * 1000 ? 3 : ms <= mt[1] * 1000 ? 2 : ms <= mt[2] * 1000 ? 1 : 0;
+function mergeProg(o) {
+  if (!o || typeof o !== 'object') return;
+  PROG.unlocked = Math.max(PROG.unlocked, +o.unlocked || 1);
+  // wallet = balance; merge by «earned» (balance + spent) so an older copy with more diamonds cannot undo a purchase
+  const inSpent = Math.max(0, +o.gemsSpent || 0), spent = Math.max(PROG.gemsSpent || 0, inSpent);
+  PROG.wallet = Math.max(0, Math.max(PROG.wallet + (PROG.gemsSpent || 0), (+o.wallet || 0) + inSpent) - spent); PROG.gemsSpent = spent;
+  if (o.gemSkins && typeof o.gemSkins === 'object') for (const k in o.gemSkins) if (o.gemSkins[k]) PROG.gemSkins[k] = 1;
+  PROG.secretSkins = PROG.secretSkins || !!o.secretSkins;
+  PROG.arenaWins = Math.max(PROG.arenaWins || 0, +o.arenaWins || 0);
+  if (o.skins && typeof o.skins === 'object' && (+o.skinsT || 0) >= (PROG.skinsT || 0)) { PROG.skins = { ...o.skins }; PROG.skinsT = +o.skinsT || 0; }
+  for (const k in (o.stars || {})) PROG.stars[k] = Math.max(PROG.stars[k] || 0, +o.stars[k] || 0);
+  for (const k in (o.times || {})) { const v = +o.times[k] || 0; if (v > 0 && (!PROG.times[k] || v < PROG.times[k])) PROG.times[k] = v; }
+  for (const k in (o.medals || {})) {
+    let v = o.medals[k];
+    // old saves stored a boolean/1 medal: keep it as gold only if the best time really is under 2:00, else recompute from time
+    if (v === true || v === 1) { const t = +((o.times || {})[k] || PROG.times[k] || 0); v = t ? medalTier(t) : 0; }
+    PROG.medals[k] = Math.max(PROG.medals[k] || 0, +v || 0);
+  }
+  for (const k in PROG.times) PROG.medals[k] = Math.max(PROG.medals[k] || 0, medalTier(PROG.times[k]));
+}
+const fmtTime = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const MEDAL_COLS = { medal_gold: [0xd8960e, 0xffd23f, 0xfff3c0], medal_silver: [0x8a909c, 0xd6dce6, 0xf6f8fc], medal_bronze: [0x8a4a1e, 0xc9783a, 0xf5d2b0] };
+function makeMedalTexture(scene) { for (const k in MEDAL_COLS) makeMedal(scene, k, MEDAL_COLS[k]); }
+function makeMedal(scene, key, [dark, mid, face]) {
+  if (scene.textures.exists(key)) return;
+  const g = scene.make.graphics({ x: 0, y: 0, add: false }), S = 96, c = S / 2;
+  g.fillStyle(0x1c1420, 1); g.fillRect(c - 12, 2, 24, 12); g.fillRect(c - 30, 10, 14, 10); g.fillRect(c + 16, 10, 14, 10);
+  g.fillStyle(mid, 1); g.fillRect(c - 8, 5, 16, 7);
+  g.fillStyle(0x1c1420, 1); g.fillCircle(c, c + 6, 40);
+  g.fillStyle(dark, 1); g.fillCircle(c, c + 6, 35);
+  g.fillStyle(mid, 1); g.fillCircle(c, c + 6, 29);
+  g.fillStyle(face, 1); g.fillCircle(c, c + 6, 22);
+  g.fillStyle(0x1c1420, 1); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillRect(c + Math.cos(a) * 18 - 2, c + 6 + Math.sin(a) * 18 - 2, 4, 4); }
+  g.lineStyle(5, 0x1c1420, 1); g.lineBetween(c, c + 6, c, c - 9); g.lineBetween(c, c + 6, c + 11, c + 11);
+  g.fillStyle(0xe8403a, 1); g.fillCircle(c, c + 6, 4);
+  g.fillStyle(0xffffff, 0.8); g.fillRect(c - 24, c - 10, 6, 6);
+  g.generateTexture(key, S, S); g.destroy();
+}
+// Кіра's super: painted gymnastics ribbons (wavy bands, ink outline, a light stripe), 6 colours, the last one rainbow
+function ribbonTex(scene) {
+  if (scene.textures.exists('paint_rib0')) return;
+  const W = 150, Hh = 56, INK = 0x1c1420, cols = [[0xff4fa8, 0xffb0dc], [0x26d6e0, 0xb8f6ff], [0xffd23f, 0xfff2a8], [0x9a5cff, 0xd8c0ff], [0xff8a2a, 0xffd0a0], null];
+  const rain = [0xff4f6a, 0xff9a2a, 0xffd23f, 0x4fd66a, 0x26b6ff, 0x9a5cff];
+  const N = 40, mid = t => ({ x: 10 + t * (W - 20), y: Hh / 2 + Math.sin(t * Math.PI * 2.5) * 13 });
+  const band = (g, t0, t1, half, col) => {   // a filled piece of the band between t0 and t1
+    const top = [], bot = [];
+    for (let k = 0; k <= 8; k++) { const t = t0 + (t1 - t0) * k / 8, a = mid(t), b = mid(Math.min(1, t + 0.01)), c0 = mid(Math.max(0, t - 0.01));
+      const dx = b.x - c0.x, dy = b.y - c0.y, l = Math.hypot(dx, dy) || 1, w = half * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.15)));
+      top.push({ x: a.x - dy / l * w, y: a.y + dx / l * w }); bot.unshift({ x: a.x + dy / l * w, y: a.y - dx / l * w }); }
+    g.fillStyle(col, 1); g.fillPoints(top.concat(bot), true);
+  };
+  cols.forEach((cc, i) => {
+    const g = scene.make.graphics({ add: false });
+    for (let k = 0; k < N; k++) band(g, k / N, (k + 1.3) / N, 12, INK);
+    for (let k = 0; k < N; k++) band(g, k / N, (k + 1.3) / N, 8.5, cc ? cc[0] : rain[Math.floor(k / N * rain.length)]);
+    for (let k = 0; k < N; k++) band(g, k / N, (k + 1.3) / N, 2.6, cc ? cc[1] : 0xffffff);
+    g.generateTexture('paint_rib' + i, W, Hh); g.destroy();
+  });
+}
+// one painted ribbon flying from (x0,y0) to (tx,ty), spinning and fluttering, then fading
+function flyRibbon(scene, x0, y0, tx, ty, delay, dur, depth) {
+  const r = scene.add.image(x0, y0, 'paint_rib' + Phaser.Math.Between(0, 5)).setScale(0.25).setDepth(depth || 21).setAngle(Phaser.Math.Between(0, 360));
+  const sc = Phaser.Math.FloatBetween(0.7, 1.15), spin = Phaser.Math.RND.pick([-1, 1]) * Phaser.Math.Between(200, 420);
+  scene.tweens.add({ targets: r, x: tx, y: ty, scaleX: sc, angle: r.angle + spin, delay, duration: dur, ease: 'Cubic.out' });
+  scene.tweens.add({ targets: r, scaleY: { from: 0.25, to: sc }, delay, duration: dur * 0.5, ease: 'Sine.out', onComplete: () => r.active && scene.tweens.add({ targets: r, scaleY: -sc * 0.6, yoyo: true, repeat: 2, duration: 140 }) });
+  scene.tweens.add({ targets: r, alpha: 0, y: ty + 40, delay: delay + dur + Phaser.Math.Between(0, 250), duration: 450, onComplete: () => r.destroy() });
+  return r;
+}
+function saveProg() { store.set('progress', JSON.stringify(PROG)); }
+
+// ---------------- skins ----------------
+// each skin is a texture/anim prefix with exactly the same frames as the base hero (baked in 2d-video/tools/bake/defs.js)
+// order = wardrobe order = ascending price (server/shop.go shopCatalog). secret: also free after the finale; paid: shop only
+// gems: can also be unlocked for this many diamonds (server/shop.go SkinGemPrice; the server catalog value wins once synced)
+const GEM_PRICE = 300;
+const SKINS = {
+  sava: [{ id: 'base', pre: 'sava', name: tr('Звичайний') }, { id: 'gold', pre: 'sava_gold', name: tr('Золотий лицар'), secret: true, gems: GEM_PRICE }, { id: 'home', pre: 'sava_home', name: tr('Сава-Єнот'), paid: true, gems: GEM_PRICE },
+    { id: 'anime', pre: 'sava_anime', name: tr('Сава-Самурай'), paid: true }, { id: 'techno', pre: 'sava_techno', name: tr('Кібер-Сава'), paid: true }, { id: 'space', pre: 'sava_space', name: tr('Сава-Астронавт'), paid: true },
+    { id: 'quiet', pre: 'sava_quiet', name: tr('Сава-Сторож тиші'), paid: true }, { id: 'lava', pre: 'sava_lava', name: tr('Сава-Вождь вулкана'), paid: true }],
+  ilya: [{ id: 'base', pre: 'ilya', name: tr('Звичайний') }, { id: 'light', pre: 'ilya_light', name: tr('Світлий плащ'), secret: true, gems: GEM_PRICE },
+    { id: 'anime', pre: 'ilya_anime', name: tr('Ілюша-Шінобі'), paid: true }, { id: 'techno', pre: 'ilya_techno', name: tr('Кібер-Ілюша'), paid: true }, { id: 'space', pre: 'ilya_space', name: tr('Ілюша-Комета'), paid: true },
+    { id: 'quiet', pre: 'ilya_quiet', name: tr('Ілюша-Тінь глибин'), paid: true }, { id: 'holo', pre: 'ilya_holo', name: tr('Голо-Ілюша'), paid: true }],
+  alisa: [{ id: 'base', pre: 'alisa', name: tr('Звичайний') }, { id: 'star', pre: 'alisa_star', name: tr('Зоряна сцена'), secret: true, gems: GEM_PRICE },
+    { id: 'anime', pre: 'alisa_anime', name: tr('Аліса-Чарівниця'), paid: true }, { id: 'techno', pre: 'alisa_techno', name: tr('Неон-Аліса'), paid: true }, { id: 'space', pre: 'alisa_space', name: tr('Аліса-Астронавт'), paid: true },
+    { id: 'holo', pre: 'alisa_holo', name: tr('Голо-Аліса'), paid: true }],
+  sasha: [{ id: 'base', pre: 'sasha', name: tr('Звичайний') },
+    { id: 'anime', pre: 'sasha_anime', name: tr('Аніме-Зоро'), paid: true, gems: GEM_PRICE }, { id: 'techno', pre: 'sasha_techno', name: tr('Кібер-Зоро'), paid: true }, { id: 'space', pre: 'sasha_space', name: tr('Космо-Ковбой Саша'), paid: true }],
+  marik: [{ id: 'base', pre: 'marik', name: tr('Звичайний') },
+    { id: 'anime', pre: 'marik_anime', name: tr('Марік-Сьонен'), paid: true }, { id: 'techno', pre: 'marik_techno', name: tr('Кібер-Марік'), paid: true }, { id: 'space', pre: 'marik_space', name: tr('Марік-Астронавт'), paid: true },
+    { id: 'skate', pre: 'marik_skate', name: tr('Марік-Скейтер'), paid: true }],
+  kira: [{ id: 'base', pre: 'kira', name: tr('Звичайний') }],
+  matvii: [{ id: 'base', pre: 'matvii', name: tr('Звичайний') }],
+  sonya: [{ id: 'base', pre: 'sonya', name: tr('Звичайний') },
+    { id: 'anime', pre: 'sonya_anime', name: tr('Соня-Айдол'), paid: true }, { id: 'techno', pre: 'sonya_techno', name: tr('Неон-Соня'), paid: true }, { id: 'space', pre: 'sonya_space', name: tr('Соня-Комета'), paid: true },
+    { id: 'build', pre: 'sonya_build', name: tr('Соня-Будівельниця'), paid: true }],
+  ira: [{ id: 'base', pre: 'ira', name: tr('Звичайний') },
+    { id: 'anime', pre: 'ira_anime', name: tr('Іра-Сакура'), paid: true }, { id: 'techno', pre: 'ira_techno', name: tr('Кібер-Іра'), paid: true }, { id: 'space', pre: 'ira_space', name: tr('Іра-Астронавт'), paid: true },
+    { id: 'tropic', pre: 'ira_tropic', name: tr('Іра-Тропічна'), paid: true }],
+};
+const SKIN_PRE_RE = new RegExp('^(' + Object.values(SKINS).flat().filter(k => k.id !== 'base').map(k => k.pre).join('|') + ')_');
+const SECRET_PRE = { sava: 'sava_gold', ilya: 'ilya_light', alisa: 'alisa_star' };
+const skinOpen = sk => (!sk.secret && !sk.paid) || (sk.secret && PROG.secretSkins) || SHOP.owned.has(sk.pre) || !!PROG.gemSkins[sk.pre];   // secret: finale unlocks; any: bought in the shop or for diamonds
+function skinPre(hero) { const sk = (SKINS[hero] || []).find(k => k.id === (PROG.skins[hero] || 'base')); return sk && skinOpen(sk) ? sk.pre : hero; }
+function setSkin(hero, id) { PROG.skins[hero] = id; PROG.skinsT = Date.now(); saveProg(); }
+const HERO_ANIMS = ['idle', 'run', 'jump', 'attack', 'hurt', 'super', 'slide', 'crawl'];
+function makeHeroAnims(scene, pre) {
+  const an = scene.anims, A = (key, tex, rate, rep = -1, frames) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
+  A(pre + '_idle', pre + '_idle', 5); A(pre + '_run', pre + '_run', 14);
+  A(pre + '_up', pre + '_jump', 1, 0, [0]); A(pre + '_down', pre + '_jump', 1, 0, [1]);
+  A(pre + '_attack', pre + '_attack', 18, 0); A(pre + '_hurt', pre + '_hurt', 1, 0);
+  A(pre + '_super', pre + '_super', 5, 0);
+  A(pre + '_slide', pre + '_slide', 10, 0); A(pre + '_crawl', pre + '_crawl', 7);
+}
+const skinReady = (scene, pre) => HERO_ANIMS.every(a => scene.textures.exists(pre + '_' + a));
+// lazily stream a skin's sheets after start (first load stays small); cb runs once the textures + anims exist
+const SKIN_WAIT = {};
+function ensureSkin(scene, pre, cb) {
+  if (skinReady(scene, pre)) { makeHeroAnims(scene, pre); cb && cb(pre); return true; }
+  (SKIN_WAIT[pre] = SKIN_WAIT[pre] || []).push(cb || (() => {}));
+  if (SKIN_WAIT[pre].loading) return false;
+  SKIN_WAIT[pre].loading = true;
+  const man = scene.cache.json.get('man') || {}, ld = scene.load;
+  for (const a of HERO_ANIMS) { const k = pre + '_' + a, m = man[k]; if (m && !scene.textures.exists(k)) ld.spritesheet(k, `assets/${k}.png?v=${VER}`, { frameWidth: m.fw, frameHeight: m.fh }); }
+  const done = () => { if (!skinReady(scene, pre)) return; ld.off('filecomplete', onFile); makeHeroAnims(scene, pre); const cbs = SKIN_WAIT[pre] || []; delete SKIN_WAIT[pre]; cbs.forEach(f => { try { f(pre); } catch (e) {} }); };
+  const onFile = () => done();
+  ld.on('filecomplete', onFile);
+  ld.once('complete', () => { if (SKIN_WAIT[pre]) { SKIN_WAIT[pre].loading = false; done(); } });
+  if (!ld.isLoading()) ld.start();
+  return false;
+}
+// a hero sprite that shows the base skin immediately and swaps to the wanted skin as soon as it is loaded
+function heroSprite(scene, x, y, hero, pre, scale, anim = '_idle') {
+  const s = scene.add.sprite(x, y, hero + '_idle').setOrigin(0.5, 335 / 350).setScale(scale).play(hero + anim);
+  s.heroPre = hero;
+  if (pre !== hero) ensureSkin(scene, pre, () => { if (s.active) { s.heroPre = pre; s.setTexture(pre + '_idle'); s.play(pre + anim); } });
+  return s;
+}
+function makeHangerTexture(scene) {
+  if (scene.textures.exists('hanger')) return;
+  // round badge with a soft hanger (approved variant 3), drawn at 2x for crisp phones
+  const S = 112, c = S / 2, g = scene.make.graphics({ x: 0, y: 0, add: false }), INK = 0x1c1420;
+  g.fillStyle(INK, 1); g.fillCircle(c, c, 54);
+  g.fillStyle(0xffefaa, 1); g.fillCircle(c, c, 47);
+  g.fillStyle(0xffd65a, 1); g.fillCircle(c, c + 2, 42);
+  const bez = (p0, p1, p2, n = 16) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push(new Phaser.Math.Vector2((1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])); } return o; };
+  const top = [c, c - 14];
+  const L = bez(top, [c - 18, c - 6], [c - 38, c + 12]), R = bez(top, [c + 18, c - 6], [c + 38, c + 12]), B = bez([c - 40, c + 15], [c, c + 22], [c + 40, c + 15]);
+  // hook: stem up into a curl that goes over the top to the right and down, opening facing left
+  const hookPts = [new Phaser.Math.Vector2(c, c - 14)]; for (let i = 0; i <= 20; i++) { const a = Math.PI / 2 - i * Math.PI * 1.55 / 20; hookPts.push(new Phaser.Math.Vector2(c + 9 * Math.cos(a), c - 31 + 9 * Math.sin(a))); }
+  const stroke = (pts, w, col) => { g.lineStyle(w, col, 1); g.strokePoints(pts, false); g.fillStyle(col, 1); g.fillCircle(pts[0].x, pts[0].y, w / 2); g.fillCircle(pts[pts.length - 1].x, pts[pts.length - 1].y, w / 2); for (const p of pts) g.fillCircle(p.x, p.y, w / 2 - 0.5); };
+  stroke(hookPts, 9, INK); stroke(hookPts, 4.5, 0xff8cd2);
+  for (const [w, col] of [[13, INK], [7, 0xffffff]]) { stroke(L, w, col); stroke(R, w, col); stroke(B, w, col); }
+  g.fillStyle(INK, 1); g.fillCircle(c, c - 14, 6); g.fillStyle(0xff8cd2, 1); g.fillCircle(c, c - 14, 4);
+  g.generateTexture('hanger', S, S); g.destroy();
+}
+function makeLockTexture(scene) {
+  if (scene.textures.exists('lock')) return;
+  const g = scene.make.graphics({ x: 0, y: 0, add: false });
+  g.fillStyle(0x1c1420, 1); g.fillRect(10, 2, 28, 26); g.fillStyle(0xc9c9d6, 1); g.fillRect(15, 7, 18, 18); g.fillStyle(0x1c1420, 1); g.fillRect(19, 11, 10, 16);
+  g.fillStyle(0x1c1420, 1); g.fillRect(4, 22, 40, 30); g.fillStyle(0xffd23f, 1); g.fillRect(8, 26, 32, 22); g.fillStyle(0x1c1420, 1); g.fillRect(21, 31, 6, 11);
+  g.generateTexture('lock', 48, 54); g.destroy();
+}
+function loadProg(cb) {
+  try { mergeProg(JSON.parse(store.get('progress') || 'null')); } catch (e) {}
+  let done = false; const fin = () => { if (!done) { done = true; cb(); } };
+  setTimeout(fin, 1500);
+  try {
+    if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
+      tg.CloudStorage.getItem('progress', (err, val) => { try { if (!err && val) mergeProg(JSON.parse(val)); } catch (e) {} fin(); });
+    } else fin();
+  } catch (e) { fin(); }
+}
+// ---------------- leaderboard server (see server/README.md) ----------------
+// Empty = no server yet: the leaderboard stays hidden and the map shows «Таблиця рекордів скоро».
+const API_SERVER = 'https://176-103-48-121.sslip.io';   // ← адреса сервера рекордів, напр. 'https://api.твій-домен.com'
+const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
+const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
+const GAME_LINK = 'https://t.me/cube_story_game_bot/game';
+// the real player's first name from Telegram, shown over the heroes in the menu («Гравець» in a plain browser)
+const playerName = () => ((ME && (ME.first_name || ME.username)) || tr('Гравець')).trim() || tr('Гравець');
+const inviteLink = () => GAME_LINK + (ME && ME.id ? '?startapp=ref_' + ME.id : '');
+const API = {
+  on: () => !!API_URL,
+  async call(path, opts = {}) {
+    const r = await fetch(API_URL + path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Init-Data': (tg && tg.initData) || '', ...(opts.headers || {}) } });
+    if (!r.ok) throw new Error('api ' + r.status);
+    return r.json();
+  },
+  hello() { if (this.on()) this.call('/api/hello', { method: 'POST', body: '{}' }).catch(() => {}); },
+  submit(level, timeMS, diamonds, stars) {
+    if (!this.on()) return Promise.resolve(null);
+    return this.call('/api/score', { method: 'POST', body: JSON.stringify({ level, time_ms: Math.round(timeMS), diamonds, stars }) }).catch(() => null);
+  },
+  board(level, scope) { return this.call(`/api/leaderboard?level=${level}&scope=${scope}`); },
+  abs(u) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
+};
+API.hello();
+// ---------------- skin shop for Telegram Stars (server/shop.go: catalog, prices, purchases) ----------------
+// The server is the source of truth: `owned` is replaced on every sync (refunds revoke), the local copy is only a cache.
+const SHOP = {
+  items: {},
+  owned: new Set((() => { try { return JSON.parse(store.get('bought') || '[]'); } catch (e) { return []; } })()),
+  on() { try { return API.on() && !!ME && !!tg.openInvoice && tg.isVersionAtLeast('6.1'); } catch (e) { return false; } },
+  price(id) { const it = this.items[id]; return (it && it.price) || 0; },
+  canBuy(id) { return this.on() && this.price(id) > 0 && !this.owned.has(id); },
+  gemPrice(sk) { const it = this.items[sk.pre]; return it ? (it.gems || 0) : (sk.gems || 0); },
+  // diamond unlocks: the wallet is client-side; the server only records the unlock (survives reinstall, syncs devices)
+  gemUnlock(id) {
+    if (!API.on() || !ME) return Promise.resolve(false);
+    return API.call('/api/shop/gems', { method: 'POST', body: JSON.stringify({ item: id }) })
+      .then(r => { if (r && r.owned) { this.owned = new Set(r.owned); store.set('bought', JSON.stringify([...this.owned])); } return true; }).catch(() => false);
+  },
+  async sync() {
+    if (!API.on() || !ME) return false;
+    try {
+      const r = await API.call('/api/shop/owned'), before = [...this.owned].sort().join();
+      this.items = {}; for (const it of r.items || []) this.items[it.id] = it;
+      this.owned = new Set(r.owned || []); store.set('bought', JSON.stringify([...this.owned]));
+      for (const id in PROG.gemSkins) if (!this.owned.has(id) && this.items[id] && this.items[id].gems) this.gemUnlock(id);   // retry unlocks made offline
+      return before !== [...this.owned].sort().join();
+    } catch (e) { return false; }
+  },
+  // done(result): 'paid' | 'slow' (paid, server not confirmed yet) | 'cancelled' | 'failed' | 'error'
+  buy(id, done) {
+    const confirm = () => { let n = 0; const poll = () => this.sync().then(() => { if (this.owned.has(id)) done('paid'); else if (++n < 15) setTimeout(poll, 1000); else done('slow'); }); poll(); };
+    API.call('/api/shop/invoice', { method: 'POST', body: JSON.stringify({ item: id }) }).then(r => {
+      tg.openInvoice(r.link, st => st === 'paid' || st === 'pending' ? confirm() : done(st === 'cancelled' ? 'cancelled' : 'failed'));
+    }).catch(e => /409/.test(e.message) ? confirm() : done('error'));
+  },
+};
+SHOP.sync().then(changed => {   // refresh the menu if purchases or prices arrived after it was drawn
+  // before main.js runs, `game` is the <div id="game"> of the page
+  const m = typeof game !== 'undefined' && game instanceof Phaser.Game && game.scene.getScene('menu');
+  if (!m || !m.scene.isActive()) return;
+  if (m.wardrobe) { if (!m.buying) m.openWardrobe(m.wardrobeHero); } else if (changed) m.scene.restart({ idx: m.idx });
+});
+// ---------------- own analytics (server/events.go, page /stats) ----------------
+const STATS = {
+  sid: (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24), aid: 0, cur: null, q: [],
+  active: 0, mark: Date.now(), visible: true,
+  sms() { return Math.round(this.active + (this.visible ? Date.now() - this.mark : 0)); },
+  push(e, beacon) { if (!API.on()) return; e.sid = this.sid; e.sms = this.sms(); this.q.push(e); this.flush(beacon); },
+  flush(beacon) {
+    if (!this.q.length) return;
+    const body = JSON.stringify({ init: (tg && tg.initData) || '', events: this.q.splice(0, 30) }), url = API_URL + '/api/event';
+    try { if (beacon && navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
+    try { fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'text/plain' }, keepalive: true }).catch(() => {}); } catch (e) {}
+  },
+  snapOf(sc) { const prog = sc.endX > 0 ? Math.round(Math.min(1, (sc.maxX || 0) / sc.endX) * 100) : 0; return { ms: Math.round(sc.elapsed || 0), progress: Math.max(0, Math.min(100, prog)), deaths: sc.deaths || 0 }; },
+  levelStart(sc) { this.cur = sc; sc.statAid = ++this.aid; this.push({ type: 'level_start', aid: sc.statAid, level: sc.levelId, hero: sc.heroId }); },
+  levelEnd(sc, result) {
+    if (this.cur !== sc || !sc.statAid) return; this.cur = null;
+    this.push({ type: 'level_end', aid: sc.statAid, level: sc.levelId, hero: sc.heroId, result, ...this.snapOf(sc) }); sc.statAid = 0;
+  },
+  snap(beacon) { const sc = this.cur, e = { type: 'snap' }; if (sc && sc.statAid) Object.assign(e, { aid: sc.statAid, level: sc.levelId }, this.snapOf(sc)); this.push(e, beacon); },
+};
+STATS.push({ type: 'session_start' });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { if (STATS.visible) { STATS.active += Date.now() - STATS.mark; STATS.visible = false; } STATS.snap(true); }
+  else if (!STATS.visible) { STATS.visible = true; STATS.mark = Date.now(); }
+});
+window.addEventListener('pagehide', () => STATS.snap(true));
+setInterval(() => { if (STATS.visible && STATS.cur) STATS.snap(false); }, 60000); // heartbeat while a level is being played
+function inviteFriend(scene) {
+  const text = tr('Грай зі мною в «Кубічні історії»! Хто швидше пройде рівень?');
+  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(inviteLink()) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url: inviteLink() }).catch(() => {}); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(text + ' ' + inviteLink()); } catch (e) {}
+}
+function shareGame(scene, lvlName = tr('Зомбі-село')) {
+  const url = inviteLink(), text = tr('Я пройшов «{0}» в Кубічних історіях! Спробуй і ти', lvlName);
+  try { if (tg && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text)); return; } } catch (e) {}
+  try { if (navigator.share) { navigator.share({ title: tr('Кубічні історії'), text, url }).catch(() => {}); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(text + ' ' + url); scene.banner && scene.banner(tr('Посилання скопійовано!'), 24); } catch (e) {}
+}
+
+// ---------------- sound: synthesized chiptune sfx + optional music ----------------
+const SFX = {
+  ctx: null, on: store.get('sound') !== '0', music: null,
+  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  tone(f0, f1, dur, type = 'square', vol = 0.12, delay = 0) {
+    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+  },
+  noise(dur, vol = 0.2, f = 1200, delay = 0) {
+    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; fl.type = 'lowpass'; fl.frequency.value = f; g.gain.value = vol;
+    s.connect(fl).connect(g).connect(c.destination); s.start(t);
+  },
+  play(k) {
+    switch (k) {
+      case 'jump': this.tone(300, 720, 0.16, 'square', 0.08); break;
+      case 'swing': this.noise(0.09, 0.12, 3000); break;
+      case 'hit': this.noise(0.12, 0.3, 900); this.tone(220, 90, 0.12, 'square', 0.08); break;
+      case 'kill': this.tone(400, 60, 0.3, 'sawtooth', 0.08); break;
+      case 'gem': this.tone(1320, 1320, 0.07, 'square', 0.07); this.tone(1980, 1980, 0.12, 'square', 0.07, 0.07); break;
+      case 'hurt': this.tone(500, 120, 0.3, 'sawtooth', 0.1); break;
+      case 'fall': this.tone(700, 80, 0.5, 'triangle', 0.14); break;
+      case 'check': [523, 659, 784].forEach((f, i) => this.tone(f, f, 0.12, 'square', 0.07, i * 0.09)); break;
+      case 'ready': this.tone(880, 1760, 0.2, 'triangle', 0.1); break;
+      case 'sava': this.noise(0.6, 0.5, 300); this.tone(120, 40, 0.5, 'sine', 0.35); break;
+      case 'ilya': this.noise(0.5, 0.45, 5000); this.tone(1800, 200, 0.35, 'sawtooth', 0.06); break;
+      case 'punch': this.noise(0.08, 0.28, 700); this.tone(180, 70, 0.09, 'square', 0.07); break;
+      case 'marik': this.noise(0.1, 0.5, 500); this.tone(140, 50, 0.16, 'sine', 0.3); this.noise(0.45, 0.22, 2600, 0.08); [0.22, 0.42, 0.6].forEach((d, i) => this.tone(330 - i * 40, 160, 0.08, 'square', 0.06, d)); break;
+      case 'sasha': [0, 0.11, 0.22].forEach(d => { this.noise(0.12, 0.35, 4200, d); this.tone(1500, 2600, 0.1, 'sawtooth', 0.05, d); }); this.tone(1760, 2640, 0.3, 'triangle', 0.08, 0.32); break;
+      case 'kick': this.noise(0.12, 0.16, 2400); this.noise(0.07, 0.26, 600, 0.06); this.tone(160, 70, 0.08, 'sine', 0.12, 0.06); break;
+      case 'bag': this.noise(0.14, 0.14, 1800); this.noise(0.1, 0.3, 450, 0.08); this.tone(240, 110, 0.1, 'triangle', 0.08, 0.08); break;
+      case 'sonya': [0, 0.18, 0.36, 0.54].forEach((d, i) => { this.tone(150, 45, 0.16, 'sine', 0.32, d); if (i % 2) this.noise(0.1, 0.22, 5200, d); }); [392, 494, 587, 784].forEach((f, i) => this.tone(f, f, 0.12, 'square', 0.05, 0.09 + i * 0.18)); break;
+      case 'matvii': this.tone(160, 1800, 0.45, 'sawtooth', 0.07); this.tone(320, 2400, 0.4, 'square', 0.04, 0.05); [0, 0.1, 0.2, 0.3].forEach(d => this.noise(0.06, 0.18, 6000, d)); [880, 1175, 1568].forEach((f, i) => this.tone(f, f * 1.5, 0.12, 'triangle', 0.08, 0.42 + i * 0.07)); break;
+      case 'kira': [0, 0.14, 0.28].forEach((d, i) => { this.noise(0.12, 0.2, 3200, d); this.tone(500 + i * 160, 900 + i * 200, 0.12, 'sine', 0.1, d); }); [659, 880, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.02, 0.22, 'triangle', 0.08, 0.45 + i * 0.06)); break;
+      case 'ira': [784, 988, 1175, 1319, 1568, 1976].forEach((f, i) => this.tone(f, f * 1.02, 0.25, 'triangle', 0.07, i * 0.05)); this.tone(330, 660, 0.35, 'sine', 0.12); break;
+      case 'alisa': [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, f * 1.01, 0.22, 'triangle', 0.1, i * 0.07)); break;
+      case 'win': [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, f, 0.18, 'square', 0.08, i * 0.13)); break;
+      case 'click': this.tone(660, 660, 0.05, 'square', 0.06); break;
+    }
+  },
+  // music is streamed lazily after the game has started, so it never slows down the first load
+  failed: {}, loading: {}, wanted: null, cur: null,
+  playMusic(scene, key) {
+    this.wanted = key; if (!this.on) return;
+    if (this.cur === key && this.music && this.music.isPlaying) return;
+    const start = () => {
+      if (this.wanted !== key || !this.on) return;
+      try { if (this.music) { this.music.stop(); this.music.destroy(); } } catch (e) {}
+      try { this.music = scene.sound.add(key, { loop: true, volume: 0.32 }); this.music.play(); this.cur = key; } catch (e) {}
+    };
+    if (scene.cache.audio.exists(key)) return start();
+    if (this.failed[key]) return;
+    const owner = this.loading[key]; if (owner && owner !== scene && owner.sys && owner.sys.isActive()) return;
+    if (owner === scene) return;
+    this.loading[key] = scene;
+    const ld = scene.load, file = key.replace('music_', '');
+    ld.audio(key, [`music/${file}.mp3?v=${VER}`]);
+    ld.once('filecomplete-audio-' + key, () => { this.loading[key] = null; start(); });
+    ld.once('loaderror', f => { if (f && f.key === key) { this.failed[key] = true; this.loading[key] = null; } });
+    if (!ld.isLoading()) ld.start();
+  },
+  stopMusic() { try { this.music && this.music.stop(); } catch (e) {} this.music = null; this.cur = null; },
+  toggle() { this.on = !this.on; store.set('sound', this.on ? '1' : '0'); if (!this.on) this.stopMusic(); },
+};
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => SFX.unlock(), { passive: true }));

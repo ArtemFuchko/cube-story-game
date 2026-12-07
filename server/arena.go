@@ -6,7 +6,7 @@ package main
 // is the judge. It owns HP, the super meter, the round timer, rounds, hazards and rewards,
 // confirms hits against the target's recent positions and resolves supers itself.
 // One goroutine per room; connections only push events into the room's channel.
-// The rules mirror ArenaRef in arena.js (bot matches are judged locally by the same rules).
+// The rules mirror ArenaRef in src/arena.js (bot matches are judged locally by the same rules).
 
 import (
 	"crypto/rand"
@@ -38,7 +38,7 @@ const (
 	rewardCap  = 100 // diamonds per user per day from online matches
 )
 
-// arena columns (level boss arenas, see buildLevelN().arena in game.js)
+// arena columns (level boss arenas, see buildLevelN().arena in src/levels1.js)
 var arenaCols = map[int][2]int{1: {127, 145}, 2: {122, 142}, 3: {113, 133}, 4: {119, 143}, 5: {126, 148},
 	10: {204, 232}, 15: {119, 143}, 20: {106, 150}, 25: {99, 129}, 30: {117, 155}, 35: {99, 129}, 40: {108, 132}, 45: {106, 134}}
 var arenaHazard = map[int]string{1: "hands", 2: "barrel", 3: "stal", 4: "fire", 5: "wave",
