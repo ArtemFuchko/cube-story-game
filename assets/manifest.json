@@ -7954,5 +7954,410 @@
   "ox": 0.5,
   "oy": 0.98,
   "disp": 0.5
+ },
+ "w18_sky": {
+  "key": "w18_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w18_mid": {
+  "key": "w18_mid",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w18_circus": {
+  "key": "w18_circus",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w18_arena": {
+  "key": "w18_arena",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "w18_stonetop": {
+  "key": "w18_stonetop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_stone": {
+  "key": "w18_stone",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_brick": {
+  "key": "w18_brick",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_road": {
+  "key": "w18_road",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_rooftop": {
+  "key": "w18_rooftop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_marble": {
+  "key": "w18_marble",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_capital": {
+  "key": "w18_capital",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_chantop": {
+  "key": "w18_chantop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_chandry": {
+  "key": "w18_chandry",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_arch": {
+  "key": "w18_arch",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_tufa": {
+  "key": "w18_tufa",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_grate": {
+  "key": "w18_grate",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_asandtop": {
+  "key": "w18_asandtop",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_asand": {
+  "key": "w18_asand",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_hatch": {
+  "key": "w18_hatch",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_hatchopen": {
+  "key": "w18_hatchopen",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_track": {
+  "key": "w18_track",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_finish": {
+  "key": "w18_finish",
+  "fw": 96,
+  "fh": 96,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 0.25
+ },
+ "w18_sluice": {
+  "key": "w18_sluice",
+  "fw": 150,
+  "fh": 300,
+  "frames": 3,
+  "ox": 0.13333333333333333,
+  "oy": 0.95,
+  "disp": 0.5
+ },
+ "w18_pour": {
+  "key": "w18_pour",
+  "fw": 110,
+  "fh": 500,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0,
+  "disp": 0.5
+ },
+ "w18_wheel": {
+  "key": "w18_wheel",
+  "fw": 300,
+  "fh": 300,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w18_lift": {
+  "key": "w18_lift",
+  "fw": 200,
+  "fh": 45,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.044444444444444446,
+  "disp": 0.5
+ },
+ "w18_legion": {
+  "key": "w18_legion",
+  "fw": 200,
+  "fh": 460,
+  "frames": 8,
+  "ox": 0.45,
+  "oy": 0.9782608695652174,
+  "disp": 0.5
+ },
+ "w18_shield": {
+  "key": "w18_shield",
+  "fw": 200,
+  "fh": 200,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w18_arrow": {
+  "key": "w18_arrow",
+  "fw": 130,
+  "fh": 30,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w18_ram": {
+  "key": "w18_ram",
+  "fw": 430,
+  "fh": 320,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.96875,
+  "disp": 0.5
+ },
+ "w18_chariot": {
+  "key": "w18_chariot",
+  "fw": 580,
+  "fh": 360,
+  "frames": 4,
+  "ox": 0.1724137931034483,
+  "oy": 0.9583333333333334,
+  "disp": 0.5
+ },
+ "w18_rivalb": {
+  "key": "w18_rivalb",
+  "fw": 580,
+  "fh": 360,
+  "frames": 4,
+  "ox": 0.1724137931034483,
+  "oy": 0.9583333333333334,
+  "disp": 0.5
+ },
+ "w18_rivalg": {
+  "key": "w18_rivalg",
+  "fw": 580,
+  "fh": 360,
+  "frames": 4,
+  "ox": 0.1724137931034483,
+  "oy": 0.9583333333333334,
+  "disp": 0.5
+ },
+ "w18_cones": {
+  "key": "w18_cones",
+  "fw": 200,
+  "fh": 220,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9545454545454546,
+  "disp": 0.5
+ },
+ "w18_laurel": {
+  "key": "w18_laurel",
+  "fw": 130,
+  "fh": 130,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w18_amphora": {
+  "key": "w18_amphora",
+  "fw": 130,
+  "fh": 210,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9523809523809523,
+  "disp": 0.5
+ },
+ "w18_goose": {
+  "key": "w18_goose",
+  "fw": 260,
+  "fh": 210,
+  "frames": 8,
+  "ox": 0.4230769230769231,
+  "oy": 0.9523809523809523,
+  "disp": 0.5
+ },
+ "w18_dummy": {
+  "key": "w18_dummy",
+  "fw": 210,
+  "fh": 380,
+  "frames": 3,
+  "ox": 0.47619047619047616,
+  "oy": 0.9736842105263158,
+  "disp": 0.5
+ },
+ "w18_catapult": {
+  "key": "w18_catapult",
+  "fw": 320,
+  "fh": 280,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9642857142857143,
+  "disp": 0.5
+ },
+ "w18_melon": {
+  "key": "w18_melon",
+  "fw": 80,
+  "fh": 80,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w18_splat": {
+  "key": "w18_splat",
+  "fw": 160,
+  "fh": 60,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.8333333333333334,
+  "disp": 0.5
+ },
+ "w18_lion": {
+  "key": "w18_lion",
+  "fw": 530,
+  "fh": 290,
+  "frames": 3,
+  "ox": 0.2641509433962264,
+  "oy": 0.9655172413793104,
+  "disp": 0.5
+ },
+ "w18_boss": {
+  "key": "w18_boss",
+  "fw": 600,
+  "fh": 920,
+  "frames": 5,
+  "ox": 0.5,
+  "oy": 0.9782608695652174,
+  "disp": 0.5
+ },
+ "w18_disc": {
+  "key": "w18_disc",
+  "fw": 110,
+  "fh": 110,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 0.5
+ },
+ "w18_wave": {
+  "key": "w18_wave",
+  "fw": 60,
+  "fh": 65,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9230769230769231,
+  "disp": 0.5
  }
 }
