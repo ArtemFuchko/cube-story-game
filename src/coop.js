@@ -78,7 +78,8 @@ const COOP = {
       p.setVelocityX(0);
       sc.koT -= dt;
       if (sc.koTxt) sc.koTxt.setPosition(p.x, p.y - 150).setText(tr('Чекаю допомоги… ') + Math.max(0, Math.ceil(sc.koT / 1000)));
-      if (sc.koT <= 0 || c.gone) this.reviveMe(sc, false);
+      // both knocked out: nobody can help, back to the flag
+      if (sc.koT <= 0 || c.gone || (c.tgt && c.tgt.ko)) this.reviveMe(sc, false);
     }
     // the partner is knocked out: walk up and press attack
     const pko = c.tgt && c.tgt.ko && !c.gone, near = pko && Math.abs(P.x - p.x) < 110 && Math.abs(P.y - p.y) < 120;
@@ -171,7 +172,7 @@ const COOP = {
           break;
         }
         case 'next': if (d.l) this.go(sc, d.l); break;
-        case 'ko': SFX.play('hurt'); sc.banner(tr('Друга оглушено! Підбіжи й натисни ⚔'), 20); break;
+        case 'ko': if (sc.ko) { this.reviveMe(sc, false); break; } SFX.play('hurt'); sc.banner(tr('Друга оглушено! Підбіжи й натисни ⚔'), 20); break;
         case 'rev': this.reviveMe(sc, true); break;
         case 'fin':
           if (!sc.won && !c.fin) {

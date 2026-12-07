@@ -371,8 +371,9 @@ class Game extends Phaser.Scene {
   autoPause() { if (this.scene.isActive() && !this.coop) this.pauseGame(); }
   pauseGame() {
     if (this.won || this.scene.isPaused()) return; SFX.play('click');
-    try { this.music && this.music.pause(); SFX.music && SFX.music.pause(); } catch (e) {}
-    this.scene.pause(); this.scene.launch('pause', { from: 'game' });
+    // co-op keeps running under the menu: a paused game stops sending its state, and after 3 s the server freezes the friend
+    if (!this.coop) { try { this.music && this.music.pause(); SFX.music && SFX.music.pause(); } catch (e) {} this.scene.pause(); }
+    this.scene.launch('pause', { from: 'game' });
   }
   toMenu() { STATS.levelEnd(this, 'quit'); SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.stop('pause'); this.scene.start('home'); }
 }
