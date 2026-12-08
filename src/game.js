@@ -261,6 +261,8 @@ class Game extends Phaser.Scene {
     // checkpoints
     for (const c of this.checks) if (!c.on && p.x > c.x - 10) { c.on = true; c.f.setFrame(1); SFX.play('check'); this.spawn = { x: c.x, y: c.y }; this.banner(tr('Збережено!'), 18); this.hearts = Math.max(this.hearts, 3); this.hud(); }
     if (this.endX && p.x > this.endX - 30 && !this.won) this.win();
+    // levels that run by themselves (ride, surf): the hero sits at 10-15% from the left edge, so the way ahead is visible
+    const ahead = this.rideV || this.riding ? -Math.round(this.scale.width * 0.45) : 0; if (cam.followOffset.x !== ahead) cam.setFollowOffset(ahead, 60);
     this.updateMobs(dt);
     this.updateFire(dt, time);
     this.updateBoss(dt, time);

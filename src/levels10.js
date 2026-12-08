@@ -275,7 +275,7 @@ function buildLevel58() {
   b.ent('ttop', 86); b.ent('check', 92); b.ent('tsoldier', 98); b.plat(102, 105, 5, 'C'); b.ent('chest', 104, 5);
   b.ent('trc', 110, G, { id: 3 }); pit(b, 114, 115); gate(119, 3); b.ent('tbutton', 124, G, { id: 3 }); b.gems(121, 126, 7);
   b.ent('check', 129); b.ent('tball', 136); b.ent('tsoldier', 144); b.ent('tjack', 152);
-  b.ent('trc', 158, G, { id: 4 }); gate(164, 4); b.set(166, G - 1, 'S'); b.set(167, G - 1, 'S'); b.ent('tbutton', 171, G, { id: 4 });
+  b.ent('trc', 158, G, { id: 4 }); gate(164, 4); b.set(167, G - 1, 'S'); b.set(168, G - 1, 'S'); b.ent('tbutton', 171, G, { id: 4 });
   b.ent('ttop', 176); b.gems(178, 181, 7); b.ent('end', 185);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Машинка на пульті') };
 }
