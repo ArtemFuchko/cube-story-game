@@ -291,6 +291,7 @@ function rcReset(sc) {
   if (R.wreath) { R.wreath.destroy(); R.wreath = null; } p.setVisible(true);
 }
 MODES.race = {
+  ahead: true,
   create(sc) {
     const p = sc.player, R = sc.rc = { x0: p.x, end: sc.endX, riv: sc.rcRiv || [], cones: sc.rcCones || [] };
     sc.endX = 1e9; p.body.moves = false; p.facing = 1; p.setFlipX(false);
