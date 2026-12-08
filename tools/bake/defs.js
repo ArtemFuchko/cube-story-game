@@ -768,6 +768,9 @@ import * as WS from '/engine/westlevel.js';
   // tumbleweed ball (Sava rides inside; the game turns the sprite) and a wind panel (2 frames)
   add('w14_ball', { w: 600, h: 600, ox: 300, oy: 300 }, 1, g => WS.tumbleBall(g, 300, 560, 260, 0.4, null, 0), 0.5);
   add('w14_wind', { w: 480, h: 700, ox: 0, oy: 0 }, 2, (g, i) => WS.windGust(g, 0, 0, 480, 700, -1, i * 0.12), 0.5);
+  // handcar of level 67: lever down-left, level, down-right; rail tile with a free row above for the rail itself
+  add('w14_handcar', { w: 520, h: 340, ox: 260, oy: 320 }, 3, (g, i) => WS.handcar(g, 260, 320, i - 1, 1), 0.5);
+  add('w14_railtop', { w: 192, h: 192, ox: 0, oy: 0 }, 1, g => WS.tile(g, 'railTop', 0, 28, 2, 0.4), 0.25);
   // boss Black Hat (side, faces +x): stand, throw, dizzy; the steam engine (2 frames of wheels and smoke); barrel and coal
   const KC = { w: 900, h: 920, ox: 420, oy: 860 };
   add('w14_boss', KC, 3, (g, i) => WS.bossSide(g, { x: KC.ox, y: KC.oy, s: 1.1, t: [0, 0, 0.3][i], facing: 1, state: ['stand', 'throw', 'dizzy'][i] }), 0.5);
