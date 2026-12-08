@@ -344,8 +344,8 @@ function buildLevel93() {
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   gateAt(b, 16, 1); b.ent('gbtn', 19, G, { id: 1 }); b.gems(18, 22, 7);
   b.ent('check', 26); b.ent('scare', 32);
-  // the button sits in a stone room: only the ghost gets in
-  gateAt(b, 40, 2); b.col(44, 3, G - 1, 'S'); b.col(48, 3, G - 1, 'S'); b.plat(45, 47, 3, 'S'); b.ent('gbtn', 46, G, { id: 2 });
+  // the button sits in a stone room: only the ghost gets in; the room is 4 rows tall, so the body jumps over it
+  gateAt(b, 40, 2); b.col(44, 5, G - 1, 'S'); b.col(48, 5, G - 1, 'S'); b.plat(45, 47, 5, 'S'); b.ent('gbtn', 46, G, { id: 2 });
   b.ent('check', 52); b.ent('skel', 58); b.ent('hbat', 62, 4);
   // the button is up on a high ledge
   gateAt(b, 68, 3); b.plat(71, 74, 3); b.ent('gbtn', 72, 3, { id: 3 }); b.gems(71, 74, 2);
@@ -353,11 +353,11 @@ function buildLevel93() {
   // two gates, one button far ahead: fly fast before the candle melts
   gateAt(b, 94, 4); gateAt(b, 98, 4); b.ent('gbtn', 106, G, { id: 4 }); b.ent('skel', 103);
   b.ent('check', 110); b.ent('hspid', 116, G, { topY: TILE });
-  gateAt(b, 122, 5); b.col(124, 0, G - 1, 'S'); b.col(125, 0, G - 1, 'S'); b.ent('gbtn', 127, G, { id: 5 });
+  gateAt(b, 122, 5); b.col(124, 0, G - 4, 'S'); b.col(125, 0, G - 4, 'S'); b.ent('gbtn', 127, G, { id: 5 });
   // the second wall has its own gate: the button for it is behind the first one
   gateAt(b, 126, 6); b.ent('gbtn', 121, 4, { id: 6 }); b.plat(120, 121, 4, 'S');
   b.ent('check', 132); b.ent('scare', 138); b.ent('skel', 146); b.ent('chest', 150);
-  gateAt(b, 156, 7); b.col(160, 0, G - 1, 'S'); gateAt(b, 161, 8); b.ent('gbtn', 158, G, { id: 7 }); b.ent('gbtn', 165, 5, { id: 8 }); b.plat(164, 166, 5);
+  gateAt(b, 156, 7); b.col(160, 0, G - 4, 'S'); gateAt(b, 161, 8); b.ent('gbtn', 158, G, { id: 7 }); b.ent('gbtn', 165, 5, { id: 8 }); b.plat(164, 166, 5);
   b.ent('check', 170); b.gems(176, 182, 7); b.ent('hbat', 180, 4); b.ent('end', 192);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Вийди з тіла') };
 }
