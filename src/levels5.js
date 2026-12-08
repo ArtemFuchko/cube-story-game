@@ -7,7 +7,7 @@ WORLDS.push({ name: tr('Джунглі й вулкан') });
 const W7 = ['w7_jungle', 'w7_volcano', 'w7_grasstop', 'w7_dirt', 'w7_templetop', 'w7_temple', 'w7_branch', 'w7_plank', 'w7_water', 'w7_river', 'w7_riverdeep', 'w7_mud',
   'w7_basalttop', 'w7_basalt', 'w7_ledge', 'w7_crust', 'w7_lava', 'w7_monkey', 'w7_coconut', 'w7_frog', 'w7_snake', 'w7_parrot', 'w7_lizard',
   'w7_fireball', 'w7_croc', 'w7_log', 'w7_raft', 'w7_vine', 'w7_rock', 'w7_leaf', 'w7_totem'];
-MODE_KEYS.push('vines', 'held', 'grabCd', 'lavaY', 'lavaImg', 'lavaEdge', 'zones', 'rockfalls', 'leaves', 'crocs');
+MODE_KEYS.push('vines', 'held', 'grabCd', 'lavaY', 'lavaImg', 'lavaEdge', 'zones', 'rockfalls', 'leaves', 'crocs', 'raftLand', 'raftX', 'raftY', 'raftShore');
 const JUNGLE = { '#': ['w7_grasstop', 'w7_dirt'], '=': 'w7_branch', S: 'w7_temple', D: 'w7_templetop', H: 'w7_plank', C: 'w7_dirt', G: 'w7_temple', K: 'k5_spikes' };
 const JUNGLE_LOOK = { tint: [0xffffff], haze: [0x1e3a24, 0.16], lip: [0x9be86a, 0.9] };
 const w7Anims = sc => {
@@ -159,8 +159,19 @@ EXT_ENTS.croc = (sc, x, y) => {
   (sc.obstacles = sc.obstacles || []).push({ x: x - 40, top: y - 56, w: 70, hit: false }); (sc.crocs = sc.crocs || []).push(im);
 };
 // the ride mode plus crocodiles that open their jaws as the raft comes close
+// on the far bank (plank tiles under the hero) the raft stays at the shore and the hero runs on
 MODES.raft7 = { ...MODES.ride,
-  update(sc, dt, time) { MODES.ride.update(sc, dt, time); for (const im of sc.crocs || []) { const d = im.x - sc.player.x; im.setFrame(d > -40 && d < 260 ? 1 : 0); } } };
+  anim(sc, want, onGround) { return sc.raftLand ? want : MODES.ride.anim(sc, want, onGround); },
+  update(sc, dt, time) {
+    MODES.ride.update(sc, dt, time);
+    const p = sc.player, row = sc.L.grid[Math.floor((p.body.bottom + 4) / TILE)];
+    sc.raftLand = !!row && row[Math.floor(p.x / TILE)] === 'H' && p.x > 20 * TILE;
+    if (sc.raftLand && sc.raftX != null) {
+      if (!sc.raftShore) { sc.raftShore = true; sc.raftX = Math.min(sc.raftX, Math.floor(p.x / TILE) * TILE - sc.vehicle.displayWidth / 2 + 8); }
+      sc.vehicle.setPosition(sc.raftX, sc.raftY);
+    } else if (!sc.raftLand) { sc.raftShore = false; sc.raftX = sc.vehicle.x; sc.raftY = sc.vehicle.y; }
+    for (const im of sc.crocs || []) { const d = im.x - sc.player.x; im.setFrame(d > -40 && d < 260 ? 1 : 0); }
+  } };
 function buildLevel32() {
   const b = mk(240), G = b.G;
   const river = (a, e, top = G) => b.ground(a, e, '#', top);

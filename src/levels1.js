@@ -161,7 +161,7 @@ function solidEdges(scene, lvl, solidAt, c0, c1) {
     const x = c * T, y = r * T, up = r > 0 && solidAt(c, r - 1), dn = r < ROWS - 1 && solidAt(c, r + 1), lf = solidAt(c - 1, r), rt = solidAt(c + 1, r);
     if (!dn && r < ROWS - 1) { g.fillStyle(0x000000, 0.28); g.fillRect(x, y + T, T, 10); g.fillStyle(0x000000, 0.14); g.fillRect(x, y + T + 10, T, 8); }
     g.fillStyle(EDGE_INK, 1);
-    if (!up) g.fillRect(x - (lf ? 0 : 3), y - 3, T + (lf ? 0 : 3) + (rt ? 0 : 3), 4);
+    if (!up && ch !== 'K') g.fillRect(x - (lf ? 0 : 3), y - 3, T + (lf ? 0 : 3) + (rt ? 0 : 3), 4);   // no ink line over spikes
     if (!dn) g.fillRect(x - (lf ? 0 : 3), y + T - 1, T + (lf ? 0 : 3) + (rt ? 0 : 3), 4);
     if (!lf) g.fillRect(x - 3, y, 4, T);
     if (!rt) g.fillRect(x + T - 1, y, 4, T);
