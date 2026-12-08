@@ -9,7 +9,7 @@
 WORLDS.push({ name: tr('Аквапарк') });
 const W20 = ['w20_sky', 'w20_pooltop', 'w20_pool', 'w20_decktop', 'w20_deck', 'w20_ledge', 'w20_ladder', 'w20_water', 'w20_pistol', 'w20_ring',
   'w20_valve', 'w20_wmach', 'w20_foam', 'w20_cannon', 'w20_frog', 'w20_octo', 'w20_otter', 'w20_pel', 'w20_ball', 'w20_wball', 'w20_shark'];
-MODE_KEYS.push('aqTank', 'aqGun', 'aqJets', 'aqPushes', 'aqFxG', 'aqFired', 'aqShowers', 'aqRides', 'aqRide', 'aqChuteG', 'aqPools', 'aqWaterG',
+MODE_KEYS.push('aqTank', 'aqRingFill', 'aqGun', 'aqJets', 'aqPushes', 'aqFxG', 'aqFired', 'aqShowers', 'aqRides', 'aqRide', 'aqChuteG', 'aqPools', 'aqWaterG',
   'aqRing', 'aqInRing', 'aqRingAir', 'aqFoams', 'aqFoamGrp', 'aqCannons', 'aqMachs');
 const AQ_POOLT = { '#': ['w20_pooltop', 'w20_pool'], '=': 'w20_ledge', S: 'w20_pool', D: 'w20_decktop', H: 'w20_deck', C: 'w20_deck' };
 const AQ_DECKT = { '#': ['w20_decktop', 'w20_deck'], '=': 'w20_ledge', S: 'w20_pool', D: 'w20_decktop', H: 'w20_deck', C: 'w20_deck' };
@@ -26,6 +26,11 @@ function aqGunUpdate(sc, dt) {
   sc.aqGun.setPosition(p.x + d * 30, p.y - 60).setFlipX(d < 0).setVisible(p.visible && !sc.aqRide).setFrame(t >= 5 ? 0 : t >= 1 ? 1 : 2);
   if (p.attacking > 0 && !sc.aqFired && !sc.aqRide) { sc.aqFired = true; aqFire(sc, d); }
   if (p.attacking <= 0) sc.aqFired = false;
+  // floating in the ring fills the tank as fast as a shower
+  if (sc.aqInRing && !sc.aqRingAir && sc.aqTank < AQ_TANK && (sc.aqRingFill = (sc.aqRingFill || 0) - dt) <= 0) {
+    sc.aqRingFill = 110; sc.aqTank++; SFX.tone(500 + sc.aqTank * 60, 700 + sc.aqTank * 60, 0.05, 'sine', 0.03);
+    if (sc.aqTank === AQ_TANK) sc.sparkle(p.x + d * 30, p.y - 80);
+  }
   for (const s of sc.aqShowers || []) {
     if (Math.abs(p.x - s.x) > 28 || p.body.bottom < s.y - 12 || sc.aqTank >= AQ_TANK) continue;
     s.fill -= dt; if (s.fill > 0) continue;
@@ -467,7 +472,7 @@ function buildLevel99() {
 
 // ---------- 100: Акула-Задира (boss) ----------
 // The arena is a wave pool. The shark swims, spits balls of water and slaps the water with her tail: a big wave
-// lifts the hero high. Then she rests: jump on the red plug of her swim ring. Three times, and the ring is flat.
+// lifts the hero high. One jump on her back (a blue arrow blinks over it all the time) and she is beaten.
 function buildLevel100() {
   const b = mk(150), pools = [{ x0: 44, x1: 58, base: 9.6, amp: 40 }, { x0: 101, x1: 141, base: 9.6, amp: 40 }];
   b.ground(0, 43); b.ent('start', 3); b.gems(6, 9, 7); b.ent('shower', 9); b.ent('afrog', 16); b.ent('aocto', 26); b.ent('check', 30); b.ent('apel', 38, 3);
@@ -481,7 +486,7 @@ const AQ_SH_S = 0.5;
 EXT_ENTS.ashark = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w20_shark', 0).setScale(AQ_SH_S).setOrigin(0.52, 0.9).setDepth(8);
   k.body.setAllowGravity(false); k.body.setSize(480, 150).setOffset(170, 250); k.noCollide = true; k.anims.stop(); k.harmless = true;
-  bossBase(sc, k, { kind: 'ashark', name: tr('АКУЛА-ЗАДИРА'), intro: tr('Акула-Задира!'), hp: 3, noPillars: true, anim: null });
+  bossBase(sc, k, { kind: 'ashark', name: tr('АКУЛА-ЗАДИРА'), intro: tr('Акула-Задира!'), hp: 1, noPillars: true, anim: null });
   k.bossUpdate = (dt, time) => asharkUpdate(sc, k, dt, time);
   k.bossKill = () => { if (k.plugArrow) k.plugArrow.clear(); const P = aqPoolAt(sc, k.x); if (P) P.amp = P.amp0; bossDown(sc, k, tr('Акулу переможено!')); };
   k.bossReset = () => { clearShots(sc); if (k.plugArrow) k.plugArrow.clear(); const P = aqPoolAt(sc, k.homeX); if (P) P.amp = P.amp0; k.state = 'swim'; k.cyc = 0; k.t = 0; k.x = k.homeX; k.tx = k.homeX; k.setFrame(0); k.setVelocity(0, 0); };
@@ -497,9 +502,18 @@ function asharkUpdate(sc, k, dt, time) {
     k.y = aqSurf(P, k.x, time) + 46;
   }
   const plugX = k.x - k.face * 17, plugY = k.y - 128;
-  // while she rests, a jumping arrow points at the plug: players did not see where to hit her
+  // a blinking blue arrow over her back all the time: players did not see where to hit her
+  const open = k.state === 'swim' || k.state === 'spit' || k.state === 'slap' || k.state === 'rest';
   const ag = k.plugArrow || (k.plugArrow = sc.add.graphics().setDepth(12)); ag.clear();
-  if (k.state === 'rest') { const ay = plugY - 70 + Math.abs(Math.sin(time / 180)) * -18; ag.fillStyle(0xffd23f, 1).lineStyle(4, 0x1c1420, 1); ag.fillTriangle(plugX - 20, ay - 26, plugX + 20, ay - 26, plugX, ay); ag.strokeTriangle(plugX - 20, ay - 26, plugX + 20, ay - 26, plugX, ay); }
+  if (open) { const ay = plugY - 70 - Math.abs(Math.sin(time / 180)) * 18; ag.setAlpha(0.45 + 0.3 * Math.sin(time / 130)); ag.fillStyle(0x6ec8ff, 1).lineStyle(4, 0x1c4a80, 1); ag.fillTriangle(plugX - 20, ay - 26, plugX + 20, ay - 26, plugX, ay); ag.strokeTriangle(plugX - 20, ay - 26, plugX + 20, ay - 26, plugX, ay); }
+  // her back: land on it from above at any time
+  if (open && p.body.velocity.y > 40 && Math.abs(p.x - plugX) < 60 && p.body.bottom > plugY - 24 && p.body.bottom < plugY + 40) {
+    k.graceUntil = 0; sc.damage(k, 1, k.face); k.graceUntil = sc.time.now + 60;
+    p.setVelocityY(-640); p.body.setAllowGravity(true); if (sc.aqInRing) sc.aqRingAir = true;
+    SFX.tone(900, 200, 0.5, 'sine', 0.08); sc.puff(plugX, plugY);
+    if (k.alive) { k.state = 'hit'; k.t = 1100; }
+    return;
+  }
   k.harmless = k.state === 'hit' || k.state === 'dive' || p.body.bottom < k.body.y + 14;
   if (k.state === 'swim') {
     const d = Math.sign(k.tx - k.x); k.x += d * Math.min(Math.abs(k.tx - k.x), 170 * dt / 1000);
@@ -524,14 +538,6 @@ function asharkUpdate(sc, k, dt, time) {
   } else if (k.state === 'rest') {
     k.setFrame(Math.floor(time / 600) % 2);
     if (Math.floor(time / 200) % 2) sc.sparkle(plugX, plugY - 6);
-    // the plug: land on it from above
-    if (p.body.velocity.y > 40 && Math.abs(p.x - plugX) < 60 && p.body.bottom > plugY - 24 && p.body.bottom < plugY + 40) {
-      k.graceUntil = 0; sc.damage(k, 1, k.face); k.graceUntil = sc.time.now + 60;
-      p.setVelocityY(-640); p.body.setAllowGravity(true); if (sc.aqInRing) sc.aqRingAir = true;
-      SFX.tone(900, 200, 0.5, 'sine', 0.08); sc.puff(plugX, plugY);
-      if (k.alive) { k.state = 'hit'; k.t = 1100; }
-      return;
-    }
     if (k.t <= 0) { k.state = 'swim'; k.tx = k.x < (lo + hi) / 2 ? hi : lo; }
   } else if (k.state === 'hit') {
     k.setFrame(4);
