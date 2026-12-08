@@ -1,6 +1,6 @@
 // World 14 «Дикий Захід» (levels 66-70). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // bossBase, bossDown, makeTreasure) and adds: mini-games in the town (a duel, shooting bottles, lassoing a sliding post)
-// that open the road, rolling inside a tumbleweed with inertia and wind, a lasso that pulls crates, foes and the hero
+// that open the road, a handcar pumped along a broken track, a lasso that pulls crates, foes and the hero
 // himself (to iron hooks), the two tiers of a train (roofs and wagons, tunnels push you inside),
 // and the boss Black Hat on the steam engine, pulled down from the cab with the lasso.
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/westlevel.js → assets/w14_*).
@@ -9,10 +9,11 @@ WORLDS.push({ name: tr('Дикий Захід') });
 const W14 = ['w14_town', 'w14_dunes', 'w14_canyon', 'w14_rail', 'w14_sandtop', 'w14_sandrock', 'w14_plank', 'w14_woodtop', 'w14_wood', 'w14_crate', 'w14_barrel', 'w14_cactus',
   'w14_cantop', 'w14_canrock', 'w14_roof', 'w14_wall', 'w14_floor', 'w14_coupler', 'w14_ladder', 'w14_chassis', 'w14_tunnel', 'w14_hook',
   'w14_bandit', 'w14_bandf', 'w14_cact', 'w14_snake', 'w14_vulture', 'w14_bell', 'w14_bottle', 'w14_chick', 'w14_tap', 'w14_post', 'w14_gun', 'w14_cork',
-  'w14_ball', 'w14_wind', 'w14_boss', 'w14_loco', 'w14_keg', 'w14_coal'];
-MODE_KEYS.push('booths', 'mg', 'ball', 'ballV', 'ballWait', 'winds', 'cacti', 'hooks', 'crateG', 'rope', 'trainOff', 'kegs', 'bhFx', 'lassoCd', 'zipping');
+  'w14_handcar', 'w14_railtop', 'w14_boss', 'w14_loco', 'w14_keg', 'w14_coal'];
+MODE_KEYS.push('booths', 'mg', 'cart', 'carV', 'pumpPh', 'cacti', 'hooks', 'crateG', 'rope', 'trainOff', 'kegs', 'bhFx', 'lassoCd', 'zipping');
 const WS_TOWN = { '#': ['w14_sandtop', 'w14_sandrock'], '=': 'w14_plank', S: 'w14_barrel', D: 'w14_woodtop', H: 'w14_wood', C: 'w14_sandrock', G: 'w14_crate' };
 const WS_CANYON = { '#': ['w14_cantop', 'w14_canrock'], '=': 'w14_plank', S: 'w14_crate', D: 'w14_cantop', H: 'w14_canrock', C: 'w14_canrock' };
+const WS_RAILS = { ...WS_TOWN, '#': ['w14_railtop', 'w14_sandrock'], C: 'w14_wood' };
 const WS_TRAIN = { '#': ['w14_floor', 'w14_chassis'], '=': 'w14_coupler', S: 'w14_crate', D: 'w14_roof', H: 'w14_wall', C: 'w14_tunnel' };
 const WS_LOOK = { tint: [0xffffff], haze: [0xe8a070, 0.05], lip: [0xffe6a8, 0.9] };
 const WS_G = 9 * TILE;   // ground line of every level of the world
@@ -232,50 +233,43 @@ MODES.wsTown = {
   respawn(sc) { clearShots(sc); wsMgEnd(sc); },
 };
 
-// ---------- 67: rolling inside a tumbleweed (new mechanic) ----------
-// The ball keeps its speed: ◀ ▶ only speed it up or slow it down, there are no brakes and no sword.
-// Wind zones push it back, cacti bounce it off and hurt, pits are jumped over.
-const WS_BALL_MAX = 430, WS_BALL_ACC = 480;
+// ---------- 67: the handcar (new mechanic) ----------
+// The hero rides a handcar on rails. ▶ pumps the lever and speeds it up, ◀ brakes, with neither it rolls on and slows
+// down a little. Only a fast car jumps the wide gaps in the track; cacti on the rails hurt, ▼ ducks under low beams.
+const WS_CAR_MAX = 470, WS_CAR_ACC = 300, WS_CAR_BRAKE = 700;
 EXT_ENTS.wsCact = (sc, x, y) => {
   const im = sc.add.image(x, y + 2, 'w14_cactus').setOrigin(0.5, 1).setDisplaySize(TILE * 1.2, TILE * 1.6).setDepth(6);
   (sc.cacti = sc.cacti || []).push({ x, y, im });
 };
-EXT_ENTS.wsWind = (sc, x, y, e) => {
-  const x0 = x - TILE / 2, wpx = e.w * TILE, n = Math.ceil(wpx / 134), ims = [];
-  for (let i = 0; i < n; i++) ims.push(sc.add.sprite(x0 + i * (wpx / n), y - 230, 'w14_wind', 0).setOrigin(0, 0).setDisplaySize(wpx / n + 1, 200).setDepth(2).setAlpha(0.85));
-  (sc.winds = sc.winds || []).push({ x0, x1: x0 + wpx, ims, f: e.f || 420 });
-};
-MODES.wsTumble = {
-  create(sc) { sc.ball = sc.add.image(sc.player.x, sc.player.y - 55, 'w14_ball').setScale(CS * 0.85).setDepth(11); sc.ballV = 0; sc.ballWait = 900; },
+MODES.wsCart = {
+  create(sc) { sc.cart = sc.add.sprite(0, 0, 'w14_handcar', 1).setOrigin(0.5, 0.94).setScale(CS * 1.1).setDepth(11); sc.carV = 0; sc.pumpPh = 0; },
   move(sc, c, dt, time, onGround) {
     const p = sc.player, s = dt / 1000;
-    if (sc.ballWait > 0) { sc.ballWait -= dt; if (sc.ballWait <= 0) sc.ballV = 180; }
-    const tilt = (c.right ? 1 : 0) - (c.left ? 1 : 0);
-    sc.ballV += tilt * WS_BALL_ACC * s;
-    for (const W of sc.winds || []) if (p.x > W.x0 && p.x < W.x1) sc.ballV -= W.f * s;
-    sc.ballV = Phaser.Math.Clamp(sc.ballV * (1 - 0.08 * s), -WS_BALL_MAX * 0.7, WS_BALL_MAX);
-    // a real wall ahead (not a seam of the floor): bounce back
-    const g = sc.L.grid[Math.floor((p.body.bottom - 20) / TILE)], ahead = g && g[Math.floor((sc.ballV > 0 ? p.body.right + 3 : p.body.x - 3) / TILE)];
-    if ((p.body.blocked.right && sc.ballV > 0 || p.body.blocked.left && sc.ballV < 0) && isSolid(ahead)) sc.ballV = -sc.ballV * 0.4;
-    p.setVelocityX(sc.ballV);
-    if (Math.abs(sc.ballV) > 5) { p.facing = Math.sign(sc.ballV); p.setFlipX(p.facing < 0); }
-    if (c.jump && !sc.jumpHeld && onGround) { p.setVelocityY(-JUMP); SFX.play('jump'); sc.puff(p.x, p.y); }
-    if (!c.jump && p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85);
+    if (c.right) { sc.carV = Math.min(WS_CAR_MAX, sc.carV + WS_CAR_ACC * s); sc.pumpPh += s * (2 + sc.carV / 120); }
+    else if (c.left) sc.carV = Math.max(0, sc.carV - WS_CAR_BRAKE * s);
+    else if (onGround) sc.carV *= 1 - 0.2 * s;
+    // a real wall ahead (not a seam of the rails): the car bounces back
+    const g = sc.L.grid[Math.floor((p.body.bottom - 20) / TILE)], ahead = g && g[Math.floor((p.body.right + 3) / TILE)];
+    if (p.body.blocked.right && isSolid(ahead)) sc.carV = 0;
+    // ▼ comes as one press: the hero stays ducked for a while, and under a beam until there is room to stand
+    sc.duckT = c.down ? 700 : Math.max(0, (sc.duckT || 0) - dt);
+    if (sc.duckT > 0 && onGround) { if (!p.low) sc.setLowBody(true); } else if (p.low && sc.headroomFree()) sc.setLowBody(false);
+    p.setVelocityX(sc.won ? 0 : sc.carV); p.facing = 1; p.setFlipX(false);
+    // the car always makes a full jump: a short tap must clear a gap too
+    if (c.jump && !sc.jumpHeld && onGround && !p.low) { p.setVelocityY(-JUMP); SFX.play('jump'); sc.puff(p.x, p.y); }
     return true;
   },
-  attack() { return true; },
-  anim(sc, want) { return sc.ak + '_idle'; },
-  update(sc, dt, time) {
-    const p = sc.player, b = sc.ball;
-    b.setPosition(p.x, p.y - 52).setVisible(p.visible).setAlpha(p.alpha);
-    b.angle += sc.ballV * dt / 1000 / (TILE * 1.5) * 57.3;
-    for (const W of sc.winds || []) { const f = Math.floor(time / 120) % 2; for (const im of W.ims) im.setFrame(f); }
-    if (!sc.respawning && p.inv <= 0) for (const C of sc.cacti || []) if (Math.abs(p.x - C.x) < 46 && p.body.bottom > C.y - TILE * 1.4) {
-      const d = p.x < C.x ? -1 : 1; sc.hurt(d); sc.ballV = d * 200; break;
-    }
-    updateShots(sc, dt);
+  anim(sc, want) { if (!sc.player.low && !/_(hurt|attack)$/.test(want)) return sc.ak + '_idle'; },
+  update(sc, dt) {
+    const p = sc.player, k = Math.sin(sc.pumpPh * Math.PI);
+    sc.cart.setPosition(p.x, p.body.bottom + 2).setFrame(k < -0.4 ? 0 : k > 0.4 ? 2 : 1).setVisible(p.visible).setAlpha(p.alpha);
+    // a low beam hit at speed: duck through it, like the mine cart
+    const gr = sc.L.grid, cx = Math.floor((p.body.right + 6) / TILE), head = Math.floor((p.body.y + 4) / TILE), feet = Math.floor((p.body.bottom - 10) / TILE);
+    if (p.body.blocked.right && gr[head] && isSolid(gr[head][cx]) && !(gr[feet] && isSolid(gr[feet][cx])) && !sc.won) { sc.hurt(-1); sc.setLowBody(true); p.hurtT = 0; p.setVelocityY(0); sc.duckT = 1200; }
+    if (!sc.respawning && p.inv <= 0) for (const C of sc.cacti || []) if (Math.abs(p.x - C.x) < 46 && p.body.bottom > C.y - TILE * 1.4) { sc.hurt(-1); sc.carV = 60; break; }
+    updateShots(sc, dt); stompCheck(sc, dt);
   },
-  respawn(sc) { clearShots(sc); sc.ballV = 0; sc.ballWait = 700; },
+  respawn(sc) { clearShots(sc); sc.carV = 0; sc.duckT = 0; },
 };
 
 // ---------- 68: the lasso (new mechanic) ----------
@@ -397,16 +391,16 @@ function buildLevel66() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Курне містечко') };
 }
 function buildLevel67() {
-  const b = mk(250);
-  const run = (a, e) => b.ground(a, e);
-  run(0, 30); b.ent('start', 4); b.gems(10, 16, 7); b.ent('wsCact', 22); b.gems(21, 23, 5);
-  run(34, 60); b.gems(31, 33, 6); b.ent('wsCact', 42); b.ent('wsWind', 46, 9, { w: 8 }); b.gems(47, 53, 8); b.ent('check', 57);
-  run(64, 92); b.gems(61, 63, 5); b.ent('wsCact', 70); b.ent('wsCact', 78); b.gems(77, 79, 5); b.ent('wsVulture', 84, 4); b.ent('check', 89);
-  run(96, 126); b.gems(93, 95, 6); b.ent('wsWind', 100, 9, { w: 10, f: 520 }); b.plat(104, 106, 6, 'S'); b.gems(104, 106, 5); b.ent('wsCact', 115); b.ent('check', 122);
-  run(131, 160); b.gems(127, 130, 5); b.ent('wsCact', 138); b.ent('wsCact', 146); b.ent('wsVulture', 150, 4); b.gems(152, 156, 7); b.ent('check', 157);
-  run(164, 200); b.gems(161, 163, 6); b.ent('wsWind', 168, 9, { w: 12, f: 560 }); b.ent('wsCact', 172); b.ent('wsCact', 184); b.ent('wsVulture', 190, 4); b.ent('check', 194);
-  run(205, 249); b.gems(201, 204, 5); b.ent('wsCact', 212); b.gems(216, 222, 7); b.ent('wsCact', 226); b.ent('end', 240);
-  return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Котися перекотиполем') };
+  const b = mk(240), run = (a, e) => b.ground(a, e);
+  // gaps grow 3, 4, 6, 7, 7 tiles: from 6 on only a pumped-up car clears them. A full-speed jump is ~11 tiles long,
+  // so each cactus stands 12+ tiles before the next gap or beam; beams sit one row over a ducked hero
+  run(0, 34); b.ent('start', 3); b.gems(8, 13, 7); b.ent('wsCact', 14); b.gems(35, 37, 6);
+  run(38, 76); b.ent('check', 40); b.ceil(54, 57, 6); b.gems(54, 57, 8); b.ent('wsCact', 64); b.gems(77, 80, 6);
+  run(81, 112); b.ent('check', 83); b.plat(88, 91, 5, '='); b.gems(88, 91, 4); b.ent('wsVulture', 92, 4); b.ent('wsCact', 99); b.gems(113, 118, 5);
+  run(119, 152); b.ent('check', 121); b.ceil(132, 136, 6); b.gems(132, 136, 8); b.gems(153, 159, 4);
+  run(160, 194); b.ent('check', 162); b.ent('wsVulture', 168, 4); b.plat(172, 175, 5, '='); b.ent('chest', 173, 5); b.ent('wsCact', 182); b.gems(195, 201, 4);
+  run(202, 239); b.ent('check', 204); b.ceil(214, 218, 6); b.gems(214, 218, 8); b.ent('wsCact', 226); b.gems(229, 232, 7); b.ent('end', 236);
+  return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Дрезина') };
 }
 function buildLevel68() {
   const b = mk(214);
@@ -550,7 +544,7 @@ MODES.wsBossTrain = {
 // ================= registry: world 14 =================
 const wsLevel = (o) => ({ medal: [130, 180, 240], lazy: W14, tiles: WS_TOWN, bg: [['w14_town', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: WS_LOOK, ...o });
 defLevel(66, wsLevel({ name: tr('Курне містечко'), build: buildLevel66, mode: 'wsTown', music: 'music_level1', winText: tr('Містечко пройдено!') }));
-defLevel(67, wsLevel({ name: tr('Котися перекотиполем'), build: buildLevel67, mode: 'wsTumble', bg: [['w14_dunes', 0, 0.3]], medal: [75, 95, 130], music: 'music_level2', winText: tr('Докотився!') }));
+defLevel(67, wsLevel({ name: tr('Дрезина'), build: buildLevel67, mode: 'wsCart', tiles: WS_RAILS, bg: [['w14_dunes', 0, 0.3]], medal: [40, 55, 80], music: 'music_level2', winText: tr('Доїхали!') }));
 defLevel(68, wsLevel({ name: tr('Ласо в каньйоні'), build: buildLevel68, mode: 'wsLasso', tiles: WS_CANYON, bg: [['w14_canyon', 0, 0.3]], music: 'music_level3', winText: tr('Каньйон пройдено!') }));
 defLevel(69, wsLevel({ name: tr('Дахами потяга'), build: buildLevel69, mode: 'wsTrain', tiles: WS_TRAIN, bg: [['w14_rail', 0, 0.3]], music: 'music_level4', winText: tr('Потяг наш!') }));
 defLevel(70, wsLevel({ name: tr('Бандит на паровозі'), build: buildLevel70, mode: 'wsBossTrain', tiles: WS_TRAIN, bg: [['w14_rail', 0, 0.3]], medal: [140, 190, 260], music: 'music_level5', goal: 'portal', winText: tr('Дикий Захід врятовано!') }));
