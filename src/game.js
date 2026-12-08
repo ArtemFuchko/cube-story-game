@@ -247,6 +247,13 @@ class Game extends Phaser.Scene {
     else if (!onGround) want = p.body.velocity.y < 0 ? id + '_up' : id + '_down'; else want = Math.abs(p.body.velocity.x) > 10 ? id + '_run' : id + '_idle';
     if (this.mode && this.mode.anim) want = this.mode.anim(this, want, onGround) || want;
     if (cur !== want) p.play(want);
+    // Matvii's sheets have his scooter drawn in: on a board, a raft, a mount or in flight cut it off (deck below y 298, stem right of x 242)
+    // and on a board or raft lower the picture by the deck height (32), the body stays where it is
+    if (this.heroId === 'matvii') {
+      const board = !!(this.vehicle || this.riding), ride = board || !!(this.flying && this.mount), dy = board ? 32 : 0;
+      if (ride) p.setCrop(0, 0, 242, 298); else if (p.isCropped) p.setCrop();
+      p.setOrigin(0.5, (335 - dy) / 350); p.body.offset.y = (p.low ? 335 - LOW_H : 140) - dy;
+    }
     if (p.low === 'crawl') { if (Math.abs(p.body.velocity.x) > 5) p.anims.resume(); else p.anims.pause(); }
     // falls
     if (p.y > WORLD_H + 60) this.fallOut(false);
