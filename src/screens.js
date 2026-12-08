@@ -4,7 +4,7 @@
 // ---------------- leaderboard ----------------
 class Records extends Phaser.Scene {
   constructor() { super('records'); }
-  init(d) { this.listCam = null; this.listObjs = null; this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || store.get('lbScope') || 'friends'; }
+  init(d) { this.listCam = null; this.listObjs = null; this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || 'all'; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');
@@ -37,7 +37,7 @@ class Records extends Phaser.Scene {
       const x = w - 150 + i * 92, on = this.scope === k;
       const r = this.add.rectangle(x, 40 + top, 86, 34, on ? 0x9ff6ff : 0x3a2a50, 1).setStrokeStyle(3, 0x1c1420).setInteractive({ useHandCursor: true });
       txt(this, x, 40 + top, label, 17, on ? '#1c1420' : '#ffffff', on ? 0 : 4);
-      r.on('pointerdown', () => { if (!on) { SFX.play('click'); store.set('lbScope', k); this.scene.restart({ level: this.level, hero: this.heroId, scope: k }); } });
+      r.on('pointerdown', () => { if (!on) { SFX.play('click'); this.scene.restart({ level: this.level, hero: this.heroId, scope: k }); } });
     });
     this.listTop = 134 + top;
     this.status = txt(this, w / 2, H / 2, tr('Завантаження…'), 24, '#ffffff', 6);
