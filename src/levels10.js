@@ -323,7 +323,7 @@ function buildLevel60() {
   // the arena floor is one row lower: the chest is 5 rows over it (one jump does not reach its top), the bear fits the screen
   for (let c = 110; c <= 139; c++) b.set(c, G, '.');
   for (let c = 131; c <= 136; c++) b.col(c, G - 4, G, 'H');
-  b.ent('tbag', 116, G + 1); b.ent('tbag', 126, G + 1); b.ent('tbear', 133.5, G - 4);
+  b.ent('tbag', 116, G + 1); b.ent('tbag', 126, G + 1); b.ent('tbag', 138, G + 1); b.ent('tbear', 133.5, G - 4);
   b.ent('end', 145);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Плюшевий Ведмідь'), arena: { x0: 110, x1: 139, trigger: 113 } };
 }

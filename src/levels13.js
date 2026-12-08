@@ -6,8 +6,8 @@
 WORLDS.push({ name: tr('Зачарований ліс') });
 const W15 = ['w15_far', 'w15_mid', 'w15_mosstop', 'w15_soil', 'w15_root', 'w15_crack', 'w15_rune', 'w15_stonetop', 'w15_mushcap', 'w15_branch',
   'w15_tree', 'w15_stump', 'w15_shroom', 'w15_spore', 'w15_fly', 'w15_vine', 'w15_pgrow', 'w15_pshrink', 'w15_stone', 'w15_ring', 'w15_speck', 'w15_leaf',
-  'w15_wiz', 'w15_circle', 'w15_orbb', 'w15_orbs', 'w15_orbf'];
-MODE_KEYS.push('heroSize', 'sizeT', 'frozenT', 'potions', 'fwalls', 'sstones', 'swapCd', 'swapRing', 'frFx', 'trees', 'frOrbs', 'frTrap', 'frTap', 'tinkT');
+  'w15_wiz', 'w15_circle', 'w15_orbb', 'w15_orbs', 'w15_orbf', 'w14_tap'];
+MODE_KEYS.push('heroSize', 'sizeT', 'frozenT', 'potions', 'fwalls', 'sstones', 'swapCd', 'swapRing', 'frFx', 'trees', 'frOrbs', 'frTrap', 'frTap', 'tinkT', 'swapHand', 'swapDone');
 const FOREST = { '#': ['w15_mosstop', 'w15_soil'], '=': 'w15_branch', S: 'w15_soil', D: 'w15_mushcap', H: 'w15_rune', C: 'w15_root' };
 const TOWER = { '#': ['w15_stonetop', 'w15_soil'], '=': 'w15_branch', S: 'w15_rune', D: 'w15_stonetop', H: 'w15_rune', C: 'w15_root' };
 const FOREST_LOOK = { tint: [0xffffff, 0xffffff], haze: [0x1a1830, 0.16], lip: [0x8ade5c, 0.9] };
@@ -160,7 +160,7 @@ function frStonesHome(sc, dt, all) {
 }
 function frSwap(sc, tg) {
   const p = sc.player, px = p.x, py = p.body.bottom, tx = tg.s ? tg.s.x : tg.m.x, ty = tg.s ? tg.s.y : tg.m.body.bottom;
-  sc.swapCd = 600; p.inv = Math.max(p.inv, 400);
+  sc.swapCd = 600; sc.swapDone = true; p.inv = Math.max(p.inv, 400);
   if (tg.s) frStoneTo(tg.s, px, py);
   else { const m = tg.m; m.setPosition(px, py - 4); m.setVelocity(0, 0); m.homeX = px; if (m.homeY != null && !m.isBoss) m.homeY = py - 60; if (m.onSwap) m.onSwap(px, py); }
   p.setPosition(tx, ty - 2); p.setVelocity(0, 0);
@@ -235,7 +235,13 @@ MODES.forest = {
     frWalls(sc, dt);
     for (const s of sc.sstones || []) s.im.setFrame(Math.floor(time / 400) % 2);
     frStonesHome(sc, dt);
-    if (sc.swapRing) { const t = frHint(sc); sc.swapRing.setVisible(!!t); if (t) sc.swapRing.setPosition(t.x, t.y).setFrame(Math.floor(time / 160) % 3); }
+    if (sc.swapRing) {
+      const t = frHint(sc); sc.swapRing.setVisible(!!t); if (t) sc.swapRing.setPosition(t.x, t.y).setFrame(Math.floor(time / 160) % 3);
+      // testers did not guess that the ring means «tap here»: a finger taps it until the first swap
+      if (!sc.swapHand) sc.swapHand = sc.add.image(0, 0, 'w14_tap', 0).setOrigin(0.46, 0.15).setScale(0.6).setDepth(14);
+      const press = Math.floor(time / 350) % 2;
+      sc.swapHand.setVisible(!!t && !sc.swapDone); if (t) sc.swapHand.setPosition(t.x + 6, t.y + 8 + (press ? 0 : 14)).setFrame(press);
+    }
   },
   respawn(sc) {
     const p = sc.player; clearShots(sc); sc.frozenT = 0; sc.sizeT = 0; p.clearTint();
