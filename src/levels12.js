@@ -42,7 +42,7 @@ function wsGems(sc, x, y, n) {
 
 // ---------- mobs ----------
 // bandit: walks near home; when he sees the hero on his level he stops and shoots corks
-MOBS.wsBandit = { tex: 'w14_bandit', body: [125, 90, 50, 212], hp: 2, speed: 0, rate: 8,
+MOBS.wsBandit = { tex: 'w14_bandit', body: [125, 90, 50, 212], hp: 1, speed: 0, rate: 8,
   init(sc, m) { m.anims.stop(); m.dir = -1; m.shotT = 900 + Math.random() * 700; m.shotF = 0; },
   upd(sc, m, dt) {
     if (m.y > WORLD_H + 40) { m.alive = false; m.destroy(); return; }
@@ -51,7 +51,7 @@ MOBS.wsBandit = { tex: 'w14_bandit', body: [125, 90, 50, 212], hp: 2, speed: 0, 
     m.shotT -= dt; m.shotF -= dt;
     if (see) {
       m.dir = Math.sign(dx) || m.dir; m.setVelocityX(0);
-      if (m.shotT <= 0) { m.shotT = 1800; m.shotF = 260; wsCorkShot(sc, m, m.dir, -68); }
+      if (m.shotT <= 0) { m.shotT = 1400; m.shotF = 260; wsCorkShot(sc, m, m.dir, -68); }
       m.setFrame(m.shotF > 0 ? 4 : 0);
     } else {
       if (m.x < m.homeX - 150) m.dir = 1; else if (m.x > m.homeX + 150) m.dir = -1;
@@ -91,7 +91,7 @@ MOBS.wsSnake = { tex: 'w14_snake', body: [110, 130, 150, 73], hp: 1, speed: 0, r
     m.setFlipX(m.dir < 0); m.setFrame(m.strikeT > 0 ? 2 : Math.floor(sc.time.now / 90) % 2);
   } };
 // vulture: glides around its home; dives at the spot where the hero was, then climbs back
-MOBS.wsVulture = { tex: 'w14_vulture', body: [140, 100, 140, 110], hp: 1, speed: 0, rate: 6,
+MOBS.wsVulture = { tex: 'w14_vulture', body: [140, 100, 140, 110], hp: 2, speed: 0, rate: 6,
   init(sc, m) { m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.st = 'glide'; m.t = 1500; m.homeY = m.y; m.ph = Math.random() * 6; },
   upd(sc, m, dt) {
     const p = sc.player, t = sc.time.now / 1000; m.t -= dt;

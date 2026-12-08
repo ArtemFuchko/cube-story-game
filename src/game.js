@@ -129,12 +129,12 @@ class Game extends Phaser.Scene {
       m.ceilY = cy; m.thread = this.add.graphics().setDepth(7); m.sway = Math.random() * 6;
     }
     if (type === 'pirate') { m.atkT = 600; m.swingTex = 'i2_pirate_swing'; m.walkKey = 'pirate_walk'; m.tellMs = 400; }
-    if (type === 'pigw') { m.atkT = 600; m.swingTex = 'n4_pigw_swing'; m.walkKey = 'pigw_walk'; m.tellMs = 400; }
+    if (type === 'pigw') { m.atkT = 600; m.swingTex = 'n4_pigw_swing'; m.walkKey = 'pigw_walk'; m.tellMs = 300; m.atkR = 163; m.atkCd = 1000; }
     if (type === 'brute') { m.atkT = 900; }
     if (type === 'ifrit') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.shootT = 1500 + Math.random() * 800; m.ph = Math.random() * 6; }
     if (type === 'jspider') { m.jstate = 'walk'; m.jT = 0; }
     if (type === 'guard') { m.atkT = 900; }
-    if (type === 'sknight') { m.atkT = 600; m.swingTex = 'k5_sknight_swing'; m.walkKey = 'sknight_walk'; m.tellMs = 400; }
+    if (type === 'sknight') { m.atkT = 600; m.swingTex = 'k5_sknight_swing'; m.walkKey = 'sknight_walk'; m.tellMs = 600; m.atkCd = 1800; }
     if (type === 'larmor') { m.atkT = 500; m.swingTex = 'k5_armor_swing'; m.walkKey = 'larmor_walk'; m.tellMs = 450; m.asleep = true; m.harmless = true; m.anims.stop(); m.setTexture('k5_armor_stand', 0); m.setFlipX(true); }
     if (type === 'ghost') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'float'; m.gT = 1600 + Math.random() * 800; m.atkCd = 1200; m.ph = Math.random() * 6; m.setAlpha(0.85); }
     if (type === 'archer') { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }

@@ -66,16 +66,16 @@ MOBS.dummy = { tex: 'w18_dummy', body: [60, 110, 90, 260], hp: 2, speed: 0, rate
       if (Math.abs(dx) < 110 && Math.sign(dx) === m.dir && Math.abs(p.y - m.y) < 100) sc.hurt(m.dir); } return; }
     if (m.st === 'hit') { m.setFrame(2); if (m.t <= 0) { m.st = 'idle'; m.hopT = 700; } return; }
     m.setFrame(0);
-    if (ground) { m.setVelocityX(0); if (near && Math.abs(dx) < 100) { m.st = 'wind'; m.t = 420; } else if (near && m.hopT <= 0) { m.hopT = 650; m.setVelocity(m.dir * 140, -260); } }
+    if (ground) { m.setVelocityX(0); if (near && Math.abs(dx) < 100) { m.st = 'wind'; m.t = 700; } else if (near && m.hopT <= 0) { m.hopT = 650; m.setVelocity(m.dir * 140, -260); } }
   } };
 // mini catapult: stands still and lobs melons at the spot where the hero is; a shadow grows where one lands
 MOBS.catapult = { tex: 'w18_catapult', body: [90, 150, 140, 120], hp: 2, speed: 0, rate: 4,
   init(sc, m) { m.anims.stop(); m.t = 1200 + Math.random() * 800; m.st = 'load'; },
   upd(sc, m, dt) {
     const p = sc.player, dx = p.x - m.x; m.setVelocityX(0); m.t -= dt; m.setFlipX(dx > 0);
-    if (m.st === 'load') { m.setFrame(0); if (m.t <= 0 && Math.abs(dx) < 620 && Math.abs(dx) > 70) { m.st = 'wind'; m.t = 360; SFX.tone(240, 160, 0.2, 'sawtooth', 0.03); } }
+    if (m.st === 'load') { m.setFrame(0); if (m.t <= 0 && Math.abs(dx) < 720 && Math.abs(dx) > 70) { m.st = 'wind'; m.t = 360; SFX.tone(240, 160, 0.2, 'sawtooth', 0.03); } }
     else if (m.st === 'wind') { m.setFrame(1); if (m.t <= 0) { m.st = 'shot'; m.t = 500; rmMelon(sc, m.x + (dx > 0 ? 40 : -40), m.y - 90, p.x); } }
-    else { m.setFrame(2); if (m.t <= 0) { m.st = 'load'; m.t = 2400; } }
+    else { m.setFrame(2); if (m.t <= 0) { m.st = 'load'; m.t = 3200; } }
   } };
 function rmMelon(sc, x, y, tx) {
   const gy = sc.groundBelow(tx, sc.player.y - 40), T = 1.05, G = 1200, vx = (tx - x) / T, vy = (gy - 20 - y) / T - 0.5 * G * T;

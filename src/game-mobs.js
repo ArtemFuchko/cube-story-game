@@ -31,15 +31,15 @@ mixin(Game, class {
       const row = this.L.grid[ty], solidBelow = row && isSolid(row[tx]);
       if ((m.body.blocked.left && m.dir < 0) || (m.body.blocked.right && m.dir > 0) || (m.body.blocked.down && !solidBelow)) m.dir *= -1;
       // chase a bit when hero is near
-      const dx = this.player.x - m.x; if (Math.abs(dx) < 260 && Math.abs(this.player.y - m.y) < 120 && solidBelow) m.dir = Math.sign(dx) || m.dir;
-      m.setVelocityX(m.dir * m.speed); m.setFlipX(m.dir < 0);
+      const dx = this.player.x - m.x, near = Math.abs(dx) < 260 && Math.abs(this.player.y - m.y) < 120 && solidBelow; if (near) m.dir = Math.sign(dx) || m.dir;
+      m.setVelocityX(m.dir * (near && m.type === 'stray' ? 100 : m.speed)); m.setFlipX(m.dir < 0);
     }
   }
   ceilBelow(x) { const tx = Math.floor(x / TILE); let r = 0; while (r < ROWS && this.L.grid[r][tx] === 'C') r++; return r * TILE; }
   updateHanger(m) {
     const p = this.player, t = this.time.now, sx = Math.sin(t / 700 + m.sway) * 6;
     m.x = m.homeX + sx; m.thread.clear(); m.thread.lineStyle(3, 0xe8e8ff, 0.9); m.thread.lineBetween(m.homeX, m.ceilY, m.x, m.y + 4);
-    if (Math.abs(p.x - m.x) < 110 && p.y > m.y) {
+    if (Math.abs(p.x - m.x) < 154 && p.y > m.y) {
       m.hanging = false; SFX.play('swing'); const th = m.thread; this.tweens.add({ targets: th, alpha: 0, duration: 300, onComplete: () => th.destroy() });
       const M = MOBS.spider; m.setTexture('spider_walk', 0); m.setOrigin(0.5, (M.body[1] + M.body[3]) / this.textures.get('spider_walk').get(0).height);
       m.body.enable = true; m.body.setSize(M.body[2], M.body[3]).setOffset(M.body[0], M.body[1]); m.alive = true; m.y += 120; m.setVelocity(0, 80);
@@ -56,9 +56,9 @@ mixin(Game, class {
       m.anims.timeScale = 2.5; this.tweens.add({ targets: m, y: m.y - 18, duration: 380, yoyo: true }); m.setTint(0xff9090);
       this.time.delayedCall(450, () => {
         if (!m.active || !m.alive) return; m.clearTint(); SFX.play('swing'); m.bstate = 'swoop';
-        this.tweens.add({ targets: m, x: tx, y: ty, duration: 420, ease: 'Quad.in', onComplete: () => {
+        this.tweens.add({ targets: m, x: tx, y: ty, duration: Math.max(150, Math.hypot(tx - m.x, ty - m.y) / 0.43), ease: 'Quad.in', onComplete: () => {
           if (!m.active || !m.alive) return;
-          this.tweens.add({ targets: m, x: tx + dir * 200, y: m.homeY, duration: 650, ease: 'Quad.out', onComplete: () => { if (!m.active || !m.alive) return; m.anims.timeScale = 1; m.homeX = m.x - Math.sin(this.time.now / 900 + m.ph) * 110; m.bstate = 'fly'; m.bT = 2000; } });
+          this.tweens.add({ targets: m, x: tx + dir * 200, y: m.homeY, duration: 650, ease: 'Quad.out', onComplete: () => { if (!m.active || !m.alive) return; m.anims.timeScale = 1; m.homeX = m.x - Math.sin(this.time.now / 900 + m.ph) * 110; m.bstate = 'fly'; m.bT = 1500; } });
         } });
       });
     }
@@ -91,13 +91,13 @@ mixin(Game, class {
       this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-90, 90), y: c.y - Phaser.Math.Between(40, 120), angle: Phaser.Math.Between(-200, 200), duration: 380, ease: 'Quad.out',
         onComplete: () => this.tweens.add({ targets: c, y: m.y + 10, alpha: 0, duration: 300, ease: 'Quad.in', onComplete: () => c.destroy() }) }); }
     this.time.delayedCall(330, () => { if (!m.active) return; m.alive = true; m.body.enable = true; m.body.setVelocity(0, 0); });
-    m.once('animationcomplete', () => { if (!m.active || !m.alive) return; m.rising = false; m.play(m.type + '_walk'); });
+    m.once('animationcomplete', () => { if (!m.active || !m.alive) return; m.rising = false; if (m.type === 'zriser') m.speed = 80; m.play(m.type + '_walk'); });
   }
   updateJumper(m, dt) {
     const p = this.player, dx = p.x - m.x, onG = m.body.blocked.down;
     m.jT -= dt;
     if (m.jstate === 'walk') {
-      if (onG && Math.abs(dx) < 320 && Math.abs(p.y - m.y) < 100) {
+      if (onG && Math.abs(dx) < 384 && Math.abs(p.y - m.y) < 100) {
         m.jstate = 'crouch'; m.jT = 400; m.jdir = Math.sign(dx) || 1; m.setVelocityX(0); m.setFlipX(m.jdir < 0); m.anims.pause();
         this.tweens.add({ targets: m, scaleY: CS * 0.8, scaleX: CS * 1.12, duration: 120 });
         m.shake = this.tweens.add({ targets: m, x: m.x + 3, yoyo: true, repeat: 4, duration: 40 });
@@ -133,12 +133,12 @@ mixin(Game, class {
   updatePirate(m, dt) {
     const p = this.player, dx = p.x - m.x; m.atkT -= dt;
     if (m.swinging) { m.setVelocityX(0); return true; }
-    if (m.atkT <= 0 && Math.abs(dx) < 130 && Math.abs(p.y - m.y) < 90) {
+    if (m.atkT <= 0 && Math.abs(dx) < (m.atkR || 130) && Math.abs(p.y - m.y) < 90) {
       m.swinging = true; m.setVelocityX(0); m.anims.stop(); m.setTexture(m.swingTex, 0); m.dir = Math.sign(dx) || 1; m.setFlipX(m.dir < 0);
       this.time.delayedCall(m.tellMs || 400, () => {
         if (!m.active || !m.alive) return; m.setFrame(1); SFX.play('swing');
-        const d = this.player.x - m.x; if (Math.sign(d) === m.dir && Math.abs(d) < 140 && Math.abs(this.player.y - m.y) < 100) this.hurt(m.dir);
-        this.time.delayedCall(300, () => { if (!m.active || !m.alive) return; m.swinging = false; m.atkT = 1300; m.play(m.walkKey); });
+        const d = this.player.x - m.x; if (Math.sign(d) === m.dir && Math.abs(d) < (m.atkR || 130) + 10 && Math.abs(this.player.y - m.y) < 100) this.hurt(m.dir);
+        this.time.delayedCall(300, () => { if (!m.active || !m.alive) return; m.swinging = false; m.atkT = m.atkCd || 1300; m.play(m.walkKey); });
       });
       return true;
     }

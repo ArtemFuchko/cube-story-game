@@ -21,7 +21,14 @@ const zoneImage = (sc, key, a, e) => { const im = sc.add.image(a * TILE, 0, key)
 // ---------- mobs ----------
 MOBS.rat = { tex: 'w6_rat', body: [40, 30, 100, 56], hp: 1, speed: 150, rate: 12 };
 MOBS.bigrat = { tex: 'w6_bigrat', body: [60, 30, 180, 99], hp: 3, speed: 70, rate: 8 };
-MOBS.sludge = { ...MOBS.iceslime, tex: 'w6_sludge', body: [20, 20, 180, 165], split: 'sludgeS', init(sc, m) { m.hopT = 600; m.anims.stop(); m.setFrame(0); } };
+MOBS.sludge = { ...MOBS.iceslime, tex: 'w6_sludge', body: [20, 20, 180, 165], hp: 2, split: 'sludgeS', init(sc, m) { m.hopT = 600; m.anims.stop(); m.setFrame(0); },
+  upd(sc, m, dt) {
+    m.hopT -= dt; const on = m.body.blocked.down, p = sc.player;
+    if (!on) m.air = true;
+    else if (m.air) { m.air = false; if (Math.abs(p.x - m.x) < 72 && Math.abs(p.body.bottom - m.body.bottom) < 48 && !sc.graced(m)) sc.hurt(Math.sign(p.x - m.x) || 1); }
+    if (on && m.hopT <= 0) { m.hopT = 1400; m.dir = Math.sign(p.x - m.x) || m.dir; m.setVelocity(m.dir * 140, -460); m.setFrame(1); } else if (on) { m.setVelocityX(0); m.setFrame(0); }
+    m.setFlipX(m.dir < 0);
+  } };
 MOBS.sludgeS = { ...MOBS.iceslimeS, tex: 'w6_sludge', body: [20, 20, 180, 165], init(sc, m) { m.hopT = 300; m.setScale(CS * 0.55); m.anims.stop(); m.setFrame(0); } };
 // pigeon: flies to and fro over its home, drops a nut when it passes over the hero, then flies off to fetch another
 MOBS.pigeon = { tex: 'w6_pigeon', body: [50, 40, 110, 125], hp: 1, speed: 0, rate: 8,

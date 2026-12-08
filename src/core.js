@@ -33,8 +33,8 @@ const HEROES = [
 ];
 // texture-space bodies: [x, y, w, h] inside one frame
 const MOBS = {
-  zombie: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55 },
-  skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 2, speed: 75 },
+  zombie: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 3, speed: 45 },
+  skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 1, speed: 90 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
   // the big mutant is a tank: hits don't push him back; near the hero he stops for a moment, gets angry (red, flailing arms) and charges 30% faster
   mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45, upd(sc, m, dt) {
@@ -51,7 +51,7 @@ const MOBS = {
     m.setVelocityX(m.dir * m.speed * (m.angry ? 1.3 : 1)); m.setFlipX(m.dir < 0);
   } },
   zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'zriser_rise', riseAnim: 'zriser_rise' },
-  jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 70 },
+  jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 2, speed: 70 },
   archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0 },
   crab: { tex: 'i2_crab_walk', body: [45, 45, 120, 75], hp: 1, speed: 170 },
   drowned: { tex: 'i2_drowned_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'i2_drowned_rise', riseAnim: 'drowned_rise' },
@@ -60,13 +60,13 @@ const MOBS = {
   slime: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 2, speed: 60 },
   slimeS: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 1, speed: 80 },
   golem: { tex: 'c3_golem', body: [60, 45, 100, 165], hp: 4, speed: 35 },
-  hspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 100 },
+  hspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 130 },
   pirate: { tex: 'i2_pirate_walk', body: [118, 165, 70, 175], hp: 2, speed: 65 },
   pigw: { tex: 'n4_pigw_walk', body: [135, 215, 70, 180], hp: 2, speed: 62 },
   brute: { tex: 'n4_brute_walk', body: [165, 270, 80, 215], hp: 5, speed: 34 },
   ifrit: { tex: 'n4_ifrit', body: [110, 130, 80, 140], hp: 2, speed: 0 },
   guard: { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 3, speed: 40 },
-  sknight: { tex: 'k5_sknight_walk', body: [125, 180, 70, 185], hp: 3, speed: 60 },
+  sknight: { tex: 'k5_sknight_walk', body: [125, 180, 70, 185], hp: 4, speed: 60 },
   ghost: { tex: 'k5_ghost', body: [170, 150, 100, 170], hp: 2, speed: 0 },
   larmor: { tex: 'k5_armor_walk', body: [180, 175, 75, 205], hp: 3, speed: 55 },
 };

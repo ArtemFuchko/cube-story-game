@@ -187,9 +187,9 @@ MOBS.aowl = { tex: 'w16_owl', body: [140, 150, 110, 100], hp: 1, speed: 0, rate:
       m.setFrame(Math.floor(t / 120) % 3);
       if (m.t <= 0 && Math.abs(p.x - m.x) < 300 && p.y > m.y + 60) {
         m.st = 'dive'; m.setFrame(3); m.setFlipX(p.x < m.x); SFX.play('swing');
-        sc.tweens.add({ targets: m, x: p.x, y: p.y - 40, duration: 520, ease: 'Quad.in', onComplete: () => {
+        sc.tweens.add({ targets: m, x: p.x, y: p.y - 40, duration: Math.max(150, Math.hypot(p.x - m.x, p.y - 40 - m.y) / 0.38), ease: 'Quad.in', onComplete: () => {
           if (!m.active || !m.alive) return;
-          sc.tweens.add({ targets: m, y: m.homeY, duration: 800, ease: 'Sine.out', onComplete: () => { if (m.active) { m.homeX = m.x; m.st = 'fly'; m.t = 1800; } } });
+          sc.tweens.add({ targets: m, y: m.homeY, duration: 800, ease: 'Sine.out', onComplete: () => { if (m.active) { m.homeX = m.x; m.st = 'fly'; m.t = 2800; } } });
         } });
       }
     }
