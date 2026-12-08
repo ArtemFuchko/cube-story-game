@@ -189,10 +189,12 @@ function buildLevel33() {
   b.ent('snake', 142, 5, { dir: 1 }); b.ground(148, 150, 'K', G); b.gems(148, 150, 6); b.ent('monkey', 156); b.ent('frog', 164);
   b.ent('dart', 170, 8, { dir: -1, at: 178 }); b.ent('lever', 176); b.col(182, 5, 8, 'G'); b.ent('gate', 182, G, { id: 4 }); b.ent('check', 185);
   // upper path on the roof: stone slabs, plank bridges over the gates, gems and chests, parrots and monkeys
-  b.plat(9, 11, 6); for (const [a, e] of [[13, 40], [46, 80], [88, 128], [136, 178], [186, 196]]) roof(a, e);
+  // the roof has a hole over every spike pit (a jump needs the full height) and a step at its right side to change tiers
+  b.plat(9, 11, 6); for (const [a, e] of [[13, 21], [30, 40], [46, 59], [68, 80], [88, 101], [110, 128], [136, 145], [154, 178], [186, 196]]) roof(a, e);
+  for (const x of [28, 66, 108, 152]) b.plat(x, x + 1, 5);
   for (const [a, e] of [[41, 45], [81, 87], [129, 135], [179, 185]]) roof(a, e, 'H');
   b.gems(16, 38, 2); b.ent('chest', 30, 3); b.ent('parrot', 60, 1); b.ent('monkey', 70, 3); b.gems(50, 78, 2); b.ent('chest', 96, 3);
-  b.ent('parrot', 110, 1); b.gems(92, 126, 2); b.ent('monkey', 150, 3); b.ent('chest', 160, 3); b.gems(140, 176, 2); b.ent('parrot', 190, 1);
+  b.ent('parrot', 110, 1); b.gems(92, 126, 2); b.ent('monkey', 158, 3); b.ent('chest', 160, 3); b.gems(140, 176, 2); b.ent('parrot', 190, 1);
   b.plat(197, 199, 6); b.ent('chest', 202); b.gems(200, 203, 7);
   b.ent('end', 204);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Храм у джунглях') };
