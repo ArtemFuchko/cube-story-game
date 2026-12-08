@@ -59,7 +59,13 @@ MOBS.bin = { tex: 'w6_bin', body: [60, 115, 150, 177], hp: 2, speed: 0, rate: 4,
 
 // ---------- props ----------
 EXT_ENTS.cone = (sc, x, y) => { sc.add.image(x, y + 2, 'w6_cone').setOrigin(0.5, 0.98).setScale(CS).setDepth(4); (sc.obstacles = sc.obstacles || []).push({ x, top: y - 70, w: 26, hit: false }); };
-EXT_ENTS.parked = (sc, x, y, e) => { sc.add.image(x, y + 2, 'w6_car', e.kind || 0).setOrigin(0.66, 0.97).setScale(CS).setDepth(4).setFlipX(true); (sc.obstacles = sc.obstacles || []).push({ x, top: y - 100, w: 120, hit: false }); };
+// a parked car: its roof (the cab, x-70..x+50) holds the hero; a hero who got above the car passed it and is not hurt
+EXT_ENTS.parked = (sc, x, y, e) => {
+  sc.add.image(x, y + 2, 'w6_car', e.kind || 0).setOrigin(0.66, 0.97).setScale(CS).setDepth(4).setFlipX(true);
+  const roof = sc.solids.create(x - 10, y - 97, null).setDisplaySize(120, 16).setVisible(false).refreshBody();
+  Object.assign(roof.body.checkCollision, { down: false, left: false, right: false });   // solid from above only: a hero who hit the car rides on
+  (sc.obstacles = sc.obstacles || []).push({ x, top: y - 100, w: 120, hit: false, roof: true });
+};
 // puddle: stepping in it makes the hero slide forward a little with a splash, like a short patch of ice
 EXT_ENTS.puddle = (sc, x, y) => { (sc.puddles = sc.puddles || []).push({ x, y, cool: 0 }); const g = sc.add.graphics().setDepth(3); g.fillStyle(0x1c1420, 1); g.fillRect(x - 58, y - 6, 116, 8); g.fillRect(x - 40, y - 10, 80, 6);
   g.fillStyle(0x3a7ab0, 1); g.fillRect(x - 55, y - 4, 110, 4); g.fillRect(x - 37, y - 8, 74, 6); g.fillStyle(0x8ac8f0, 1); g.fillRect(x - 24, y - 7, 30, 2); };
