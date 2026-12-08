@@ -24,6 +24,43 @@ type StatsJSON struct {
 	PlayerRows   []PlayerJSON   `json:"playerRows"`
 	Heroes       []HeroJSON     `json:"heroes"`
 	Recent       []SessionJSON  `json:"recent"`
+
+	Period      int             `json:"period"` // days in the filter, 0 = all time
+	Plat        string          `json:"plat"`   // platform in the filter, "" = all
+	PlatOptions []string        `json:"platOptions"`
+	NewPlayers  int             `json:"newPlayers"` // first day inside the period
+	PlayersAll  int             `json:"playersAll"` // all time, for shop ratios: the shop summary has no period
+	DAU         int             `json:"dau"`        // DAU, WAU, MAU and retention ignore the period filter
+	WAU         int             `json:"wau"`
+	MAU         int             `json:"mau"`
+	Retention   []RetentionJSON `json:"retention"`
+	Platforms   []CountJSON     `json:"platforms"`
+	Langs       []CountJSON     `json:"langs"`
+	Controls    []CountJSON     `json:"controls"`
+	Matches     []MatchJSON     `json:"matches"`
+	Coop        CoopJSON        `json:"coop"`
+}
+type RetentionJSON struct {
+	Day      int `json:"day"`
+	Cohort   int `json:"cohort"`
+	Returned int `json:"returned"`
+}
+type CountJSON struct {
+	Key     string `json:"key"`
+	Players int    `json:"players"`
+}
+type MatchJSON struct {
+	Mode    string `json:"mode"`
+	Matches int    `json:"matches"`
+	Wins    int    `json:"wins"`
+	Losses  int    `json:"losses"`
+	Quits   int    `json:"quits"`
+	Players int    `json:"players"`
+}
+type CoopJSON struct {
+	Attempts int `json:"attempts"`
+	Wins     int `json:"wins"`
+	Players  int `json:"players"`
 }
 
 type DayJSON struct {
@@ -47,6 +84,7 @@ type LevelJSON struct {
 	BestWinMS       int64    `json:"bestWinMs"`
 	AvgLeftProgress int      `json:"avgLeftProgress"` // % reached by attempts that did not win
 	AvgDeaths       *float64 `json:"avgDeaths"`       // null when there were no attempts
+	Stuck           int      `json:"stuck"`
 }
 
 type PlayerJSON struct {
@@ -58,6 +96,8 @@ type PlayerJSON struct {
 	Attempts int        `json:"attempts"`
 	MaxWon   int        `json:"maxWon"`
 	LastSeen *time.Time `json:"lastSeen"`
+	Plat     string     `json:"plat,omitempty"`
+	Lang     string     `json:"lang,omitempty"`
 }
 
 type HeroJSON struct {
@@ -103,7 +143,7 @@ func (v StatsView) JSON() StatsJSON {
 	}
 	for _, l := range v.Levels {
 		lj := LevelJSON{Level: l.Level, Attempts: l.Attempts, Players: l.Players, Winners: l.Winners, Wins: l.Wins, Quits: l.Quits,
-			Closes: l.Closes, WinRate: l.WinRate, AvgWinMS: l.AvgWin, BestWinMS: l.BestWin, AvgLeftProgress: l.AvgLeftProgress}
+			Closes: l.Closes, WinRate: l.WinRate, AvgWinMS: l.AvgWin, BestWinMS: l.BestWin, AvgLeftProgress: l.AvgLeftProgress, Stuck: l.Stuck}
 		if f, err := strconv.ParseFloat(l.AvgDeaths, 64); err == nil {
 			lj.AvgDeaths = &f
 		}
@@ -111,7 +151,7 @@ func (v StatsView) JSON() StatsJSON {
 	}
 	usernames := map[int64]string{}
 	for _, p := range v.PlayerRows {
-		pj := PlayerJSON{ID: p.ID, Name: p.Name, Username: p.Username, Sessions: p.Sessions, TotalMS: p.TotalMS, Attempts: p.Attempts, MaxWon: p.MaxWon}
+		pj := PlayerJSON{ID: p.ID, Name: p.Name, Username: p.Username, Sessions: p.Sessions, TotalMS: p.TotalMS, Attempts: p.Attempts, MaxWon: p.MaxWon, Plat: p.Plat, Lang: p.Lang}
 		if !p.LastSeen.IsZero() {
 			t := p.LastSeen.UTC()
 			pj.LastSeen = &t
@@ -130,4 +170,28 @@ func (v StatsView) JSON() StatsJSON {
 		out.Recent = append(out.Recent, sj)
 	}
 	return out
+}
+
+func (out *StatsJSON) addActivity(a Activity) {
+	out.DAU, out.WAU, out.MAU = a.DAU, a.WAU, a.MAU
+	out.Retention = make([]RetentionJSON, 0, len(a.Retention))
+	for _, r := range a.Retention {
+		out.Retention = append(out.Retention, RetentionJSON{Day: r.Day, Cohort: r.Cohort, Returned: r.Returned})
+	}
+}
+
+func (out *StatsJSON) addModes(m Modes) {
+	counts := func(rows []CountRow) []CountJSON {
+		js := make([]CountJSON, 0, len(rows))
+		for _, r := range rows {
+			js = append(js, CountJSON{Key: r.Key, Players: r.Players})
+		}
+		return js
+	}
+	out.Platforms, out.Langs, out.Controls = counts(m.Platforms), counts(m.Langs), counts(m.Controls)
+	out.Matches = make([]MatchJSON, 0, len(m.Matches))
+	for _, r := range m.Matches {
+		out.Matches = append(out.Matches, MatchJSON{Mode: r.Mode, Matches: r.Matches, Wins: r.Wins, Losses: r.Losses, Quits: r.Quits, Players: r.Players})
+	}
+	out.Coop = CoopJSON{Attempts: m.Coop.Attempts, Wins: m.Coop.Wins, Players: m.Coop.Players}
 }

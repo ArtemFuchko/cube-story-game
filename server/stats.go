@@ -31,6 +31,7 @@ type Attempt struct {
 	MS       int64
 	Progress int
 	Deaths   int
+	Mode     string // "" | coop
 	ended    bool
 }
 
@@ -50,6 +51,7 @@ type LevelRow struct {
 	AvgWin, BestWin               int64
 	AvgLeftProgress               int
 	AvgDeaths                     string
+	Stuck                         int // players whose last attempt was this level and who never won it
 }
 
 type PlayerRow struct {
@@ -61,6 +63,8 @@ type PlayerRow struct {
 	Attempts int
 	MaxWon   int
 	LastSeen time.Time
+	Plat     string
+	Lang     string
 }
 
 type DayRow struct {
@@ -108,7 +112,7 @@ func buildSessions(evs []Event) (map[string]*Session, []*Attempt) {
 		switch e.Type {
 		case "level_start":
 			if atts[ak] == nil {
-				a := &Attempt{User: e.User, SID: e.SID, AID: e.AID, Level: e.Level, Hero: e.Hero, Start: e.At, Result: "close"}
+				a := &Attempt{User: e.User, SID: e.SID, AID: e.AID, Level: e.Level, Hero: e.Hero, Start: e.At, Result: "close", Mode: e.Mode}
 				atts[ak] = a
 				order = append(order, a)
 				s.Tries = append(s.Tries, a)
@@ -276,7 +280,13 @@ func BuildStats(evs []Event, players map[string]*Player, now time.Time, loc *tim
 		v.Heroes = append(v.Heroes, *h)
 	}
 	sort.Slice(v.Heroes, func(i, j int) bool { return v.Heroes[i].Attempts > v.Heroes[j].Attempts })
+	stuck := stuckLevels(atts)
+	for i := range v.Levels {
+		v.Levels[i].Stuck = stuck[v.Levels[i].Level]
+	}
+	last := latestSessions(evs)
 	for _, r := range pr {
+		r.Plat, r.Lang = last[r.ID].Plat, last[r.ID].Lang
 		v.PlayerRows = append(v.PlayerRows, *r)
 	}
 	sort.Slice(v.PlayerRows, func(i, j int) bool { return v.PlayerRows[i].LastSeen.After(v.PlayerRows[j].LastSeen) })
@@ -286,6 +296,56 @@ func BuildStats(evs []Event, players map[string]*Player, now time.Time, loc *tim
 	}
 	v.Recent = all
 	return v
+}
+
+// stuckLevels counts, for each level, the players whose last attempt was on it and who never won it.
+func stuckLevels(atts []*Attempt) map[int]int {
+	lastLevel := map[int64]int{}
+	won := map[int64]map[int]bool{}
+	for _, a := range atts {
+		lastLevel[a.User] = a.Level
+		if a.Result == "win" {
+			if won[a.User] == nil {
+				won[a.User] = map[int]bool{}
+			}
+			won[a.User][a.Level] = true
+		}
+	}
+	out := map[int]int{}
+	for u, l := range lastLevel {
+		if !won[u][l] {
+			out[l]++
+		}
+	}
+	return out
+}
+
+// statsFilter reads ?days=7|30 (anything else: all time) and ?plat=<telegram platform>.
+func statsFilter(r *http.Request) (days int, plat string) {
+	q := r.URL.Query()
+	if d, err := strconv.Atoi(q.Get("days")); err == nil && (d == 7 || d == 30) {
+		days = d
+	}
+	if p := q.Get("plat"); platRe.MatchString(p) {
+		plat = p
+	}
+	return days, plat
+}
+
+// platOptions lists every platform seen, for the filter menu (it ignores the filters).
+func platOptions(evs []Event) []string {
+	seen := map[string]bool{}
+	for _, s := range latestSessions(evs) {
+		if s.Plat != "" {
+			seen[s.Plat] = true
+		}
+	}
+	out := make([]string, 0, len(seen))
+	for p := range seen {
+		out = append(out, p)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // ---------- login (JSON + signed cookie) ----------
@@ -438,8 +498,31 @@ func (s *Server) handleStatsAPI(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		loc = time.UTC
 	}
-	v := BuildStats(evs, players, s.now(), loc)
+	now := s.now()
+	days, plat := statsFilter(r)
+	var from time.Time
+	if days > 0 {
+		from = now.Add(-time.Duration(days) * 24 * time.Hour)
+	}
+	byPlat := filterEvents(evs, time.Time{}, plat)
+	inPeriod := filterEvents(byPlat, from, "")
+	v := BuildStats(inPeriod, players, now, loc)
 	out, shop := v.JSON(), s.shop.Summary()
 	out.Shop = &shop
+	out.Period, out.Plat = days, plat
+	out.addActivity(BuildActivity(byPlat, now, loc))
+	newByDay := newPlayersByDay(byPlat, loc) // a player's first day is over all time, not the first day inside the period
+	for i := range out.Days {
+		out.Days[i].NewPlayers = newByDay[out.Days[i].Day]
+	}
+	fromDay := from.In(loc).Format("2006-01-02")
+	for d, n := range newByDay {
+		out.PlayersAll += n
+		if from.IsZero() || d >= fromDay {
+			out.NewPlayers += n
+		}
+	}
+	out.addModes(BuildModes(inPeriod))
+	out.PlatOptions = platOptions(evs)
 	writeJSON(w, http.StatusOK, out)
 }

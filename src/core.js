@@ -336,14 +336,14 @@ const STATS = {
     try { fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'text/plain' }, keepalive: true }).catch(() => {}); } catch (e) {}
   },
   snapOf(sc) { const prog = sc.endX > 0 ? Math.round(Math.min(1, (sc.maxX || 0) / sc.endX) * 100) : 0; return { ms: Math.round(sc.elapsed || 0), progress: Math.max(0, Math.min(100, prog)), deaths: sc.deaths || 0 }; },
-  levelStart(sc) { this.cur = sc; sc.statAid = ++this.aid; this.push({ type: 'level_start', aid: sc.statAid, level: sc.levelId, hero: sc.heroId }); },
+  levelStart(sc) { this.cur = sc; sc.statAid = ++this.aid; this.push({ type: 'level_start', aid: sc.statAid, level: sc.levelId, hero: sc.heroId, ...(sc.coop ? { mode: 'coop' } : {}) }); },
   levelEnd(sc, result) {
     if (this.cur !== sc || !sc.statAid) return; this.cur = null;
-    this.push({ type: 'level_end', aid: sc.statAid, level: sc.levelId, hero: sc.heroId, result, ...this.snapOf(sc) }); sc.statAid = 0;
+    this.push({ type: 'level_end', aid: sc.statAid, level: sc.levelId, hero: sc.heroId, result, ...(sc.coop ? { mode: 'coop' } : {}), ...this.snapOf(sc) }); sc.statAid = 0;
   },
   snap(beacon) { const sc = this.cur, e = { type: 'snap' }; if (sc && sc.statAid) Object.assign(e, { aid: sc.statAid, level: sc.levelId }, this.snapOf(sc)); this.push(e, beacon); },
 };
-STATS.push({ type: 'session_start' });
+STATS.push({ type: 'session_start', plat: String((tg && tg.platform) || '').toLowerCase().replace(/[^a-z_]/g, '').slice(0, 16), lang: (window.LANG && LANG.code) || '' });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { if (STATS.visible) { STATS.active += Date.now() - STATS.mark; STATS.visible = false; } STATS.snap(true); }
   else if (!STATS.visible) { STATS.visible = true; STATS.mark = Date.now(); }

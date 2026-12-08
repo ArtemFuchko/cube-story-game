@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Flex, Spin } from 'antd';
-import { fetchStats, logout, Stats, Unauthorized } from './api';
+import { fetchStats, Filter, logout, Stats, Unauthorized } from './api';
 import Login from './Login';
 import Dashboard from './Dashboard';
 
@@ -9,20 +9,23 @@ type State = { kind: 'loading' } | { kind: 'login' } | { kind: 'error'; msg: str
 export default function App() {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [refreshing, setRefreshing] = useState(false);
+  const [filter, setFilter] = useState<Filter>({ period: 30, plat: '' });
 
   const load = useCallback(async (initial = false) => {
     if (!initial) setRefreshing(true);
     try {
-      setState({ kind: 'ready', stats: await fetchStats() });
+      setState({ kind: 'ready', stats: await fetchStats(filter) });
     } catch (e) {
       if (e instanceof Unauthorized) setState({ kind: 'login' });
       else setState({ kind: 'error', msg: e instanceof Error ? e.message : String(e) });
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [filter]);
 
-  useEffect(() => { void load(true); }, [load]);
+  // the first load shows the full-page spinner, a filter change only the refresh button spinner
+  const first = useRef(true);
+  useEffect(() => { void load(first.current); first.current = false; }, [load]);
 
   const onLogout = async () => {
     await logout();
@@ -42,6 +45,6 @@ export default function App() {
         </Flex>
       );
     case 'ready':
-      return <Dashboard stats={state.stats} refreshing={refreshing} onRefresh={() => load()} onLogout={onLogout} />;
+      return <Dashboard stats={state.stats} filter={filter} onFilter={setFilter} refreshing={refreshing} onRefresh={() => load()} onLogout={onLogout} />;
   }
 }
