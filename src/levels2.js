@@ -547,9 +547,9 @@ defLevel(10, { name: tr('Політ на Фантомі'), build: buildLevel10, 
 
 // ================= world 3: Зима =================
 WORLDS.push({ name: tr('Зима') });
-MOBS.stray = { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 2, speed: 80, init(sc, m) { m.baseTint = 0xbfe8ff; m.setTint(m.baseTint); } };
-MOBS.iceslime = { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 2, speed: 60, split: 'iceslimeS', init(sc, m) { m.baseTint = 0x9fe0ff; m.setTint(m.baseTint); m.hopT = 600; m.anims.stop(); m.setFrame(0); },
-  upd(sc, m, dt) { m.hopT -= dt; const on = m.body.blocked.down; if (on && m.hopT <= 0) { m.hopT = 900; m.dir = Math.sign(sc.player.x - m.x) || m.dir; m.setVelocity(m.dir * 140, -460); m.setFrame(1); } else if (on) { m.setVelocityX(0); m.setFrame(0); } m.setFlipX(m.dir < 0); } };MOBS.iceslimeS = { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 1, speed: 80, init(sc, m) { m.baseTint = 0x9fe0ff; m.setTint(m.baseTint); m.hopT = 300; m.setScale(CS * 0.6); m.anims.stop(); m.setFrame(0); },
+MOBS.stray = { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 2, speed: 60, init(sc, m) { m.baseTint = 0xbfe8ff; m.setTint(m.baseTint); } };
+MOBS.iceslime = { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 3, speed: 60, split: 'iceslimeS', init(sc, m) { m.baseTint = 0x9fe0ff; m.setTint(m.baseTint); m.hopT = 600; m.anims.stop(); m.setFrame(0); },
+  upd(sc, m, dt) { m.hopT -= dt; const on = m.body.blocked.down; if (on && m.hopT <= 0) { m.hopT = 900; m.dir = Math.sign(sc.player.x - m.x) || m.dir; m.setVelocity(m.dir * 140, -504); m.setFrame(1); } else if (on) { m.setVelocityX(0); m.setFrame(0); } m.setFlipX(m.dir < 0); } };MOBS.iceslimeS = { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 1, speed: 80, init(sc, m) { m.baseTint = 0x9fe0ff; m.setTint(m.baseTint); m.hopT = 300; m.setScale(CS * 0.6); m.anims.stop(); m.setFrame(0); },
   upd(sc, m, dt) { m.hopT -= dt; const on = m.body.blocked.down; if (on && m.hopT <= 0) { m.hopT = 700; m.dir = Math.sign(sc.player.x - m.x) || m.dir; m.setVelocity(m.dir * 150, -360); m.setFrame(1); } else if (on) { m.setVelocityX(0); m.setFrame(0); } m.setFlipX(m.dir < 0); } };
 // rolling snowballs: a spawner throws one down the slope when the hero comes near
 EXT_ENTS.snowroll = (sc, x, y) => { (sc.snowballs = sc.snowballs || []).push({ x, y, t: 0 }); };

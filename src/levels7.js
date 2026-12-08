@@ -23,10 +23,10 @@ const spOff = d => d * 0.5 * CS;
 MOBS.ufo = { tex: 'w9_ufo', body: [110, 60, 230, 120], hp: 1, speed: 0, rate: 6,
   init(sc, m) { m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.homeY = m.y - 30; m.ph = Math.random() * 6; m.cd = 900; m.alertT = 0; },
   upd(sc, m, dt) {
-    const p = sc.player, t = sc.time.now / 1000, under = Math.abs(p.x - m.x) < 240 && Math.abs(p.y - m.y) > 60;
+    const p = sc.player, t = sc.time.now / 1000, under = Math.abs(p.x - m.x) < 288 && Math.abs(p.y - m.y) > 60;
     m.cd -= dt;
     if (under && m.alertT <= 0 && m.cd <= 0) { m.alertT = 600; SFX.tone(700, 1300, 0.1, 'sine', 0.04); }
-    if (m.alertT > 0) { m.alertT -= dt; if (m.alertT <= 0) { m.cd = 1800; shoot(sc, m.x, m.y + 30, 0, sc.flipG ? -60 : 60, { key: 'w9_lball', scale: CS * 0.8, g: sc.flipG ? -700 : 700, hit: 22, life: 2500 }); } }
+    if (m.alertT > 0) { m.alertT -= dt; if (m.alertT <= 0) { m.cd = 2400; for (const vx of [-70, 70]) shoot(sc, m.x, m.y + 30, vx, sc.flipG ? -60 : 60, { key: 'w9_lball', scale: CS * 0.8, g: sc.flipG ? -700 : 700, hit: 22, life: 2500 }); } }
     const tx = m.alertT > 0 ? Phaser.Math.Clamp(p.x, m.homeX - 260, m.homeX + 260) : m.homeX + Math.sin(t * 0.9 + m.ph) * 150;
     m.setVelocity((tx - m.x) * 1.6, (m.homeY + Math.sin(t * 2.6 + m.ph) * 18 - m.y) * 3);
     m.setFlipX(tx < m.x);
@@ -69,10 +69,10 @@ MOBS.ray = { tex: 'w9_ray', body: [190, 110, 200, 60], hp: 1, speed: 0, rate: 6,
     if (m.st === 'glide') {
       m.setVelocity((m.homeX + Math.sin(t * 0.7 + m.ph) * 180 - m.x) * 1.4, (m.homeY + Math.sin(t * 1.9 + m.ph) * 26 - m.y) * 3);
       m.setFlipX(Math.cos(t * 0.7 + m.ph) < 0); m.setFrame(Math.floor(sc.time.now / 260) % 2);
-      if (m.t <= 0 && Math.abs(p.x - m.x) < 340) { m.st = 'flash'; m.t = 500; m.tx = p.x; m.ty = p.y - 50; SFX.tone(1200, 1600, 0.08, 'sine', 0.04); }
+      if (m.t <= 0 && Math.abs(p.x - m.x) < 340) { m.st = 'flash'; m.t = 700; m.tx = p.x; m.ty = p.y - 50; SFX.tone(1200, 1600, 0.08, 'sine', 0.04); }
     } else if (m.st === 'flash') {
       m.setVelocity(0, 0); m.setFrame(2); m.setTintFill(Math.floor(sc.time.now / 70) % 2 ? 0xffffff : 0xbfefff);
-      if (m.t <= 0) { m.clearTint(); m.st = 'dive'; m.t = 900; const d = Math.hypot(m.tx - m.x, m.ty - m.y) || 1; m.setVelocity((m.tx - m.x) / d * 420, (m.ty - m.y) / d * 420); m.setFlipX(m.tx < m.x); }
+      if (m.t <= 0) { m.clearTint(); m.st = 'dive'; m.t = 900; const d = Math.hypot(m.tx - m.x, m.ty - m.y) || 1; m.setVelocity((m.tx - m.x) / d * 450, (m.ty - m.y) / d * 450); m.setFlipX(m.tx < m.x); }
     } else if (m.st === 'dive') { m.setFrame(2); if (m.t <= 0) { m.st = 'glide'; m.t = 2200; } }
   } };
 // asteroids and junk (level 41): drift left and spin; touching one hurts, they can't be broken

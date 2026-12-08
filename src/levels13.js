@@ -36,9 +36,9 @@ MOBS.shroom = { tex: 'w15_shroom', body: [95, 150, 95, 115], hp: 2, speed: 0, ra
   upd(sc, m, dt) {
     const p = sc.player, dx = p.x - m.x; m.setVelocityX(0); m.t -= dt; m.puffT -= dt;
     if (Math.abs(dx) < 520 && Math.abs(p.y - m.y) < 200) m.setFlipX(dx < 0);
-    if (m.t <= 0 && Math.abs(dx) < 460 && Math.abs(p.y - m.y) < 200) {
-      m.t = 2400; m.puffT = 350; const d = m.flipX ? -1 : 1; SFX.tone(260, 120, 0.2, 'sine', 0.05);
-      shoot(sc, m.x + d * 40, m.y - 60, d * 140, 0, { key: 'w15_spore', scale: CS * 0.9, hit: 24, life: 2800 });
+    if (m.t <= 0 && Math.abs(dx) < 336 && Math.abs(p.y - m.y) < 200) {
+      m.t = 1800; m.puffT = 350; const d = m.flipX ? -1 : 1; SFX.tone(260, 120, 0.2, 'sine', 0.05);
+      shoot(sc, m.x + d * 40, m.y - 60, d * 140, 0, { key: 'w15_spore', scale: CS * 0.68, hit: 18, life: 2800 });
     }
     m.setFrame(m.puffT > 0 ? 2 : Math.floor(sc.time.now / 500) % 2);
   } };
@@ -50,10 +50,10 @@ MOBS.ffly = { tex: 'w15_fly', body: [130, 60, 110, 80], hp: 1, speed: 0, rate: 1
     if (m.st === 'hover') {
       m.setVelocity((m.homeX + Math.sin(t * 0.8 + m.ph) * 140 - m.x) * 1.5, (m.homeY + Math.sin(t * 2.2 + m.ph) * 20 - m.y) * 3);
       m.setFlipX(Math.cos(t * 0.8 + m.ph) < 0); m.setFrame(Math.floor(sc.time.now / 60) % 2);
-      if (m.t <= 0 && Math.abs(p.x - m.x) < 320 && p.y > m.y) { m.st = 'blink'; m.t = 450; m.tx = p.x; m.ty = p.y - 40; SFX.tone(1300, 1700, 0.08, 'sine', 0.04); }
+      if (m.t <= 0 && Math.abs(p.x - m.x) < 320 && p.y > m.y) { m.st = 'blink'; m.t = 700; m.tx = p.x; m.ty = p.y - 40; SFX.tone(1300, 1700, 0.08, 'sine', 0.04); }
     } else if (m.st === 'blink') {
       m.setVelocity(0, 0); m.setFrame(2); m.setTintFill(Math.floor(sc.time.now / 70) % 2 ? 0xffffff : 0xfff07a);
-      if (m.t <= 0) { m.clearTint(); m.st = 'dive'; m.t = 800; const d = Math.hypot(m.tx - m.x, m.ty - m.y) || 1; m.setVelocity((m.tx - m.x) / d * 430, (m.ty - m.y) / d * 430); m.setFlipX(m.tx < m.x); }
+      if (m.t <= 0) { m.clearTint(); m.st = 'dive'; m.t = 800; const d = Math.hypot(m.tx - m.x, m.ty - m.y) || 1; m.setVelocity((m.tx - m.x) / d * 450, (m.ty - m.y) / d * 450); m.setFlipX(m.tx < m.x); }
     } else if (m.st === 'dive') { m.setFrame(2); if (m.t <= 0) { m.st = 'hover'; m.t = 2000; } }
   } };
 // thorn vine: hides in its root (only two thorns show, it can't be hit); rises when the hero comes close and lashes at him

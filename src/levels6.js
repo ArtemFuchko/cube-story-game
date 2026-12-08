@@ -41,10 +41,10 @@ MOBS.robodog = { tex: 'w8_dog', body: [50, 108, 170, 142], hp: 2, speed: 0, rate
 MOBS.cydrone = { tex: 'w8_drone', body: [89, 59, 160, 82], hp: 1, speed: 0, rate: 12,
   init(sc, m) { m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.homeY = m.y - 30; m.ph = Math.random() * 6; m.cd = 800; m.alertT = 0; },
   upd(sc, m, dt) {
-    const p = sc.player, t = sc.time.now / 1000, under = Math.abs(p.x - m.x) < 260 && p.y > m.y;
+    const p = sc.player, t = sc.time.now / 1000, under = Math.abs(p.x - m.x) < 192 && p.y > m.y;
     m.cd -= dt;
     if (under && m.alertT <= 0 && m.cd <= 0) { m.alertT = 650; SFX.tone(900, 1400, 0.1, 'square', 0.04); }
-    if (m.alertT > 0) { m.alertT -= dt; if (m.alertT <= 0) { m.cd = 1700; shoot(sc, m.x, m.y + 30, 0, 60, { key: 'w8_ball', scale: CS * 0.8, g: 700, hit: 22, life: 2500 }); } }
+    if (m.alertT > 0) { m.alertT -= dt; if (m.alertT <= 0) { m.cd = 1300; shoot(sc, m.x, m.y + 30, 0, 60, { key: 'w8_ball', scale: CS * 0.8, g: 700, hit: 22, life: 2500 }); } }
     const tx = m.alertT > 0 ? Phaser.Math.Clamp(p.x, m.homeX - 300, m.homeX + 300) : m.homeX + Math.sin(t * 0.8 + m.ph) * 160;
     m.setVelocity((tx - m.x) * 1.6, (m.homeY + Math.sin(t * 2.4 + m.ph) * 20 - m.y) * 3);
     m.setFlipX(tx < m.x);

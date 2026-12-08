@@ -44,8 +44,8 @@ MOBS.hbat = { tex: 'w19_bat', body: [110, 110, 90, 70], hp: 1, speed: 0, rate: 6
     if (m.st === 'fly') {
       m.setVelocity((m.homeX + Math.sin(t * 0.8 + m.ph) * 170 - m.x) * 1.4, (m.homeY + Math.sin(t * 2.2 + m.ph) * 34 - m.y) * 3);
       m.setFlipX(Math.cos(t * 0.8 + m.ph) < 0); m.setFrame(Math.floor(sc.time.now / 110) % 2);
-      if (m.t <= 0 && !sc.ghostOn && Math.abs(p.x - m.x) < 320) { m.st = 'dive'; m.t = 800; const tx = p.x, ty = p.y - 50, d = Math.hypot(tx - m.x, ty - m.y) || 1; m.setVelocity((tx - m.x) / d * 380, (ty - m.y) / d * 380); m.setFlipX(tx < m.x); SFX.tone(1100, 700, 0.1, 'square', 0.03); }
-    } else { m.setFrame(2); if (m.t <= 0) { m.st = 'fly'; m.t = 2200; } }
+      if (m.t <= 0 && !sc.ghostOn && Math.abs(p.x - m.x) < 320) { m.st = 'dive'; m.t = 800; const tx = p.x, ty = p.y - 50, d = Math.hypot(tx - m.x, ty - m.y) || 1; m.setVelocity((tx - m.x) / d * 400, (ty - m.y) / d * 400); m.setFlipX(tx < m.x); SFX.tone(1100, 700, 0.1, 'square', 0.03); }
+    } else { m.setFrame(2); if (m.t <= 0) { m.st = 'fly'; m.t = 2000; } }
   } };
 // spider on a thread: hangs high, drops down when the hero walks under it, climbs back up
 MOBS.hspid = { tex: 'w19_spider', body: [110, 60, 80, 80], hp: 1, speed: 0, rate: 6,

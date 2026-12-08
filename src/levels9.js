@@ -48,8 +48,8 @@ MOBS.pcrab = { tex: 'w11_crab', body: [110, 150, 100, 90], hp: 2, speed: 0, rate
     const ahead = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], col = Math.floor((m.x + m.dir * 40) / TILE);
     if (m.body.blocked.down && (!ahead || !isSolid(ahead[col]))) m.dir *= -1;
     if (m.body.blocked.left) m.dir = 1; if (m.body.blocked.right) m.dir = -1;
-    if (near && Math.abs(dx) < 110 && m.cd <= 0) { m.atk = 450; m.hit = false; m.cd = 1300; SFX.play('swing'); return; }
-    m.setVelocityX(m.dir * (near ? 120 : 60)); m.setFlipX(m.dir < 0);
+    if (near && Math.abs(dx) < 96 && m.cd <= 0) { m.atk = 450; m.hit = false; m.cd = 1300; SFX.play('swing'); return; }
+    m.setVelocityX(m.dir * (near ? 90 : 60)); m.setFlipX(m.dir < 0);
     m.setFrame(Math.floor(sc.time.now / (near ? 90 : 140)) % 4);
   } };
 // fish sailor: walks slowly; when the hero is in front, swings the boat hook and pulls him in

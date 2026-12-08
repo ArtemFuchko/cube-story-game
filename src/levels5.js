@@ -25,7 +25,8 @@ MOBS.monkey = { tex: 'w7_monkey', body: [95, 100, 110, 150], hp: 2, speed: 0, ra
     if (hold(m, dt)) return; const p = sc.player, d = p.x - m.x; m.setVelocityX(0); m.setFlipX(d < 0);
     m.throwT -= dt; const near = Math.abs(d) < 560 && Math.abs(p.y - m.y) < 360;
     m.setFrame(near && m.throwT < 450 ? 2 : Math.floor((sc.time.now + m.homeX) / 400) % 2);
-    if (m.throwT <= 0) { m.throwT = 2100; if (near && Math.abs(d) > 30) { shoot(sc, m.x + Math.sign(d) * 20, m.y - 95, Phaser.Math.Clamp(d / 0.95, -430, 430), -430 + (p.y - m.y) * 0.5, { key: 'w7_coconut', scale: 0.62, g: 900, hit: 22, life: 3000 }); SFX.tone(500, 260, 0.08, 'triangle', 0.04); } }
+    // the same arc as before, flown 20% faster: speeds x1.2, gravity x1.44
+    if (m.throwT <= 0) { m.throwT = 1600; if (near && Math.abs(d) > 30) { shoot(sc, m.x + Math.sign(d) * 20, m.y - 95, Phaser.Math.Clamp(d / 0.95, -430, 430) * 1.2, (-430 + (p.y - m.y) * 0.5) * 1.2, { key: 'w7_coconut', scale: 0.62, g: 900 * 1.44, hit: 22, life: 3000 }); SFX.tone(500, 260, 0.08, 'triangle', 0.04); } }
   } };
 // frog: sits, then hops at Sava
 MOBS.frog = { tex: 'w7_frog', body: [110, 110, 130, 100], hp: 2, speed: 0, rate: 3,
@@ -60,7 +61,7 @@ MOBS.parrot = { tex: 'w7_parrot', body: [140, 110, 130, 90], hp: 1, speed: 0, ra
     } else if (m.ps === 'dive') {
       const dx = m.tx - m.x, dy = m.ty - m.y, L = Math.hypot(dx, dy) || 1; m.setVelocity(dx / L * 430, dy / L * 430); m.setFlipX(dx < 0);
       if (L < 24 || m.y > WORLD_H - 2 * TILE) { m.ps = 'up'; }
-    } else { m.setVelocity(0, -260); if (m.y <= m.homeY) { m.ps = 'fly'; m.cd = 2200; } }
+    } else { m.setVelocity(0, -260); if (m.y <= m.homeY) { m.ps = 'fly'; m.second = !m.second; m.cd = m.second ? 0 : 2200; } }
   } };
 // fire lizard: paces near its spot, stops and spits a fireball along the ground
 MOBS.lizard = { tex: 'w7_lizard', body: [150, 80, 160, 70], hp: 2, speed: 0, rate: 6,
@@ -69,10 +70,14 @@ MOBS.lizard = { tex: 'w7_lizard', body: [150, 80, 160, 70], hp: 2, speed: 0, rat
     if (hold(m, dt)) return; const p = sc.player, d = p.x - m.x; m.spitT -= dt;
     if (m.spitT < 450 && Math.abs(d) < 520 && Math.abs(p.y - m.y) < 120) {
       m.setVelocityX(0); m.anims.stop(); m.setFrame(2); m.setFlipX(d < 0);
-      if (m.spitT <= 0) { m.spitT = 2600; const dir = Math.sign(d) || 1; shoot(sc, m.x + dir * 80, m.y - 30, dir * 330, 0, { key: 'w7_fireball', scale: 0.6, hit: 22, life: 2400 }); sc.shots[sc.shots.length - 1].img.setFlipX(dir > 0); SFX.noise(0.12, 0.08, 700); }
+      if (m.spitT <= 0) {
+        m.spitT = 3400; const dir = Math.sign(d) || 1;
+        const spit = () => { shoot(sc, m.x + dir * 80, m.y - 30, dir * 330, 0, { key: 'w7_fireball', scale: 0.6, hit: 22, life: 2400 }); sc.shots[sc.shots.length - 1].img.setFlipX(dir > 0); SFX.noise(0.12, 0.08, 700); };
+        spit(); sc.time.delayedCall(250, () => { if (m.active && m.alive) spit(); });
+      }
       return;
     }
-    if (m.spitT <= 0) m.spitT = 2600;
+    if (m.spitT <= 0) m.spitT = 3400;
     m.anims.stop(); m.setFrame(Math.floor((sc.time.now + m.homeX) / 160) % 2);
     if (Math.abs(m.x - m.homeX) > 110) m.pdir = m.x > m.homeX ? -1 : 1;
     m.setVelocityX(m.pdir * 55); m.setFlipX(m.pdir < 0);

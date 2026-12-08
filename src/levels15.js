@@ -68,8 +68,8 @@ MOBS.nbat = { tex: 'w17_bat', body: [110, 80, 120, 100], hp: 1, speed: 0, rate: 
       if (m.t <= 0 && Math.abs(p.x - m.x) < 320 && p.y > m.y) { m.st = 'aim'; m.t = 450; m.tx = p.x; m.ty = p.y - 50; SFX.tone(900, 1400, 0.1, 'sine', 0.04); }
     } else if (m.st === 'aim') {
       m.setVelocity(0, 0); m.setFrame(2); m.setFlipX(m.tx < m.x);
-      if (m.t <= 0) { m.st = 'dive'; m.t = 800; const d = Math.hypot(m.tx - m.x, m.ty - m.y) || 1; m.setVelocity((m.tx - m.x) / d * 400, (m.ty - m.y) / d * 400); }
-    } else { m.setFrame(2); if (m.t <= 0) { m.st = 'fly'; m.t = 2000; } }
+      if (m.t <= 0) { m.st = 'dive'; m.t = 890; const d = Math.hypot(m.tx - m.x, m.ty - m.y) || 1; m.setVelocity((m.tx - m.x) / d * 360, (m.ty - m.y) / d * 360); }
+    } else { m.setFrame(2); if (m.t <= 0) { m.st = 'fly'; m.t = 2400; } }
   } };
 // shadow blot: a puddle that crawls to Sava; close up it stretches and jumps at him
 MOBS.dblot = { tex: 'w17_blot', body: [70, 230, 220, 100], hp: 2, speed: 0, rate: 5,

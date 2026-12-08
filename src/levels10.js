@@ -41,6 +41,7 @@ MOBS.tsoldier = { tex: 'w12_soldier', body: [145, 130, 90, 270], hp: 2, speed: 0
     if (m.atk > 0) {
       m.atk -= dt; m.setVelocityX(0); m.setFrame(m.atk > 250 ? 4 : 5);
       if (m.atk < 250 && !m.hit && Math.abs(dx) < 120 && Math.sign(dx) === m.dir && Math.abs(p.y - m.y) < 90) { m.hit = true; sc.hurt(m.dir); }
+      if (m.atk <= 0 && m.combo) { m.combo = false; m.atk = 400; m.hit = false; m.cd = 1000; SFX.tone(700, 1100, 0.1, 'square', 0.04); }
       return;
     }
     if (near) m.dir = Math.sign(dx) || m.dir;
@@ -48,7 +49,7 @@ MOBS.tsoldier = { tex: 'w12_soldier', body: [145, 130, 90, 270], hp: 2, speed: 0
     const ahead = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], col = Math.floor((m.x + m.dir * 40) / TILE);
     if (m.body.blocked.down && (!ahead || !isSolid(ahead[col]))) m.dir *= -1;
     if (m.body.blocked.left) m.dir = 1; if (m.body.blocked.right) m.dir = -1;
-    if (near && Math.abs(dx) < 120 && m.cd <= 0) { m.atk = 550; m.hit = false; m.cd = 1500; SFX.tone(700, 1100, 0.1, 'square', 0.04); return; }
+    if (near && Math.abs(dx) < 120 && m.cd <= 0) { m.atk = 550; m.hit = false; m.combo = true; m.cd = 1000; SFX.tone(700, 1100, 0.1, 'square', 0.04); return; }
     m.setVelocityX(m.dir * (near ? 85 : 50)); m.setFlipX(m.dir < 0);
     m.setFrame(Math.floor(sc.time.now / 150) % 4);
   } };

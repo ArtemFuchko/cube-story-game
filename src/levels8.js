@@ -57,8 +57,8 @@ MOBS.ptero = { tex: 'w10_ptero', body: [240, 170, 90, 50], hp: 1, speed: 0, rate
     if (m.st === 'glide') {
       m.setVelocity((m.homeX + Math.sin(t * 0.8 + m.ph) * 160 - m.x) * 1.4, (m.homeY + Math.sin(t * 2.1 + m.ph) * 20 - m.y) * 3);
       m.setFlipX(Math.cos(t * 0.8 + m.ph) < 0); m.setFrame(Math.floor(sc.time.now / 160) % 3);
-      if (m.t <= 0 && Math.abs(p.x - m.x) < 320) { m.st = 'dive'; m.t = 900; const tx = p.x, ty = p.y - 50, d = Math.hypot(tx - m.x, ty - m.y) || 1; m.setVelocity((tx - m.x) / d * 430, (ty - m.y) / d * 430); m.setFlipX(tx < m.x); SFX.tone(1300, 700, 0.15, 'sine', 0.04); }
-    } else { m.setFrame(3); if (m.t <= 0) { m.st = 'glide'; m.t = 2400; } }
+      if (m.t <= 0 && Math.abs(p.x - m.x) < 320) { m.st = 'dive'; m.t = 1140; const tx = p.x, ty = p.y - 50, d = Math.hypot(tx - m.x, ty - m.y) || 1; m.setVelocity((tx - m.x) / d * 340, (ty - m.y) / d * 340); m.setFlipX(tx < m.x); SFX.tone(1300, 700, 0.15, 'sine', 0.04); }
+    } else { m.setFrame(3); if (m.t <= 0) { m.st = 'glide'; m.t = 3200; } }
   } };
 
 // ---------- geysers (levels 46, 50) ----------
