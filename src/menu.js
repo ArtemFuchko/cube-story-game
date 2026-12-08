@@ -454,7 +454,7 @@ class WorldMap extends Phaser.Scene {
       }
     });
     if (locked) {
-      const pn = txt(this, w / 2, 112, tr('🔒\uFE0E Пройди світ {0}, щоб відкрити', page), 24, '#ffffff', 7).setDepth(10);
+      const pn = txt(this, w / 2, 92 + top, tr('🔒\uFE0E Пройди світ {0}, щоб відкрити', page), 22, '#ffffff', 7).setDepth(10);
       fitW(pn, w - 140);
     }
     if (page === 0) this.skinBadges(pts[4]);
