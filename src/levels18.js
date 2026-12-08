@@ -483,8 +483,8 @@ EXT_ENTS.ashark = (sc, x, y) => {
   k.body.setAllowGravity(false); k.body.setSize(480, 150).setOffset(170, 250); k.noCollide = true; k.anims.stop(); k.harmless = true;
   bossBase(sc, k, { kind: 'ashark', name: tr('АКУЛА-ЗАДИРА'), intro: tr('Акула-Задира!'), hp: 3, noPillars: true, anim: null });
   k.bossUpdate = (dt, time) => asharkUpdate(sc, k, dt, time);
-  k.bossKill = () => { const P = aqPoolAt(sc, k.x); if (P) P.amp = P.amp0; bossDown(sc, k, tr('Акулу переможено!')); };
-  k.bossReset = () => { clearShots(sc); const P = aqPoolAt(sc, k.homeX); if (P) P.amp = P.amp0; k.state = 'swim'; k.cyc = 0; k.t = 0; k.x = k.homeX; k.tx = k.homeX; k.setFrame(0); k.setVelocity(0, 0); };
+  k.bossKill = () => { if (k.plugArrow) k.plugArrow.clear(); const P = aqPoolAt(sc, k.x); if (P) P.amp = P.amp0; bossDown(sc, k, tr('Акулу переможено!')); };
+  k.bossReset = () => { clearShots(sc); if (k.plugArrow) k.plugArrow.clear(); const P = aqPoolAt(sc, k.homeX); if (P) P.amp = P.amp0; k.state = 'swim'; k.cyc = 0; k.t = 0; k.x = k.homeX; k.tx = k.homeX; k.setFrame(0); k.setVelocity(0, 0); };
   k.state = 'swim'; k.cyc = 0; k.tx = x; k.face = -1;
 };
 function asharkUpdate(sc, k, dt, time) {
@@ -497,6 +497,9 @@ function asharkUpdate(sc, k, dt, time) {
     k.y = aqSurf(P, k.x, time) + 46;
   }
   const plugX = k.x - k.face * 17, plugY = k.y - 128;
+  // while she rests, a jumping arrow points at the plug: players did not see where to hit her
+  const ag = k.plugArrow || (k.plugArrow = sc.add.graphics().setDepth(12)); ag.clear();
+  if (k.state === 'rest') { const ay = plugY - 70 + Math.abs(Math.sin(time / 180)) * -18; ag.fillStyle(0xffd23f, 1).lineStyle(4, 0x1c1420, 1); ag.fillTriangle(plugX - 20, ay - 26, plugX + 20, ay - 26, plugX, ay); ag.strokeTriangle(plugX - 20, ay - 26, plugX + 20, ay - 26, plugX, ay); }
   k.harmless = k.state === 'hit' || k.state === 'dive' || p.body.bottom < k.body.y + 14;
   if (k.state === 'swim') {
     const d = Math.sign(k.tx - k.x); k.x += d * Math.min(Math.abs(k.tx - k.x), 170 * dt / 1000);
@@ -517,12 +520,12 @@ function asharkUpdate(sc, k, dt, time) {
   } else if (k.state === 'slap') {
     k.setFrame(3);
     if (!k.fired && k.t < 450) { k.fired = true; k.bigT = 2600; sc.cameras.main.shake(260, 0.008); SFX.noise(0.4, 0.12, 600); }
-    if (k.t <= 0) { k.state = 'rest'; k.t = 2600; }
+    if (k.t <= 0) { k.state = 'rest'; k.t = 3600; }
   } else if (k.state === 'rest') {
     k.setFrame(Math.floor(time / 600) % 2);
     if (Math.floor(time / 200) % 2) sc.sparkle(plugX, plugY - 6);
     // the plug: land on it from above
-    if (p.body.velocity.y > 40 && Math.abs(p.x - plugX) < 44 && p.body.bottom > plugY - 18 && p.body.bottom < plugY + 30) {
+    if (p.body.velocity.y > 40 && Math.abs(p.x - plugX) < 60 && p.body.bottom > plugY - 24 && p.body.bottom < plugY + 40) {
       k.graceUntil = 0; sc.damage(k, 1, k.face); k.graceUntil = sc.time.now + 60;
       p.setVelocityY(-640); p.body.setAllowGravity(true); if (sc.aqInRing) sc.aqRingAir = true;
       SFX.tone(900, 200, 0.5, 'sine', 0.08); sc.puff(plugX, plugY);

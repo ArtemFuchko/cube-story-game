@@ -235,6 +235,8 @@ function ghostUpdate(sc, dt, time) {
     for (const g of sc.hgates || []) if (g.id === b.id && !g.open) { g.open = true; sc.tweens.add({ targets: g.im, y: g.im.y - TILE * 2.6, alpha: 0.35, duration: 700, ease: 'Sine.inOut' }); sc.cameras.main.shake(200, 0.004); }
   }
   if (!sc.ghostOn) return;
+  // the ghost picks up gems too: its body has no collisions, so the usual overlap misses them, and some hang where only the ghost can fly
+  for (const d of sc.dias.getChildren()) if (d.active && Math.abs(d.x - p.x) < 34 && Math.abs(d.y - (p.y - 50)) < 50) { if (sc.coop && d.eid != null) COOP.send({ k: 'g', i: d.eid }); d.destroy(); sc.gems += d.value || 1; sc.hud(); sc.sparkle(d.x, d.y); SFX.play('gem'); }
   p.inv = 200; p.setAlpha(0.72);
   const fr = p.frame, cut = fr.height * 0.76; p.setCrop(0, 0, fr.width, cut);
   // a wavy sheet under the cropped body: wide at the waist, its tip trails behind
