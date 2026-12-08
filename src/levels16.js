@@ -286,11 +286,12 @@ MODES.testudo = {
 };
 
 // ---------- 88: the chariot race (new mechanic) ----------
-// the chariot drives by itself. Jump = the far lane, ▼ = the near lane, attack = the whip (a short burst of speed, then
+// the chariot drives by itself on three wide lanes. Jump = one lane farther, ▼ = one lane nearer, attack = the whip (a short burst of speed, then
 // it needs time). A rival ahead in your lane slows you down. Whip at the turning cones and you skid. Finish first.
-const RC_LANE = [RM_GY + 10, RM_GY - 30], RC_V = 320, RC_FAST = 500;
+const RC_LANE = [RM_GY + 90, RM_GY, RM_GY - 90], RC_LW = 90, RC_V = 320, RC_FAST = 500;
+const rcDepth = y => 9 + (y - RC_LANE[2]) / 100;
 EXT_ENTS.rival = (sc, x, y, e) => {
-  const im = rmSpr(sc, x, RC_LANE[e.lane || 0], e.team === 'g' ? 'w18_rivalg' : 'w18_rivalb', 0).setDepth(e.lane ? 9 : 11);
+  const im = rmSpr(sc, x, RC_LANE[e.lane || 0], e.team === 'g' ? 'w18_rivalg' : 'w18_rivalb', 0).setDepth(rcDepth(RC_LANE[e.lane || 0]));
   (sc.rcRiv = sc.rcRiv || []).push({ im, x0: x, lane0: e.lane || 0, v0: e.v || 310, ph: Math.random() * 6 });
 };
 EXT_ENTS.cones = (sc, x, y, e) => {
@@ -312,19 +313,27 @@ MODES.race = {
     const p = sc.player, R = sc.rc = { x0: p.x, end: sc.endX, riv: sc.rcRiv || [], cones: sc.rcCones || [] };
     sc.endX = 1e9; p.body.moves = false; p.facing = 1; p.setFlipX(false);
     R.car = rmSpr(sc, p.x, RC_LANE[0], 'w18_chariot', 0).setDepth(11);
+    // the sand track with a white line between the lanes; the hero's lane is lit
+    const W = sc.L.W * TILE, top = RC_LANE[2] - RC_LW + 10, tg = sc.add.graphics().setDepth(1.5);
+    tg.fillStyle(0xd9b77a, 1).fillRect(0, top, W, WORLD_H - top);
+    tg.fillStyle(0xffffff, 0.85); for (let i = 0; i < 2; i++) for (let x = 0; x < W; x += 80) tg.fillRect(x, RC_LANE[i] - RC_LW + 10, 46, 5);
+    R.laneHi = sc.add.rectangle(0, 0, 10, RC_LW - 6, 0xfff2a8, 0.35).setOrigin(0, 1).setDepth(1.6);
     R.whip = sc.add.graphics().setDepth(12);
     rcReset(sc); MODES.race.pin(sc);
   },
   pin(sc) {
-    const R = sc.rc, p = sc.player, near = R.y > (RC_LANE[0] + RC_LANE[1]) / 2;
-    R.car.setPosition(R.x, R.y).setDepth(near ? 11 : 9);
-    p.setPosition(R.x - 6, R.y - 26).setVelocity(0, 0).setDepth(near ? 10.5 : 8.5);
-    for (const r of R.riv) r.im.setPosition(r.x + (r.shakeT > 0 ? Math.sin(sc.time.now / 30) * 4 : 0), r.y).setDepth(r.y > (RC_LANE[0] + RC_LANE[1]) / 2 ? 11.2 : 9.2);
+    const R = sc.rc, p = sc.player, d = rcDepth(R.y), cam = sc.cameras.main;
+    R.car.setPosition(R.x, R.y).setDepth(d);
+    p.setPosition(R.x - 6, R.y - 26).setVelocity(0, 0).setDepth(d - 0.05);
+    R.laneHi.setPosition(cam.worldView.x, RC_LANE[R.lane] + 7).setSize(cam.worldView.width, RC_LW - 6);
+    for (const r of R.riv) r.im.setPosition(r.x + (r.shakeT > 0 ? Math.sin(sc.time.now / 30) * 4 : 0), r.y).setDepth(rcDepth(r.y) + 0.02);
   },
   move(sc, c) {
     const R = sc.rc; if (R.done || R.waitT > 0 || R.skidT > 0) return true;
-    if (c.jump && R.lane === 0) { R.lane = 1; SFX.tone(500, 800, 0.08, 'sine', 0.04); }
-    if (c.down && R.lane === 1) { R.lane = 0; SFX.tone(800, 500, 0.08, 'sine', 0.04); }
+    // one lane per press: a held button does not run through all lanes at once
+    if (c.jump && !R.upHeld && R.lane < 2) { R.lane++; SFX.tone(500, 800, 0.08, 'sine', 0.04); }
+    if (c.down && !R.downHeld && R.lane > 0) { R.lane--; SFX.tone(800, 500, 0.08, 'sine', 0.04); }
+    R.upHeld = c.jump; R.downHeld = c.down;
     return true;
   },
   attack(sc) {
@@ -344,7 +353,7 @@ MODES.race = {
     if (R.boostT > 0 && inCones(R.x) && R.skidT <= 0) { R.skidT = 1000; R.boostT = 0; SFX.noise(0.4, 0.1, 1200); sc.cameras.main.shake(200, 0.006); }
     const want = R.done ? 0 : R.skidT > 0 ? 130 : R.slowT > 0 ? 190 : R.boostT > 0 ? RC_FAST : RC_V;
     R.v += Phaser.Math.Clamp(want - R.v, -900 * s, 600 * s); R.x += R.v * s;
-    R.y += Phaser.Math.Clamp(RC_LANE[R.lane] - R.y, -260 * s, 260 * s);
+    R.y += Phaser.Math.Clamp(RC_LANE[R.lane] - R.y, -420 * s, 420 * s);
     R.car.setFrame(Math.floor(R.x / 40) % 4).setAngle(R.skidT > 0 ? Math.sin(time / 50) * 8 : 0);
     if (R.skidT > 0 && Math.floor(time / 90) % 2) sc.puff(R.x - 30, R.y);
     for (const r of R.riv) {
@@ -355,9 +364,9 @@ MODES.race = {
       const d = r.x - R.x;
       if (r.cd <= 0 && r.shakeT <= 0 && r.lane !== R.lane && d > 280 && d < 420 && Math.random() < 0.02) { r.shakeT = 600; r.cd = 6000; }
       if (r.shakeT > 0 && r.shakeT - dt <= 0 && r.cd > 5000) r.lane = R.lane;
-      r.y += Phaser.Math.Clamp(RC_LANE[r.lane] - r.y, -200 * s, 200 * s);
+      r.y += Phaser.Math.Clamp(RC_LANE[r.lane] - r.y, -320 * s, 320 * s);
       r.im.setFrame(Math.floor(r.x / 40) % 4);
-      if (Math.abs(r.y - R.y) < 22 && Math.abs(d) < 250) {
+      if (Math.abs(r.y - R.y) < 30 && Math.abs(d) < 250) {
         if (d > 0) { R.slowT = 600; R.boostT = 0; R.bumps = (R.bumps || 0) + 1; R.x = Math.min(R.x, r.x - 252); R.v = Math.min(R.v, r.v - 30); sc.cameras.main.shake(120, 0.006); SFX.noise(0.15, 0.12, 600); sc.puff(R.x + 230, R.y - 40); }
         else { r.slowT = 800; r.x = Math.min(r.x, R.x - 252); r.v = Math.min(r.v, R.v - 30); }
       }
@@ -505,8 +514,10 @@ function buildLevel88() {
   const b = mk(280);
   b.ground(0, 279); b.ent('start', 4);
   b.ent('rival', 16, 9, { team: 'b', lane: 0, v: 300 }); b.ent('rival', 28, 9, { team: 'g', lane: 1, v: 306 });
-  b.gems(30, 40, 8); b.gems(50, 60, 5); b.ent('cones', 70, 9, { w: 10 }); b.gems(90, 100, 5); b.gems(110, 118, 8);
-  b.ent('cones', 135, 9, { w: 10 }); b.gems(150, 160, 8); b.gems(165, 175, 5); b.ent('cones', 195, 9, { w: 12 }); b.gems(215, 225, 5); b.gems(232, 242, 8);
+  // gems hang at the hero's chest in one lane (0 near, 1 middle, 2 far): the hero is taller than a lane, so higher or lower they are caught from the next lane too
+  const lg = (a, e, l) => b.gems(a, e, (RC_LANE[l] - 70) / TILE - 0.5);
+  lg(30, 40, 1); lg(50, 60, 2); b.ent('cones', 70, 9, { w: 10 }); lg(90, 100, 0); lg(110, 118, 2);
+  b.ent('cones', 135, 9, { w: 10 }); lg(150, 160, 1); lg(165, 175, 0); b.ent('cones', 195, 9, { w: 12 }); lg(215, 225, 2); lg(232, 242, 1);
   b.ent('end', 262);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Перегони колісниць') };
 }
