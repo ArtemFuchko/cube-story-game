@@ -396,7 +396,7 @@ MODES.launch = {
     const p = sc.player; sc.canCd -= dt;
     for (const r of sc.rings || []) r.im.setFrame(Math.floor(time / 300) % 2);
     if (sc.flyBall) {
-      p.angle += 450 * dt / 1000;
+      p.angle += 450 * dt / 1000; stompCheck(sc, dt);
       sc.trailT -= dt; if (sc.trailT <= 0) { sc.trailT = 50; const c = sc.add.circle(p.x, p.y - 40, 9, 0xf0eee8, 0.8).setDepth(9); sc.tweens.add({ targets: c, alpha: 0, scale: 1.8, duration: 380, onComplete: () => c.destroy() }); }
       if (p.body.blocked.down) {
         sc.flyBall = false; ballPivot(p, false); p.setVelocityX(0); sc.puff(p.x, p.y); SFX.play('jump');

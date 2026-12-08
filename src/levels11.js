@@ -1,8 +1,8 @@
 // World 13 «Цукеркова країна» (levels 61-65). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots,
 // clearShots, bossBase, bossDown) and adds three mechanics, all in one mode: jelly trampolines (land on one and fly
 // up 6 rows), the ice-cream bridge (take a cone, the attack button throws a scoop, the chocolate river freezes
-// where it lands and melts again) and caramel walls (press toward one in the air to stick; jump toward it to climb,
-// jump without it to leap off). Foes: jelly bears, candy snakes, cupcake hoppers. Boss: the Cake Fortress.
+// where it lands and melts again) and caramel walls (press toward one in the air to stick; a jump climbs,
+// a jump while pressing away leaps off). Foes: jelly bears, candy snakes, cupcake hoppers. Boss: the Cake Fortress.
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/candylevel.js → assets/w13_*).
 
 WORLDS.push({ name: tr('Цукеркова країна') });
@@ -17,8 +17,8 @@ const CANDY_LOOK = { tint: [0xffffff, 0xfff0f8], haze: [0x5a2a5a, 0.14], lip: [0
 const CASTLE_LOOK = { tint: [0xffffff, 0xf4e4e0], haze: [0x3a1828, 0.2], lip: [0xffe8f4, 0.9] };
 const JELLY_V = Math.sqrt(2 * GRAV * 6 * TILE);   // 6 rows up: the head stays on screen
 const ICE_MS = 8000, SCOOP_VX = 430, SCOOP_VY = -380, SCOOP_G = 1500;
-// baked art is drawn at cell scale 1.6 for sheet scale 0.8; at this sprite scale one studio unit is 0.56 px
-const CAKE_SC = 0.7, CU = 0.56;
+// baked art is drawn at cell scale 1.6 for sheet scale 0.8, so one studio unit is CAKE_SC * 0.8 px
+const CAKE_SC = 0.58, CU = CAKE_SC * 0.8;
 
 // ---------- mobs ----------
 const wallOrLedge = (sc, m) => {
@@ -171,12 +171,17 @@ MODES.candy = {
     if (c.attack && !sc.attackHeld && sc.scoops > 0 && p.attacking <= 0) { throwScoop(sc); sc.attackHeld = true; }
     if (onGround) { sc.cling = 0; sc.wjT = 0; }
     if (sc.wjT > 0) { sc.wjT -= dt; p.setVelocityX(sc.wjDir * 300); return true; }
-    // stick: in the air, pressing into caramel. Stuck, a jump toward the wall climbs, any other jump leaps off; pressing away lets go
+    // stick: in the air, pressing into caramel. Stuck, a jump climbs (kids often let go of the stick before they jump),
+    // a jump while pressing away leaps off; pressing away alone lets go
     if (!onGround && vx && (vx > 0 ? p.body.blocked.right : p.body.blocked.left) && caramelSide(sc, vx)) sc.cling = vx;
-    else if (sc.cling && (onGround || !caramelSide(sc, sc.cling))) sc.cling = 0;
+    else if (sc.cling && (onGround || !caramelSide(sc, sc.cling))) {
+      // climbed past the top edge: a short hop onto it, so the stick need not be held
+      if (!onGround && p.body.velocity.y < 0) { sc.wjDir = sc.cling; sc.wjT = 220; }
+      sc.cling = 0;
+    }
     if (sc.cling) {
       const s = sc.cling;
-      if (tap && vx === s) { p.setVelocityY(-560); SFX.play('jump'); }
+      if (tap && vx !== -s) { p.setVelocityY(-560); SFX.play('jump'); }
       else if (tap) { sc.cling = 0; sc.wjDir = -s; sc.wjT = 220; p.facing = -s; p.setFlipX(s > 0); p.setVelocityY(-760); SFX.play('jump'); return true; }
       else if (vx === -s) { sc.cling = 0; return false; }
       p.facing = s; p.setFlipX(s < 0); p.setVelocityX(s * 40);
@@ -255,7 +260,7 @@ function buildLevel64() {
   b.ground(0, 30); b.ent('start', 3); b.gems(6, 9, 7);
   b.ground(14, 16, '#', 4); b.col(14, 4, 8, 'H');
   b.plat(17, 34, 4, '='); b.plat(38, 60, 4, '='); b.gems(18, 33, 3); b.ent('cupcake', 26, 4); b.ent('jbear', 45, 4); b.ent('chest', 56, 4);
-  b.ent('icecone', 27); river(31, 40); b.ground(41, 75); b.ent('csnake', 48); b.ent('check', 62); b.ent('cupcake', 68);
+  b.ent('chest', 22); b.gems(17, 26, 7); b.ent('icecone', 27); river(31, 40); b.ground(41, 75); b.ent('csnake', 48); b.ent('check', 62); b.ent('cupcake', 68);
   b.ent('tramp', 76, G - 1); b.ground(76, 100); b.plat(80, 97, 4, '='); b.plat(101, 130, 4, '='); b.gems(81, 96, 3); b.ent('jbear', 88, 4); b.ent('csnake', 110, 4); b.ent('chest', 125, 4);
   b.ent('jbear', 90); b.ent('icecone', 97); river(101, 112); b.ground(113, 160); b.ent('check', 116); b.ent('cupcake', 122); b.ent('csnake', 134);
   b.ent('check', 140); b.ground(150, 153, '#', 3); b.col(150, 3, 8, 'H'); b.gems(150, 153, 2);
@@ -312,13 +317,19 @@ function cakeUpdate(sc, k, dt, time) {
     const f = p.facing || 1, r = new Phaser.Geom.Rectangle(f > 0 ? p.x - 10 : p.x - 100, p.y - 130, 110, 130);
     for (const c of lit) {
       if (!Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(c.x - 20, c.y - 110, 40, 110))) continue;
-      p.hitSet.add(k); c.hp--; k.graceUntil = 0; sc.damage(k, 1, f); k.graceUntil = Infinity; sc.sparkle(c.x, c.y - 60);
+      p.hitSet.add(k); c.hp--; k.candleHit = true; k.graceUntil = 0; sc.damage(k, 1, f); k.graceUntil = Infinity; sc.sparkle(c.x, c.y - 60);
       if (c.hp <= 0) { k.hurtT = 400; SFX.tone(800, 200, 0.4, 'sine', 0.06); sc.puff(c.x, c.y - 50); }
       if (!k.alive) return;
       break;   // one candle per swing (the cake itself marks the swing as used)
     }
   }
   k.hurtT -= dt; k.fireT -= dt; k.atkT -= dt;
+  // testers did not see that the candles are the target: an arrow bobs over the nearest lit one until the first hit
+  if (!k.candleHit && lit.length) {
+    if (!sc.cakeArrow || !sc.cakeArrow.active) { const g = sc.cakeArrow = cakeFx(sc, sc.add.graphics().setDepth(14)); g.fillStyle(0xffe040).lineStyle(4, 0x3a1a2a).fillTriangle(-22, -32, 22, -32, 0, 0).strokeTriangle(-22, -32, 22, -32, 0, 0); }
+    const c = lit.reduce((a, b) => (Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a));
+    sc.cakeArrow.setPosition(c.x, c.y - 72 - Math.abs(Math.sin(time / 180)) * 18);
+  } else if (sc.cakeArrow && sc.cakeArrow.active) sc.cakeArrow.destroy();
   // fireballs from a lit candle (it flares up first)
   if (k.fireT <= 0 && lit.length) {
     const c = lit[Math.floor(Math.random() * lit.length)]; c.flare = 450; k.fireT = k.ph2 ? 1500 : 2300;
