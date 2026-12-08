@@ -155,7 +155,7 @@ func (e *shopEnv) owned(user TgUser) []string {
 		Items []ShopItem
 	}
 	_ = json.Unmarshal(w.Body.Bytes(), &res)
-	if len(res.Items) != len(shopCatalog) || res.Items[0].ID != "sava_gold" || res.Items[0].Price != 5 {
+	if len(res.Items) != len(shopCatalog) || res.Items[0].ID != "sava_night" || res.Items[0].Price != 5 {
 		e.t.Fatalf("catalog missing: %s", w.Body)
 	}
 	return res.Owned
@@ -168,19 +168,19 @@ var (
 
 func TestInvoiceCreation(t *testing.T) {
 	e := newShopEnv(t, 0)
-	payload := e.invoice(sava, "sava_gold")
+	payload := e.invoice(sava, "sava_night")
 	c := e.tg.find("createInvoiceLink")[0].Params
-	if c["currency"] != "XTR" || c["provider_token"] != "" || c["title"] != "Золотий Сава" {
+	if c["currency"] != "XTR" || c["provider_token"] != "" || c["title"] != "Сава-Нічний вартовий" {
 		t.Fatalf("invoice params: %v", c)
 	}
 	prices := c["prices"].([]any)
 	if len(prices) != 1 || prices[0].(map[string]any)["amount"].(float64) != 5 {
 		t.Fatalf("prices: %v", prices)
 	}
-	if len(payload) > 128 || !strings.HasPrefix(payload, "v1:101:sava_gold:") {
+	if len(payload) > 128 || !strings.HasPrefix(payload, "v1:101:sava_night:") {
 		t.Fatalf("payload: %q", payload)
 	}
-	if p, err := e.srv.parsePayload(payload); err != nil || p.User != 101 || p.Item != "sava_gold" {
+	if p, err := e.srv.parsePayload(payload); err != nil || p.User != 101 || p.Item != "sava_night" {
 		t.Fatalf("parse: %+v %v", p, err)
 	}
 	if _, err := e.srv.parsePayload(strings.Replace(payload, ":101:", ":102:", 1)); err == nil {
@@ -189,7 +189,7 @@ func TestInvoiceCreation(t *testing.T) {
 	if w := e.api("POST", "/api/shop/invoice", sava, `{"item":"dragon"}`); w.Code != 400 {
 		t.Fatalf("unknown item: %d", w.Code)
 	}
-	r := httptest.NewRequest("POST", "/api/shop/invoice", strings.NewReader(`{"item":"sava_gold"}`))
+	r := httptest.NewRequest("POST", "/api/shop/invoice", strings.NewReader(`{"item":"sava_night"}`))
 	w := httptest.NewRecorder()
 	e.h.ServeHTTP(w, r)
 	if w.Code != 401 {
@@ -238,7 +238,7 @@ func lastPreCheckout(t *testing.T, e *shopEnv) map[string]any {
 func TestPreCheckout(t *testing.T) {
 	e := newShopEnv(t, 0)
 	sec := e.srv.webhookSecret()
-	payload := e.invoice(sava, "sava_gold")
+	payload := e.invoice(sava, "sava_night")
 
 	e.hook(preCheckout("q1", sava, 5, payload), sec)
 	if a := lastPreCheckout(t, e); a["ok"] != true || a["pre_checkout_query_id"] != "q1" {
@@ -252,9 +252,9 @@ func TestPreCheckout(t *testing.T) {
 	}{
 		{"wrong amount", sava, 1, payload},
 		{"other user", ilya, 5, payload},
-		{"tampered", sava, 5, strings.Replace(payload, "sava_gold", "ilya_light", 1)},
+		{"tampered", sava, 5, strings.Replace(payload, "sava_night", "ilya_light", 1)},
 		{"garbage", sava, 5, "hello"},
-		{"unknown order", sava, 5, e.srv.signPayload(Order{ID: "deadbeef", User: sava.ID, Item: "sava_gold"})},
+		{"unknown order", sava, 5, e.srv.signPayload(Order{ID: "deadbeef", User: sava.ID, Item: "sava_night"})},
 	}
 	for _, c := range cases {
 		e.hook(preCheckout("q-"+c.name, c.from, c.amount, c.payload), sec)
@@ -281,9 +281,9 @@ func TestPreCheckout(t *testing.T) {
 	}
 	e.srv.now = time.Now
 	// already owned: pay once, then a second fresh order is refused at invoice time and at pre-checkout
-	payload2 := e.invoice(sava, "sava_gold")
+	payload2 := e.invoice(sava, "sava_night")
 	e.hook(paid(sava, "ch-1", payload), sec)
-	if w := e.api("POST", "/api/shop/invoice", sava, `{"item":"sava_gold"}`); w.Code != 409 {
+	if w := e.api("POST", "/api/shop/invoice", sava, `{"item":"sava_night"}`); w.Code != 409 {
 		t.Fatalf("owned item invoice: %d", w.Code)
 	}
 	e.hook(preCheckout("q-owned", sava, 5, payload2), sec)
@@ -336,19 +336,19 @@ func TestRefundRevokes(t *testing.T) {
 	const admin = 999
 	e := newShopEnv(t, admin)
 	sec := e.srv.webhookSecret()
-	payload := e.invoice(sava, "sava_gold")
+	payload := e.invoice(sava, "sava_night")
 	e.hook(paid(sava, "ch-7", payload), sec)
 
 	// non-admin cannot refund
 	e.tg.reset()
 	e.hook(botMsg(ilya, "/refund ch-7"), sec)
-	if len(e.tg.find("refundStarPayment")) != 0 || !e.srv.shop.Owns(sava.ID, "sava_gold") {
+	if len(e.tg.find("refundStarPayment")) != 0 || !e.srv.shop.Owns(sava.ID, "sava_night") {
 		t.Fatal("non-admin refund must be ignored")
 	}
 	// Telegram error keeps the purchase
 	e.tg.refundErr = "CHARGE_ALREADY_REFUNDED"
 	e.hook(botMsg(TgUser{ID: admin, FirstName: "Артем"}, "/refund ch-7"), sec)
-	if !e.srv.shop.Owns(sava.ID, "sava_gold") {
+	if !e.srv.shop.Owns(sava.ID, "sava_night") {
 		t.Fatal("failed refund must not revoke")
 	}
 	e.tg.refundErr = ""
@@ -381,7 +381,7 @@ func TestRefundRevokes(t *testing.T) {
 		t.Fatalf("sales: %+v", sm)
 	}
 	// can buy again after a refund
-	if w := e.api("POST", "/api/shop/invoice", sava, `{"item":"sava_gold"}`); w.Code != 200 {
+	if w := e.api("POST", "/api/shop/invoice", sava, `{"item":"sava_night"}`); w.Code != 200 {
 		t.Fatalf("rebuy after refund: %d", w.Code)
 	}
 }
@@ -389,7 +389,7 @@ func TestRefundRevokes(t *testing.T) {
 func TestAdminCommandsDisabledWithoutAdmin(t *testing.T) {
 	e := newShopEnv(t, 0)
 	sec := e.srv.webhookSecret()
-	payload := e.invoice(sava, "sava_gold")
+	payload := e.invoice(sava, "sava_night")
 	e.hook(paid(sava, "ch-1", payload), sec)
 	e.hook(botMsg(TgUser{ID: 0, FirstName: "x"}, "/refund ch-1"), sec)
 	e.hook(botMsg(sava, "/refund ch-1"), sec)
@@ -467,47 +467,57 @@ func TestPrivacyPage(t *testing.T) {
 	}
 }
 
-// The owner's pricing rule: per hero the skins go up by 5 Stars starting at 5, secret skin first,
-// then Аніме, ТехноПанк, Космічне майбутнє, then the world skins (Саша has no secret skin).
+// The owner's pricing rule: four price groups. World skins cost by their world (2-7: 5, 10-17: 10,
+// Кіберпанк, Космос, Хелоуін: 15, Римляни, Аквапарк: 20); the skins outside the worlds have fixed prices.
 func TestCatalogPricing(t *testing.T) {
-	want := map[string][]string{
-		"sava":  {"sava_gold", "sava_anime", "sava_techno", "sava_space", "sava_quiet", "sava_lava"},
-		"ilya":  {"ilya_light", "ilya_anime", "ilya_techno", "ilya_space", "ilya_quiet", "ilya_holo"},
-		"alisa": {"alisa_star", "alisa_anime", "alisa_techno", "alisa_space", "alisa_holo"},
-		"sasha": {"sasha_anime", "sasha_techno", "sasha_space"},
-		"marik": {"marik_anime", "marik_techno", "marik_space", "marik_skate"},
-		"sonya": {"sonya_anime", "sonya_techno", "sonya_space", "sonya_build"},
-		"ira":   {"ira_anime", "ira_techno", "ira_space", "ira_tropic"},
-	}
-	n := 0
-	for hero, ids := range want {
-		for i, id := range ids {
-			it, ok := shopItem(id)
-			if !ok {
-				t.Fatalf("%s: %s missing", hero, id)
-			}
-			if it.Price != 5*(i+1) {
-				t.Errorf("%s: price %d, want %d", id, it.Price, 5*(i+1))
-			}
-			if it.Title == "" || len([]rune(it.Title)) > 32 || it.Description == "" || len([]rune(it.Description)) > 255 {
-				t.Errorf("%s: bad title/description", id)
-			}
-			n++
+	worldPrice := func(w int) int {
+		switch {
+		case w <= 7:
+			return 5
+		case w == 18 || w == 20:
+			return 20
+		case w == 8 || w == 9 || w == 19:
+			return 15
+		default:
+			return 10
 		}
 	}
-	// skins outside the ladder, priced for 300 diamonds (= 5 Stars)
-	for _, id := range []string{"sava_home"} {
-		it, ok := shopItem(id)
-		if !ok {
-			t.Fatalf("%s missing", id)
-		}
-		if it.Price != 5 || it.Gems != SkinGemPrice {
-			t.Errorf("%s: price %d, gems %d, want 5 and %d", id, it.Price, it.Gems, SkinGemPrice)
-		}
-		n++
+	noWorld := map[string]int{
+		"sava_gold": 20, "ilya_light": 20, "alisa_star": 20, "sava_home": 10, "ilya_techno": 10, "alisa_techno": 10,
+		"sava_anime": 10, "ilya_anime": 10, "alisa_anime": 10, "sasha_anime": 10, "marik_anime": 10, "sonya_anime": 10, "ira_anime": 10,
 	}
-	if n != len(shopCatalog) {
-		t.Fatalf("catalog has %d items, want %d", len(shopCatalog), n)
+	heroes := []string{"sava", "ilya", "alisa", "sasha", "marik", "kira", "matvii", "sonya", "ira"}
+	worlds := map[string]map[int]string{}
+	for _, it := range shopCatalog {
+		if it.Title == "" || len([]rune(it.Title)) > 32 || it.Description == "" || len([]rune(it.Description)) > 255 {
+			t.Errorf("%s: bad title/description", it.ID)
+		}
+		if it.World == 0 {
+			if want, ok := noWorld[it.ID]; !ok || it.Price != want {
+				t.Errorf("%s: price %d, want %d", it.ID, it.Price, want)
+			}
+			continue
+		}
+		if want := worldPrice(it.World); it.Price != want {
+			t.Errorf("%s (world %d): price %d, want %d", it.ID, it.World, it.Price, want)
+		}
+		h := strings.SplitN(it.ID, "_", 2)[0]
+		if worlds[h] == nil {
+			worlds[h] = map[int]string{}
+		}
+		if prev := worlds[h][it.World]; prev != "" {
+			t.Errorf("%s and %s: two skins of world %d", prev, it.ID, it.World)
+		}
+		worlds[h][it.World] = it.ID
+	}
+	// every hero has a skin for each world 2..20: the gift for beating the boss of the world before
+	for _, h := range heroes {
+		if len(worlds[h]) != 19 || worlds[h][2] == "" || worlds[h][20] == "" {
+			t.Errorf("%s: %d world skins, want 19 (worlds 2..20)", h, len(worlds[h]))
+		}
+	}
+	if want := 19*len(heroes) + len(noWorld); len(shopCatalog) != want {
+		t.Fatalf("catalog has %d items, want %d", len(shopCatalog), want)
 	}
 	// catalog order = wardrobe order: price never goes down within each hero
 	last := map[string]int{}

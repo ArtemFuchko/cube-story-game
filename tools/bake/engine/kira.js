@@ -162,12 +162,13 @@ export const SMASH_HIT = { hB: -0.45, kB: -0.15, hF: 0.6, kF: -0.45, sB: -0.7, e
 export const SERVE = { hB: -0.2, kB: -0.05, hF: 0.25, kF: -0.1, sB: -2.6, eB: -0.3, sF: 2.9, eF: 0.9, lean: -0.1, head: -0.2 };
 
 export const BASE = { headK: 0.86, headDy: 10, colors: KIRA, hair: 'kiraBob', bulk: 0.82, legK: 1.42, jersey: true, shadow: false, autoGround: true, shoeExtra: sneaker };
+const both2 = (a, b) => b ? (g, q) => { a(g, q); b(g, q); } : a;   // skins: o.torsoExtra2 draws over the base outfit
 export function kira(g, o = {}) {
-  RPH = (o.t || 0) * 6; T.hero(g, { ...BASE, expr: 'grin', tool: 'kiraRibbon', ...o, pose: o.pose || IDLE, torsoExtra: outfit('side') });
+  RPH = (o.t || 0) * 6; T.hero(g, { ...BASE, expr: 'grin', tool: 'kiraRibbon', ...o, pose: o.pose || IDLE, torsoExtra: both2(outfit('side'), o.torsoExtra2) });
 }
 const FBASE = { headK: 0.86, headDy: 12, colors: KIRA, hair: 'kiraBob', bulk: 0.82, legK: 1.42, shoeExtra: sneaker, expr: 'grin' };
 export function kiraFront(g, o = {}) {
-  RPH = (o.t || 0) * 6; F.heroFront(g, { ...FBASE, tool: 'kiraRibbonFront', ...o, torsoExtra: outfit('front') });
+  RPH = (o.t || 0) * 6; F.heroFront(g, { ...FBASE, tool: 'kiraRibbonFront', ...o, torsoExtra: both2(outfit('front'), o.torsoExtra2) });
 }
 export function kiraBack(g, o = {}) {
   F.heroFront(g, { ...FBASE, back: true, tool: null, ...o, torsoExtra: outfit('back'), headExtra: (g2, lw) => backHead(g2, lw) });

@@ -15,6 +15,7 @@ import * as MV from '/engine/matvii.js';
 import * as SK from '/projects/game-sheets/scenes/skins_sheet.js';
 import * as S2 from '/engine/skins2.js';
 import * as S3 from '/engine/skins3.js';
+import * as S4 from '/engine/skins4.js';
 
 const P = T.POSE;
 const stand = P.stand;
@@ -104,8 +105,8 @@ function heroAnims(id, H, pre) {
 for (const id of ['sava', 'ilya', 'alisa', 'sasha', 'marik', 'sonya', 'ira', 'kira']) heroAnims(id, heroes[id], id);
 // Матвій rides an electric scooter in every frame, so he has his own set (same keys, cells and frame counts as heroAnims).
 // Anchor = ground under the wheels. Slide / crawl: lying on the deck with the stem folded, low enough for the crawl height.
-function matviiAnims(pre) {
-  const H = (g, o) => MV.matvii(g, { x: HERO_CELL.ox, y: HERO_CELL.oy, s: 1, shadow: false, ...o });
+function matviiAnims(pre, opt = {}) {
+  const H = (g, o) => MV.matvii(g, { x: HERO_CELL.ox, y: HERO_CELL.oy, s: 1, shadow: false, ...opt, ...o });
   const low = { pose: MV.PRONE, hx: MV.PRONE_HX, grip: MV.PRONE_GRIP, fold: 1 };
   const clipG = (g, f) => { g.save(); g.beginPath(); g.rect(0, 0, HERO_CELL.w, HERO_CELL.oy + 4); g.clip(); f(); g.restore(); };
   add(`${pre}_idle`, HERO_CELL, 4, (g, i) => H(g, { t: i * 0.25, expr: 'smile', wind: 0.6, pose: { ...MV.RIDE, head: -0.02 + Math.sin(i * Math.PI / 2) * 0.03 } }));
@@ -127,12 +128,13 @@ matviiAnims('matvii');
   heroAnims('ilya', (g, o) => heroes.ilya(g, { ...SK.ILYA_LIGHT_OPT, ...o }), 'ilya_light');
   heroAnims('alisa', (g, o) => heroes.alisa(g, fixA({ ...SK.ALISA_STAR_OPT, ...o })), 'alisa_star');
 }
-// ---------- shop skins (approved skins_<hero>.png, engine/skins2.js): Аніме / ТехноПанк / Космічне майбутнє, key prefix e.g. sava_anime ----------
-for (const [key, sk] of [...Object.entries(S2.SKINS2), ...Object.entries(S3.SKINS3)]) {
+// ---------- shop skins (skins2.js / skins3.js: Аніме, ТехноПанк, Космос...) and world skins (skins4.js: one per hero per world 2..20), key prefix e.g. sava_anime, sava_night ----------
+for (const [key, sk] of [...Object.entries(S2.SKINS2), ...Object.entries(S3.SKINS3), ...Object.entries(S4.SKINS4)]) {
   const opt = sk.side;
-  if (sk.hero === 'alisa') {
-    // the base rig swaps sword <-> mic between hands (slide, sing): map both to the skin's own sword / mic
-    const sw = opt.tool, mic = opt.backTool, map = t => t === 'ironSword' ? sw : t === 'mic' ? mic : t;
+  if (sk.hero === 'matvii') matviiAnims(key, opt);
+  else if (sk.hero === 'alisa') {
+    // the base rig swaps sword <-> mic between hands (slide, sing): map both to the skin's own sword / mic (tool: null = no sword)
+    const sw = 'tool' in opt ? opt.tool : 'ironSword', mic = opt.backTool || 'mic', map = t => t === 'ironSword' ? sw : t === 'mic' ? mic : t;
     heroAnims('alisa', (g, o) => heroes.alisa(g, { ...opt, ...o, tool: map(o.tool ?? 'ironSword'), backTool: o.sing ? sw : map(o.backTool ?? 'mic'), micTool: mic }), key);
   } else { const H = (g, o) => heroes[sk.hero](g, { ...opt, ...o }); H.front = sk.front; H.side = opt; heroAnims(sk.hero, H, key); }
 }

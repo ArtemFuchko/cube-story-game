@@ -9142,5 +9142,10877 @@
   "ox": 0,
   "oy": 0,
   "disp": 0.25
+ },
+ "sava_night_idle": {
+  "key": "sava_night_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_night_run": {
+  "key": "sava_night_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_night_jump": {
+  "key": "sava_night_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_night_attack": {
+  "key": "sava_night_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_night_hurt": {
+  "key": "sava_night_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_night_slide": {
+  "key": "sava_night_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_night_crawl": {
+  "key": "sava_night_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_night_super": {
+  "key": "sava_night_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_night_idle": {
+  "key": "ilya_night_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_night_run": {
+  "key": "ilya_night_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_night_jump": {
+  "key": "ilya_night_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_night_attack": {
+  "key": "ilya_night_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_night_hurt": {
+  "key": "ilya_night_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_night_slide": {
+  "key": "ilya_night_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_night_crawl": {
+  "key": "ilya_night_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_night_super": {
+  "key": "ilya_night_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_night_idle": {
+  "key": "alisa_night_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_night_run": {
+  "key": "alisa_night_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_night_jump": {
+  "key": "alisa_night_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_night_attack": {
+  "key": "alisa_night_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_night_hurt": {
+  "key": "alisa_night_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_night_slide": {
+  "key": "alisa_night_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_night_crawl": {
+  "key": "alisa_night_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_night_super": {
+  "key": "alisa_night_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_night_idle": {
+  "key": "sasha_night_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_night_run": {
+  "key": "sasha_night_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_night_jump": {
+  "key": "sasha_night_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_night_attack": {
+  "key": "sasha_night_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_night_hurt": {
+  "key": "sasha_night_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_night_slide": {
+  "key": "sasha_night_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_night_crawl": {
+  "key": "sasha_night_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_night_super": {
+  "key": "sasha_night_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_night_idle": {
+  "key": "marik_night_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_night_run": {
+  "key": "marik_night_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_night_jump": {
+  "key": "marik_night_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_night_attack": {
+  "key": "marik_night_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_night_hurt": {
+  "key": "marik_night_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_night_slide": {
+  "key": "marik_night_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_night_crawl": {
+  "key": "marik_night_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_night_super": {
+  "key": "marik_night_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_night_idle": {
+  "key": "kira_night_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_night_run": {
+  "key": "kira_night_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_night_jump": {
+  "key": "kira_night_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_night_attack": {
+  "key": "kira_night_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_night_hurt": {
+  "key": "kira_night_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_night_slide": {
+  "key": "kira_night_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_night_crawl": {
+  "key": "kira_night_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_night_super": {
+  "key": "kira_night_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_night_idle": {
+  "key": "matvii_night_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_night_run": {
+  "key": "matvii_night_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_night_jump": {
+  "key": "matvii_night_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_night_attack": {
+  "key": "matvii_night_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_night_hurt": {
+  "key": "matvii_night_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_night_slide": {
+  "key": "matvii_night_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_night_crawl": {
+  "key": "matvii_night_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_night_super": {
+  "key": "matvii_night_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_night_idle": {
+  "key": "sonya_night_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_night_run": {
+  "key": "sonya_night_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_night_jump": {
+  "key": "sonya_night_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_night_attack": {
+  "key": "sonya_night_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_night_hurt": {
+  "key": "sonya_night_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_night_slide": {
+  "key": "sonya_night_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_night_crawl": {
+  "key": "sonya_night_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_night_super": {
+  "key": "sonya_night_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_night_idle": {
+  "key": "ira_night_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_night_run": {
+  "key": "ira_night_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_night_jump": {
+  "key": "ira_night_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_night_attack": {
+  "key": "ira_night_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_night_hurt": {
+  "key": "ira_night_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_night_slide": {
+  "key": "ira_night_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_night_crawl": {
+  "key": "ira_night_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_night_super": {
+  "key": "ira_night_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_winter_idle": {
+  "key": "sava_winter_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_winter_run": {
+  "key": "sava_winter_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_winter_jump": {
+  "key": "sava_winter_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_winter_attack": {
+  "key": "sava_winter_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_winter_hurt": {
+  "key": "sava_winter_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_winter_slide": {
+  "key": "sava_winter_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_winter_crawl": {
+  "key": "sava_winter_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_winter_super": {
+  "key": "sava_winter_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_winter_idle": {
+  "key": "ilya_winter_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_winter_run": {
+  "key": "ilya_winter_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_winter_jump": {
+  "key": "ilya_winter_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_winter_attack": {
+  "key": "ilya_winter_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_winter_hurt": {
+  "key": "ilya_winter_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_winter_slide": {
+  "key": "ilya_winter_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_winter_crawl": {
+  "key": "ilya_winter_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_winter_super": {
+  "key": "ilya_winter_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_winter_idle": {
+  "key": "alisa_winter_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_winter_run": {
+  "key": "alisa_winter_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_winter_jump": {
+  "key": "alisa_winter_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_winter_attack": {
+  "key": "alisa_winter_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_winter_hurt": {
+  "key": "alisa_winter_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_winter_slide": {
+  "key": "alisa_winter_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_winter_crawl": {
+  "key": "alisa_winter_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_winter_super": {
+  "key": "alisa_winter_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_winter_idle": {
+  "key": "sasha_winter_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_winter_run": {
+  "key": "sasha_winter_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_winter_jump": {
+  "key": "sasha_winter_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_winter_attack": {
+  "key": "sasha_winter_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_winter_hurt": {
+  "key": "sasha_winter_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_winter_slide": {
+  "key": "sasha_winter_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_winter_crawl": {
+  "key": "sasha_winter_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_winter_super": {
+  "key": "sasha_winter_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_winter_idle": {
+  "key": "marik_winter_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_winter_run": {
+  "key": "marik_winter_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_winter_jump": {
+  "key": "marik_winter_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_winter_attack": {
+  "key": "marik_winter_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_winter_hurt": {
+  "key": "marik_winter_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_winter_slide": {
+  "key": "marik_winter_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_winter_crawl": {
+  "key": "marik_winter_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_winter_super": {
+  "key": "marik_winter_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_winter_idle": {
+  "key": "kira_winter_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_winter_run": {
+  "key": "kira_winter_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_winter_jump": {
+  "key": "kira_winter_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_winter_attack": {
+  "key": "kira_winter_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_winter_hurt": {
+  "key": "kira_winter_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_winter_slide": {
+  "key": "kira_winter_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_winter_crawl": {
+  "key": "kira_winter_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_winter_super": {
+  "key": "kira_winter_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_winter_idle": {
+  "key": "matvii_winter_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_winter_run": {
+  "key": "matvii_winter_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_winter_jump": {
+  "key": "matvii_winter_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_winter_attack": {
+  "key": "matvii_winter_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_winter_hurt": {
+  "key": "matvii_winter_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_winter_slide": {
+  "key": "matvii_winter_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_winter_crawl": {
+  "key": "matvii_winter_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_winter_super": {
+  "key": "matvii_winter_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_winter_idle": {
+  "key": "sonya_winter_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_winter_run": {
+  "key": "sonya_winter_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_winter_jump": {
+  "key": "sonya_winter_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_winter_attack": {
+  "key": "sonya_winter_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_winter_hurt": {
+  "key": "sonya_winter_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_winter_slide": {
+  "key": "sonya_winter_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_winter_crawl": {
+  "key": "sonya_winter_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_winter_super": {
+  "key": "sonya_winter_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_winter_idle": {
+  "key": "ira_winter_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_winter_run": {
+  "key": "ira_winter_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_winter_jump": {
+  "key": "ira_winter_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_winter_attack": {
+  "key": "ira_winter_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_winter_hurt": {
+  "key": "ira_winter_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_winter_slide": {
+  "key": "ira_winter_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_winter_crawl": {
+  "key": "ira_winter_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_winter_super": {
+  "key": "ira_winter_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_end_idle": {
+  "key": "sava_end_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_end_run": {
+  "key": "sava_end_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_end_jump": {
+  "key": "sava_end_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_end_attack": {
+  "key": "sava_end_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_end_hurt": {
+  "key": "sava_end_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_end_slide": {
+  "key": "sava_end_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_end_crawl": {
+  "key": "sava_end_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_end_super": {
+  "key": "sava_end_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_end_idle": {
+  "key": "ilya_end_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_end_run": {
+  "key": "ilya_end_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_end_jump": {
+  "key": "ilya_end_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_end_attack": {
+  "key": "ilya_end_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_end_hurt": {
+  "key": "ilya_end_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_end_slide": {
+  "key": "ilya_end_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_end_crawl": {
+  "key": "ilya_end_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_end_super": {
+  "key": "ilya_end_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_end_idle": {
+  "key": "alisa_end_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_end_run": {
+  "key": "alisa_end_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_end_jump": {
+  "key": "alisa_end_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_end_attack": {
+  "key": "alisa_end_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_end_hurt": {
+  "key": "alisa_end_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_end_slide": {
+  "key": "alisa_end_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_end_crawl": {
+  "key": "alisa_end_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_end_super": {
+  "key": "alisa_end_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_end_idle": {
+  "key": "sasha_end_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_end_run": {
+  "key": "sasha_end_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_end_jump": {
+  "key": "sasha_end_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_end_attack": {
+  "key": "sasha_end_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_end_hurt": {
+  "key": "sasha_end_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_end_slide": {
+  "key": "sasha_end_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_end_crawl": {
+  "key": "sasha_end_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_end_super": {
+  "key": "sasha_end_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_end_idle": {
+  "key": "marik_end_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_end_run": {
+  "key": "marik_end_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_end_jump": {
+  "key": "marik_end_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_end_attack": {
+  "key": "marik_end_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_end_hurt": {
+  "key": "marik_end_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_end_slide": {
+  "key": "marik_end_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_end_crawl": {
+  "key": "marik_end_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_end_super": {
+  "key": "marik_end_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_end_idle": {
+  "key": "kira_end_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_end_run": {
+  "key": "kira_end_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_end_jump": {
+  "key": "kira_end_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_end_attack": {
+  "key": "kira_end_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_end_hurt": {
+  "key": "kira_end_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_end_slide": {
+  "key": "kira_end_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_end_crawl": {
+  "key": "kira_end_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_end_super": {
+  "key": "kira_end_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_end_idle": {
+  "key": "matvii_end_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_end_run": {
+  "key": "matvii_end_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_end_jump": {
+  "key": "matvii_end_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_end_attack": {
+  "key": "matvii_end_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_end_hurt": {
+  "key": "matvii_end_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_end_slide": {
+  "key": "matvii_end_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_end_crawl": {
+  "key": "matvii_end_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_end_super": {
+  "key": "matvii_end_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_end_idle": {
+  "key": "sonya_end_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_end_run": {
+  "key": "sonya_end_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_end_jump": {
+  "key": "sonya_end_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_end_attack": {
+  "key": "sonya_end_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_end_hurt": {
+  "key": "sonya_end_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_end_slide": {
+  "key": "sonya_end_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_end_crawl": {
+  "key": "sonya_end_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_end_super": {
+  "key": "sonya_end_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_end_idle": {
+  "key": "ira_end_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_end_run": {
+  "key": "ira_end_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_end_jump": {
+  "key": "ira_end_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_end_attack": {
+  "key": "ira_end_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_end_hurt": {
+  "key": "ira_end_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_end_slide": {
+  "key": "ira_end_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_end_crawl": {
+  "key": "ira_end_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_end_super": {
+  "key": "ira_end_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_quiet_idle": {
+  "key": "alisa_quiet_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_quiet_run": {
+  "key": "alisa_quiet_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_quiet_jump": {
+  "key": "alisa_quiet_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_quiet_attack": {
+  "key": "alisa_quiet_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_quiet_hurt": {
+  "key": "alisa_quiet_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_quiet_slide": {
+  "key": "alisa_quiet_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_quiet_crawl": {
+  "key": "alisa_quiet_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_quiet_super": {
+  "key": "alisa_quiet_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_quiet_idle": {
+  "key": "sasha_quiet_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_quiet_run": {
+  "key": "sasha_quiet_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_quiet_jump": {
+  "key": "sasha_quiet_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_quiet_attack": {
+  "key": "sasha_quiet_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_quiet_hurt": {
+  "key": "sasha_quiet_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_quiet_slide": {
+  "key": "sasha_quiet_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_quiet_crawl": {
+  "key": "sasha_quiet_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_quiet_super": {
+  "key": "sasha_quiet_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_quiet_idle": {
+  "key": "marik_quiet_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_quiet_run": {
+  "key": "marik_quiet_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_quiet_jump": {
+  "key": "marik_quiet_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_quiet_attack": {
+  "key": "marik_quiet_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_quiet_hurt": {
+  "key": "marik_quiet_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_quiet_slide": {
+  "key": "marik_quiet_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_quiet_crawl": {
+  "key": "marik_quiet_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_quiet_super": {
+  "key": "marik_quiet_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_quiet_idle": {
+  "key": "kira_quiet_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_quiet_run": {
+  "key": "kira_quiet_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_quiet_jump": {
+  "key": "kira_quiet_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_quiet_attack": {
+  "key": "kira_quiet_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_quiet_hurt": {
+  "key": "kira_quiet_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_quiet_slide": {
+  "key": "kira_quiet_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_quiet_crawl": {
+  "key": "kira_quiet_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_quiet_super": {
+  "key": "kira_quiet_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_quiet_idle": {
+  "key": "matvii_quiet_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_quiet_run": {
+  "key": "matvii_quiet_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_quiet_jump": {
+  "key": "matvii_quiet_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_quiet_attack": {
+  "key": "matvii_quiet_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_quiet_hurt": {
+  "key": "matvii_quiet_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_quiet_slide": {
+  "key": "matvii_quiet_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_quiet_crawl": {
+  "key": "matvii_quiet_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_quiet_super": {
+  "key": "matvii_quiet_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_quiet_idle": {
+  "key": "sonya_quiet_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_quiet_run": {
+  "key": "sonya_quiet_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_quiet_jump": {
+  "key": "sonya_quiet_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_quiet_attack": {
+  "key": "sonya_quiet_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_quiet_hurt": {
+  "key": "sonya_quiet_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_quiet_slide": {
+  "key": "sonya_quiet_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_quiet_crawl": {
+  "key": "sonya_quiet_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_quiet_super": {
+  "key": "sonya_quiet_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_quiet_idle": {
+  "key": "ira_quiet_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_quiet_run": {
+  "key": "ira_quiet_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_quiet_jump": {
+  "key": "ira_quiet_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_quiet_attack": {
+  "key": "ira_quiet_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_quiet_hurt": {
+  "key": "ira_quiet_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_quiet_slide": {
+  "key": "ira_quiet_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_quiet_crawl": {
+  "key": "ira_quiet_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_quiet_super": {
+  "key": "ira_quiet_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_city_idle": {
+  "key": "sava_city_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_city_run": {
+  "key": "sava_city_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_city_jump": {
+  "key": "sava_city_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_city_attack": {
+  "key": "sava_city_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_city_hurt": {
+  "key": "sava_city_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_city_slide": {
+  "key": "sava_city_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_city_crawl": {
+  "key": "sava_city_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_city_super": {
+  "key": "sava_city_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_city_idle": {
+  "key": "ilya_city_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_city_run": {
+  "key": "ilya_city_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_city_jump": {
+  "key": "ilya_city_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_city_attack": {
+  "key": "ilya_city_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_city_hurt": {
+  "key": "ilya_city_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_city_slide": {
+  "key": "ilya_city_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_city_crawl": {
+  "key": "ilya_city_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_city_super": {
+  "key": "ilya_city_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_city_idle": {
+  "key": "alisa_city_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_city_run": {
+  "key": "alisa_city_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_city_jump": {
+  "key": "alisa_city_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_city_attack": {
+  "key": "alisa_city_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_city_hurt": {
+  "key": "alisa_city_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_city_slide": {
+  "key": "alisa_city_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_city_crawl": {
+  "key": "alisa_city_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_city_super": {
+  "key": "alisa_city_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_city_idle": {
+  "key": "sasha_city_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_city_run": {
+  "key": "sasha_city_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_city_jump": {
+  "key": "sasha_city_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_city_attack": {
+  "key": "sasha_city_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_city_hurt": {
+  "key": "sasha_city_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_city_slide": {
+  "key": "sasha_city_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_city_crawl": {
+  "key": "sasha_city_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_city_super": {
+  "key": "sasha_city_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_city_idle": {
+  "key": "kira_city_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_city_run": {
+  "key": "kira_city_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_city_jump": {
+  "key": "kira_city_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_city_attack": {
+  "key": "kira_city_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_city_hurt": {
+  "key": "kira_city_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_city_slide": {
+  "key": "kira_city_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_city_crawl": {
+  "key": "kira_city_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_city_super": {
+  "key": "kira_city_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_city_idle": {
+  "key": "matvii_city_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_city_run": {
+  "key": "matvii_city_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_city_jump": {
+  "key": "matvii_city_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_city_attack": {
+  "key": "matvii_city_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_city_hurt": {
+  "key": "matvii_city_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_city_slide": {
+  "key": "matvii_city_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_city_crawl": {
+  "key": "matvii_city_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_city_super": {
+  "key": "matvii_city_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_city_idle": {
+  "key": "ira_city_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_city_run": {
+  "key": "ira_city_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_city_jump": {
+  "key": "ira_city_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_city_attack": {
+  "key": "ira_city_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_city_hurt": {
+  "key": "ira_city_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_city_slide": {
+  "key": "ira_city_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_city_crawl": {
+  "key": "ira_city_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_city_super": {
+  "key": "ira_city_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_jungle_idle": {
+  "key": "ilya_jungle_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_jungle_run": {
+  "key": "ilya_jungle_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_jungle_jump": {
+  "key": "ilya_jungle_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_jungle_attack": {
+  "key": "ilya_jungle_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_jungle_hurt": {
+  "key": "ilya_jungle_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_jungle_slide": {
+  "key": "ilya_jungle_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_jungle_crawl": {
+  "key": "ilya_jungle_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_jungle_super": {
+  "key": "ilya_jungle_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_jungle_idle": {
+  "key": "alisa_jungle_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_jungle_run": {
+  "key": "alisa_jungle_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_jungle_jump": {
+  "key": "alisa_jungle_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_jungle_attack": {
+  "key": "alisa_jungle_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_jungle_hurt": {
+  "key": "alisa_jungle_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_jungle_slide": {
+  "key": "alisa_jungle_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_jungle_crawl": {
+  "key": "alisa_jungle_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_jungle_super": {
+  "key": "alisa_jungle_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_jungle_idle": {
+  "key": "sasha_jungle_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_jungle_run": {
+  "key": "sasha_jungle_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_jungle_jump": {
+  "key": "sasha_jungle_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_jungle_attack": {
+  "key": "sasha_jungle_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_jungle_hurt": {
+  "key": "sasha_jungle_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_jungle_slide": {
+  "key": "sasha_jungle_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_jungle_crawl": {
+  "key": "sasha_jungle_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_jungle_super": {
+  "key": "sasha_jungle_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_jungle_idle": {
+  "key": "marik_jungle_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_jungle_run": {
+  "key": "marik_jungle_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_jungle_jump": {
+  "key": "marik_jungle_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_jungle_attack": {
+  "key": "marik_jungle_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_jungle_hurt": {
+  "key": "marik_jungle_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_jungle_slide": {
+  "key": "marik_jungle_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_jungle_crawl": {
+  "key": "marik_jungle_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_jungle_super": {
+  "key": "marik_jungle_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_jungle_idle": {
+  "key": "kira_jungle_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_jungle_run": {
+  "key": "kira_jungle_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_jungle_jump": {
+  "key": "kira_jungle_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_jungle_attack": {
+  "key": "kira_jungle_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_jungle_hurt": {
+  "key": "kira_jungle_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_jungle_slide": {
+  "key": "kira_jungle_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_jungle_crawl": {
+  "key": "kira_jungle_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_jungle_super": {
+  "key": "kira_jungle_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_jungle_idle": {
+  "key": "matvii_jungle_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_jungle_run": {
+  "key": "matvii_jungle_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_jungle_jump": {
+  "key": "matvii_jungle_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_jungle_attack": {
+  "key": "matvii_jungle_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_jungle_hurt": {
+  "key": "matvii_jungle_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_jungle_slide": {
+  "key": "matvii_jungle_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_jungle_crawl": {
+  "key": "matvii_jungle_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_jungle_super": {
+  "key": "matvii_jungle_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_jungle_idle": {
+  "key": "sonya_jungle_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_jungle_run": {
+  "key": "sonya_jungle_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_jungle_jump": {
+  "key": "sonya_jungle_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_jungle_attack": {
+  "key": "sonya_jungle_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_jungle_hurt": {
+  "key": "sonya_jungle_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_jungle_slide": {
+  "key": "sonya_jungle_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_jungle_crawl": {
+  "key": "sonya_jungle_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_jungle_super": {
+  "key": "sonya_jungle_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_cyber_idle": {
+  "key": "kira_cyber_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_cyber_run": {
+  "key": "kira_cyber_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_cyber_jump": {
+  "key": "kira_cyber_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_cyber_attack": {
+  "key": "kira_cyber_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_cyber_hurt": {
+  "key": "kira_cyber_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_cyber_slide": {
+  "key": "kira_cyber_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_cyber_crawl": {
+  "key": "kira_cyber_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_cyber_super": {
+  "key": "kira_cyber_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_cyber_idle": {
+  "key": "matvii_cyber_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_cyber_run": {
+  "key": "matvii_cyber_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_cyber_jump": {
+  "key": "matvii_cyber_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_cyber_attack": {
+  "key": "matvii_cyber_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_cyber_hurt": {
+  "key": "matvii_cyber_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_cyber_slide": {
+  "key": "matvii_cyber_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_cyber_crawl": {
+  "key": "matvii_cyber_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_cyber_super": {
+  "key": "matvii_cyber_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_space_idle": {
+  "key": "kira_space_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_space_run": {
+  "key": "kira_space_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_space_jump": {
+  "key": "kira_space_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_space_attack": {
+  "key": "kira_space_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_space_hurt": {
+  "key": "kira_space_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_space_slide": {
+  "key": "kira_space_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_space_crawl": {
+  "key": "kira_space_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_space_super": {
+  "key": "kira_space_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_space_idle": {
+  "key": "matvii_space_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_space_run": {
+  "key": "matvii_space_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_space_jump": {
+  "key": "matvii_space_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_space_attack": {
+  "key": "matvii_space_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_space_hurt": {
+  "key": "matvii_space_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_space_slide": {
+  "key": "matvii_space_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_space_crawl": {
+  "key": "matvii_space_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_space_super": {
+  "key": "matvii_space_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dino_idle": {
+  "key": "sava_dino_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dino_run": {
+  "key": "sava_dino_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dino_jump": {
+  "key": "sava_dino_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dino_attack": {
+  "key": "sava_dino_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dino_hurt": {
+  "key": "sava_dino_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dino_slide": {
+  "key": "sava_dino_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dino_crawl": {
+  "key": "sava_dino_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dino_super": {
+  "key": "sava_dino_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dino_idle": {
+  "key": "ilya_dino_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dino_run": {
+  "key": "ilya_dino_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dino_jump": {
+  "key": "ilya_dino_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dino_attack": {
+  "key": "ilya_dino_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dino_hurt": {
+  "key": "ilya_dino_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dino_slide": {
+  "key": "ilya_dino_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dino_crawl": {
+  "key": "ilya_dino_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dino_super": {
+  "key": "ilya_dino_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dino_idle": {
+  "key": "alisa_dino_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dino_run": {
+  "key": "alisa_dino_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dino_jump": {
+  "key": "alisa_dino_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dino_attack": {
+  "key": "alisa_dino_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dino_hurt": {
+  "key": "alisa_dino_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dino_slide": {
+  "key": "alisa_dino_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dino_crawl": {
+  "key": "alisa_dino_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dino_super": {
+  "key": "alisa_dino_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dino_idle": {
+  "key": "sasha_dino_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dino_run": {
+  "key": "sasha_dino_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dino_jump": {
+  "key": "sasha_dino_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dino_attack": {
+  "key": "sasha_dino_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dino_hurt": {
+  "key": "sasha_dino_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dino_slide": {
+  "key": "sasha_dino_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dino_crawl": {
+  "key": "sasha_dino_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dino_super": {
+  "key": "sasha_dino_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dino_idle": {
+  "key": "marik_dino_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dino_run": {
+  "key": "marik_dino_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dino_jump": {
+  "key": "marik_dino_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dino_attack": {
+  "key": "marik_dino_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dino_hurt": {
+  "key": "marik_dino_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dino_slide": {
+  "key": "marik_dino_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dino_crawl": {
+  "key": "marik_dino_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dino_super": {
+  "key": "marik_dino_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dino_idle": {
+  "key": "kira_dino_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dino_run": {
+  "key": "kira_dino_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dino_jump": {
+  "key": "kira_dino_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dino_attack": {
+  "key": "kira_dino_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dino_hurt": {
+  "key": "kira_dino_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dino_slide": {
+  "key": "kira_dino_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dino_crawl": {
+  "key": "kira_dino_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dino_super": {
+  "key": "kira_dino_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dino_idle": {
+  "key": "matvii_dino_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dino_run": {
+  "key": "matvii_dino_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dino_jump": {
+  "key": "matvii_dino_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dino_attack": {
+  "key": "matvii_dino_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dino_hurt": {
+  "key": "matvii_dino_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dino_slide": {
+  "key": "matvii_dino_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dino_crawl": {
+  "key": "matvii_dino_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dino_super": {
+  "key": "matvii_dino_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dino_idle": {
+  "key": "sonya_dino_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dino_run": {
+  "key": "sonya_dino_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dino_jump": {
+  "key": "sonya_dino_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dino_attack": {
+  "key": "sonya_dino_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dino_hurt": {
+  "key": "sonya_dino_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dino_slide": {
+  "key": "sonya_dino_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dino_crawl": {
+  "key": "sonya_dino_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dino_super": {
+  "key": "sonya_dino_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dino_idle": {
+  "key": "ira_dino_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dino_run": {
+  "key": "ira_dino_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dino_jump": {
+  "key": "ira_dino_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dino_attack": {
+  "key": "ira_dino_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dino_hurt": {
+  "key": "ira_dino_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dino_slide": {
+  "key": "ira_dino_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dino_crawl": {
+  "key": "ira_dino_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dino_super": {
+  "key": "ira_dino_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_pirate_idle": {
+  "key": "sava_pirate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_pirate_run": {
+  "key": "sava_pirate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_pirate_jump": {
+  "key": "sava_pirate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_pirate_attack": {
+  "key": "sava_pirate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_pirate_hurt": {
+  "key": "sava_pirate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_pirate_slide": {
+  "key": "sava_pirate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_pirate_crawl": {
+  "key": "sava_pirate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_pirate_super": {
+  "key": "sava_pirate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_pirate_idle": {
+  "key": "ilya_pirate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_pirate_run": {
+  "key": "ilya_pirate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_pirate_jump": {
+  "key": "ilya_pirate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_pirate_attack": {
+  "key": "ilya_pirate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_pirate_hurt": {
+  "key": "ilya_pirate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_pirate_slide": {
+  "key": "ilya_pirate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_pirate_crawl": {
+  "key": "ilya_pirate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_pirate_super": {
+  "key": "ilya_pirate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_pirate_idle": {
+  "key": "alisa_pirate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_pirate_run": {
+  "key": "alisa_pirate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_pirate_jump": {
+  "key": "alisa_pirate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_pirate_attack": {
+  "key": "alisa_pirate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_pirate_hurt": {
+  "key": "alisa_pirate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_pirate_slide": {
+  "key": "alisa_pirate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_pirate_crawl": {
+  "key": "alisa_pirate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_pirate_super": {
+  "key": "alisa_pirate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_pirate_idle": {
+  "key": "sasha_pirate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_pirate_run": {
+  "key": "sasha_pirate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_pirate_jump": {
+  "key": "sasha_pirate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_pirate_attack": {
+  "key": "sasha_pirate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_pirate_hurt": {
+  "key": "sasha_pirate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_pirate_slide": {
+  "key": "sasha_pirate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_pirate_crawl": {
+  "key": "sasha_pirate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_pirate_super": {
+  "key": "sasha_pirate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_pirate_idle": {
+  "key": "marik_pirate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_pirate_run": {
+  "key": "marik_pirate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_pirate_jump": {
+  "key": "marik_pirate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_pirate_attack": {
+  "key": "marik_pirate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_pirate_hurt": {
+  "key": "marik_pirate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_pirate_slide": {
+  "key": "marik_pirate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_pirate_crawl": {
+  "key": "marik_pirate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_pirate_super": {
+  "key": "marik_pirate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_pirate_idle": {
+  "key": "kira_pirate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_pirate_run": {
+  "key": "kira_pirate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_pirate_jump": {
+  "key": "kira_pirate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_pirate_attack": {
+  "key": "kira_pirate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_pirate_hurt": {
+  "key": "kira_pirate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_pirate_slide": {
+  "key": "kira_pirate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_pirate_crawl": {
+  "key": "kira_pirate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_pirate_super": {
+  "key": "kira_pirate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_pirate_idle": {
+  "key": "matvii_pirate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_pirate_run": {
+  "key": "matvii_pirate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_pirate_jump": {
+  "key": "matvii_pirate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_pirate_attack": {
+  "key": "matvii_pirate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_pirate_hurt": {
+  "key": "matvii_pirate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_pirate_slide": {
+  "key": "matvii_pirate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_pirate_crawl": {
+  "key": "matvii_pirate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_pirate_super": {
+  "key": "matvii_pirate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_pirate_idle": {
+  "key": "sonya_pirate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_pirate_run": {
+  "key": "sonya_pirate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_pirate_jump": {
+  "key": "sonya_pirate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_pirate_attack": {
+  "key": "sonya_pirate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_pirate_hurt": {
+  "key": "sonya_pirate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_pirate_slide": {
+  "key": "sonya_pirate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_pirate_crawl": {
+  "key": "sonya_pirate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_pirate_super": {
+  "key": "sonya_pirate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_pirate_idle": {
+  "key": "ira_pirate_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_pirate_run": {
+  "key": "ira_pirate_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_pirate_jump": {
+  "key": "ira_pirate_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_pirate_attack": {
+  "key": "ira_pirate_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_pirate_hurt": {
+  "key": "ira_pirate_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_pirate_slide": {
+  "key": "ira_pirate_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_pirate_crawl": {
+  "key": "ira_pirate_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_pirate_super": {
+  "key": "ira_pirate_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_toy_idle": {
+  "key": "sava_toy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_toy_run": {
+  "key": "sava_toy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_toy_jump": {
+  "key": "sava_toy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_toy_attack": {
+  "key": "sava_toy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_toy_hurt": {
+  "key": "sava_toy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_toy_slide": {
+  "key": "sava_toy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_toy_crawl": {
+  "key": "sava_toy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_toy_super": {
+  "key": "sava_toy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_toy_idle": {
+  "key": "ilya_toy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_toy_run": {
+  "key": "ilya_toy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_toy_jump": {
+  "key": "ilya_toy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_toy_attack": {
+  "key": "ilya_toy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_toy_hurt": {
+  "key": "ilya_toy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_toy_slide": {
+  "key": "ilya_toy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_toy_crawl": {
+  "key": "ilya_toy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_toy_super": {
+  "key": "ilya_toy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_toy_idle": {
+  "key": "alisa_toy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_toy_run": {
+  "key": "alisa_toy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_toy_jump": {
+  "key": "alisa_toy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_toy_attack": {
+  "key": "alisa_toy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_toy_hurt": {
+  "key": "alisa_toy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_toy_slide": {
+  "key": "alisa_toy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_toy_crawl": {
+  "key": "alisa_toy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_toy_super": {
+  "key": "alisa_toy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_toy_idle": {
+  "key": "sasha_toy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_toy_run": {
+  "key": "sasha_toy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_toy_jump": {
+  "key": "sasha_toy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_toy_attack": {
+  "key": "sasha_toy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_toy_hurt": {
+  "key": "sasha_toy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_toy_slide": {
+  "key": "sasha_toy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_toy_crawl": {
+  "key": "sasha_toy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_toy_super": {
+  "key": "sasha_toy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_toy_idle": {
+  "key": "marik_toy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_toy_run": {
+  "key": "marik_toy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_toy_jump": {
+  "key": "marik_toy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_toy_attack": {
+  "key": "marik_toy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_toy_hurt": {
+  "key": "marik_toy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_toy_slide": {
+  "key": "marik_toy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_toy_crawl": {
+  "key": "marik_toy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_toy_super": {
+  "key": "marik_toy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_toy_idle": {
+  "key": "kira_toy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_toy_run": {
+  "key": "kira_toy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_toy_jump": {
+  "key": "kira_toy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_toy_attack": {
+  "key": "kira_toy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_toy_hurt": {
+  "key": "kira_toy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_toy_slide": {
+  "key": "kira_toy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_toy_crawl": {
+  "key": "kira_toy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_toy_super": {
+  "key": "kira_toy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_toy_idle": {
+  "key": "matvii_toy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_toy_run": {
+  "key": "matvii_toy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_toy_jump": {
+  "key": "matvii_toy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_toy_attack": {
+  "key": "matvii_toy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_toy_hurt": {
+  "key": "matvii_toy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_toy_slide": {
+  "key": "matvii_toy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_toy_crawl": {
+  "key": "matvii_toy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_toy_super": {
+  "key": "matvii_toy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_toy_idle": {
+  "key": "sonya_toy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_toy_run": {
+  "key": "sonya_toy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_toy_jump": {
+  "key": "sonya_toy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_toy_attack": {
+  "key": "sonya_toy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_toy_hurt": {
+  "key": "sonya_toy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_toy_slide": {
+  "key": "sonya_toy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_toy_crawl": {
+  "key": "sonya_toy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_toy_super": {
+  "key": "sonya_toy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_toy_idle": {
+  "key": "ira_toy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_toy_run": {
+  "key": "ira_toy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_toy_jump": {
+  "key": "ira_toy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_toy_attack": {
+  "key": "ira_toy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_toy_hurt": {
+  "key": "ira_toy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_toy_slide": {
+  "key": "ira_toy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_toy_crawl": {
+  "key": "ira_toy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_toy_super": {
+  "key": "ira_toy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_candy_idle": {
+  "key": "sava_candy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_candy_run": {
+  "key": "sava_candy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_candy_jump": {
+  "key": "sava_candy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_candy_attack": {
+  "key": "sava_candy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_candy_hurt": {
+  "key": "sava_candy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_candy_slide": {
+  "key": "sava_candy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_candy_crawl": {
+  "key": "sava_candy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_candy_super": {
+  "key": "sava_candy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_candy_idle": {
+  "key": "ilya_candy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_candy_run": {
+  "key": "ilya_candy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_candy_jump": {
+  "key": "ilya_candy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_candy_attack": {
+  "key": "ilya_candy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_candy_hurt": {
+  "key": "ilya_candy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_candy_slide": {
+  "key": "ilya_candy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_candy_crawl": {
+  "key": "ilya_candy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_candy_super": {
+  "key": "ilya_candy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_candy_idle": {
+  "key": "alisa_candy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_candy_run": {
+  "key": "alisa_candy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_candy_jump": {
+  "key": "alisa_candy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_candy_attack": {
+  "key": "alisa_candy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_candy_hurt": {
+  "key": "alisa_candy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_candy_slide": {
+  "key": "alisa_candy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_candy_crawl": {
+  "key": "alisa_candy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_candy_super": {
+  "key": "alisa_candy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_candy_idle": {
+  "key": "sasha_candy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_candy_run": {
+  "key": "sasha_candy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_candy_jump": {
+  "key": "sasha_candy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_candy_attack": {
+  "key": "sasha_candy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_candy_hurt": {
+  "key": "sasha_candy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_candy_slide": {
+  "key": "sasha_candy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_candy_crawl": {
+  "key": "sasha_candy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_candy_super": {
+  "key": "sasha_candy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_candy_idle": {
+  "key": "marik_candy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_candy_run": {
+  "key": "marik_candy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_candy_jump": {
+  "key": "marik_candy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_candy_attack": {
+  "key": "marik_candy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_candy_hurt": {
+  "key": "marik_candy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_candy_slide": {
+  "key": "marik_candy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_candy_crawl": {
+  "key": "marik_candy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_candy_super": {
+  "key": "marik_candy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_candy_idle": {
+  "key": "kira_candy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_candy_run": {
+  "key": "kira_candy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_candy_jump": {
+  "key": "kira_candy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_candy_attack": {
+  "key": "kira_candy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_candy_hurt": {
+  "key": "kira_candy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_candy_slide": {
+  "key": "kira_candy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_candy_crawl": {
+  "key": "kira_candy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_candy_super": {
+  "key": "kira_candy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_candy_idle": {
+  "key": "matvii_candy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_candy_run": {
+  "key": "matvii_candy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_candy_jump": {
+  "key": "matvii_candy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_candy_attack": {
+  "key": "matvii_candy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_candy_hurt": {
+  "key": "matvii_candy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_candy_slide": {
+  "key": "matvii_candy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_candy_crawl": {
+  "key": "matvii_candy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_candy_super": {
+  "key": "matvii_candy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_candy_idle": {
+  "key": "sonya_candy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_candy_run": {
+  "key": "sonya_candy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_candy_jump": {
+  "key": "sonya_candy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_candy_attack": {
+  "key": "sonya_candy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_candy_hurt": {
+  "key": "sonya_candy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_candy_slide": {
+  "key": "sonya_candy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_candy_crawl": {
+  "key": "sonya_candy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_candy_super": {
+  "key": "sonya_candy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_candy_idle": {
+  "key": "ira_candy_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_candy_run": {
+  "key": "ira_candy_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_candy_jump": {
+  "key": "ira_candy_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_candy_attack": {
+  "key": "ira_candy_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_candy_hurt": {
+  "key": "ira_candy_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_candy_slide": {
+  "key": "ira_candy_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_candy_crawl": {
+  "key": "ira_candy_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_candy_super": {
+  "key": "ira_candy_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_west_idle": {
+  "key": "sava_west_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_west_run": {
+  "key": "sava_west_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_west_jump": {
+  "key": "sava_west_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_west_attack": {
+  "key": "sava_west_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_west_hurt": {
+  "key": "sava_west_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_west_slide": {
+  "key": "sava_west_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_west_crawl": {
+  "key": "sava_west_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_west_super": {
+  "key": "sava_west_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_west_idle": {
+  "key": "ilya_west_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_west_run": {
+  "key": "ilya_west_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_west_jump": {
+  "key": "ilya_west_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_west_attack": {
+  "key": "ilya_west_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_west_hurt": {
+  "key": "ilya_west_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_west_slide": {
+  "key": "ilya_west_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_west_crawl": {
+  "key": "ilya_west_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_west_super": {
+  "key": "ilya_west_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_west_idle": {
+  "key": "alisa_west_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_west_run": {
+  "key": "alisa_west_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_west_jump": {
+  "key": "alisa_west_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_west_attack": {
+  "key": "alisa_west_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_west_hurt": {
+  "key": "alisa_west_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_west_slide": {
+  "key": "alisa_west_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_west_crawl": {
+  "key": "alisa_west_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_west_super": {
+  "key": "alisa_west_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_west_idle": {
+  "key": "sasha_west_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_west_run": {
+  "key": "sasha_west_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_west_jump": {
+  "key": "sasha_west_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_west_attack": {
+  "key": "sasha_west_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_west_hurt": {
+  "key": "sasha_west_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_west_slide": {
+  "key": "sasha_west_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_west_crawl": {
+  "key": "sasha_west_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_west_super": {
+  "key": "sasha_west_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_west_idle": {
+  "key": "marik_west_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_west_run": {
+  "key": "marik_west_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_west_jump": {
+  "key": "marik_west_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_west_attack": {
+  "key": "marik_west_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_west_hurt": {
+  "key": "marik_west_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_west_slide": {
+  "key": "marik_west_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_west_crawl": {
+  "key": "marik_west_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_west_super": {
+  "key": "marik_west_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_west_idle": {
+  "key": "kira_west_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_west_run": {
+  "key": "kira_west_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_west_jump": {
+  "key": "kira_west_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_west_attack": {
+  "key": "kira_west_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_west_hurt": {
+  "key": "kira_west_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_west_slide": {
+  "key": "kira_west_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_west_crawl": {
+  "key": "kira_west_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_west_super": {
+  "key": "kira_west_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_west_idle": {
+  "key": "matvii_west_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_west_run": {
+  "key": "matvii_west_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_west_jump": {
+  "key": "matvii_west_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_west_attack": {
+  "key": "matvii_west_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_west_hurt": {
+  "key": "matvii_west_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_west_slide": {
+  "key": "matvii_west_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_west_crawl": {
+  "key": "matvii_west_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_west_super": {
+  "key": "matvii_west_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_west_idle": {
+  "key": "sonya_west_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_west_run": {
+  "key": "sonya_west_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_west_jump": {
+  "key": "sonya_west_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_west_attack": {
+  "key": "sonya_west_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_west_hurt": {
+  "key": "sonya_west_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_west_slide": {
+  "key": "sonya_west_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_west_crawl": {
+  "key": "sonya_west_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_west_super": {
+  "key": "sonya_west_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_west_idle": {
+  "key": "ira_west_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_west_run": {
+  "key": "ira_west_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_west_jump": {
+  "key": "ira_west_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_west_attack": {
+  "key": "ira_west_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_west_hurt": {
+  "key": "ira_west_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_west_slide": {
+  "key": "ira_west_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_west_crawl": {
+  "key": "ira_west_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_west_super": {
+  "key": "ira_west_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_forest_idle": {
+  "key": "sava_forest_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_forest_run": {
+  "key": "sava_forest_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_forest_jump": {
+  "key": "sava_forest_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_forest_attack": {
+  "key": "sava_forest_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_forest_hurt": {
+  "key": "sava_forest_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_forest_slide": {
+  "key": "sava_forest_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_forest_crawl": {
+  "key": "sava_forest_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_forest_super": {
+  "key": "sava_forest_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_forest_idle": {
+  "key": "ilya_forest_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_forest_run": {
+  "key": "ilya_forest_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_forest_jump": {
+  "key": "ilya_forest_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_forest_attack": {
+  "key": "ilya_forest_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_forest_hurt": {
+  "key": "ilya_forest_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_forest_slide": {
+  "key": "ilya_forest_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_forest_crawl": {
+  "key": "ilya_forest_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_forest_super": {
+  "key": "ilya_forest_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_forest_idle": {
+  "key": "alisa_forest_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_forest_run": {
+  "key": "alisa_forest_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_forest_jump": {
+  "key": "alisa_forest_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_forest_attack": {
+  "key": "alisa_forest_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_forest_hurt": {
+  "key": "alisa_forest_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_forest_slide": {
+  "key": "alisa_forest_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_forest_crawl": {
+  "key": "alisa_forest_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_forest_super": {
+  "key": "alisa_forest_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_forest_idle": {
+  "key": "sasha_forest_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_forest_run": {
+  "key": "sasha_forest_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_forest_jump": {
+  "key": "sasha_forest_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_forest_attack": {
+  "key": "sasha_forest_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_forest_hurt": {
+  "key": "sasha_forest_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_forest_slide": {
+  "key": "sasha_forest_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_forest_crawl": {
+  "key": "sasha_forest_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_forest_super": {
+  "key": "sasha_forest_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_forest_idle": {
+  "key": "marik_forest_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_forest_run": {
+  "key": "marik_forest_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_forest_jump": {
+  "key": "marik_forest_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_forest_attack": {
+  "key": "marik_forest_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_forest_hurt": {
+  "key": "marik_forest_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_forest_slide": {
+  "key": "marik_forest_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_forest_crawl": {
+  "key": "marik_forest_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_forest_super": {
+  "key": "marik_forest_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_forest_idle": {
+  "key": "kira_forest_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_forest_run": {
+  "key": "kira_forest_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_forest_jump": {
+  "key": "kira_forest_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_forest_attack": {
+  "key": "kira_forest_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_forest_hurt": {
+  "key": "kira_forest_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_forest_slide": {
+  "key": "kira_forest_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_forest_crawl": {
+  "key": "kira_forest_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_forest_super": {
+  "key": "kira_forest_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_forest_idle": {
+  "key": "matvii_forest_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_forest_run": {
+  "key": "matvii_forest_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_forest_jump": {
+  "key": "matvii_forest_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_forest_attack": {
+  "key": "matvii_forest_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_forest_hurt": {
+  "key": "matvii_forest_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_forest_slide": {
+  "key": "matvii_forest_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_forest_crawl": {
+  "key": "matvii_forest_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_forest_super": {
+  "key": "matvii_forest_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_forest_idle": {
+  "key": "sonya_forest_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_forest_run": {
+  "key": "sonya_forest_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_forest_jump": {
+  "key": "sonya_forest_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_forest_attack": {
+  "key": "sonya_forest_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_forest_hurt": {
+  "key": "sonya_forest_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_forest_slide": {
+  "key": "sonya_forest_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_forest_crawl": {
+  "key": "sonya_forest_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_forest_super": {
+  "key": "sonya_forest_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_forest_idle": {
+  "key": "ira_forest_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_forest_run": {
+  "key": "ira_forest_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_forest_jump": {
+  "key": "ira_forest_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_forest_attack": {
+  "key": "ira_forest_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_forest_hurt": {
+  "key": "ira_forest_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_forest_slide": {
+  "key": "ira_forest_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_forest_crawl": {
+  "key": "ira_forest_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_forest_super": {
+  "key": "ira_forest_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_arctic_idle": {
+  "key": "sava_arctic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_arctic_run": {
+  "key": "sava_arctic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_arctic_jump": {
+  "key": "sava_arctic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_arctic_attack": {
+  "key": "sava_arctic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_arctic_hurt": {
+  "key": "sava_arctic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_arctic_slide": {
+  "key": "sava_arctic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_arctic_crawl": {
+  "key": "sava_arctic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_arctic_super": {
+  "key": "sava_arctic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_arctic_idle": {
+  "key": "ilya_arctic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_arctic_run": {
+  "key": "ilya_arctic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_arctic_jump": {
+  "key": "ilya_arctic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_arctic_attack": {
+  "key": "ilya_arctic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_arctic_hurt": {
+  "key": "ilya_arctic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_arctic_slide": {
+  "key": "ilya_arctic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_arctic_crawl": {
+  "key": "ilya_arctic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_arctic_super": {
+  "key": "ilya_arctic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_arctic_idle": {
+  "key": "alisa_arctic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_arctic_run": {
+  "key": "alisa_arctic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_arctic_jump": {
+  "key": "alisa_arctic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_arctic_attack": {
+  "key": "alisa_arctic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_arctic_hurt": {
+  "key": "alisa_arctic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_arctic_slide": {
+  "key": "alisa_arctic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_arctic_crawl": {
+  "key": "alisa_arctic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_arctic_super": {
+  "key": "alisa_arctic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_arctic_idle": {
+  "key": "sasha_arctic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_arctic_run": {
+  "key": "sasha_arctic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_arctic_jump": {
+  "key": "sasha_arctic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_arctic_attack": {
+  "key": "sasha_arctic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_arctic_hurt": {
+  "key": "sasha_arctic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_arctic_slide": {
+  "key": "sasha_arctic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_arctic_crawl": {
+  "key": "sasha_arctic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_arctic_super": {
+  "key": "sasha_arctic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_arctic_idle": {
+  "key": "marik_arctic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_arctic_run": {
+  "key": "marik_arctic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_arctic_jump": {
+  "key": "marik_arctic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_arctic_attack": {
+  "key": "marik_arctic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_arctic_hurt": {
+  "key": "marik_arctic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_arctic_slide": {
+  "key": "marik_arctic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_arctic_crawl": {
+  "key": "marik_arctic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_arctic_super": {
+  "key": "marik_arctic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_arctic_idle": {
+  "key": "kira_arctic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_arctic_run": {
+  "key": "kira_arctic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_arctic_jump": {
+  "key": "kira_arctic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_arctic_attack": {
+  "key": "kira_arctic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_arctic_hurt": {
+  "key": "kira_arctic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_arctic_slide": {
+  "key": "kira_arctic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_arctic_crawl": {
+  "key": "kira_arctic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_arctic_super": {
+  "key": "kira_arctic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_arctic_idle": {
+  "key": "matvii_arctic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_arctic_run": {
+  "key": "matvii_arctic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_arctic_jump": {
+  "key": "matvii_arctic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_arctic_attack": {
+  "key": "matvii_arctic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_arctic_hurt": {
+  "key": "matvii_arctic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_arctic_slide": {
+  "key": "matvii_arctic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_arctic_crawl": {
+  "key": "matvii_arctic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_arctic_super": {
+  "key": "matvii_arctic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_arctic_idle": {
+  "key": "sonya_arctic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_arctic_run": {
+  "key": "sonya_arctic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_arctic_jump": {
+  "key": "sonya_arctic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_arctic_attack": {
+  "key": "sonya_arctic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_arctic_hurt": {
+  "key": "sonya_arctic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_arctic_slide": {
+  "key": "sonya_arctic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_arctic_crawl": {
+  "key": "sonya_arctic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_arctic_super": {
+  "key": "sonya_arctic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_arctic_idle": {
+  "key": "ira_arctic_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_arctic_run": {
+  "key": "ira_arctic_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_arctic_jump": {
+  "key": "ira_arctic_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_arctic_attack": {
+  "key": "ira_arctic_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_arctic_hurt": {
+  "key": "ira_arctic_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_arctic_slide": {
+  "key": "ira_arctic_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_arctic_crawl": {
+  "key": "ira_arctic_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_arctic_super": {
+  "key": "ira_arctic_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dream_idle": {
+  "key": "sava_dream_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dream_run": {
+  "key": "sava_dream_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dream_jump": {
+  "key": "sava_dream_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dream_attack": {
+  "key": "sava_dream_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dream_hurt": {
+  "key": "sava_dream_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dream_slide": {
+  "key": "sava_dream_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dream_crawl": {
+  "key": "sava_dream_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_dream_super": {
+  "key": "sava_dream_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dream_idle": {
+  "key": "ilya_dream_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dream_run": {
+  "key": "ilya_dream_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dream_jump": {
+  "key": "ilya_dream_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dream_attack": {
+  "key": "ilya_dream_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dream_hurt": {
+  "key": "ilya_dream_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dream_slide": {
+  "key": "ilya_dream_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dream_crawl": {
+  "key": "ilya_dream_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_dream_super": {
+  "key": "ilya_dream_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dream_idle": {
+  "key": "alisa_dream_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dream_run": {
+  "key": "alisa_dream_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dream_jump": {
+  "key": "alisa_dream_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dream_attack": {
+  "key": "alisa_dream_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dream_hurt": {
+  "key": "alisa_dream_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dream_slide": {
+  "key": "alisa_dream_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dream_crawl": {
+  "key": "alisa_dream_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_dream_super": {
+  "key": "alisa_dream_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dream_idle": {
+  "key": "sasha_dream_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dream_run": {
+  "key": "sasha_dream_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dream_jump": {
+  "key": "sasha_dream_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dream_attack": {
+  "key": "sasha_dream_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dream_hurt": {
+  "key": "sasha_dream_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dream_slide": {
+  "key": "sasha_dream_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dream_crawl": {
+  "key": "sasha_dream_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_dream_super": {
+  "key": "sasha_dream_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dream_idle": {
+  "key": "marik_dream_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dream_run": {
+  "key": "marik_dream_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dream_jump": {
+  "key": "marik_dream_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dream_attack": {
+  "key": "marik_dream_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dream_hurt": {
+  "key": "marik_dream_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dream_slide": {
+  "key": "marik_dream_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dream_crawl": {
+  "key": "marik_dream_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_dream_super": {
+  "key": "marik_dream_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dream_idle": {
+  "key": "kira_dream_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dream_run": {
+  "key": "kira_dream_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dream_jump": {
+  "key": "kira_dream_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dream_attack": {
+  "key": "kira_dream_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dream_hurt": {
+  "key": "kira_dream_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dream_slide": {
+  "key": "kira_dream_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dream_crawl": {
+  "key": "kira_dream_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_dream_super": {
+  "key": "kira_dream_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dream_idle": {
+  "key": "matvii_dream_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dream_run": {
+  "key": "matvii_dream_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dream_jump": {
+  "key": "matvii_dream_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dream_attack": {
+  "key": "matvii_dream_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dream_hurt": {
+  "key": "matvii_dream_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dream_slide": {
+  "key": "matvii_dream_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dream_crawl": {
+  "key": "matvii_dream_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_dream_super": {
+  "key": "matvii_dream_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dream_idle": {
+  "key": "sonya_dream_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dream_run": {
+  "key": "sonya_dream_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dream_jump": {
+  "key": "sonya_dream_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dream_attack": {
+  "key": "sonya_dream_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dream_hurt": {
+  "key": "sonya_dream_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dream_slide": {
+  "key": "sonya_dream_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dream_crawl": {
+  "key": "sonya_dream_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_dream_super": {
+  "key": "sonya_dream_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dream_idle": {
+  "key": "ira_dream_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dream_run": {
+  "key": "ira_dream_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dream_jump": {
+  "key": "ira_dream_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dream_attack": {
+  "key": "ira_dream_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dream_hurt": {
+  "key": "ira_dream_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dream_slide": {
+  "key": "ira_dream_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dream_crawl": {
+  "key": "ira_dream_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_dream_super": {
+  "key": "ira_dream_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_rome_idle": {
+  "key": "sava_rome_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_rome_run": {
+  "key": "sava_rome_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_rome_jump": {
+  "key": "sava_rome_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_rome_attack": {
+  "key": "sava_rome_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_rome_hurt": {
+  "key": "sava_rome_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_rome_slide": {
+  "key": "sava_rome_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_rome_crawl": {
+  "key": "sava_rome_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_rome_super": {
+  "key": "sava_rome_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_rome_idle": {
+  "key": "ilya_rome_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_rome_run": {
+  "key": "ilya_rome_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_rome_jump": {
+  "key": "ilya_rome_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_rome_attack": {
+  "key": "ilya_rome_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_rome_hurt": {
+  "key": "ilya_rome_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_rome_slide": {
+  "key": "ilya_rome_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_rome_crawl": {
+  "key": "ilya_rome_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_rome_super": {
+  "key": "ilya_rome_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_rome_idle": {
+  "key": "alisa_rome_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_rome_run": {
+  "key": "alisa_rome_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_rome_jump": {
+  "key": "alisa_rome_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_rome_attack": {
+  "key": "alisa_rome_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_rome_hurt": {
+  "key": "alisa_rome_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_rome_slide": {
+  "key": "alisa_rome_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_rome_crawl": {
+  "key": "alisa_rome_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_rome_super": {
+  "key": "alisa_rome_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_rome_idle": {
+  "key": "sasha_rome_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_rome_run": {
+  "key": "sasha_rome_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_rome_jump": {
+  "key": "sasha_rome_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_rome_attack": {
+  "key": "sasha_rome_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_rome_hurt": {
+  "key": "sasha_rome_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_rome_slide": {
+  "key": "sasha_rome_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_rome_crawl": {
+  "key": "sasha_rome_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_rome_super": {
+  "key": "sasha_rome_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_rome_idle": {
+  "key": "marik_rome_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_rome_run": {
+  "key": "marik_rome_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_rome_jump": {
+  "key": "marik_rome_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_rome_attack": {
+  "key": "marik_rome_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_rome_hurt": {
+  "key": "marik_rome_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_rome_slide": {
+  "key": "marik_rome_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_rome_crawl": {
+  "key": "marik_rome_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_rome_super": {
+  "key": "marik_rome_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_rome_idle": {
+  "key": "kira_rome_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_rome_run": {
+  "key": "kira_rome_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_rome_jump": {
+  "key": "kira_rome_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_rome_attack": {
+  "key": "kira_rome_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_rome_hurt": {
+  "key": "kira_rome_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_rome_slide": {
+  "key": "kira_rome_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_rome_crawl": {
+  "key": "kira_rome_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_rome_super": {
+  "key": "kira_rome_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_rome_idle": {
+  "key": "matvii_rome_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_rome_run": {
+  "key": "matvii_rome_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_rome_jump": {
+  "key": "matvii_rome_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_rome_attack": {
+  "key": "matvii_rome_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_rome_hurt": {
+  "key": "matvii_rome_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_rome_slide": {
+  "key": "matvii_rome_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_rome_crawl": {
+  "key": "matvii_rome_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_rome_super": {
+  "key": "matvii_rome_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_rome_idle": {
+  "key": "sonya_rome_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_rome_run": {
+  "key": "sonya_rome_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_rome_jump": {
+  "key": "sonya_rome_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_rome_attack": {
+  "key": "sonya_rome_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_rome_hurt": {
+  "key": "sonya_rome_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_rome_slide": {
+  "key": "sonya_rome_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_rome_crawl": {
+  "key": "sonya_rome_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_rome_super": {
+  "key": "sonya_rome_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_rome_idle": {
+  "key": "ira_rome_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_rome_run": {
+  "key": "ira_rome_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_rome_jump": {
+  "key": "ira_rome_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_rome_attack": {
+  "key": "ira_rome_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_rome_hurt": {
+  "key": "ira_rome_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_rome_slide": {
+  "key": "ira_rome_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_rome_crawl": {
+  "key": "ira_rome_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_rome_super": {
+  "key": "ira_rome_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_halloween_idle": {
+  "key": "sava_halloween_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_halloween_run": {
+  "key": "sava_halloween_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_halloween_jump": {
+  "key": "sava_halloween_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_halloween_attack": {
+  "key": "sava_halloween_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_halloween_hurt": {
+  "key": "sava_halloween_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_halloween_slide": {
+  "key": "sava_halloween_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_halloween_crawl": {
+  "key": "sava_halloween_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_halloween_super": {
+  "key": "sava_halloween_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_halloween_idle": {
+  "key": "ilya_halloween_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_halloween_run": {
+  "key": "ilya_halloween_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_halloween_jump": {
+  "key": "ilya_halloween_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_halloween_attack": {
+  "key": "ilya_halloween_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_halloween_hurt": {
+  "key": "ilya_halloween_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_halloween_slide": {
+  "key": "ilya_halloween_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_halloween_crawl": {
+  "key": "ilya_halloween_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_halloween_super": {
+  "key": "ilya_halloween_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_halloween_idle": {
+  "key": "alisa_halloween_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_halloween_run": {
+  "key": "alisa_halloween_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_halloween_jump": {
+  "key": "alisa_halloween_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_halloween_attack": {
+  "key": "alisa_halloween_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_halloween_hurt": {
+  "key": "alisa_halloween_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_halloween_slide": {
+  "key": "alisa_halloween_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_halloween_crawl": {
+  "key": "alisa_halloween_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_halloween_super": {
+  "key": "alisa_halloween_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_halloween_idle": {
+  "key": "sasha_halloween_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_halloween_run": {
+  "key": "sasha_halloween_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_halloween_jump": {
+  "key": "sasha_halloween_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_halloween_attack": {
+  "key": "sasha_halloween_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_halloween_hurt": {
+  "key": "sasha_halloween_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_halloween_slide": {
+  "key": "sasha_halloween_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_halloween_crawl": {
+  "key": "sasha_halloween_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_halloween_super": {
+  "key": "sasha_halloween_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_halloween_idle": {
+  "key": "marik_halloween_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_halloween_run": {
+  "key": "marik_halloween_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_halloween_jump": {
+  "key": "marik_halloween_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_halloween_attack": {
+  "key": "marik_halloween_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_halloween_hurt": {
+  "key": "marik_halloween_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_halloween_slide": {
+  "key": "marik_halloween_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_halloween_crawl": {
+  "key": "marik_halloween_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_halloween_super": {
+  "key": "marik_halloween_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_halloween_idle": {
+  "key": "kira_halloween_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_halloween_run": {
+  "key": "kira_halloween_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_halloween_jump": {
+  "key": "kira_halloween_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_halloween_attack": {
+  "key": "kira_halloween_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_halloween_hurt": {
+  "key": "kira_halloween_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_halloween_slide": {
+  "key": "kira_halloween_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_halloween_crawl": {
+  "key": "kira_halloween_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_halloween_super": {
+  "key": "kira_halloween_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_halloween_idle": {
+  "key": "matvii_halloween_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_halloween_run": {
+  "key": "matvii_halloween_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_halloween_jump": {
+  "key": "matvii_halloween_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_halloween_attack": {
+  "key": "matvii_halloween_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_halloween_hurt": {
+  "key": "matvii_halloween_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_halloween_slide": {
+  "key": "matvii_halloween_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_halloween_crawl": {
+  "key": "matvii_halloween_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_halloween_super": {
+  "key": "matvii_halloween_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_halloween_idle": {
+  "key": "sonya_halloween_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_halloween_run": {
+  "key": "sonya_halloween_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_halloween_jump": {
+  "key": "sonya_halloween_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_halloween_attack": {
+  "key": "sonya_halloween_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_halloween_hurt": {
+  "key": "sonya_halloween_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_halloween_slide": {
+  "key": "sonya_halloween_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_halloween_crawl": {
+  "key": "sonya_halloween_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_halloween_super": {
+  "key": "sonya_halloween_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_halloween_idle": {
+  "key": "ira_halloween_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_halloween_run": {
+  "key": "ira_halloween_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_halloween_jump": {
+  "key": "ira_halloween_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_halloween_attack": {
+  "key": "ira_halloween_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_halloween_hurt": {
+  "key": "ira_halloween_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_halloween_slide": {
+  "key": "ira_halloween_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_halloween_crawl": {
+  "key": "ira_halloween_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_halloween_super": {
+  "key": "ira_halloween_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_aquapark_idle": {
+  "key": "sava_aquapark_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_aquapark_run": {
+  "key": "sava_aquapark_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_aquapark_jump": {
+  "key": "sava_aquapark_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_aquapark_attack": {
+  "key": "sava_aquapark_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_aquapark_hurt": {
+  "key": "sava_aquapark_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_aquapark_slide": {
+  "key": "sava_aquapark_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_aquapark_crawl": {
+  "key": "sava_aquapark_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sava_aquapark_super": {
+  "key": "sava_aquapark_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_aquapark_idle": {
+  "key": "ilya_aquapark_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_aquapark_run": {
+  "key": "ilya_aquapark_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_aquapark_jump": {
+  "key": "ilya_aquapark_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_aquapark_attack": {
+  "key": "ilya_aquapark_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_aquapark_hurt": {
+  "key": "ilya_aquapark_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_aquapark_slide": {
+  "key": "ilya_aquapark_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_aquapark_crawl": {
+  "key": "ilya_aquapark_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ilya_aquapark_super": {
+  "key": "ilya_aquapark_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_aquapark_idle": {
+  "key": "alisa_aquapark_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_aquapark_run": {
+  "key": "alisa_aquapark_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_aquapark_jump": {
+  "key": "alisa_aquapark_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_aquapark_attack": {
+  "key": "alisa_aquapark_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_aquapark_hurt": {
+  "key": "alisa_aquapark_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_aquapark_slide": {
+  "key": "alisa_aquapark_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_aquapark_crawl": {
+  "key": "alisa_aquapark_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "alisa_aquapark_super": {
+  "key": "alisa_aquapark_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_aquapark_idle": {
+  "key": "sasha_aquapark_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_aquapark_run": {
+  "key": "sasha_aquapark_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_aquapark_jump": {
+  "key": "sasha_aquapark_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_aquapark_attack": {
+  "key": "sasha_aquapark_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_aquapark_hurt": {
+  "key": "sasha_aquapark_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_aquapark_slide": {
+  "key": "sasha_aquapark_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_aquapark_crawl": {
+  "key": "sasha_aquapark_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sasha_aquapark_super": {
+  "key": "sasha_aquapark_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_aquapark_idle": {
+  "key": "marik_aquapark_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_aquapark_run": {
+  "key": "marik_aquapark_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_aquapark_jump": {
+  "key": "marik_aquapark_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_aquapark_attack": {
+  "key": "marik_aquapark_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_aquapark_hurt": {
+  "key": "marik_aquapark_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_aquapark_slide": {
+  "key": "marik_aquapark_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_aquapark_crawl": {
+  "key": "marik_aquapark_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "marik_aquapark_super": {
+  "key": "marik_aquapark_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_aquapark_idle": {
+  "key": "kira_aquapark_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_aquapark_run": {
+  "key": "kira_aquapark_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_aquapark_jump": {
+  "key": "kira_aquapark_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_aquapark_attack": {
+  "key": "kira_aquapark_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_aquapark_hurt": {
+  "key": "kira_aquapark_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_aquapark_slide": {
+  "key": "kira_aquapark_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_aquapark_crawl": {
+  "key": "kira_aquapark_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "kira_aquapark_super": {
+  "key": "kira_aquapark_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_aquapark_idle": {
+  "key": "matvii_aquapark_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_aquapark_run": {
+  "key": "matvii_aquapark_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_aquapark_jump": {
+  "key": "matvii_aquapark_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_aquapark_attack": {
+  "key": "matvii_aquapark_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_aquapark_hurt": {
+  "key": "matvii_aquapark_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_aquapark_slide": {
+  "key": "matvii_aquapark_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_aquapark_crawl": {
+  "key": "matvii_aquapark_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "matvii_aquapark_super": {
+  "key": "matvii_aquapark_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_aquapark_idle": {
+  "key": "sonya_aquapark_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_aquapark_run": {
+  "key": "sonya_aquapark_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_aquapark_jump": {
+  "key": "sonya_aquapark_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_aquapark_attack": {
+  "key": "sonya_aquapark_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_aquapark_hurt": {
+  "key": "sonya_aquapark_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_aquapark_slide": {
+  "key": "sonya_aquapark_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_aquapark_crawl": {
+  "key": "sonya_aquapark_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "sonya_aquapark_super": {
+  "key": "sonya_aquapark_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_aquapark_idle": {
+  "key": "ira_aquapark_idle",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_aquapark_run": {
+  "key": "ira_aquapark_run",
+  "fw": 410,
+  "fh": 350,
+  "frames": 8,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_aquapark_jump": {
+  "key": "ira_aquapark_jump",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_aquapark_attack": {
+  "key": "ira_aquapark_attack",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_aquapark_hurt": {
+  "key": "ira_aquapark_hurt",
+  "fw": 410,
+  "fh": 350,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_aquapark_slide": {
+  "key": "ira_aquapark_slide",
+  "fw": 410,
+  "fh": 350,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_aquapark_crawl": {
+  "key": "ira_aquapark_crawl",
+  "fw": 410,
+  "fh": 350,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
+ },
+ "ira_aquapark_super": {
+  "key": "ira_aquapark_super",
+  "fw": 410,
+  "fh": 350,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.9428571428571428,
+  "disp": 0.64
  }
 }

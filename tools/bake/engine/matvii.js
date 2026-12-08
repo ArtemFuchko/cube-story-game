@@ -208,6 +208,7 @@ const BASE = { colors: MATVII, bulk: 0.9, jersey: true, sleeve: 0.5, sleeveTrim:
 export const HX = -6;   // hero feet x on the deck
 
 // o: x, y (ground under the wheels), s, facing, t, pose (legs), rot (scooter spin round the grip), lift, free (hands off the bar: own arm angles)
+const both2 = (a, b) => b ? (g, q) => { a(g, q); b(g, q); } : a;   // skins: o.torsoExtra2 draws over the base tee
 export function matvii(g, o = {}) {
   const s = o.s || 1, f = o.facing ?? 1, P0 = o.pose || RIDE;
   g.save(); g.translate(o.x, o.y); g.scale(s * f, s);
@@ -217,7 +218,7 @@ export function matvii(g, o = {}) {
   const hy = o.heroDy || 0, hx = o.hx ?? HX, tg = o.grip || G, P = o.free ? P0 : reach(P0, [tg[0] - hx, tg[1] + DECK_H - hy]);
   if (o.freeFront) { P.sF = P0.sF; P.eF = P0.eF; }
   if (!o.scooterOver) sc();
-  T.hero(g, { ...BASE, hair: HAIR, ...o, x: hx, y: -DECK_H + hy, s: 1, facing: 1, pose: P, wind: o.wind ?? 1.5 });
+  T.hero(g, { ...BASE, hair: HAIR, ...o, torsoExtra: both2(o.torsoExtra || BASE.torsoExtra, o.torsoExtra2), x: hx, y: -DECK_H + hy, s: 1, facing: 1, pose: P, wind: o.wind ?? 1.5 });
   if (o.scooterOver) sc();
   g.restore();
 }
@@ -227,7 +228,7 @@ export function matviiFront(g, o = {}) {
   if (o.shadow !== false) { g.fillStyle = 'rgba(30,20,60,.2)'; ell(g, 0, 0, 90, 14); g.fill(); }
   const over = scooterFront(g, o);
   F.heroFront(g, { colors: MATVII, hair: HAIR, outfit: 'jersey', bulk: 0.9, sleeve: 0.5, sleeveTrim: TEE_SH, expr: 'grin', ...o, x: 0, y: -DECK_H, s: 1, shadow: false,
-    torsoExtra: teeFront, legExtra: legFront, shoeExtra: sneaker, sleeveExtra: sleeveSpots });
+    torsoExtra: both2(teeFront, o.torsoExtra2), legExtra: legFront, shoeExtra: sneaker, sleeveExtra: sleeveSpots });
   over();
   for (const sd of [-1, 1]) { ell(g, sd * 74.2 * 0.87, -DECK_H - 178 * 0.87, 13, 13); ink(g, MATVII.skin, 5); }
   g.restore();
