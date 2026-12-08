@@ -496,11 +496,11 @@ function buildLevel88() {
 }
 
 // ---------- 89: Дахи й підземні ходи ----------
-// street (road), houses (brick walls under a tiled roof), tunnels (a vault overhead, a grate at the door: break it)
+// street (road), houses (brick walls under a tiled roof: D, since K is the spike tile and hurts), tunnels (a vault overhead, a grate at the door: break it)
 function buildLevel89() {
   const b = mk(210), G = b.G;
   b.ground(0, 209);
-  const house = (a, e, top) => { for (let x = a; x <= e; x++) { b.set(x, top, 'K'); for (let r = top + 1; r < G; r++) b.set(x, r, 'H'); } };
+  const house = (a, e, top) => { for (let x = a; x <= e; x++) { b.set(x, top, 'D'); for (let r = top + 1; r < G; r++) b.set(x, r, 'H'); } };
   const tunnel = (a, e) => b.ceil(a, e, 5, 'C');
   const grate = x => { for (let r = 6; r < G; r++) b.set(x, r, 'G'); };
   b.ent('start', 3); b.ent('amph', 8); b.gems(10, 13, 7); b.ent('goose', 16);
@@ -528,7 +528,7 @@ function buildLevel90() {
 }
 
 // ================= registry: world 18 =================
-const ROOF_T = { ...ROME, '#': ['w18_road', 'w18_stone'], K: 'w18_rooftop', C: 'w18_tufa', G: 'w18_grate' };
+const ROOF_T = { ...ROME, '#': ['w18_road', 'w18_stone'], D: 'w18_rooftop', C: 'w18_tufa', G: 'w18_grate' };
 const romeLevel = (o) => ({ medal: [120, 170, 230], lazy: W18, tiles: ROME, bg: [['w18_sky', 0, 0.05], ['w18_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: ROME_LOOK, mode: 'rome', ...o });
 defLevel(86, romeLevel({ name: tr('Акведук'), build: buildLevel86, mode: 'aqueduct', music: 'music_level1', winText: tr('Вода тече!') }));
 defLevel(87, romeLevel({ name: tr('Стрій «Черепаха»'), build: buildLevel87, mode: 'testudo', tiles: { ...ROME, '#': ['w18_road', 'w18_stone'] }, music: 'music_level2', winText: tr('Стрій пройшов!') }));
