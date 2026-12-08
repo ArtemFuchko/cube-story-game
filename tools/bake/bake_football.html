@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="module">
+import { E } from '/engine/core.js';
+E.PX = 0.5;
+const { ASSETS } = await import('./defs_football.js');
+window.LIST = ASSETS.map(a => a.key);
+window.bake = (key, px) => {
+  const a = ASSETS.find(x => x.key === key); const P = px || 0.5; E.PX = P;
+  const fw = Math.ceil(a.w * P), fh = Math.ceil(a.h * P);
+  const cv = document.createElement('canvas'); cv.width = fw * a.frames; cv.height = fh;
+  const g = cv.getContext('2d');
+  for (let i = 0; i < a.frames; i++) { g.setTransform(P, 0, 0, P, i * fw, 0); g.save(); g.beginPath(); g.rect(0, 0, a.w, a.h); g.clip(); a.draw(g, i); g.restore(); }
+  return { url: cv.toDataURL('image/png'), meta: { key, fw, fh, frames: a.frames, ox: a.ox / a.w, oy: a.oy / a.h, disp: a.disp / (P / 0.5) } };
+};
+window.READY = true;
+</script></body></html>
