@@ -83,7 +83,7 @@ MOBS.cupcake = { tex: 'w13_cup', body: [90, 285, 100, 155], hp: 2, speed: 0, rat
 
 // ---------- jelly trampolines ----------
 // a jelly block sits in the row given; landing on it throws the hero up 6 rows
-EXT_ENTS.jelly = (sc, x, y, e) => {
+EXT_ENTS.tramp = (sc, x, y, e) => {
   const j = sc.solids.create(x, e.row * TILE + TILE / 2, 'w13_jelly', 0).setDisplaySize(TILE, TILE).refreshBody();
   (sc.jellies = sc.jellies || []).push({ im: j, top: e.row * TILE, t: 0 });
 };
@@ -197,7 +197,7 @@ MODES.candy = {
 
 // ---------- 61: Желейні батути (cake towers and wide pits: only a jelly bounce gets over) ----------
 function buildLevel61() {
-  const b = mk(200), G = b.G, jelly = (x, row = G - 1) => b.ent('jelly', x, row);
+  const b = mk(200), G = b.G, jelly = (x, row = G - 1) => b.ent('tramp', x, row);
   b.ground(0, 40); b.ent('start', 3); b.gems(6, 9, 7);
   jelly(12); b.plat(14, 20, 4, '='); b.gems(14, 20, 3); b.ent('jbear', 18, 4); b.ent('jbear', 24);
   jelly(27); b.ground(30, 32, '#', 3); b.gems(30, 32, 2); b.ent('check', 36); b.ent('cupcake', 39);
@@ -256,7 +256,7 @@ function buildLevel64() {
   b.ground(14, 16, '#', 4); b.col(14, 4, 8, 'H');
   b.plat(17, 34, 4, '='); b.plat(38, 60, 4, '='); b.gems(18, 33, 3); b.ent('cupcake', 26, 4); b.ent('jbear', 45, 4); b.ent('chest', 56, 4);
   b.ent('icecone', 27); river(31, 40); b.ground(41, 75); b.ent('csnake', 48); b.ent('check', 62); b.ent('cupcake', 68);
-  b.ent('jelly', 76, G - 1); b.ground(76, 100); b.plat(80, 97, 4, '='); b.plat(101, 130, 4, '='); b.gems(81, 96, 3); b.ent('jbear', 88, 4); b.ent('csnake', 110, 4); b.ent('chest', 125, 4);
+  b.ent('tramp', 76, G - 1); b.ground(76, 100); b.plat(80, 97, 4, '='); b.plat(101, 130, 4, '='); b.gems(81, 96, 3); b.ent('jbear', 88, 4); b.ent('csnake', 110, 4); b.ent('chest', 125, 4);
   b.ent('jbear', 90); b.ent('icecone', 97); river(101, 112); b.ground(113, 160); b.ent('check', 116); b.ent('cupcake', 122); b.ent('csnake', 134);
   b.ent('check', 140); b.ground(150, 153, '#', 3); b.col(150, 3, 8, 'H'); b.gems(150, 153, 2);
   b.ent('icecone', 158); river(161, 172); b.gems(163, 170, 7);
@@ -271,7 +271,7 @@ function buildLevel64() {
 function buildLevel65() {
   const b = mk(130), G = b.G;
   b.ground(0, 129); b.ent('start', 3); b.gems(6, 9, 7);
-  b.ent('jbear', 16); b.ent('jelly', 22, G - 1); b.plat(24, 29, 4, '='); b.gems(24, 29, 3); b.ent('cupcake', 34); b.ent('check', 40);
+  b.ent('jbear', 16); b.ent('tramp', 22, G - 1); b.plat(24, 29, 4, '='); b.gems(24, 29, 3); b.ent('cupcake', 34); b.ent('check', 40);
   b.ground(46, 48, '#', 5); b.col(46, 5, 8, 'H'); b.gems(46, 48, 4); b.ent('csnake', 56); b.ent('chest', 62); b.ent('check', 70);
   b.ent('cakeboss', 94);
   b.ent('end', 118);
