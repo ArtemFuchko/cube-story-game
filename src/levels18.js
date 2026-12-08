@@ -56,6 +56,12 @@ function aqJetHit(sc, j) {
     j.x = near - j.d * 20; SFX.noise(0.1, 0.04, 3500); return true;
   }
   for (const m of sc.mobs.getChildren()) {
+    // the shark boss takes a jet only while she is stunned
+    if (m.alive && m.isBoss && m.state === 'stun' && Math.abs(j.x - m.x) < 200 && j.y > m.y - 220 && j.y < m.y + 20) {
+      m.graceUntil = 0; sc.damage(m, 1, j.d); m.graceUntil = sc.time.now + 60;
+      if (m.alive) { m.state = 'hit'; m.t = 1100; }
+      return true;
+    }
     if (!m.alive || m.isBoss || !m.body || (p.hitSet && p.hitSet.has(m))) continue;
     const b = m.body; if (j.x > b.x - 8 && j.x < b.right + 8 && j.y > b.y - 8 && j.y < b.bottom + 8) { sc.hitMob(m, j.d); return true; }
   }
@@ -472,7 +478,8 @@ function buildLevel99() {
 
 // ---------- 100: Акула-Задира (boss) ----------
 // The arena is a wave pool. The shark swims, spits balls of water and slaps the water with her tail: a big wave
-// lifts the hero high. One jump on her back (a blue arrow blinks over it all the time) and she is beaten.
+// lifts the hero high. A jump on her back (a blue arrow blinks over it) stuns her: stars spin over her head, and then a
+// water jet hurts her. Three times, and she is beaten.
 function buildLevel100() {
   const b = mk(150), pools = [{ x0: 44, x1: 58, base: 9.6, amp: 40 }, { x0: 101, x1: 141, base: 9.6, amp: 40 }];
   b.ground(0, 43); b.ent('start', 3); b.gems(6, 9, 7); b.ent('shower', 9); b.ent('afrog', 16); b.ent('aocto', 26); b.ent('check', 30); b.ent('apel', 38, 3);
@@ -486,10 +493,10 @@ const AQ_SH_S = 0.5;
 EXT_ENTS.ashark = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w20_shark', 0).setScale(AQ_SH_S).setOrigin(0.52, 0.9).setDepth(8);
   k.body.setAllowGravity(false); k.body.setSize(480, 150).setOffset(170, 250); k.noCollide = true; k.anims.stop(); k.harmless = true;
-  bossBase(sc, k, { kind: 'ashark', name: tr('АКУЛА-ЗАДИРА'), intro: tr('Акула-Задира!'), hp: 1, noPillars: true, anim: null });
+  bossBase(sc, k, { kind: 'ashark', name: tr('АКУЛА-ЗАДИРА'), intro: tr('Акула-Задира!'), hp: 3, noPillars: true, anim: null });
   k.bossUpdate = (dt, time) => asharkUpdate(sc, k, dt, time);
-  k.bossKill = () => { if (k.plugArrow) k.plugArrow.clear(); const P = aqPoolAt(sc, k.x); if (P) P.amp = P.amp0; bossDown(sc, k, tr('Акулу переможено!')); };
-  k.bossReset = () => { clearShots(sc); if (k.plugArrow) k.plugArrow.clear(); const P = aqPoolAt(sc, k.homeX); if (P) P.amp = P.amp0; k.state = 'swim'; k.cyc = 0; k.t = 0; k.x = k.homeX; k.tx = k.homeX; k.setFrame(0); k.setVelocity(0, 0); };
+  k.bossKill = () => { if (k.plugArrow) k.plugArrow.clear(); if (k.stunStars) k.stunStars.clear(); const P = aqPoolAt(sc, k.x); if (P) P.amp = P.amp0; bossDown(sc, k, tr('Акулу переможено!')); };
+  k.bossReset = () => { clearShots(sc); if (k.plugArrow) k.plugArrow.clear(); if (k.stunStars) k.stunStars.clear(); const P = aqPoolAt(sc, k.homeX); if (P) P.amp = P.amp0; k.state = 'swim'; k.cyc = 0; k.t = 0; k.x = k.homeX; k.tx = k.homeX; k.setFrame(0); k.setVelocity(0, 0); };
   k.state = 'swim'; k.cyc = 0; k.tx = x; k.face = -1;
 };
 function asharkUpdate(sc, k, dt, time) {
@@ -506,15 +513,24 @@ function asharkUpdate(sc, k, dt, time) {
   const open = k.state === 'swim' || k.state === 'spit' || k.state === 'slap' || k.state === 'rest';
   const ag = k.plugArrow || (k.plugArrow = sc.add.graphics().setDepth(12)); ag.clear();
   if (open) { const ay = plugY - 70 - Math.abs(Math.sin(time / 180)) * 18; ag.setAlpha(0.45 + 0.3 * Math.sin(time / 130)); ag.fillStyle(0x6ec8ff, 1).lineStyle(4, 0x1c4a80, 1); ag.fillTriangle(plugX - 20, ay - 26, plugX + 20, ay - 26, plugX, ay); ag.strokeTriangle(plugX - 20, ay - 26, plugX + 20, ay - 26, plugX, ay); }
-  // her back: land on it from above at any time
+  // her back: land on it from above at any time, and she is stunned
   if (open && p.body.velocity.y > 40 && Math.abs(p.x - plugX) < 60 && p.body.bottom > plugY - 24 && p.body.bottom < plugY + 40) {
-    k.graceUntil = 0; sc.damage(k, 1, k.face); k.graceUntil = sc.time.now + 60;
     p.setVelocityY(-640); p.body.setAllowGravity(true); if (sc.aqInRing) sc.aqRingAir = true;
     SFX.tone(900, 200, 0.5, 'sine', 0.08); sc.puff(plugX, plugY);
-    if (k.alive) { k.state = 'hit'; k.t = 1100; }
+    k.state = 'stun'; k.t = 3500;
     return;
   }
-  k.harmless = k.state === 'hit' || k.state === 'dive' || p.body.bottom < k.body.y + 14;
+  // stars spin over her head while she is stunned
+  const sg = k.stunStars || (k.stunStars = sc.add.graphics().setDepth(12)); sg.clear();
+  if (k.state === 'stun') {
+    const hx = k.x + k.face * 110, hy = k.y - 150;
+    for (let i = 0; i < 3; i++) {
+      const a = time / 250 + i * 2.09, cx = hx + Math.cos(a) * 46, cy = hy + Math.sin(a) * 14, pts = [];
+      for (let j = 0; j < 10; j++) { const r = j % 2 ? 6 : 14, b = j * Math.PI / 5 - Math.PI / 2; pts.push({ x: cx + Math.cos(b) * r, y: cy + Math.sin(b) * r }); }
+      sg.fillStyle(0xffd23f, 1).lineStyle(3, 0x1c1420, 1).fillPoints(pts, true).strokePoints(pts, true);
+    }
+  }
+  k.harmless = k.state === 'stun' || k.state === 'hit' || k.state === 'dive' || p.body.bottom < k.body.y + 14;
   if (k.state === 'swim') {
     const d = Math.sign(k.tx - k.x); k.x += d * Math.min(Math.abs(k.tx - k.x), 170 * dt / 1000);
     if (d) k.face = d; k.setFlipX(k.face < 0); k.setFrame(Math.floor(time / 380) % 2);
@@ -538,6 +554,9 @@ function asharkUpdate(sc, k, dt, time) {
   } else if (k.state === 'rest') {
     k.setFrame(Math.floor(time / 600) % 2);
     if (Math.floor(time / 200) % 2) sc.sparkle(plugX, plugY - 6);
+    if (k.t <= 0) { k.state = 'swim'; k.tx = k.x < (lo + hi) / 2 ? hi : lo; }
+  } else if (k.state === 'stun') {
+    k.setFrame(4);
     if (k.t <= 0) { k.state = 'swim'; k.tx = k.x < (lo + hi) / 2 ? hi : lo; }
   } else if (k.state === 'hit') {
     k.setFrame(4);
