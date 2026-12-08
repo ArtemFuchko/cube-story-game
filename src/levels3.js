@@ -61,7 +61,7 @@ function shriekFx(sc, m) {
   for (let i = 0; i < 3; i++) { const r = sc.add.rectangle(m.x, m.y - 110, 60, 30).setStrokeStyle(8, 0xe8e2d0).setDepth(14);
     sc.tweens.add({ targets: r, scaleX: 6, scaleY: 5, y: m.y - 200, alpha: 0, delay: i * 160, duration: 700, onComplete: () => r.destroy() }); }
 }
-function updateWaves(sc, dt, onGround) {
+function quietWaves(sc, dt, onGround) {   // not updateWaves: levels8.js has a global function with that name, and the later script wins
   const p = sc.player, g = sc.waveG; if (!g) return;
   const row = sc.L.grid[Math.floor((p.body.bottom + 4) / TILE)] || [], under = row[Math.floor(p.x / TILE)];
   const silent = SILENT[under] || p.low === 'crawl' || sc.respawning;
@@ -92,7 +92,7 @@ function sneakMove(sc, c, onGround) {
 MODES.quiet = {
   create(sc) { sc.waves = []; sc.waveG = sc.add.graphics().setDepth(13); sc.stepT = 0; sc.airVy = 0; sc.quietCaught = false; },
   move(sc, c, dt, time, onGround) { return sneakMove(sc, c, onGround); },
-  update(sc, dt, time) { const p = sc.player; updateWaves(sc, dt, p.body.blocked.down || p.body.touching.down); for (const m of sc.ears || []) if (!m.active || !m.alive) m.ear.setVisible(false); },
+  update(sc, dt, time) { const p = sc.player; quietWaves(sc, dt, p.body.blocked.down || p.body.touching.down); for (const m of sc.ears || []) if (!m.active || !m.alive) m.ear.setVisible(false); },
   respawn(sc) { sc.waves = []; sc.quietCaught = false; clearShots(sc); for (const m of sc.mobs.getChildren()) { m.warnT = 0; m.shriekT = 0; } },
 };
 // the lake is the swim mode without its word banners
