@@ -94,6 +94,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/shop/owned", s.handleShopOwned)
 	mux.HandleFunc("POST /api/shop/invoice", s.handleShopInvoice)
 	mux.HandleFunc("POST /api/shop/gems", s.handleShopGems)
+	mux.HandleFunc("POST /api/shop/gift", s.handleShopGift)
 	mux.HandleFunc("POST /api/arena/room", s.handleArenaRoom)
 	mux.HandleFunc("POST /api/presence", s.handlePresence)
 	mux.HandleFunc("GET /api/friends", s.handleFriends)

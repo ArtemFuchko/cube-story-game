@@ -8,7 +8,7 @@ class Game extends Phaser.Scene {
     if (d && d.level && !d.coop) store.set('lastLv', d.level);   // for «Продовжити»
     this.heroId = d.hero || 'sava'; this.levelId = d.level || 1; this.bannerN = 0; this.coop = d.coop || null; this.ko = false; this.nextWait = null;
     // the scene object is reused between runs: clear per-run state so a quit mid-boss or a replay starts clean
-    this.bossOn = false; this.king = null; this.bossUI = null; this.arenaWalls = null; this.wallCol = null; this.pillars = [];
+    this.bossOn = false; this.king = null; this.bossUI = null; this.arenaWalls = null; this.wallCol = null; this.pillars = []; this.gift = null; this.secretWorn = false;
     if (typeof resetModeState === 'function') resetModeState(this);
     this.floorTiles = []; this.fireSpawners = []; this.miniShocks = []; this.shocks = []; this.summoned = []; this.respawning = false; this.endX = 0; this.goal = null; this.chicken = null;
   }
@@ -288,7 +288,7 @@ class Game extends Phaser.Scene {
       objs.push(txt(this, x, y + 28, h.name, 22, h.col, 6), txt(this, x, y + 54, sk.name, 17, '#ffffff', 5));
     });
     let done = false;
-    const finish = equip => { if (done) return; done = true; if (equip) { for (const h of withSecret) setSkin(h.id, SKINS[h.id].find(k => k.secret).id); const pre = skinPre(this.heroId); ensureSkin(this, pre, () => { this.ak = pre; }); SFX.play('check'); }
+    const finish = equip => { if (done) return; done = true; if (equip) { this.secretWorn = true; for (const h of withSecret) setSkin(h.id, SKINS[h.id].find(k => k.secret).id); const pre = skinPre(this.heroId); ensureSkin(this, pre, () => { this.ak = pre; }); SFX.play('check'); }
       objs.forEach(o => o.destroy()); c.glow && c.glow.destroy(); this.win(); };
     const bw = Math.min(230, (w - 60) / 2);
     objs.push(button(this, w / 2 - bw / 2 - 10, 460, tr('👕\uFE0E Одягнути!'), () => finish(true), bw), button(this, w / 2 + bw / 2 + 10, 460, tr('▶\uFE0E Далі'), () => finish(false), bw));
@@ -340,6 +340,8 @@ class Game extends Phaser.Scene {
     if (newRec) PROG.times[lid] = tms;
     const medal = medalTier(tms, this.LV.medalTimes || MEDAL_TIMES); if (medal > (PROG.medals[lid] || 0)) PROG.medals[lid] = medal;
     PROG.stars[lid] = Math.max(PROG.stars[lid] || 0, stars); PROG.unlocked = Math.max(PROG.unlocked, lid + 1); PROG.wallet += this.gems; saveProg();
+    const li = LEVELS.findIndex(L => L.id === lid), bossWorld = li % 5 === 4 ? Math.floor(li / 5) + 1 : 0;
+    if (bossWorld) { this.gift = worldGift(this.heroId, bossWorld, !this.secretWorn); if (this.gift) ensureSkin(this, this.gift.pre); }   // a boss: the next world's skin
     API.submit(lid, tms, this.gems, stars); STATS.levelEnd(this, 'win');
     if (this.chicken) { this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 }); }
     else if (this.goal) this.tweens.add({ targets: this.goal, y: this.goal.y - 12, angle: 4, yoyo: true, repeat: 5, duration: 260 });
@@ -366,7 +368,7 @@ class Game extends Phaser.Scene {
     const bw = Math.min(230, (w - 60) / 3);
     const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('🏠\uFE0E Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('home'); }, bw)
         : button(this, w / 2 - bw - 12, 395, tr('↻ Ще раз'), () => this.scene.restart({ hero: this.heroId, level: this.levelId }), bw),
-      b2 = (!this.coop && LEVELS.findIndex(L => L.id === lid) % 5 === 4) ? button(this, w / 2, 395, tr('🎁\uFE0E Нагорода'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId, world: Math.floor(LEVELS.findIndex(L => L.id === lid) / 5) + 1 }); }, bw)
+      b2 = (!this.coop && bossWorld) ? button(this, w / 2, 395, tr('🎁\uFE0E Нагорода'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId, world: bossWorld, gift: this.gift && this.gift.pre }); }, bw)
         : button(this, w / 2, 395, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
       // together: only the room's host (slot 0) presses «Далі», and both go on to the next level in the same room
       coopNext = this.coop && !this.coop.gone && typeof COOP !== 'undefined',
