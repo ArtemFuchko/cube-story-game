@@ -113,7 +113,7 @@ function button(scene, x, y, label, cb, w = 240) {
 }
 function bgLayers(scene, lvl = 1) {
   const w = scene.scale.width;
-  const lk = LOOK[lvl] || LOOK[1];
+  const lk = LOOK[lvl] || LOOK[0];
   const ls = (LVL[lvl] || LVL[1]).bg.map(([k, y, par], i) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0).setScrollFactor(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); return t; });
   // flat haze in the level's atmosphere colour between the backdrop and the play layer (wide enough for any resize)
   scene.add.rectangle(-200, 0, 6000, H, lk.haze[0], lk.haze[1]).setOrigin(0).setScrollFactor(0);
@@ -123,7 +123,7 @@ function bgLayers(scene, lvl = 1) {
 // so menus can show and crossfade it. opts: { ground: rows of ground tiles at the bottom (0 = none), depth }.
 function drawLevelBackdrop(scene, lvl = 1, opts = {}) {
   const w = scene.scale.width, L = LVL[lvl] || LVL[1], c = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100);
-  const lk = LOOK[lvl] || LOOK[1];
+  const lk = LOOK[lvl] || LOOK[0];
   c.layers = L.bg.map((b, i) => [...b, i]).filter(([k]) => scene.textures.exists(k)).map(([k, y, par, i]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); c.add(t); return t; });
   c.add(scene.add.rectangle(-200, 0, w + 400, H, lk.haze[0], lk.haze[1]).setOrigin(0));   // same recess as in play
   const rows = opts.ground || 0, T = L.tiles['#'];

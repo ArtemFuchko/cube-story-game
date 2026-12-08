@@ -18,6 +18,7 @@ class Game extends Phaser.Scene {
     this.physics.world.gravity.y = GRAV;
     this.physics.world.setBounds(0, 0, L.W * TILE, WORLD_H + 400);
     this.bg = bgLayers(this, this.levelId);
+    this.ambient = LV.ambient ? LV.ambient(this) : null;   // cosmetic things on the backdrop, before the tiles so they stay behind
     // tiles
     this.solids = this.physics.add.staticGroup();
     this.hazards = this.physics.add.staticGroup();
@@ -201,6 +202,7 @@ class Game extends Phaser.Scene {
     const cam = this.cameras.main;
     if (!this.won && dt > 0) { this.elapsed += Math.min(dt, 250); if (this.clockTxt && Math.floor(this.elapsed / 1000) !== this.clockSec) { this.clockSec = Math.floor(this.elapsed / 1000); this.clockTxt.setText('⏱\uFE0E ' + fmtTime(this.elapsed)); } }
     this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par);
+    if (this.ambient) this.ambient(dt);
     const p = this.player; if (!p.active) return;
     if (p.x > this.maxX) this.maxX = p.x;
     const T = this.readTouch(), K = this.keys;

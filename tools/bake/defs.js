@@ -1094,3 +1094,17 @@ import * as TN from '/engine/tennis.js';
     });
   }
 }
+
+// ---------- world 1 v2 backgrounds (levels 1-5): three washed-out layers per level + the small ambient things ----------
+// approved sheet shablony/w01_fony_rivni_1_5_v2. Prefix l1_..l5_ (not w1_: /^w\d+_/ is streamed art). Drawn at sheet scale, so disp 1.
+import * as W1 from '/engine/w1fony.js';
+{
+  const BG = { w: 1920, h: 1080, ox: 0, oy: 0 };
+  for (let lv = 1; lv <= 5; lv++) W1.LAYERS[lv].forEach((fn, i) => add(`l${lv}_${['sky', 'far', 'near'][i]}`, BG, 1, g => W1.filtered(g, W1.DIM[lv], c => fn(c, 0.4)), 1));
+  add('l1_chicken', { w: 240, h: 200, ox: 120, oy: 190 }, 2, (g, i) => W1.filtered(g, W1.DIM[1], c => W1.bgChicken(c, 120, 190, 0.2, 1, i)), 1);
+  add('l2_crab', { w: 260, h: 160, ox: 130, oy: 140 }, 5, (g, i) => W1.beachCrab(g, 130, 140, 0.3, 1, [0, 0.11, 0, 0, 0][i], [0, 0, 0.3, 0.6, 0.9][i]), 1);
+  add('l3_bat', { w: 300, h: 220, ox: 150, oy: 110 }, 4, (g, i) => W1.filtered(g, W1.DIM[3], c => W1.caveBat(c, 150, 110, 0.28, [0, 0, 0.5, 1][i], i === 0)), 1);
+  add('l4_bubble', { w: 140, h: 120, ox: 70, oy: 90 }, 1, g => W1.lavaBubble(g, 70, 90, 22), 1);
+  add('l4_spark', { w: 60, h: 60, ox: 30, oy: 30 }, 1, g => W1.spark(g, 30, 30, 1, 1), 1);
+  add('l5_torch', { w: 400, h: 440, ox: 200, oy: 280 }, 3, (g, i) => W1.filtered(g, W1.DIM[5], c => W1.torchFlame(c, 200, 280, i)), 1);
+}
