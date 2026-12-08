@@ -88,7 +88,8 @@ EXT_ENTS.rocket = (sc, x, y) => {
   sc.tweens.add({ targets: s, y: s.y - 10, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
 };
 // the hero's feet sit at (94, 92) of the rocket's studio drawing; the hull and the wing hide his legs, the clear cockpit shows his head
-const ROCKET_SEAT = { c: 0.72, dx: -spOff(188), dy: -spOff(184) };
+// len: the rocket is drawn 18% shorter than baked; its origin is mirrored with the flip so the seat stays under the hero
+const ROCKET_SEAT = { c: 0.72, dx: -spOff(188), dy: -spOff(184), len: 0.82 };
 MODES.rocket = {
   create(sc) { MODES.fly.create(sc); },
   move(sc, c, dt, time, onGround) { return MODES.fly.move(sc, c, dt, time, onGround); },
@@ -101,7 +102,8 @@ MODES.rocket = {
     MODES.fly.update(sc, dt, time);
     if (sc.flying) {
       const fr = p.frame, d = p.flipX ? -1 : 1; p.setCrop(0, 0, fr.width, fr.height * ROCKET_SEAT.c);
-      sc.mount.setScale(CS).setPosition(p.x + ROCKET_SEAT.dx * d, p.y + ROCKET_SEAT.dy).setFlipX(p.flipX).setDepth(11).setFrame(Math.floor(time / 80) % 2);
+      const S = ROCKET_SEAT, ox = 860 / 1400;
+      sc.mount.setScale(CS * S.len, CS).setOrigin(d < 0 ? 1 - ox : ox, 260 / 560).setPosition(p.x + S.dx * S.len * d, p.y + S.dy).setFlipX(p.flipX).setDepth(11).setFrame(Math.floor(time / 80) % 2);
     }
   },
   respawn(sc) { MODES.fly.respawn(sc); },

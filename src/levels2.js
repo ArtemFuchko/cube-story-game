@@ -941,7 +941,8 @@ function updateDarts(sc, dt) {
   const p = sc.player;
   for (const d of sc.darts || []) {
     d.t -= dt; if (d.t > 0 || Math.abs(p.x - d.x) > 700) continue; d.t = 1900;
-    const a = sc.arrows.create(d.x + d.dir * 20, d.y, 'arrow').setScale(0.6).setDepth(12); a.body.setAllowGravity(false); a.body.setSize(60, 14);
+    const a = sc.arrows.create(d.x + d.dir * 20, d.y, 'arrow').setScale(0.85).setDepth(12); a.body.setAllowGravity(false); a.body.setSize(60, 14);
+    if (a.preFX) a.preFX.addGlow(0xffe65a, 4, 0, false, 0.1, 12);   // a bright outline: dark darts were hard to see on dark walls
     a.setRotation(d.dir < 0 ? Math.PI : 0); a.setVelocity(d.dir * 380, 0); SFX.tone(700, 300, 0.06, 'square', 0.04);
     sc.time.delayedCall(2400, () => a.active && a.destroy());
   }

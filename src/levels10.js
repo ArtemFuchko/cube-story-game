@@ -21,7 +21,7 @@ function toySolid(sc, c, r, tex) {
   if (c < 0 || c >= sc.L.W || r < 0 || r >= ROWS || isSolid(sc.L.grid[r][c])) return null;
   sc.L.grid[r][c] = 'R';
   const t = sc.solids.create(c * TILE + TILE / 2, r * TILE + TILE / 2, tex || null);
-  if (tex) t.setDisplaySize(TILE, TILE).setDepth(2); else { t.setVisible(false); t.body.setSize(TILE, TILE); }
+  t.setDisplaySize(TILE, TILE); if (tex) t.setDepth(2); else t.setVisible(false);   // display size, not body size: refreshBody fits the body to it
   t.refreshBody(); t.cell = [c, r]; if (r + 1 < ROWS && isSolid(sc.L.grid[r + 1][c])) t.body.checkCollision.down = false; return t;
 }
 // the hero jumps up along walls and brick stacks: the bottom of a block that has a block under it must not stop his head

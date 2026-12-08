@@ -252,7 +252,7 @@ class Game extends Phaser.Scene {
     if (this.heroId === 'matvii') {
       const board = !!(this.vehicle || this.riding), ride = board || !!(this.flying && this.mount), dy = board ? 32 : 0;
       if (ride) p.setCrop(0, 0, 242, 298); else if (p.isCropped) p.setCrop();
-      p.setOrigin(0.5, (335 - dy) / 350); p.body.offset.y = (p.low ? 335 - LOW_H : 140) - dy;
+      if (dy || p.mvDy) { p.mvDy = dy; p.setOrigin(0.5, (335 - dy) / 350); p.body.offset.y = (p.low ? 335 - LOW_H : 140) - dy; }
     }
     if (p.low === 'crawl') { if (Math.abs(p.body.velocity.x) > 5) p.anims.resume(); else p.anims.pause(); }
     // falls
@@ -261,8 +261,8 @@ class Game extends Phaser.Scene {
     // checkpoints
     for (const c of this.checks) if (!c.on && p.x > c.x - 10) { c.on = true; c.f.setFrame(1); SFX.play('check'); this.spawn = { x: c.x, y: c.y }; this.banner(tr('Збережено!'), 18); this.hearts = Math.max(this.hearts, 3); this.hud(); }
     if (this.endX && p.x > this.endX - 30 && !this.won) this.win();
-    // levels that run by themselves (ride, surf): the hero sits at 10-15% from the left edge, so the way ahead is visible
-    const ahead = this.rideV || this.riding ? -Math.round(this.scale.width * 0.45) : 0; if (cam.followOffset.x !== ahead) cam.setFollowOffset(ahead, 60);
+    // levels that run by themselves (ride, surf): the hero sits at ~20% from the left edge (clear of the joystick), so the way ahead is visible
+    const ahead = this.rideV || this.riding ? -Math.round(this.scale.width * 0.37) : 0; if (cam.followOffset.x !== ahead) cam.setFollowOffset(ahead, 60);
     this.updateMobs(dt);
     this.updateFire(dt, time);
     this.updateBoss(dt, time);

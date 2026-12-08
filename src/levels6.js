@@ -247,8 +247,9 @@ function buildLevel40() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Мега-Робот'), arena: { x0: 108, x1: 132, trigger: 110 } };
 }
 const MEGA_F = { calm: 0, calm2: 1, laser: 2, fist: 3, open: 4 };
+const MEGA_K = 0.8;   // drawn 20% smaller than baked: at full size his head was under the HUD
 EXT_ENTS.mega = (sc, x, y) => {
-  const k = sc.mobs.create(x, y, 'w8_mega', 0).setScale(CS).setDepth(8);
+  const k = sc.mobs.create(x, y, 'w8_mega', 0).setScale(CS * MEGA_K).setDepth(8);
   k.setOrigin(195 / 350, 690 / 700); k.body.setSize(199, 655).setOffset(90, 35); k.anims.stop(); k.setFlipX(true);
   bossBase(sc, k, { kind: 'mega', name: tr('МЕГА-РОБОТ'), intro: tr('Мега-Робот!'), hp: 24, noPillars: true, anim: null });
   k.bossUpdate = (dt, time) => megaUpdate(sc, k, dt, time);
@@ -279,7 +280,7 @@ function megaUpdate(sc, k, dt, time) {
   } else if (k.state === 'laser') {
     // visor glows (0.5 s), then the beam hits the floor in front and runs along it away from the boss
     k.setVelocityX(0); megaFrame(k, MEGA_F.laser); const g = sc.megaG; g.clear();
-    const vx = k.x + face * cyOff(110 * 1.1), vy = k.y + cyOff(-1103 * 1.1), el = 2100 - k.t;
+    const vx = k.x + face * cyOff(110 * 1.1 * MEGA_K), vy = k.y + cyOff(-1103 * 1.1 * MEGA_K), el = 2100 - k.t;
     if (el > 500) {
       const run = (el - 500) / 1600, hx = k.x + face * (90 + run * 760);
       g.lineStyle(26, CY_RED, 0.3); g.beginPath(); g.moveTo(vx, vy); g.lineTo(hx, gy - 6); g.strokePath();
@@ -303,11 +304,11 @@ function megaAfter(sc, k, what) {
 }
 function megaFistGo(sc, k) {
   const p = sc.player, face = p.x < k.x ? -1 : 1; k.setFlipX(face < 0); k.state = 'fist'; k.t = 2000; SFX.play('swing');
-  const sx = k.x + face * cyOff(176 * 1.1), sy = k.y + cyOff(-830 * 1.1), tx = Phaser.Math.Clamp(p.x, sc.L.arena.x0 * TILE + 60, sc.L.arena.x1 * TILE - 60), ty = 9 * TILE - 50;
+  const sx = k.x + face * cyOff(176 * 1.1 * MEGA_K), sy = k.y + cyOff(-830 * 1.1 * MEGA_K), tx = Phaser.Math.Clamp(p.x, sc.L.arena.x0 * TILE + 60, sc.L.arena.x1 * TILE - 60), ty = 9 * TILE - 50;
   const f = k.fist = sc.add.sprite(sx, sy, 'w8_fist', 0).setOrigin(150 / 230, 0.5).setScale(CS).setDepth(13).setFlipX(face < 0);
   const o = { u: 0 }, arc = (u, ax, ay, bx, by) => [ax + (bx - ax) * u, ay + (by - ay) * u - Math.sin(u * Math.PI) * 170];
   sc.tweens.add({ targets: o, u: 1, duration: 900, ease: 'Sine.inOut', onUpdate: () => { const [x, y] = arc(o.u, sx, sy, tx, ty); f.setPosition(x, y).setFrame(Math.floor(sc.time.now / 60) % 2); },
-    onComplete: () => { if (!f.active) return; f.setFlipX(face > 0); const o2 = { u: 0 }; sc.tweens.add({ targets: o2, u: 1, duration: 900, ease: 'Sine.inOut', onUpdate: () => { const [x, y] = arc(o2.u, tx, ty, k.x + face * cyOff(176 * 1.1), sy); f.setPosition(x, y); } }); } });
+    onComplete: () => { if (!f.active) return; f.setFlipX(face > 0); const o2 = { u: 0 }; sc.tweens.add({ targets: o2, u: 1, duration: 900, ease: 'Sine.inOut', onUpdate: () => { const [x, y] = arc(o2.u, tx, ty, k.x + face * cyOff(176 * 1.1 * MEGA_K), sy); f.setPosition(x, y); } }); } });
 }
 
 // ================= registry: world 8 =================

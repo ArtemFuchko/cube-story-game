@@ -23,7 +23,8 @@ function tiltCam(sc, dir) {
   const cam = sc.cameras.main; sc.tweens.killTweensOf(cam);
   sc.tweens.add({ targets: cam, rotation: dir * 0.045, zoom: dir ? 1.09 : 1, duration: dir ? 450 : 350, ease: 'Sine.inOut' });
 }
-function camReset(sc) { const cam = sc.cameras.main; sc.tweens.killTweensOf(cam); cam.setRotation(0); cam.setZoom(1); }
+function camReset(sc) { const cam = sc.cameras.main; if (!cam) return;   // on scene shutdown the camera is already gone
+  sc.tweens.killTweensOf(cam); cam.setRotation(0); cam.setZoom(1); }
 // a barrel that rolls along the deck: a mob, so a sword hit breaks it and touching it hurts
 function rollBarrel(sc, x, dir, v = 240) {
   const m = sc.spawnMob('pbarrel', x, GY9 - 2); if (!m) return null;
@@ -77,6 +78,17 @@ MOBS.pgull = { tex: 'w11_gull', body: [100, 90, 90, 60], hp: 1, speed: 0, rate: 
   init(sc, m) { m.anims.stop(); m.body.setAllowGravity(false); m.noCollide = true; m.carry = true; m.homeY = m.y - 30; m.ph = Math.random() * 6; },
   upd(sc, m) {
     const p = sc.player, t = sc.time.now / 1000;
+    // after the drop it dives at the hero (380 px/s), climbs back and rests 2.6 s
+    if (!m.carry) {
+      m.dcd = (m.dcd == null ? 1500 : m.dcd) - sc.game.loop.delta;
+      if (m.dive) {
+        const dx = m.dive.x - m.x, dy = m.dive.y - m.y, L = Math.hypot(dx, dy) || 1; m.setVelocity(dx / L * 380, dy / L * 380); m.setFlipX(dx < 0); m.setFrame(4);
+        if (L < 24 || m.y > WORLD_H - 2 * TILE) { m.dive = null; m.up = true; }
+        return;
+      }
+      if (m.up) { m.setVelocity(0, -260); if (m.y > m.homeY) return; m.up = false; m.dcd = 2600; }
+      if (m.dcd <= 0 && Math.abs(p.x - m.x) < 300 && p.y > m.y + 60) { m.dive = { x: p.x, y: p.y - 50 }; SFX.play('swing'); return; }
+    }
     const tx = m.carry && Math.abs(p.x - m.x) < 420 ? p.x : m.homeX + Math.sin(t * 0.7 + m.ph) * 220;
     m.setVelocity(Phaser.Math.Clamp((tx - m.x) * 1.4, -230, 230), (m.homeY + Math.sin(t * 2.4 + m.ph) * 16 - m.y) * 3);
     m.setFlipX(tx < m.x - 4);
@@ -325,7 +337,9 @@ function digUp(sc, d) {
     d.im.setFrame(2); SFX.play('win');
     const ch = sc.add.image(d.x, d.y, 'w11_chest', 1).setOrigin(0.5, 440 / 460).setScale(CS * 0.8).setDepth(4).setAlpha(0);
     sc.tweens.add({ targets: ch, alpha: 1, y: d.y - 20, duration: 350 });
-    for (let i = 0; i < 5; i++) { const g = sc.dias.create(d.x, d.y - 40, 'diamond').setScale(0.42); g.body.setCircle(26, 14, 14); sc.tweens.add({ targets: g, x: d.x + (i - 2) * 34, y: d.y - 90 - (i % 2) * 30, duration: 450, ease: 'Quad.out', onComplete: () => g.body && g.refreshBody() }); }
+    // the gems fly wide and high, so the hero standing at the X does not pick them all up before they are seen
+    sc.banner(tr('Скарб! +{0} 💎', 7), 20);
+    for (let i = 0; i < 7; i++) { const g = sc.dias.create(d.x, d.y - 40, 'diamond').setScale(0.42); g.body.setCircle(26, 14, 14); sc.tweens.add({ targets: g, x: d.x + (i - 3) * 48, y: d.y - 130 - (i % 2) * 40, duration: 550, ease: 'Quad.out', onComplete: () => g.body && g.refreshBody() }); }
   });
 }
 MODES.isle = {
@@ -355,6 +369,11 @@ function buildLevel53() {
 const SHOT_V = 900;
 EXT_ENTS.pcannon = (sc, x, y) => { const spr = sc.add.sprite(x, y, 'w11_cannon', 0).setOrigin(240 / 700, 600 / 620).setScale(CS).setDepth(9); (sc.cannons = sc.cannons || []).push({ x, y, spr }); };
 EXT_ENTS.pring = (sc, x, y) => { const im = sc.add.sprite(x, y + 6, 'w11_ring', 0).setOrigin(0.5, 60 / 80).setScale(CS).setDepth(2); (sc.rings = sc.rings || []).push({ x, y, im }); };
+// in flight the hero spins round the middle of the body, not round the feet: the origin moves there, the body stays put
+function ballPivot(p, on) {
+  if (!!p.ballPivot === on) return; p.ballPivot = on; const d = (335 - 237) * p.scaleY;
+  p.setOrigin(0.5, (on ? 237 : 335) / 350).setPosition(p.x, p.y + (on ? -d : d)); if (!on) p.setAngle(0);
+}
 MODES.launch = {
   create(sc) { sc.inCannon = null; sc.flyBall = false; sc.canCd = 0; sc.aimT = 0; sc.aimI = 0; sc.trailT = 0; },
   move(sc, c, dt) {
@@ -364,7 +383,7 @@ MODES.launch = {
       sc.aimT += dt; const k = Math.floor(sc.aimT / 260) % 10; sc.aimI = k < 6 ? k : 10 - k; C.spr.setFrame(sc.aimI);
       if (c.jump && !sc.jumpHeld) {
         const [mx, my, a] = muzzle(C.spr, sc.aimI); sc.inCannon = null; sc.flyBall = true; sc.canCd = 900;
-        p.setVisible(true); p.body.setAllowGravity(true); p.setPosition(mx, my + 40); p.setVelocity(Math.cos(a) * SHOT_V, -Math.sin(a) * SHOT_V);
+        p.setVisible(true); p.body.setAllowGravity(true); p.setPosition(mx, my + 40); ballPivot(p, true); p.setVelocity(Math.cos(a) * SHOT_V, -Math.sin(a) * SHOT_V);
         const f = sc.add.sprite(mx, my, 'w11_flash', 0).setOrigin(100 / 360, 170 / 300).setScale(CS * 0.8).setRotation(-a).setDepth(15);
         sc.tweens.add({ targets: f, alpha: 0, duration: 400, onComplete: () => f.destroy() }); SFX.noise(0.4, 0.18, 450); sc.cameras.main.shake(120, 0.006);
       }
@@ -377,14 +396,14 @@ MODES.launch = {
     const p = sc.player; sc.canCd -= dt;
     for (const r of sc.rings || []) r.im.setFrame(Math.floor(time / 300) % 2);
     if (sc.flyBall) {
-      p.angle += 900 * dt / 1000;
+      p.angle += 450 * dt / 1000;
       sc.trailT -= dt; if (sc.trailT <= 0) { sc.trailT = 50; const c = sc.add.circle(p.x, p.y - 40, 9, 0xf0eee8, 0.8).setDepth(9); sc.tweens.add({ targets: c, alpha: 0, scale: 1.8, duration: 380, onComplete: () => c.destroy() }); }
       if (p.body.blocked.down) {
-        sc.flyBall = false; p.setAngle(0); p.setVelocityX(0); sc.puff(p.x, p.y); SFX.play('jump');
+        sc.flyBall = false; ballPivot(p, false); p.setVelocityX(0); sc.puff(p.x, p.y); SFX.play('jump');
         const r = (sc.rings || []).find(r => Math.abs(p.x - r.x) < 70 && Math.abs(p.y - r.y) < 30); if (r) { sc.sparkle(r.x, r.y - 30); SFX.play('check'); }
       } else if (p.y > WORLD_H - 30 && !sc.respawning) {
         // a miss: a splash, then back into the last cannon, no heart lost
-        splash(sc, p.x, WORLD_H - 40); sc.flyBall = false; p.setAngle(0);
+        splash(sc, p.x, WORLD_H - 40); sc.flyBall = false; ballPivot(p, false);
         const C = sc.lastCannon; if (C) { sc.cameras.main.flash(200, 120, 200, 230); p.setPosition(C.x, C.y - 10); p.setVelocity(0, 0); sc.canCd = 0; }
       }
       return;
@@ -394,7 +413,7 @@ MODES.launch = {
       sc.inCannon = C; sc.lastCannon = C; sc.aimT = 0; p.setVisible(false); p.body.setAllowGravity(false); SFX.tone(300, 600, 0.15, 'square', 0.05); sc.puff(C.x, C.y); break;
     }
   },
-  respawn(sc) { const p = sc.player; sc.inCannon = null; sc.flyBall = false; p.setAngle(0); p.setVisible(true); p.body.setAllowGravity(true); sc.canCd = 500; },
+  respawn(sc) { const p = sc.player; sc.inCannon = null; sc.flyBall = false; ballPivot(p, false); p.setVisible(true); p.body.setAllowGravity(true); sc.canCd = 500; },
 };
 function buildLevel54() {
   const b = mk(200);
