@@ -299,7 +299,7 @@ function buildLevel78() {
   b.plat(45, 47, 6, 'C'); for (let c = 50; c <= 100; c++) { b.set(c, 4, '#'); b.set(c, 5, 'S'); }
   b.ent('aball', 53, 4, { r: 20 }); b.ent('aplate', 86, 4, { id: 1 }); b.col(92, 0, 0, 'S'); b.ent('agate', 92, 4, { id: 1 });
   b.gems(55, 62, 3); b.ent('chest', 96, 4); b.ent('aowl', 70, 1);
-  sea(64, 77); b.ent('mplat', 65, 9, { w: 3, dx: 9, spd: 70 }); b.gems(66, 75, 8); b.ent('afox', 85);
+  sea(64, 77); b.ent('mplat', 69, 9, { w: 3, dx: 9, spd: 70 }); b.gems(66, 75, 8); b.ent('afox', 85);
   b.ent('check', 104); b.ent('aseal', 110);
   sea(116, 135); b.ent('mplat', 119, 8, { w: 3, dx: 5, spd: 60 }); b.ent('mplat', 129, 7, { w: 3, dx: 6, spd: 80 }); b.gems(118, 133, 5);
   b.ent('check', 139); b.plat(143, 147, 5, 'C'); b.gems(143, 147, 4); b.ent('afox', 152);
