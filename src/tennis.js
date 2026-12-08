@@ -338,11 +338,20 @@ class TennisResult extends Phaser.Scene {
 }
 
 function tennisIcon(scene, x, y, s = 1) {
-  const g = scene.add.graphics(), col = TN_COL.sava;
-  g.lineStyle(9 * s, 0x3a3a44, 1); g.lineBetween(x - 22 * s, y + 26 * s, x - 4 * s, y + 4 * s);
-  g.fillStyle(col, 1); g.fillEllipse(x + 8 * s, y - 10 * s, 34 * s, 42 * s); g.lineStyle(4 * s, AR_INK, 1); g.strokeEllipse(x + 8 * s, y - 10 * s, 34 * s, 42 * s);
-  g.fillStyle(0xf4f4ee, 0.6); g.fillEllipse(x + 8 * s, y - 10 * s, 24 * s, 31 * s);
-  g.fillStyle(0xd4ee3a, 1); g.fillCircle(x + 26 * s, y + 18 * s, 9 * s); g.lineStyle(3 * s, AR_INK, 1); g.strokeCircle(x + 26 * s, y + 18 * s, 9 * s);
+  const g = scene.add.graphics(), cy = y + 6 * s, P = (a, u, v) => new Phaser.Geom.Point(x + (u * Math.cos(a) - v * Math.sin(a)) * s, cy + (u * Math.sin(a) + v * Math.cos(a)) * s);
+  const racket = (a, col) => {
+    g.lineStyle(10 * s, AR_INK, 1); g.strokePoints([P(a, 0, 30), P(a, 0, -2)]); g.lineStyle(6 * s, 0x3a3a44, 1); g.strokePoints([P(a, 0, 30), P(a, 0, -2)]);
+    const head = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; head.push(P(a, Math.cos(t) * 17, -24 + Math.sin(t) * 21)); }
+    g.fillStyle(col, 1); g.fillPoints(head, true); g.lineStyle(4 * s, AR_INK, 1); g.strokePoints(head, true);
+    const c = P(a, 0, -24), inner = head.map(p => new Phaser.Geom.Point(c.x + (p.x - c.x) * 0.76, c.y + (p.y - c.y) * 0.76));
+    g.fillStyle(0xf4f4ee, 0.7); g.fillPoints(inner, true); g.lineStyle(1.5 * s, col, 0.9);
+    for (let k = -2; k <= 2; k++) {
+      const hv = 16 * Math.sqrt(1 - (k * 5 / 13) ** 2), hh = 13 * Math.sqrt(1 - (k * 6 / 16) ** 2);
+      g.strokePoints([P(a, k * 5, -24 - hv), P(a, k * 5, -24 + hv)]); g.strokePoints([P(a, -hh, -24 + k * 6), P(a, hh, -24 + k * 6)]);
+    }
+  };
+  racket(-0.72, TN_COL.sava); racket(0.72, TN_COL.sasha);
+  g.fillStyle(0xd4ee3a, 1); g.fillCircle(x, y - 30 * s, 9 * s); g.lineStyle(3 * s, AR_INK, 1); g.strokeCircle(x, y - 30 * s, 9 * s);
   return g;
 }
 MINI.tennis = {
