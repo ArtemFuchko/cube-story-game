@@ -13,6 +13,14 @@ function ballIcon(scene, x, y, s = 1) {
   return g;
 }
 
+function padIcon(scene, x, y, s = 1, body = 0x7fd0ff) {
+  const g = scene.add.graphics();
+  g.fillStyle(AR_INK, 1); g.fillRoundedRect(x - 28 * s, y - 16 * s, 56 * s, 32 * s, 14 * s); g.fillStyle(body, 1); g.fillRoundedRect(x - 25 * s, y - 13 * s, 50 * s, 26 * s, 12 * s);
+  g.fillStyle(AR_INK, 1); g.fillRect(x - 18 * s, y - 2.5 * s, 14 * s, 5 * s); g.fillRect(x - 13.5 * s, y - 7 * s, 5 * s, 14 * s);
+  g.fillStyle(0xe8403a, 1); g.fillCircle(x + 11 * s, y + 3 * s, 4 * s); g.fillStyle(AR_GOLD, 1); g.fillCircle(x + 18 * s, y - 4 * s, 4 * s);
+  return g;
+}
+
 class MiniMenu extends Phaser.Scene {
   constructor() { super('miniMenu'); }
   preload() { this.lvl = +store.get('arenaLvl') || 1; if (!ARENAS.some(a => a.lvl === this.lvl)) this.lvl = 1; loadWorldArt(this, [this.lvl]); }
@@ -21,7 +29,7 @@ class MiniMenu extends Phaser.Scene {
     SFX.playMusic(this, 'music_menu');
     this.hero = store.get('hero') || 'sava'; if (!HEROES.some(h => h.id === this.hero)) this.hero = 'sava';
     this.bd = levelBackdrop(this, this.lvl, { ground: 1, shade: 0.3 });
-    ballIcon(this, w / 2 - 150, 44 + top, 1.1); txt(this, w / 2 + 14, 44 + top, tr('МІНІ-ІГРИ'), 48, '#ffd23f', 11);
+    padIcon(this, w / 2 - 166, 44 + top, 1.1); txt(this, w / 2 + 14, 44 + top, tr('МІНІ-ІГРИ'), 48, '#ffd23f', 11);
     txt(this, 30, 44 + top, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
     this.add.zone(44, 44 + top, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.scene.start('home'); });
     const modes = miniOrder();
