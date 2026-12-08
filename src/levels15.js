@@ -120,9 +120,11 @@ function sheepUpdate(sc, dt, time) {
     } else if (s.st === 'back') {
       if (rider) s.st = 'go'; else { vx = -170; if (s.x <= s.homeX) { s.st = 'wait'; vx = 0; } }
     }
-    // over a pit the sheep flies in an arc; the y speed brings it to the arc point by the next step
+    // over a pit the sheep flies in an arc
     const ty = hop ? s.gy - 140 * Math.sin(Math.PI * Phaser.Math.Clamp((s.x - hop[0]) / (hop[1] - hop[0]), 0, 1)) : s.gy;
-    s.setVelocity(vx, (ty - s.y) * 1000 / Math.max(dt, 8));
+    // y is set, not driven by speed: a y speed sized to the frame overshot whenever a frame ran more or fewer physics
+    // steps than its length, and the standing sheep shook up and down
+    s.setVelocity(vx, 0); s.y = ty;
     s.setFlipX(vx < 0);
     s.setFrame(hop ? 4 : vx ? frameT(time, 120, 4) : 0);
   }
@@ -304,13 +306,15 @@ function buildLevel81() {
   const b = mk(200), G = b.G;
   const pit = (a, e) => { for (let x = a; x <= e; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.'); };
   const tier = (a, e, top) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
+  // gems over a pit sit on the rider's path: the same arc as the sheep hop (140 px up), centred on Sava riding it
+  const arcGems = (a, e) => { const h0 = a * TILE - 130, h1 = (e + 1) * TILE + 90; for (let c = a + 1; c < e; c++) b.gems(c, c, Math.round((296 - 140 * Math.sin(Math.PI * (c * TILE + TILE / 2 - h0) / (h1 - h0)) - TILE / 2) / TILE)); };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('sleepw', 15); tier(18, 23, 5); b.gems(18, 23, 4); b.ent('chest', 22, 5);
-  b.ent('sheep', 29, G, { to: 50, pits: [[37, 44]] }); pit(37, 44); b.gems(38, 43, 5);
+  b.ent('sheep', 29, G, { to: 50, pits: [[37, 44]] }); pit(37, 44); arcGems(37, 44);
   b.ent('check', 53); b.ent('nbat', 59, 5); b.ent('alarmc', 64); tier(68, 78, 5); b.gems(69, 77, 4); b.plat(72, 75, 2, '='); b.gems(72, 75, 1); b.ent('chest', 76, 5);
-  b.ent('dblot', 82); b.ent('sheep', 87, G, { to: 112, pits: [[95, 103]] }); pit(95, 103); b.gems(96, 102, 4);
+  b.ent('dblot', 82); b.ent('sheep', 87, G, { to: 112, pits: [[95, 103]] }); pit(95, 103); arcGems(95, 103);
   b.ent('check', 115); b.ent('sleepw', 120); b.ent('nbat', 126, 4); tier(130, 140, 6); b.plat(133, 137, 3, 'H'); b.gems(133, 137, 2); b.ent('alarmc', 136, 6);
-  b.ent('sheep', 146, G, { to: 182, pits: [[154, 161], [170, 177]] }); pit(154, 161); pit(170, 177); b.gems(155, 160, 5); b.gems(171, 176, 5);
+  b.ent('sheep', 146, G, { to: 182, pits: [[154, 161], [170, 177]] }); pit(154, 161); pit(170, 177); arcGems(154, 161); arcGems(170, 177);
   b.ent('check', 185); b.ent('dblot', 189); b.gems(190, 193, 7); b.ent('end', 196);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Рахуємо овечок') };
 }

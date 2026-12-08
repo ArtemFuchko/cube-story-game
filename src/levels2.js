@@ -891,7 +891,9 @@ function updatePlats(sc, dt) {
   const p = sc.player;
   for (const c of sc.mplats || []) {
     const v = c.body.velocity;
-    if (v.x > 0 && c.x > c.x1) c.body.setVelocityX(-c.spd); else if (v.x < 0 && c.x < c.x0) c.body.setVelocityX(c.spd);
+    // a platform also turns back when its front edge meets a solid tile, so it never slides into the ground
+    const wall = d => { const r = sc.L.grid[Math.floor(c.y / TILE)], x = d > 0 ? c.body.right + 1 : c.body.left - 1; return r && isSolid(r[Math.floor(x / TILE)]); };
+    if (v.x > 0 && (c.x > c.x1 || wall(1))) c.body.setVelocityX(-c.spd); else if (v.x < 0 && (c.x < c.x0 || wall(-1))) c.body.setVelocityX(c.spd);
     if (v.y > 0 && c.y > c.y1) c.body.setVelocityY(-c.spd); else if (v.y < 0 && c.y < c.y0) c.body.setVelocityY(c.spd);
     if (Math.abs(p.body.bottom - c.body.top) < 6 && p.body.right > c.body.left && p.body.left < c.body.right && p.body.velocity.y >= 0) { p.x += c.body.velocity.x * dt / 1000; if (c.body.velocity.y > 0) p.y += c.body.velocity.y * dt / 1000; }
   }

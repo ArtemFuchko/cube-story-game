@@ -8,6 +8,8 @@ mixin(Game, class {
       if (m.hidden) { this.updateRiser(m); continue; }
       if (m.hanging) { this.updateHanger(m); continue; }
       if (!m.alive || m.isBoss) continue;
+      // a foe that fell into a pit counts as beaten, else the mob star could not be won
+      if (m.y > WORLD_H + 40) { if (m.cid != null && MOBS[m.type] && MOBS[m.type].hp < 999) this.mobKills++; m.alive = false; m.body.enable = false; m.setVisible(false); continue; }
       const active = m.x > vx0 && m.x < vx1; if (!active) { m.setVelocityX(0); continue; }
       if (m.stun > 0) { m.stun -= dt; continue; }
       if (MOBS[m.type] && MOBS[m.type].upd) { MOBS[m.type].upd(this, m, dt); continue; }
