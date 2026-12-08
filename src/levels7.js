@@ -45,7 +45,7 @@ MOBS.meteor = { tex: 'w9_meteor', body: [158, 170, 104, 100], hp: 2, speed: 0, r
     m.setFrame(Math.floor(sc.time.now / (near ? 80 : 140)) % 4);
   } };
 // moon crab: sits in its crater with only the eyes out (can't be hit); pops out when the hero comes close, runs at him sideways and snaps
-MOBS.crab = { tex: 'w9_crab', body: [110, 168, 180, 102], hp: 2, speed: 0, rate: 8,
+MOBS.mcrab = { tex: 'w9_crab', body: [110, 168, 180, 102], hp: 2, speed: 0, rate: 8,
   init(sc, m) { m.anims.stop(); m.hid = true; m.snapT = 0; m.harmless = true; },
   upd(sc, m, dt) {
     const p = sc.player, dx = p.x - m.x, close = Math.abs(dx) < 260 && Math.abs(p.y - m.y) < 120;
@@ -224,14 +224,14 @@ function buildLevel42() {
   const b = mk(200), G = b.G;
   const base = (a, e, top) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
-  b.ent('crab', 16); b.plat(20, 24, 5, '#'); b.gems(20, 24, 4); b.ent('check', 28);
+  b.ent('mcrab', 16); b.plat(20, 24, 5, '#'); b.gems(20, 24, 4); b.ent('check', 28);
   base(30, 40, 3); b.ent('chest', 38, 3); b.gems(31, 37, 2); b.ent('meteor', 34); b.ent('ufo', 46, 3);
-  b.ent('crab', 50); b.plat(54, 57, 5, 'H'); base(60, 72, 3); b.gems(61, 71, 2); b.ent('check', 62);
-  b.ent('meteor', 66); b.ent('crab', 78); b.plat(82, 86, 5, '#'); b.ent('chest', 84, 5); b.ent('ufo', 90, 3);
-  b.ent('check', 96); b.plat(100, 103, 5, '='); base(106, 120, 3); b.gems(107, 119, 2); b.ent('meteor', 112); b.ent('crab', 116);
-  b.ent('crab', 126); b.plat(130, 134, 5, '#'); b.ent('check', 136); b.ent('ufo', 142, 3); b.ent('meteor', 146);
-  base(150, 164, 3); b.ent('chest', 160, 3); b.gems(151, 163, 2); b.ent('crab', 156); b.plat(168, 172, 5, '='); b.ent('meteor', 176);
-  b.ent('crab', 184); b.gems(186, 190, 7); b.ent('end', 195);
+  b.ent('mcrab', 50); b.plat(54, 57, 5, 'H'); base(60, 72, 3); b.gems(61, 71, 2); b.ent('check', 62);
+  b.ent('meteor', 66); b.ent('mcrab', 78); b.plat(82, 86, 5, '#'); b.ent('chest', 84, 5); b.ent('ufo', 90, 3);
+  b.ent('check', 96); b.plat(100, 103, 5, '='); base(106, 120, 3); b.gems(107, 119, 2); b.ent('meteor', 112); b.ent('mcrab', 116);
+  b.ent('mcrab', 126); b.plat(130, 134, 5, '#'); b.ent('check', 136); b.ent('ufo', 142, 3); b.ent('meteor', 146);
+  base(150, 164, 3); b.ent('chest', 160, 3); b.gems(151, 163, 2); b.ent('mcrab', 156); b.plat(168, 172, 5, '='); b.ent('meteor', 176);
+  b.ent('mcrab', 184); b.gems(186, 190, 7); b.ent('end', 195);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Місячна база') };
 }
 
@@ -278,8 +278,8 @@ function buildLevel44() {
 function buildLevel45() {
   const b = mk(150), G = b.G;
   b.ground(0, 149); b.ent('start', 3); b.gems(6, 9, 7);
-  b.ent('crab', 18); b.ent('check', 26); b.plat(30, 33, 5, 'H'); b.ent('chest', 31, 5); b.ent('ufo', 40, 4); b.ent('meteor', 46);
-  b.ent('check', 56); b.ent('crab', 64); b.gems(60, 64, 7); b.ent('meteor', 74); b.ent('chest', 82); b.ent('check', 90);
+  b.ent('mcrab', 18); b.ent('check', 26); b.plat(30, 33, 5, 'H'); b.ent('chest', 31, 5); b.ent('ufo', 40, 4); b.ent('meteor', 46);
+  b.ent('check', 56); b.ent('mcrab', 64); b.gems(60, 64, 7); b.ent('meteor', 74); b.ent('chest', 82); b.ent('check', 90);
   b.ent('kraken', 124);
   b.ent('end', 140);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Зоряний Кракен'), arena: { x0: 106, x1: 134, trigger: 108 } };
