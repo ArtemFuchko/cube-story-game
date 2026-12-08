@@ -136,7 +136,9 @@ MODES.rome = { update(sc, dt, time) { rmUpdate(sc, dt, time); }, respawn(sc) { r
 
 // ---------- 86: the aqueduct (new mechanic) ----------
 // a sword hit turns a sluice wheel: the gate goes up and water runs down its channel. Water turns a mill wheel, the wheel
-// pulls a lift up; a waterfall pushes the hero back until its sluice is closed again.
+// pulls a lift up; a waterfall pushes the hero back until its sluice is closed again. Water takes AQ_FLOW ms to run
+// down and spin the wheel up, so the hero has time to step onto the lift before it rises.
+const AQ_FLOW = 1500, AQ_LIFT_V = 80;
 const aqState = sc => sc.aq || (sc.aq = { open: {}, sl: [], wheels: [], lifts: [], falls: [], chans: [] });
 EXT_ENTS.sluice = (sc, x, y, e) => {
   const A = aqState(sc), im = rmSpr(sc, x - 27, y, 'w18_sluice', e.open ? 2 : 0).setDepth(4);
@@ -166,23 +168,37 @@ MODES.aqueduct = {
   create(sc) { if (sc.mplatG) sc.physics.add.collider(sc.player, sc.mplatG); aqSync(sc); },
   update(sc, dt, time) {
     const A = sc.aq, p = sc.player; if (!A) return;
-    for (const s of A.sl) if (rmHit(sc, s, s.x, s.y - 50, 60, 110)) {
+    for (const s of A.sl) if (time > (s.cd || 0) && rmHit(sc, s, s.x, s.y - 50, 60, 110)) {
+      s.cd = time + 500;   // one swing turns it once: a double hit used to open and close it again at once
       const on = A.open[s.id] = !A.open[s.id]; SFX.tone(on ? 300 : 700, on ? 700 : 300, 0.25, 'square', 0.04); sc.sparkle(s.x, s.y - 140);
       s.im.setFrame(1); sc.time.delayedCall(180, () => { if (s.im.active) s.im.setFrame(on ? 2 : 0); }); aqSync(sc);
       for (const o of A.sl) if (o !== s && o.id === s.id) o.im.setFrame(on ? 2 : 0);
     }
-    for (const w of A.wheels) if (A.open[w.id]) w.im.angle += dt * 0.12;
-    // while its water runs, a lift goes up, waits at the top, comes down, waits at the bottom, and again
+    // flow 0..1: the water runs down and the wheel spins up after a sluice opens, and both slow down after it closes
+    const flow = A.flow || (A.flow = {});
+    for (const id in A.open) { const f = flow[id] ?? (A.open[id] ? 1 : 0); flow[id] = Phaser.Math.Clamp(f + (A.open[id] ? 1 : -2) * dt / AQ_FLOW, 0, 1); }
+    for (const w of A.wheels) w.im.angle += dt * 0.12 * (flow[w.id] || 0);
+    // once the wheel turns at full speed, a lift goes up, waits at the top, comes down, waits at the bottom, and again
     for (const L of A.lifts) {
       const c = L.c; L.wait = (L.wait || 0) - dt;
-      if (!A.open[L.id]) L.goUp = false; else if (L.wait <= 0 && L.atEnd) { L.goUp = !L.goUp; L.atEnd = false; }
+      if (!A.open[L.id] || flow[L.id] < 1) { L.goUp = false; L.run = false; }
+      else if (!L.run) { L.run = true; L.goUp = true; L.atEnd = false; }   // every opening starts a new ride up
+      else if (L.wait <= 0 && L.atEnd) { L.goUp = !L.goUp; L.atEnd = false; }
       const to = L.goUp ? c.yTop : c.yLow, d = to - c.y;
       const under = d > 0 && Math.abs(p.x - c.x) < 76 && p.body.top > c.y && p.body.top < c.y + 40;   // never comes down on the hero's head
-      if (Math.abs(d) < 3 || under) { c.body.setVelocityY(0); if (!under) c.y = to; if (!L.atEnd && !under) { L.atEnd = true; L.wait = 1300; } } else { c.body.setVelocityY(Math.sign(d) * 110); L.atEnd = false; }
+      const rider = Math.abs(p.body.bottom - c.body.top) < 8 && Math.abs(p.x - c.x) < 60 && p.body.velocity.y >= 0;
+      // the lift is moved by position and carries its rider the same step: a speed on an immovable body ran ahead of
+      // or behind the frame on fast screens, and the hero shook on it
+      let step = 0;
+      if (Math.abs(d) < 2 || under) { if (!under) { step = d; if (!L.atEnd) { L.atEnd = true; L.wait = 1300; } } }
+      else { step = Math.sign(d) * Math.min(Math.abs(d), AQ_LIFT_V * dt / 1000); L.atEnd = false; }
+      c.body.setVelocity(0, 0); c.y += step; c.body.updateFromGameObject();
+      if (rider && step) { p.y += step; p.body.updateFromGameObject(); }
       c.im.setPosition(c.x, c.y - 8); c.rope.clear().lineStyle(6, 0xc8a46a, 1); for (const rx of [-44, 44]) c.rope.lineBetween(c.x + rx, 0, c.x + rx, c.y - 8);
     }
     for (const f of A.falls) {
-      const on = A.open[f.id] !== f.inv; f.im.setVisible(on).setFrame(Math.floor(time / 120) % 2);
+      const k = f.inv ? 1 - (flow[f.id] ?? 0) : (flow[f.id] ?? 0), on = k >= 1;
+      f.im.setVisible(k > 0.02).setFrame(Math.floor(time / 120) % 2).setScale(CS, (f.bot - f.top) / 480 * k);   // the water grows down from the channel
       if (on && f.push && Math.abs(p.x - f.x) < 36 && p.y > f.top && !sc.respawning) {
         p.x += f.push * 420 * dt / 1000; p.setVelocityY(Math.max(p.body.velocity.y, 160));
         if (time - (f.snd || 0) > 200) { f.snd = time; sc.puff(p.x, p.y - 70); }
@@ -446,13 +462,13 @@ function buildLevel86() {
   b.ground(0, 199);
   b.ent('start', 3); b.gems(6, 9, 7); b.ent('goose', 14);
   // 1: open the sluice, the water turns the wheel, the lift takes you up the wall
-  b.plat(21, 27, 2, 'I'); b.ent('sluice', 20, G, { id: 'a', ch: [21, 27, 2] }); b.ent('afall', 27, G, { id: 'a', top: 3, cut: 140 }); b.ent('wheel', 27);
+  b.plat(21, 27, 2, 'I'); b.ent('sluice', 20, G, { id: 'a', ch: [21, 27, 2] }); b.ent('afall', 27, G, { id: 'a', top: 3, cut: 140 }); b.ent('wheel', 27, G, { id: 'a' });
   b.ent('alift', 30, G, { id: 'a', h: 5 }); b.ground(32, 44, '#', 4); b.gems(34, 41, 3); b.ent('check', 35, 4); b.ent('dummy', 41, 4); b.ent('chest', 43, 4);
   // 2: a waterfall pushes you back; its sluice waits on the ledge
   b.plat(52, 66, 1, 'I'); b.plat(52, 55, 6, '='); b.ent('sluice', 54, 6, { id: 'b', open: true, ch: [52, 66, 1] });
   b.ent('afall', 60, G, { id: 'b', top: 2, push: -1 }); b.gems(59, 62, 8); b.ent('goose', 66); b.ent('check', 70);
   // 3: up the high wall with the lift, then close the waterfall on top
-  b.plat(78, 86, 1, 'I'); b.ent('sluice', 80, G, { id: 'c', ch: [78, 85, 1] }); b.ent('afall', 85, G, { id: 'c', top: 2, cut: 140 }); b.ent('wheel', 85);
+  b.plat(78, 86, 1, 'I'); b.ent('sluice', 80, G, { id: 'c', ch: [78, 85, 1] }); b.ent('afall', 85, G, { id: 'c', top: 2, cut: 140 }); b.ent('wheel', 85, G, { id: 'c' });
   b.ent('alift', 88, G, { id: 'c', h: 6 }); b.ground(90, 104, '#', 3); b.ent('check', 91, 3);
   b.ent('sluice', 94, 3, { id: 'd', open: true }); b.ent('afall', 99, 3, { id: 'd', top: 0, push: -1 });
   b.gems(98, 100, 2); b.ent('dummy', 102, 3);
@@ -462,7 +478,7 @@ function buildLevel86() {
   b.plat(126, 138, 0, 'I'); b.ent('sluice', 121, G, { id: 'e', open: true, ch: [126, 138, 0] }); b.ent('afall', 132, 7, { id: 'e', top: 1, push: -1 }); b.gems(131, 133, 5);
   b.ent('check', 144); b.ent('dummy', 150); b.ent('goose', 156); b.plat(158, 161, 6, '='); b.ent('chest', 159, 6); b.gems(164, 170, 7);
   // 5: the last climb to the treasure
-  b.plat(172, 178, 1, 'I'); b.ent('sluice', 172, G, { id: 'f', ch: [172, 178, 1] }); b.ent('afall', 178, G, { id: 'f', top: 2, cut: 140 }); b.ent('wheel', 178);
+  b.plat(172, 178, 1, 'I'); b.ent('sluice', 172, G, { id: 'f', ch: [172, 178, 1] }); b.ent('afall', 178, G, { id: 'f', top: 2, cut: 140 }); b.ent('wheel', 178, G, { id: 'f' });
   b.ent('alift', 181, G, { id: 'f', h: 4 }); b.ground(183, 199, '#', 5); b.gems(185, 189, 4); b.ent('end', 193, 5);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Акведук') };
 }
