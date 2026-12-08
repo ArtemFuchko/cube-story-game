@@ -30,7 +30,9 @@ type Event struct {
 	Progress int       `json:"progress,omitempty"` // 0..100, how far through the level
 	Deaths   int       `json:"deaths,omitempty"`   // lost all hearts
 	SMS      int64     `json:"sms,omitempty"`      // active session time so far
-	Mode     string    `json:"mode,omitempty"`     // match_*: bot | friend | quick
+	Mode     string    `json:"mode,omitempty"`     // match_*: bot | friend | quick; level_*: "" | coop
+	Plat     string    `json:"plat,omitempty"`     // session_start: Telegram platform (ios, android, tdesktop, web, ...)
+	Lang     string    `json:"lang,omitempty"`     // session_start: game language (uk, en, it)
 	Rounds   int       `json:"rounds,omitempty"`   // match_end: rounds played
 }
 
@@ -89,6 +91,8 @@ func (l *EventLog) ReadAll() ([]Event, error) {
 var (
 	sidRe  = regexp.MustCompile(`^[a-z0-9]{6,32}$`)
 	heroRe = regexp.MustCompile(`^[a-z_]{0,16}$`)
+	platRe = regexp.MustCompile(`^[a-z_]{0,16}$`)
+	langRe = regexp.MustCompile(`^[a-z]{0,3}$`)
 )
 
 func (e Event) valid() error {
@@ -127,6 +131,15 @@ func (e Event) valid() error {
 	}
 	if (e.Type == "level_start" || e.Type == "level_end") && (e.Level == 0 || e.AID == 0) {
 		return errors.New("level and aid required")
+	}
+	if e.Mode != "" && (e.Mode != "coop" || (e.Type != "level_start" && e.Type != "level_end")) {
+		return errors.New("bad mode")
+	}
+	if (e.Plat != "" || e.Lang != "") && e.Type != "session_start" {
+		return errors.New("plat and lang only in session_start")
+	}
+	if !platRe.MatchString(e.Plat) || !langRe.MatchString(e.Lang) {
+		return errors.New("bad plat or lang")
 	}
 	return nil
 }
@@ -186,7 +199,7 @@ func (e Event) validMatch() error {
 		return errors.New("bad mode")
 	case e.MS < 0 || e.MS > 6*60*60*1000 || e.SMS < 0 || e.SMS > 24*60*60*1000:
 		return errors.New("bad time")
-	case e.Rounds < 0 || e.Rounds > 9 || e.Progress != 0 || e.Deaths != 0:
+	case e.Rounds < 0 || e.Rounds > 9 || e.Progress != 0 || e.Deaths != 0 || e.Plat != "" || e.Lang != "":
 		return errors.New("bad fields")
 	}
 	if e.Type == "match_end" && e.Result != "win" && e.Result != "loss" && e.Result != "quit" {
