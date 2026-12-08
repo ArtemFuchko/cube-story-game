@@ -121,7 +121,7 @@ function leaveHold(sc, toDeck) {
   sc.bg[0].setTexture('w11_deck'); sc.holdTint.setVisible(false); sc.airIcon2.setVisible(false); sc.airG.clear();
   if (toDeck && R) { p.setPosition(R.exitX * TILE, 8 * TILE); p.setVelocity(0, -520); sc.cameras.main.setScroll(p.x - sc.scale.width / 2, 0); sc.puff(p.x, p.y); SFX.play('jump'); }
 }
-function deckBounds(sc) { const L = sc.L; sc.cameras.main.setBounds(L.deckX0 * TILE, 0, (L.W - L.deckX0) * TILE, WORLD_H); }
+function deckBounds(sc) { const L = sc.L; sc.cameras.main.setBounds(L.deckX0 * TILE, -camUp(), (L.W - L.deckX0) * TILE, WORLD_H + camUp()); }
 MODES.storm = {
   create(sc) {
     sc.tiltS = 'calm'; sc.tiltT = 3500; sc.tiltDir = 0; sc.inHold = 0; sc.air = 100;
