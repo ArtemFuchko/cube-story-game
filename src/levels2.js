@@ -880,7 +880,7 @@ EXT_ENTS.mplat = (sc, x, y, e) => {
   c.body.setVelocity(e.dx ? c.spd : 0, e.dy ? c.spd : 0); (sc.mplats = sc.mplats || []).push(c);
   // the same edges as the static tiles: dark outline, the level's coloured lip on top and a soft shadow; without them a
   // dark platform on a dark sky (or a white cloud on a light one) was hard to see, outdoors above all
-  const lk = LOOK[sc.levelId] || LOOK[1], W = w * TILE, d = sc.add.graphics().setDepth(3.5);
+  const lk = LOOK[sc.levelId] || LOOK[0], W = w * TILE, d = sc.add.graphics().setDepth(3.5);
   d.fillStyle(0x000000, 0.25); d.fillRect(-W / 2, TILE / 2 + 2, W, 10);
   d.lineStyle(4, EDGE_INK, 1); d.strokeRect(-W / 2 - 1, -TILE / 2 - 1, W + 2, TILE + 2);
   d.fillStyle(lk.lip[0], lk.lip[1]); d.fillRect(-W / 2 + 1, -TILE / 2 + 1, W - 2, 5); d.fillStyle(0xffffff, 0.25); d.fillRect(-W / 2 + 1, -TILE / 2 + 6, W - 2, 3);

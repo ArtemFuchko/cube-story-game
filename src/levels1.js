@@ -131,31 +131,32 @@ function buildLevel5() {
 
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
 const LVL = {
-  1: { build: buildLevel1, bg: [['bg_sky', 0, 0.05], ['bg_hills', 0, 0.2], ['bg_village', -70, 0.45]], tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },
+  1: { build: buildLevel1, bg: [['l1_sky', 0, 0.05], ['l1_far', 0, 0.2], ['l1_near', -38, 0.45]], ambient: w1Chickens, tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },
     water: ['tile_water', 'water'], music: 'music_level1', goal: 'chicken', winText: tr('Курочку врятовано!') },
-  2: { build: buildLevel2, bg: [['i2_sky', 0, 0.03], ['i2_far', 0, 0.12], ['i2_palms', -60, 0.4]], tiles: { '#': ['i2_sandtop', 'i2_sand'], '=': 'i2_pier', S: 'i2_rock', D: 'tile_plank', H: 'i2_hull' },
+  2: { build: buildLevel2, bg: [['l2_sky', 0, 0.03], ['l2_far', 0, 0.12], ['l2_near', -38, 0.4]], ambient: w1Crabs, tiles: { '#': ['i2_sandtop', 'i2_sand'], '=': 'i2_pier', S: 'i2_rock', D: 'tile_plank', H: 'i2_hull' },
     water: ['i2_water', 'water2'], music: 'music_level2', goal: 'raft', winText: tr('Острів пройдено!') },
-  3: { build: buildLevel3, bg: [['c3_wall', 0, 0.05], ['c3_mid', 0, 0.3]], tiles: { '#': ['c3_stonetop', 'c3_stone'], '=': 'c3_scaffold', S: 'c3_ore', D: 'c3_scaffold', H: 'c3_stone', C: 'c3_ceil' },
+  3: { build: buildLevel3, bg: [['l3_sky', 0, 0.05], ['l3_far', 0, 0.2], ['l3_near', -38, 0.45]], ambient: w1Bats, tiles: { '#': ['c3_stonetop', 'c3_stone'], '=': 'c3_scaffold', S: 'c3_ore', D: 'c3_scaffold', H: 'c3_stone', C: 'c3_ceil' },
     water: ['c3_water', 'water3'], music: 'music_level3', goal: 'exit', winText: tr('Печеру пройдено!') },
-  4: { build: buildLevel4, bg: [['n4_sky', 0, 0.03], ['n4_far', 0, 0.12], ['n4_mid', 0, 0.35]], tiles: { '#': ['n4_racktop', 'n4_rack'], '=': 'n4_basalt', S: 'n4_brick', D: 'n4_racktop', H: 'n4_rack' },
+  4: { build: buildLevel4, bg: [['l4_sky', 0, 0.03], ['l4_far', 0, 0.12], ['l4_near', -38, 0.35]], ambient: w1LavaFx, tiles: { '#': ['n4_racktop', 'n4_rack'], '=': 'n4_basalt', S: 'n4_brick', D: 'n4_racktop', H: 'n4_rack' },
     lava: ['n4_lava', 'lava4'], water: ['tile_water', 'water'], music: 'music_level4', goal: 'portal', winText: tr('Портал додому відкрито!') },
-  5: { build: buildLevel5, bg: [['k5_sky', 0, 0.03], ['k5_hall', 0, 0.25]], tiles: { '#': ['k5_stonetop', 'k5_stone'], '=': 'k5_balcony', S: 'k5_stone', D: 'k5_carpet', H: 'k5_stone', C: 'k5_stone', K: 'k5_spikes' },
+  5: { build: buildLevel5, bg: [['l5_sky', 0, 0.03], ['l5_far', 0, 0.12], ['l5_near', -38, 0.4]], ambient: w1Torches, tiles: { '#': ['k5_stonetop', 'k5_stone'], '=': 'k5_balcony', S: 'k5_stone', D: 'k5_carpet', H: 'k5_stone', C: 'k5_stone', K: 'k5_spikes' },
     water: ['tile_water', 'water'], music: 'music_level5', goal: 'secret', winText: tr('Замок звільнено!') },
 };
-// readability: the backdrop is pushed back (tint per bg layer + a flat haze over it) and solid tiles get a crisp outline
+// readability: the backdrop is pushed back (tint per bg layer + a flat haze over it; levels 1-5 have it baked into the art) and solid tiles get a crisp outline
 // and a light «lip» on every walkable top, so kids can tell at a glance what they can stand on or bump into
 const LOOK = {
-  1: { tint: [0xffffff, 0xe4ecf4, 0xd4dce8], haze: [0xe8f4ff, 0.16], lip: [0xd8ff9a, 0.9] },
-  2: { tint: [0xffffff, 0xe8eef4, 0xd8e0e8], haze: [0xf0f8ff, 0.16], lip: [0xfff4c0, 0.9] },
-  3: { tint: [0x8a8e9c, 0x6a6e80], haze: [0x05060c, 0.34], lip: [0xb8f07a, 0.95] },
-  4: { tint: [0xb08a80, 0x9a6a60, 0x7a4a46], haze: [0x2a0604, 0.34], lip: [0xffc070, 0.95] },
-  5: { tint: [0xa0a4c0, 0x7a80a0], haze: [0x0c1230, 0.32], lip: [0xe4ecff, 0.95] },
+  0: { tint: [0xffffff, 0xe4ecf4, 0xd4dce8], haze: [0xe8f4ff, 0.16], lip: [0xd8ff9a, 0.9] },   // default for levels without their own look
+  1: { tint: [], haze: [0xe8f4ff, 0.06], lip: [0xd8ff9a, 0.9] },
+  2: { tint: [], haze: [0xf0f8ff, 0.06], lip: [0xfff4c0, 0.9] },
+  3: { tint: [], haze: [0x05060c, 0.16], lip: [0xb8f07a, 0.95] },
+  4: { tint: [], haze: [0x2a0604, 0.14], lip: [0xffc070, 0.95] },
+  5: { tint: [], haze: [0x0c1230, 0.14], lip: [0xe4ecff, 0.95] },
 };
 const EDGE_INK = 0x14101c;
 // one static graphics per scene: dark outline on every exposed tile edge, a bright lip on exposed tops and a soft shadow under
 // overhangs. solidAt(col,row) works in display columns and returns the grid char (falsy = empty); spikes get no lip; drawn once, no per-frame cost beyond one batched draw
 function solidEdges(scene, lvl, solidAt, c0, c1) {
-  const lk = LOOK[lvl] || LOOK[1], g = scene.add.graphics().setDepth(0.5), T = TILE;
+  const lk = LOOK[lvl] || LOOK[0], g = scene.add.graphics().setDepth(0.5), T = TILE;
   for (let r = 0; r < ROWS; r++) for (let c = c0; c <= c1; c++) {
     const ch = solidAt(c, r); if (!ch) continue;
     const x = c * T, y = r * T, up = r > 0 && solidAt(c, r - 1), dn = r < ROWS - 1 && solidAt(c, r + 1), lf = solidAt(c - 1, r), rt = solidAt(c + 1, r);
@@ -168,4 +169,102 @@ function solidEdges(scene, lvl, solidAt, c0, c1) {
     if (!up && ch !== 'K') { g.fillStyle(lk.lip[0], lk.lip[1]); g.fillRect(x + (lf ? 0 : 1), y + 1, T - (lf ? 0 : 1) - (rt ? 0 : 1), 4); g.fillStyle(0xffffff, 0.22); g.fillRect(x + (lf ? 0 : 1), y + 5, T - (lf ? 0 : 1) - (rt ? 0 : 1), 3); }
   }
   return g;
+}
+
+// ---------------- ambient things of levels 1-5: cosmetic and local, a coop partner does not need them ----------------
+// A prop that lives on a parallax layer scrolls with it and repeats every layer width (960), like the layer does.
+// Each prop gets one copy per screen width so wide screens show it too. layer = index in LVL[].bg; upd(p, sx, dt) moves a prop, sx = its screen x.
+const W1_LAYER = 960;
+function layerProps(sc, layer, list, tex, upd) {
+  const par = sc.LV.bg[layer][2], n = Math.ceil(sc.scale.width / W1_LAYER) + 1, cam = sc.cameras.main;
+  const props = list.map(o => ({ ...o, dx: 0, dy: 0, sprites: Array.from({ length: n }, () => sc.add.sprite(0, o.y, tex, 0).setScrollFactor(0)) }));
+  return dt => props.forEach(p => {
+    const sx = (((p.x - cam.scrollX * par) % W1_LAYER) + W1_LAYER) % W1_LAYER;
+    upd(p, sx, dt);
+    p.sprites.forEach((s, k) => s.setPosition(sx + p.dx + (k - 1) * W1_LAYER, p.y + p.dy));
+  });
+}
+const heroSx = sc => sc.player ? sc.player.x - sc.cameras.main.scrollX : -9999;
+// level 1: chickens run to and fro along the village behind the fence, with short stops
+function w1Chickens(sc) {
+  const list = [60, 210, 470, 700, 860].map((x, i) => ({ x, y: 393, sp: 34 + i * 7, dir: i % 2 ? -1 : 1, t: i * 0.4 }));
+  return layerProps(sc, 2, list, 'l1_chicken', (p, sx, dt) => {
+    p.t += dt / 1000;
+    const run = p.t % 4 < 2.6;
+    if (run) p.dx += p.dir * p.sp * dt / 1000;
+    if (Math.abs(p.dx) > 70) { p.dx = Math.sign(p.dx) * 70; p.dir = -p.dir; }
+    p.sprites.forEach(s => s.setOrigin(0.5, 0.95).setFlipX(p.dir < 0).setFrame(run && Math.floor(p.t * 8) % 2 ? 1 : 0));
+  });
+}
+// level 2: small beach crabs on the sand run away from the hero, dig in, and come back once the hero is far away
+function w1Crabs(sc) {
+  const L = sc.L, G = 9, solidAt = c => L.grid[G] && L.grid[G][c] === '#' && L.grid[G - 1][c] === '.';
+  const crabs = [];
+  for (let c = 12; c < L.W - 6; c += 17) if (solidAt(c) && solidAt(c - 1) && solidAt(c + 1)) {
+    const home = c * TILE + TILE / 2;
+    crabs.push({ home, x: home, st: 'idle', t: Math.random() * 3, s: sc.add.sprite(home, G * TILE, 'l2_crab', 0).setOrigin(0.5, 140 / 160).setDepth(1) });
+  }
+  return dt => {
+    const hx = sc.player ? sc.player.x : -9999, k = dt / 1000;
+    for (const cr of crabs) {
+      cr.t += k;
+      if (cr.st === 'idle') {
+        cr.s.setFrame(Math.floor(cr.t * 2) % 4 === 0 ? 1 : 0);
+        if (Math.abs(hx - cr.x) < 140) { cr.st = 'run'; cr.dir = cr.x >= hx ? 1 : -1; cr.t = 0; }
+      } else if (cr.st === 'run') {
+        const nx = cr.x + cr.dir * 170 * k;
+        if (cr.t > 0.8 || !solidAt(Math.floor((nx + cr.dir * 20) / TILE))) { cr.st = 'dig'; cr.t = 0; } else cr.x = nx;
+        cr.s.setFrame(Math.floor(cr.t * 12) % 2);
+      } else if (cr.st === 'dig') {
+        const f = 2 + Math.floor(cr.t / 0.12);
+        if (f > 4) { cr.st = 'gone'; cr.s.setVisible(false); } else cr.s.setFrame(f);
+      } else if (Math.abs(hx - cr.home) > 700) { cr.st = 'idle'; cr.x = cr.home; cr.s.setVisible(true).setFrame(0); }
+      cr.s.setX(cr.x).setFlipX(cr.st === 'run' && cr.dir < 0);
+    }
+  };
+}
+// level 3: bats hang under the stalactites of the crystal layer; when the hero runs under one it flies up and away,
+// and hangs back a few seconds later
+function w1Bats(sc) {
+  const list = [60, 230, 395, 560, 800].map((x, i) => ({ x, y: 112 + (i % 3) * 6, st: 'hang', t: 0, side: i % 2 ? 1 : -1 }));
+  return layerProps(sc, 1, list, 'l3_bat', (p, sx, dt) => {
+    const k = dt / 1000;
+    if (p.st === 'hang') { if (Math.abs(heroSx(sc) - sx) < 80) { p.st = 'fly'; p.t = 0; } }
+    else {
+      p.t += k;
+      if (p.st === 'fly') { p.dx += p.side * 120 * k; p.dy -= (60 + p.t * 120) * k; if (p.t > 1.6) p.st = 'away'; }
+      if (p.t > 6) { p.st = 'hang'; p.dx = 0; p.dy = 0; }
+    }
+    const fly = p.st === 'fly';
+    p.sprites.forEach(s => s.setVisible(p.st !== 'away').setFlipX(p.side < 0).setFrame(fly ? 1 + Math.floor(p.t * 14) % 3 : 0));
+  });
+}
+// level 4: over the visible lava, bubbles swell and pop and sparks fly up and fade
+function w1LavaFx(sc) {
+  const L = sc.L, tops = [];
+  for (let y = 1; y < ROWS; y++) for (let x = 0; x < L.W; x++) if (L.grid[y][x] === 'L' && L.grid[y - 1][x] !== 'L') tops.push([x * TILE, y * TILE]);
+  if (!tops.length) return null;
+  let wait = 0;
+  return dt => {
+    wait -= dt; if (wait > 0) return; wait = 180;
+    const cam = sc.cameras.main, seen = tops.filter(([x]) => x > cam.scrollX - TILE && x < cam.scrollX + sc.scale.width);
+    if (!seen.length) return;
+    const [x, y] = seen[Math.floor(Math.random() * seen.length)], px = x + 8 + Math.random() * (TILE - 16);
+    if (Math.random() < 0.45) {
+      const b = sc.add.image(px, y + 16, 'l4_bubble').setOrigin(0.5, 0.75).setScale(0.3).setDepth(6);
+      sc.tweens.add({ targets: b, scale: 0.6 + Math.random() * 0.4, duration: 600, onComplete: () => sc.tweens.add({ targets: b, alpha: 0, scale: b.scale * 1.4, duration: 120, onComplete: () => b.destroy() }) });
+    } else {
+      const s = sc.add.image(px, y + 8, 'l4_spark').setScale(0.5 + Math.random() * 0.6).setDepth(6);
+      sc.tweens.add({ targets: s, y: y - 50 - Math.random() * 80, x: px + (Math.random() - 0.5) * 50, alpha: 0, duration: 1000 + Math.random() * 700, onComplete: () => s.destroy() });
+    }
+  };
+}
+// level 5: torch flames on the arcade columns flicker; the holders are in the l5_near layer art
+function w1Torches(sc) {
+  const list = [0, 240, 480, 720].map(x => ({ x, y: 212, f: 0, next: 0 }));
+  return layerProps(sc, 2, list, 'l5_torch', (p, sx, dt) => {
+    p.next -= dt;
+    if (p.next <= 0) { p.f = (p.f + 1 + Math.floor(Math.random() * 2)) % 3; p.next = 80 + Math.random() * 90; }
+    p.sprites.forEach(s => s.setOrigin(0.5, 280 / 440).setFrame(p.f));
+  });
 }

@@ -20014,5 +20014,194 @@
   "ox": 0.5,
   "oy": 0.9428571428571428,
   "disp": 0.64
+ },
+ "l1_sky": {
+  "key": "l1_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l1_far": {
+  "key": "l1_far",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l1_near": {
+  "key": "l1_near",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l2_sky": {
+  "key": "l2_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l2_far": {
+  "key": "l2_far",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l2_near": {
+  "key": "l2_near",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l3_sky": {
+  "key": "l3_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l3_far": {
+  "key": "l3_far",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l3_near": {
+  "key": "l3_near",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l4_sky": {
+  "key": "l4_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l4_far": {
+  "key": "l4_far",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l4_near": {
+  "key": "l4_near",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l5_sky": {
+  "key": "l5_sky",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l5_far": {
+  "key": "l5_far",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l5_near": {
+  "key": "l5_near",
+  "fw": 960,
+  "fh": 540,
+  "frames": 1,
+  "ox": 0,
+  "oy": 0,
+  "disp": 1
+ },
+ "l1_chicken": {
+  "key": "l1_chicken",
+  "fw": 120,
+  "fh": 100,
+  "frames": 2,
+  "ox": 0.5,
+  "oy": 0.95,
+  "disp": 1
+ },
+ "l2_crab": {
+  "key": "l2_crab",
+  "fw": 130,
+  "fh": 80,
+  "frames": 5,
+  "ox": 0.5,
+  "oy": 0.875,
+  "disp": 1
+ },
+ "l3_bat": {
+  "key": "l3_bat",
+  "fw": 150,
+  "fh": 110,
+  "frames": 4,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 1
+ },
+ "l4_bubble": {
+  "key": "l4_bubble",
+  "fw": 70,
+  "fh": 60,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.75,
+  "disp": 1
+ },
+ "l4_spark": {
+  "key": "l4_spark",
+  "fw": 30,
+  "fh": 30,
+  "frames": 1,
+  "ox": 0.5,
+  "oy": 0.5,
+  "disp": 1
+ },
+ "l5_torch": {
+  "key": "l5_torch",
+  "fw": 200,
+  "fh": 220,
+  "frames": 3,
+  "ox": 0.5,
+  "oy": 0.6363636363636364,
+  "disp": 1
  }
 }
