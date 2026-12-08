@@ -242,6 +242,7 @@ EXT_ENTS.wsCact = (sc, x, y) => {
   (sc.cacti = sc.cacti || []).push({ x, y, im });
 };
 MODES.wsCart = {
+  ahead: true,
   create(sc) { sc.cart = sc.add.sprite(0, 0, 'w14_handcar', 1).setOrigin(0.5, 0.94).setScale(CS * 1.1).setDepth(11); sc.carV = 0; sc.pumpPh = 0; },
   move(sc, c, dt, time, onGround) {
     const p = sc.player, s = dt / 1000;

@@ -130,6 +130,7 @@ const NECK_TIP = Array.from({ length: NECK_N + 1 }, (_, i) => {
 });
 const neckTipAt = v => { const f = Math.min(NECK_N, Math.round(v * NECK_N)); return NECK_TIP[f]; };
 MODES.neck = {
+  ahead: true,
   create(sc) {
     const p = sc.player; sc.neckV = 0.25; sc.dipX = p.x - NECK_TIP[2][0];
     sc.dip = sc.add.sprite(sc.dipX, GROUND_Y, 'w10_diplo', 0).setOrigin(1290 / 1720, 720 / 760).setScale(CS).setDepth(7);
