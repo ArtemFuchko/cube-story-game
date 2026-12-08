@@ -567,6 +567,19 @@ function footBot(scene, lvl, hero) {
   scene.cameras.main.fadeOut(200);
   scene.time.delayedCall(220, () => scene.scene.start('footMatch', { mode: 'bot', lvl, slot: 0, me: { name: myName(), hero, pre: skinPre(hero), id: ME && ME.id }, opp: { name: tr('Бот'), hero: oh, pre: oh, bot: true } }));
 }
-MINI.foot = { name: tr('Футбол'), icon: ballIcon, scene: 'footMatch', bot: footBot, rules: tr('2 хвилини · більше голів перемагає') };
+function footIcon(scene, x, y, s = 1) {
+  s *= 0.8; y += 6 * s;
+  const g = scene.add.graphics(), L = x - 40 * s, T = y - 34 * s;
+  g.lineStyle(1.5 * s, 0xc9c0dc, 0.8);
+  for (let i = 1; i < 8; i++) g.lineBetween(L + i * 10 * s, T, L + i * 10 * s, y + 22 * s);
+  for (let j = 1; j < 6; j++) g.lineBetween(L, T + j * 9.3 * s, x + 40 * s, T + j * 9.3 * s);
+  g.lineStyle(6 * s, 0xf4f4ee, 1); g.strokeRect(L, T, 80 * s, 56 * s);
+  g.fillStyle(0x3fae5a, 1); g.fillRect(x - 56 * s, y + 22 * s, 112 * s, 8 * s);
+  g.lineStyle(4 * s, AR_GOLD, 0.9);
+  for (let k = 0; k < 3; k++) g.lineBetween(x - 46 * s - k * 6 * s, y + 18 * s - k * 8 * s, x - 20 * s - k * 6 * s, y + 10 * s - k * 8 * s);
+  ballIcon(scene, x + 14 * s, y + 4 * s, 0.85 * s);
+  return g;
+}
+MINI.foot = { name: tr('Футбол'), icon: footIcon, scene: 'footMatch', bot: footBot, rules: tr('2 хвилини · більше голів перемагає') };
 game.scene.add('footMatch', FootMatch);
 game.scene.add('footResult', FootResult);
