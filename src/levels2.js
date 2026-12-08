@@ -607,7 +607,7 @@ MODES.ride = {
       sc.hurt(-1);
       if (g[head] && isSolid(g[head][cx]) && !(g[feet] && isSolid(g[feet][cx]))) { sc.setLowBody(true); p.hurtT = 0; p.setVelocity(sc.rideV, 0); sc.duckT = 1200; } else p.setVelocity(60, -780);
     }
-    for (const o of sc.obstacles || []) if (!o.hit && Math.abs(p.x - o.x) < o.w && p.y > o.top) { o.hit = true; sc.hurt(-1); p.setVelocityY(-500); }
+    for (const o of sc.obstacles || []) if (!o.hit && Math.abs(p.x - o.x) < o.w) { if (p.y > o.top) { o.hit = true; sc.hurt(-1); p.setVelocityY(-500); } else if (o.roof) o.hit = true; }
     updateSnowRolls(sc, dt); updateShots(sc, dt); stompCheck(sc, dt);
   },
   respawn(sc) { sc.rideWait = 900; clearShots(sc); (sc.obstacles || []).forEach(o => { if (o.x > sc.player.x) o.hit = false; }); },
