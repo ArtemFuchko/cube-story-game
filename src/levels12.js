@@ -421,20 +421,21 @@ function buildLevel68() {
 // a wsWagon: roof row 5, floor row 9; the open space between is the inside. hatches: roof holes (absolute cols)
 function wsWagon(b, a, e, hatches = []) {
   b.plat(a, e, WS_ROOF, 'D'); b.ground(a, e, '#');
-  for (const h of hatches) { b.set(h, WS_ROOF, '.'); b.set(h + 1, WS_ROOF, '.'); }
+  // a one-row step in the hatch: from the floor alone a jump barely clears the roof
+  for (const h of hatches) { b.set(h, WS_ROOF, '.'); b.set(h + 1, WS_ROOF, '.'); b.col(h + 1, 8, 8, 'S'); }
   (b.insides = b.insides || []).push([a, e]);
 }
 const wsCoupler = (b, a) => b.plat(a, a + 1, 9, '=');
 function buildLevel69() {
   const b = mk(236);
   wsWagon(b, 0, 22, [17]); b.ent('start', 3, WS_ROOF); b.gems(6, 10, 3); b.ent('wsBandit', 12, WS_ROOF); b.ent('wsCrate', 8);
-  wsCoupler(b, 23); wsWagon(b, 25, 46, [27, 42]); b.ceil(30, 38, 2, 'C'); b.ent('wsBandit', 34); b.gems(31, 37, 7); b.col(40, 8, 8, 'S'); b.col(41, 7, 8, 'S'); b.ent('check', 44, WS_ROOF);
+  wsCoupler(b, 23); wsWagon(b, 25, 46, [27, 42]); b.ceil(30, 38, 2, 'C'); b.ent('wsBandit', 34); b.gems(31, 37, 7); b.ent('check', 44, WS_ROOF);
   wsCoupler(b, 47); wsWagon(b, 49, 72, [60]); b.ent('wsVulture', 54, 1); b.ent('wsBandit', 57, WS_ROOF); b.gems(50, 54, 3); b.ent('wsBandit', 66); b.ent('chest', 70);
-  wsCoupler(b, 73); wsWagon(b, 75, 98, [76, 93]); b.ceil(80, 90, 2, 'C'); b.ent('wsCactus', 84); b.ent('wsBandit', 89); b.gems(81, 87, 7); b.col(91, 8, 8, 'S'); b.col(92, 7, 8, 'S'); b.ent('check', 96, WS_ROOF);
-  wsCoupler(b, 99); wsWagon(b, 101, 124, [112]); b.ent('wsVulture', 106, 1); b.ent('wsBandit', 110, WS_ROOF); b.ent('wsSnake', 118, WS_ROOF); b.gems(102, 108, 3); b.col(114, 8, 8, 'S'); b.col(115, 7, 8, 'S');
-  wsCoupler(b, 125); wsWagon(b, 127, 150, [128, 146]); b.ceil(132, 143, 2, 'C'); b.ent('wsBandit', 135); b.ent('wsBandit', 140); b.gems(133, 142, 7); b.col(144, 8, 8, 'S'); b.col(145, 7, 8, 'S'); b.ent('check', 149, WS_ROOF);
+  wsCoupler(b, 73); wsWagon(b, 75, 98, [76, 93]); b.ceil(80, 90, 2, 'C'); b.ent('wsCactus', 84); b.ent('wsBandit', 89); b.gems(81, 87, 7); b.ent('check', 96, WS_ROOF);
+  wsCoupler(b, 99); wsWagon(b, 101, 124, [112]); b.ent('wsVulture', 106, 1); b.ent('wsBandit', 110, WS_ROOF); b.ent('wsSnake', 118, WS_ROOF); b.gems(102, 108, 3);
+  wsCoupler(b, 125); wsWagon(b, 127, 150, [128, 146]); b.ceil(132, 143, 2, 'C'); b.ent('wsBandit', 135); b.ent('wsBandit', 140); b.gems(133, 142, 7); b.ent('check', 149, WS_ROOF);
   wsCoupler(b, 151); wsWagon(b, 153, 176, [165]); b.ent('wsVulture', 158, 1); b.ent('wsVulture', 170, 1); b.ent('wsBandit', 162, WS_ROOF); b.plat(166, 168, 3, '='); b.ent('chest', 167, 3); b.ent('wsCactus', 172);
-  wsCoupler(b, 177); wsWagon(b, 179, 206, [180, 200]); b.ceil(184, 197, 2, 'C'); b.ent('wsBandit', 188); b.ent('wsSnake', 194); b.gems(185, 196, 7); b.col(202, 8, 8, 'S'); b.col(203, 7, 8, 'S'); b.ent('check', 205, WS_ROOF);
+  wsCoupler(b, 177); wsWagon(b, 179, 206, [180, 200]); b.ceil(184, 197, 2, 'C'); b.ent('wsBandit', 188); b.ent('wsSnake', 194); b.gems(185, 196, 7); b.ent('check', 205, WS_ROOF);
   wsCoupler(b, 207); wsWagon(b, 209, 235); b.ent('wsBandit', 214, WS_ROOF); b.gems(216, 222, 3); b.ent('end', 228, WS_ROOF);
   return { W: b.W, grid: b.grid, ents: b.ents, insides: b.insides, name: tr('Дахами потяга') };
 }
@@ -446,7 +447,7 @@ const WS_CAB = 122, WS_LOCO_S = CS * 1.2;
 function buildLevel70() {
   const b = mk(140);
   wsWagon(b, 0, 22, [18]); b.ent('start', 3, WS_ROOF); b.gems(6, 10, 3); b.ent('wsBandit', 13, WS_ROOF); b.ent('wsCrate', 9);
-  wsCoupler(b, 23); wsWagon(b, 25, 48, [26, 44]); b.ceil(30, 40, 2, 'C'); b.ent('wsBandit', 33); b.ent('wsCactus', 38); b.gems(31, 39, 7); b.col(42, 8, 8, 'S'); b.col(43, 7, 8, 'S'); b.ent('check', 47, WS_ROOF);
+  wsCoupler(b, 23); wsWagon(b, 25, 48, [26, 44]); b.ceil(30, 40, 2, 'C'); b.ent('wsBandit', 33); b.ent('wsCactus', 38); b.gems(31, 39, 7); b.ent('check', 47, WS_ROOF);
   wsCoupler(b, 49); wsWagon(b, 51, 74, [62]); b.ent('wsVulture', 56, 1); b.ent('wsBandit', 60, WS_ROOF); b.ent('chest', 70); b.gems(52, 56, 3); b.ent('check', 72, WS_ROOF);
   wsCoupler(b, 75); wsWagon(b, 77, 96); b.ent('wsBandit', 84, WS_ROOF); b.ent('wsSnake', 90, WS_ROOF); b.ent('check', 95, WS_ROOF);
   // the last wsWagon is the arena: a solid wsWagon with its roof; the cab of the engine is a solid block one row higher
