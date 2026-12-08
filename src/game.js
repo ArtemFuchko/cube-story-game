@@ -40,6 +40,7 @@ class Game extends Phaser.Scene {
     this.mobs = this.physics.add.group(); this.dias = this.physics.add.staticGroup(); this.checks = []; this.chests = this.physics.add.staticGroup();
     this.totalGems = L.ents.filter(e => e.type === 'd').length;
     let start = { x: 3 * TILE, y: 9 * TILE };
+    this.mobTotal = 0;
     for (const [ei, e] of L.ents.entries()) {
       const x = e.x * TILE + TILE / 2, y = e.row * TILE;
       if (e.type === 'start') start = { x, y };
@@ -68,7 +69,7 @@ class Game extends Phaser.Scene {
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; c.eid = ei; }
       else if (e.type === 'king') this.spawnKing(x, y);
       else if (EXT_ENTS[e.type]) EXT_ENTS[e.type](this, x, y, e, ei);
-      else if (MOBS[e.type]) { this.spawnEnt = e; const m = this.spawnMob(e.type, x, y); this.spawnEnt = null; if (m) m.cid = ei; }
+      else if (MOBS[e.type]) { this.spawnEnt = e; const m = this.spawnMob(e.type, x, y); this.spawnEnt = null; if (m) { m.cid = ei; if (MOBS[e.type].hp < 999) this.mobTotal++; } }   // hp 999: traffic, rocks, pillows - obstacles, not foes
     }
     this.spawn = { ...start };
     // hero
@@ -93,7 +94,7 @@ class Game extends Phaser.Scene {
     // camera
     const cam = this.cameras.main; cam.setBounds(0, -camUp(), L.W * TILE, WORLD_H + camUp()); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
-    this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0; this.elapsed = 0; this.deaths = 0; this.maxX = 0; STATS.levelStart(this);
+    this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0; this.mobKills = 0; this.elapsed = 0; this.deaths = 0; this.maxX = 0; STATS.levelStart(this);
     this.buildUI();
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X,C,Z') : null;
     this.q = {};
@@ -334,7 +335,7 @@ class Game extends Phaser.Scene {
     this.won = true; const w = this.scale.width, p = this.player; SFX.stopMusic(); SFX.play('win');
     p.play(this.ak + '_idle');
     const lid = this.levelId, bk = 'best' + lid, best = +(store.get(bk) || 0); if (this.gems > best) store.set(bk, this.gems);
-    const stars = 1 + (this.gems >= Math.ceil(this.totalGems * 0.7) ? 1 : 0) + (this.lost <= 2 ? 1 : 0);
+    const stars = (this.mobKills >= Math.ceil(this.mobTotal * 0.9) ? 1 : 0) + (this.gems >= Math.ceil(this.totalGems * 0.7) ? 1 : 0) + (this.lost <= 2 ? 1 : 0);
     const tms = Math.round(this.elapsed), prevBest = PROG.times[lid] || 0, newRec = !prevBest || tms < prevBest;
     if (newRec) PROG.times[lid] = tms;
     const medal = medalTier(tms, this.LV.medalTimes || MEDAL_TIMES); if (medal > (PROG.medals[lid] || 0)) PROG.medals[lid] = medal;
@@ -345,7 +346,7 @@ class Game extends Phaser.Scene {
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.55).setOrigin(0).setScrollFactor(0).setDepth(120);
     const g = [txt(this, w / 2, 85, tr('ПЕРЕМОГА!'), 58, '#ffd23f', 14), txt(this, w / 2, 232, this.LV.winText, 27, '#ffffff', 8),
       txt(this, w / 2, 270, tr('Діамантів: {0}   Рекорд: {1}   Усього: {2}', this.gems, Math.max(best, this.gems), PROG.wallet), 21, '#9ff6ff', 6),
-      txt(this, w / 2, 304, tr('Час: {0}   Рекорд: {1}', fmtTime(tms), fmtTime(PROG.times[lid])), 21, '#ffe9a0', 6)];
+      txt(this, w / 2, 304, tr('Час: {0}   Рекорд: {1}', fmtTime(tms), fmtTime(PROG.times[lid])) + (this.mobTotal ? '   ' + tr('Мобів: {0}/{1}', this.mobKills, this.mobTotal) : ''), 21, '#ffe9a0', 6)];
     if (newRec && prevBest) {
       const nr = txt(this, w / 2, 336, tr('Новий рекорд!'), 24, '#ff7fd0', 7).setScrollFactor(0).setDepth(122).setScale(0);
       this.tweens.add({ targets: nr, scale: 1, delay: 1300, duration: 360, ease: 'Back.out', onStart: () => SFX.play('check') });

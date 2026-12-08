@@ -92,6 +92,7 @@ mixin(Game, class {
   kill(m, dir) {
     if (this.coop && m.cid != null && !this.remoteHit) COOP.send({ k: 'kill', i: m.cid, d: dir });
     SFX.play('kill'); this.tweens.killTweensOf(m); if (m.shadowG) m.shadowG.destroy(); m.swinging = false;
+    if (m.cid != null && m.alive && MOBS[m.type] && MOBS[m.type].hp < 999) this.mobKills++;   // level foes only: no split slimes, no obstacles
     m.alive = false; m.body.enable = false; m.anims.stop();
     this.tweens.add({ targets: m, angle: 90 * dir, alpha: 0, y: m.y - 30, duration: 450, onComplete: () => m.destroy() });
     const split = m.type === 'slime' ? 'slimeS' : MOBS[m.type] && MOBS[m.type].split;   // big slimes break into two small ones
