@@ -73,6 +73,8 @@ function topInset() {
   if (ROT.on) return 0;   // rotated phone: the Telegram bar is handled by the rotation offset
   try { const k = H / Math.max(1, window.innerHeight); return Math.min(70, (((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0)) * k); } catch (e) { return 0; }
 }
+// the camera may rise this far above the world: a hero on a top tier (row 2) stays below the HUD and the Telegram bar
+function camUp() { return 120 + topInset(); }
 // ---------- touch joystick (default; «🕹 Керування» in the pause switches to the old buttons) ----------
 // The left part of the screen is the stick: where the finger lands the ring appears, drag to move.
 // Sideways = walk, up = jump / swim up / fly up, down = slide / dive.

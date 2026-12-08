@@ -91,7 +91,7 @@ class Game extends Phaser.Scene {
     this.physics.add.overlap(p, this.arrows, (pl, a) => { if (!a.active) return; const d = a.body.velocity.x > 0 ? 1 : -1; a.destroy(); this.hurt(d); });
     this.physics.add.collider(this.arrows, this.solids, a => this.breakArrow(a), a => !a.fire);   // lava fireballs fly through blocks
     // camera
-    const cam = this.cameras.main; cam.setBounds(0, 0, L.W * TILE, WORLD_H); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
+    const cam = this.cameras.main; cam.setBounds(0, -camUp(), L.W * TILE, WORLD_H + camUp()); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
     this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0; this.elapsed = 0; this.deaths = 0; this.maxX = 0; STATS.levelStart(this);
     this.buildUI();

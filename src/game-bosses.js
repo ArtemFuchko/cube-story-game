@@ -119,7 +119,7 @@ mixin(Game, class {
     if (this.wallCol) this.wallCol.forEach(c => this.physics.world.removeCollider(c)); this.wallCol = null;
     if (this.arenaWalls) { this.arenaWalls.clear(true, true); this.arenaWalls = null; }
     (this.pillars || []).forEach((im, i) => this.tweens.add({ targets: im, y: im.y + 30, alpha: 0, angle: Phaser.Math.Between(-30, 30), delay: i * 50, duration: 350, onComplete: () => im.destroy() })); this.pillars = [];
-    this.cameras.main.setBounds(0, 0, this.L.W * TILE, WORLD_H);
+    this.cameras.main.setBounds(0, -camUp(), this.L.W * TILE, WORLD_H + camUp());
     SFX.playMusic(this, this.LV.music);
   }
   resetArena() {
