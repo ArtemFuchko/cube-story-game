@@ -70,7 +70,7 @@ func (s *Server) setupBot() error {
 	if err := s.tgCall("setWebhook", map[string]any{
 		"url":             strings.TrimRight(s.cfg.PublicURL, "/") + "/tg/webhook",
 		"secret_token":    s.webhookSecret(),
-		"allowed_updates": []string{"message", "pre_checkout_query", "callback_query"},
+		"allowed_updates": []string{"message", "pre_checkout_query", "callback_query", "inline_query"},
 	}, nil); err != nil {
 		return err
 	}
@@ -136,6 +136,12 @@ type tgUpdate struct {
 	Message          *tgMessage     `json:"message"`
 	PreCheckoutQuery *tgPreCheckout `json:"pre_checkout_query"`
 	CallbackQuery    *tgCallback    `json:"callback_query"`
+	InlineQuery      *tgInlineQuery `json:"inline_query"`
+}
+
+type tgInlineQuery struct {
+	ID   string `json:"id"`
+	From TgUser `json:"from"`
 }
 
 // ---------------- webhook ----------------
@@ -166,6 +172,8 @@ func (s *Server) handleUpdate(u tgUpdate) error {
 		s.answerPreCheckout(*u.PreCheckoutQuery)
 	case u.CallbackQuery != nil:
 		s.onCallback(*u.CallbackQuery)
+	case u.InlineQuery != nil:
+		s.onInlineQuery(*u.InlineQuery)
 	case u.Message != nil && u.Message.SuccessfulPayment != nil:
 		return s.onSuccessfulPayment(*u.Message)
 	case u.Message != nil && u.Message.RefundedPayment != nil:
@@ -250,6 +258,17 @@ func (s *Server) onRefundedPayment(m tgMessage) error {
 
 func gameButton(lang string) map[string]any {
 	return map[string]any{"inline_keyboard": [][]map[string]string{{{"text": L(lang, txPlay), "url": gameLink}}}}
+}
+
+const promoURL = "https://artemfuchko.github.io/cube-story-game/promo/"
+
+// onInlineQuery answers «@cube_story_game_bot» typed in any chat with one game card that opens the Mini App.
+func (s *Server) onInlineQuery(q tgInlineQuery) {
+	card := map[string]any{"type": "photo", "id": "invite", "photo_url": promoURL + "invite.jpg", "thumbnail_url": promoURL + "invite_thumb.jpg",
+		"photo_width": 1280, "photo_height": 720, "caption": L(q.From.Lang, txInvite), "reply_markup": gameButton(q.From.Lang)}
+	if err := s.tgCall("answerInlineQuery", map[string]any{"inline_query_id": q.ID, "results": []any{card}, "cache_time": 300, "is_personal": true}, nil); err != nil {
+		log.Printf("answerInlineQuery: %v", err)
+	}
 }
 
 func (s *Server) send(chat int64, text string, markup map[string]any) {
