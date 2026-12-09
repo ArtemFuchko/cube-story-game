@@ -30,7 +30,7 @@ func L(lang, uk string) string {
 }
 
 const (
-	txStart      = "Привіт! Це бот гри «Кубічні історії»: пригоди Сави, Ілюші, Аліси і друзів у кубічному світі.\n\nНатисни «Грати», щоб почати. Якщо є питання чи проблема з оплатою, напиши /paysupport."
+	txStart      = "Скок, бух, рок без зупинки! 🎸\n\nНатисни «Грати», щоб почати. Питання чи проблема з оплатою: /paysupport."
 	txPaySupport = "Допомога з оплатою.\n\nЯкщо скін не з'явився після оплати або ти купив його випадково, просто напиши тут, що сталося. Повідомлення отримає Артем, автор гри, і відповість у цьому чаті.\n\nЯкщо покупку зроблено випадково, ми повернемо зірки: вони прийдуть назад на твій рахунок у Telegram, а скін знову закриється."
 	txPrivacy    = "Політика конфіденційності гри: "
 	txTerms      = "Умови покупок.\n\nУ грі можна купити скіни героїв за Telegram Stars. Скін відкривається одразу після оплати і лишається назавжди. Ті самі скіни можна відкрити безкоштовно, якщо пройти гру до кінця. Оплату проводить Telegram, ми не бачимо даних картки. Повернення: /paysupport. Політика конфіденційності: "
@@ -51,7 +51,7 @@ const (
 
 var botTexts = map[string]map[string]string{
 	"en": {
-		txStart:      "Hi! This is the bot of «Cube Stories»: the adventures of Sava, Ilyusha, Alisa and friends in a cube world.\n\nTap «Play» to start. If you have a question or a payment problem, send /paysupport.",
+		txStart:      "Hop, bop, rock nonstop! 🎸\n\nTap «Play» to start. Questions or payment problems: /paysupport.",
 		txPaySupport: "Payment help.\n\nIf a skin didn't appear after paying, or you bought it by accident, just write here what happened. Artem, the author of the game, will get the message and answer in this chat.\n\nIf the purchase was an accident, we'll refund the stars: they go back to your Telegram balance and the skin gets locked again.",
 		txPrivacy:    "Game privacy policy: ",
 		txTerms:      "Purchase terms.\n\nIn the game you can buy hero skins for Telegram Stars. A skin unlocks right after payment and stays forever. The same skins can be unlocked for free by finishing the game. Telegram handles the payment, we never see card data. Refunds: /paysupport. Privacy policy: ",
@@ -70,7 +70,7 @@ var botTexts = map[string]map[string]string{
 		txOwned:      "You already have this skin, no need to pay again.",
 	},
 	"it": {
-		txStart:      "Ciao! Questo è il bot di «Storie di Cubi»: le avventure di Sava, Ilyusha, Alisa e amici in un mondo di cubi.\n\nTocca «Gioca» per iniziare. Se hai una domanda o un problema con il pagamento, scrivi /paysupport.",
+		txStart:      "Salta, colpisci, rock senza fine! 🎸\n\nTocca «Gioca» per iniziare. Domande o problemi di pagamento: /paysupport.",
 		txPaySupport: "Aiuto con il pagamento.\n\nSe la skin non è apparsa dopo il pagamento o l'hai comprata per sbaglio, scrivi qui cosa è successo. Il messaggio arriverà ad Artem, l'autore del gioco, che risponderà in questa chat.\n\nSe l'acquisto è stato per sbaglio, rimborsiamo le stelle: tornano sul tuo saldo Telegram e la skin si blocca di nuovo.",
 		txPrivacy:    "Informativa sulla privacy del gioco: ",
 		txTerms:      "Condizioni di acquisto.\n\nNel gioco puoi comprare skin degli eroi con le Telegram Stars. La skin si sblocca subito dopo il pagamento e resta per sempre. Le stesse skin si possono sbloccare gratis finendo il gioco. Il pagamento è gestito da Telegram, non vediamo i dati della carta. Rimborsi: /paysupport. Privacy: ",
