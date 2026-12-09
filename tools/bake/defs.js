@@ -1064,11 +1064,11 @@ import * as TN from '/engine/tennis.js';
 {
   const st = T.POSE.stand;
   const TP = {
-    ready: { ...st, hB: -0.25, kB: 0.35, hF: 0.35, kF: -0.4, sF: 0.45, eF: 1.75, sB: -0.5, eB: 0.6, lean: 0.12 },
+    ready: { ...st, sF: 0.45, eF: 1.75, sB: -0.5, eB: 0.6, lean: 0.12 },
     wind: { ...st, hB: -0.3, kB: 0.3, hF: 0.3, kF: -0.3, sF: -1.5, eF: 0.5, sB: 0.6, eB: 0.4, lean: -0.08 },
     hit: { ...st, hB: -0.35, kB: 0.1, hF: 0.45, kF: -0.35, sF: 1.45, eF: 0.15, sB: -0.7, eB: 0.4, lean: 0.14 },
     follow: { ...st, hB: -0.3, kB: 0.1, hF: 0.4, kF: -0.2, sF: 2.7, eF: 0.6, sB: -0.4, eB: 0.5, lean: 0.06 },
-    smash: { ...st, hB: -0.6, kB: 1.1, hF: 0.9, kF: -1.3, sF: 3.0, eF: -0.4, sB: 1.4, eB: 0.4, lean: -0.1 },
+    smash: { ...st, hB: 0.2, kB: -1.3, hF: 0.95, kF: -1.5, sF: 3.0, eF: -0.4, sB: 1.4, eB: 0.4, lean: -0.1 },
   };
   add('tn_bg', { w: 1920, h: 1080, ox: 0, oy: 0 }, 1, g => { TN.stadiumBg(g, 0.4, 900); TN.courtFloor(g, 900, { base: [150, 1770], marks: [540, 1380], rows: 2 }); TN.netGame(g, 900, 900, { t: 0.4 }); }, 0.5);
   add('tn_ball', { w: 72, h: 72, ox: 36, oy: 36 }, 4, (g, i) => TN.ball(g, 36, 36, 24, { spin: i * Math.PI / 8 }), 0.5);
