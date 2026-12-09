@@ -38,6 +38,7 @@ const (
 	txRelayed    = "Дякую! Передав Артему, він відповість тут."
 	txPressPlay  = "Натисни «Грати», щоб почати гру."
 	txPlay       = "Грати"
+	txInvite     = "Скок, бух, рок без зупинки! 🎸\nКубічний платформер: 100 рівнів, боси, футбол і теніс. Зіграй зі мною!"
 	txThanks     = "Дякую за покупку! Скін «%s» уже чекає в гардеробі гри."
 	txRefunded   = "Повернули %d ⭐ за «%s». Скін у грі знову закрито."
 	txReplyFrom  = "Відповідь від Артема:\n"
@@ -59,6 +60,7 @@ var botTexts = map[string]map[string]string{
 		txRelayed:    "Thanks! I passed it to Artem, he'll answer here.",
 		txPressPlay:  "Tap «Play» to start the game.",
 		txPlay:       "Play",
+		txInvite:     "Hop, bop, rock nonstop! 🎸\nA cube-world platformer: 100 levels, bosses, football and tennis. Play with me!",
 		txThanks:     "Thanks for your purchase! The «%s» skin is waiting in the game wardrobe.",
 		txRefunded:   "Refunded %d ⭐ for «%s». The skin is locked again in the game.",
 		txReplyFrom:  "Reply from Artem:\n",
@@ -78,6 +80,7 @@ var botTexts = map[string]map[string]string{
 		txRelayed:    "Grazie! L'ho passato ad Artem, ti risponderà qui.",
 		txPressPlay:  "Tocca «Gioca» per iniziare il gioco.",
 		txPlay:       "Gioca",
+		txInvite:     "Salta, colpisci, rock senza fine! 🎸\nUn platform a cubi: 100 livelli, boss, calcio e tennis. Gioca con me!",
 		txThanks:     "Grazie per l'acquisto! La skin «%s» ti aspetta nel guardaroba del gioco.",
 		txRefunded:   "Rimborsate %d ⭐ per «%s». La skin nel gioco è di nuovo bloccata.",
 		txReplyFrom:  "Risposta da Artem:\n",

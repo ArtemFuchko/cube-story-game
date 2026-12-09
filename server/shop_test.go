@@ -430,6 +430,23 @@ func TestSupportRelay(t *testing.T) {
 	}
 }
 
+func TestInlineQueryAnswersGameCard(t *testing.T) {
+	e := newShopEnv(t, 0)
+	if err := e.srv.handleUpdate(tgUpdate{InlineQuery: &tgInlineQuery{ID: "q1", From: TgUser{ID: 7, Lang: "en"}}}); err != nil {
+		t.Fatal(err)
+	}
+	c := e.tg.find("answerInlineQuery")
+	if len(c) != 1 || c[0].Params["inline_query_id"] != "q1" {
+		t.Fatalf("answerInlineQuery calls: %v", c)
+	}
+	card := fmt.Sprint(c[0].Params["results"])
+	for _, want := range []string{"type:photo", "promo/invite.jpg", "Play with me!", gameLink} {
+		if !strings.Contains(card, want) {
+			t.Errorf("card has no %q: %s", want, card)
+		}
+	}
+}
+
 func TestSetupBotRegistersWebhook(t *testing.T) {
 	e := newShopEnv(t, 0)
 	if err := e.srv.setupBot(); err != nil {
@@ -443,7 +460,7 @@ func TestSetupBotRegistersWebhook(t *testing.T) {
 	if p["url"] != "https://game.example/tg/webhook" || p["secret_token"] != e.srv.webhookSecret() {
 		t.Fatalf("setWebhook params: %v", p)
 	}
-	if fmt.Sprint(p["allowed_updates"]) != "[message pre_checkout_query callback_query]" {
+	if fmt.Sprint(p["allowed_updates"]) != "[message pre_checkout_query callback_query inline_query]" {
 		t.Fatalf("allowed_updates: %v", p["allowed_updates"])
 	}
 	if len(e.tg.find("setMyCommands")) != 3 { // uk default + en + it
