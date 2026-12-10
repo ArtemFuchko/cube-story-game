@@ -566,29 +566,29 @@ func (h *Hub) newRoomLocked(arena int, quick bool) *Room {
 }
 
 // CreateRoom makes an invite room with the host in slot 0 (not connected yet).
-func (h *Hub) CreateRoom(u TgUser, arena int, hero, pre string, coop bool) *Room {
+func (h *Hub) CreateRoom(u TgUser, arena int, hero, pre, mode string) *Room {
 	h.mu.Lock()
 	r := h.newRoomLocked(arena, false)
 	h.mu.Unlock()
 	if r == nil {
 		return nil
 	}
-	r.coop = coop
+	r.mode, r.coop = mode, mode == "coop"
 	r.p[0] = &arPlayer{id: u.ID, name: displayName(u), hero: hero, pre: validSkin(hero, pre)}
 	r.owner = u.ID
 	go r.run()
 	return r
 }
 
-// RoomInfo: arena and owner of a friend room still open (0, 0 if none)
-func (h *Hub) RoomInfo(id string) (int, int64, bool) {
+// RoomInfo: arena, owner and mode of a friend room still open (0, 0, "" if none)
+func (h *Hub) RoomInfo(id string) (int, int64, string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	r := h.rooms[id]
 	if r == nil || r.quick {
-		return 0, 0, false
+		return 0, 0, ""
 	}
-	return r.arena, r.owner, r.coop
+	return r.arena, r.owner, r.mode
 }
 
 func (h *Hub) Room(id string) *Room {

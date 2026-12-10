@@ -27,11 +27,11 @@ func (s *Server) handleArenaRoom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var q roomReq
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&q); err != nil || !validArena(q.Arena, q.Mode == "coop") || !validHero(q.Hero) {
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&q); err != nil || !validMode(s.hub.games, q.Mode) || !validArena(q.Arena, q.Mode == "coop") || !validHero(q.Hero) {
 		writeJSON(w, 400, map[string]string{"error": "bad request"})
 		return
 	}
-	room := s.hub.CreateRoom(d.User, q.Arena, q.Hero, q.Pre, q.Mode == "coop")
+	room := s.hub.CreateRoom(d.User, q.Arena, q.Hero, q.Pre, q.Mode)
 	if room == nil {
 		writeJSON(w, 503, map[string]string{"error": "busy"})
 		return
