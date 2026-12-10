@@ -1416,6 +1416,18 @@ class ArenaLobby extends Phaser.Scene {
         const z = add(this.add.zone(ax, cy + 170, 60, 110).setInteractive({ useHandCursor: true }));
         z.on('pointerdown', () => { SFX.play('click'); const i = HEROES.findIndex(x => x.id === pl.hero), nh = HEROES[(i + dir + HEROES.length) % HEROES.length].id; this.hero = nh; store.set('hero', nh); NET.send({ t: 'hero', hero: nh, pre: skinPre(nh) }); });
       }
+      // wardrobe: a tap on the hanger puts on the next open skin of this hero, the same choice as in the hero menu
+      const open = (SKINS[pl.hero] || []).filter(skinOpen);
+      if (open.length > 1) {
+        makeHangerTexture(this);
+        const hx = cx + cw / 2 - 36, hy = cy + 104, hg = add(this.add.image(hx, hy, 'hanger').setScale(0.42));
+        this.tweens.add({ targets: hg, scale: 0.46, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
+        add(this.add.zone(hx, hy, 64, 64).setInteractive({ useHandCursor: true })).on('pointerdown', () => {
+          SFX.play('click');
+          const i = open.findIndex(k => k.pre === (pl.pre || pl.hero)), sk = open[(i + 1) % open.length];
+          setSkin(pl.hero, sk.id); NET.send({ t: 'hero', hero: pl.hero, pre: sk.pre }); arToast(this, sk.name);
+        });
+      }
       add(arBtn(this, cx, sy, tr('Готовий!'), () => { NET.send({ t: 'ready', on: true }); SFX.play('ready'); }, { w: sw, h: 44, size: 21, fill: 0x3fd27a }));
       return;
     }
