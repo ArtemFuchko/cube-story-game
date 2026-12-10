@@ -506,12 +506,13 @@ mixin(Game, class {
   }
 
   // ---------- boss: Темний лицар ----------
+  // he spawns under a hanging platform and stood stuck in it: he walks through anything above his feet, the arena walls hold him
   spawnDK(x, y) {
     const k = this.king = this.mobs.create(x, y - 4, 'k5_dk_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('k5_dk_walk').get(0).height, B = [255, 160, 95, 315];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
     k.kind = 'dknight'; k.bossName = tr('ТЕМНИЙ ЛИЦАР'); k.introName = tr('Темний лицар!'); k.walkAnim = 'dk_walk'; k.type = 'dknight'; k.isBoss = true; k.alive = true;
-    k.maxHp = k.hp = 34; k.stun = 0; k.state = 'sleep'; k.t = 0; k.dir = -1; k.combo = 0;
+    k.maxHp = k.hp = 34; k.passPlats = true; k.stun = 0; k.state = 'sleep'; k.t = 0; k.dir = -1; k.combo = 0;
     k.play('dk_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
     this.shocks = []; this.summoned = [];
   }
