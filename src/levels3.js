@@ -46,9 +46,9 @@ function waveAt(sc, x, y, big) {
   const k = sc.king; if (k && k.hearAt && sc.bossOn) k.hearAt(x);
 }
 function caughtByNoise(sc, who) {
-  if (sc.quietCaught || sc.respawning) return; sc.quietCaught = true; const p = sc.player;
+  if (sc.quietCaught || sc.respawning) return; sc.quietCaught = true;
   SFX.play('ready'); sc.cameras.main.flash(200, 120, 230, 255); sc.cameras.main.shake(260, 0.008);
-  sc.tweens.add({ targets: p, angle: 360, duration: 420, onComplete: () => p.setAngle(0) });
+  heroSpin(sc);
   sc.time.delayedCall(450, () => { sc.quietCaught = false; if (sc.player.active) sc.fallOut(false); });
 }
 function hearWave(sc, m, w) {

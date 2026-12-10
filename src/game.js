@@ -240,7 +240,7 @@ class Game extends Phaser.Scene {
     if (p.speedT > 0) { p.speedT -= dt; if (p.speedT <= 0) this.banner(tr('Швидкість скінчилась'), 18); }
     if (p.slowT > 0) { p.slowT -= dt; this.webOverlay.setVisible(true).setPosition(p.x, p.y - 55).setAngle(time / 20); if (p.slowT <= 0) this.webOverlay.setVisible(false); }
     if (p.shieldT > 0) { p.shieldT -= dt; if (p.shieldT <= 0) this.shieldRing.setVisible(false); }
-    if (this.shieldRing.visible) { this.shieldRing.setPosition(p.x, p.y - 62).setAlpha(p.shieldT < 1500 && Math.floor(time / 120) % 2 ? 0.3 : 1); }
+    if (this.shieldRing.visible) { this.shieldRing.setPosition(p.x, p.body.center.y).setAlpha(p.shieldT < 1500 && Math.floor(time / 120) % 2 ? 0.3 : 1); }
     // attack window
     if (p.attacking > 0) { p.attacking -= dt; const ph = 1 - p.attacking / (p.atkDur || 260); if (ph > 0.3 && (ph < 0.85 || !p.scanned)) { p.scanned = true; this.hitScan(); } }   // scan at least once even on a slow frame
     // animation

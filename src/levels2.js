@@ -30,6 +30,12 @@ function loadWorldArt(scene, ids, done) {
 const MODE_KEYS = ['dark', 'catchK', 'coneG', 'stealthG', 'wasHidden', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
   'lavaStart', 'shore', 'riding', 'boardOn', 'onBoard', 'surfY', 'surfV', 'surfVY', 'board', 'surfRock', 'pillars2', 'flying', 'flyV', 'flyX', 'mount', 'tclouds', 'stormT', 'bossSeen', 'shots', 'mode', 'tileAt',
   'iceT', 'cracks', 'duckT', 'orbs', 'orbCd', 'flourishT', 'flourishUntil', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
+// one turn of the hero when a guard catches him: the sprite origin is at the feet, so the turn goes around the body centre
+function heroSpin(sc) {
+  const p = sc.player, oy = p.originY, dy = (oy - 0.6) * p.height * p.scaleY;
+  p.setOrigin(p.originX, 0.6).setY(p.y - dy);
+  sc.tweens.add({ targets: p, angle: 360, duration: 420, onComplete: () => { p.setAngle(0).setOrigin(p.originX, oy).setY(p.y + dy); } });
+}
 function resetModeState(sc) { for (const k of MODE_KEYS) sc[k] = undefined; }
 
 // ---------------- builder ----------------
@@ -785,7 +791,7 @@ MODES.stealth = {
       if (m.warnT > 500) {
         m.warnT = 0; sc.guards.forEach(o => o.caughtMe = false); m.caughtMe = true;
         sc.seen = 2500; m.waitT = 900; SFX.play('ready'); sc.cameras.main.flash(200, 255, 80, 60);
-        sc.tweens.add({ targets: p, angle: 360, duration: 420, onComplete: () => p.setAngle(0) });
+        heroSpin(sc);
         sc.time.delayedCall(450, () => sc.player.active && sc.fallOut(false));
       }
     }
