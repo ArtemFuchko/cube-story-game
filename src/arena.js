@@ -1485,8 +1485,10 @@ const ARINV = {
     d.querySelector('[data-b=go]').onclick = () => {
       this.close(); try { SFX.stopMusic(); } catch (e) {}
       this.leaveRoom(); NET.handler = null;
-      game.scene.getScenes(true).forEach(s => s.scene.stop());
-      game.scene.start('arenaLobby', { room: iv.room, join: true });
+      // from my own waiting room: stop + start of the same scene in one go left no scene at all (a blue screen)
+      const d = { room: iv.room, join: true };
+      game.scene.getScenes(true).forEach(s => { if (s.scene.key !== 'arenaLobby') s.scene.stop(); });
+      if (game.scene.isActive('arenaLobby')) game.scene.getScene('arenaLobby').scene.restart(d); else game.scene.start('arenaLobby', d);
     };
     return true;
   },
