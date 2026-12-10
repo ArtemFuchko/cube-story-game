@@ -27,8 +27,12 @@ const (
 	fbKickVY   = 380.0
 	fbSuperVX  = 1100.0
 	fbReach    = 80.0
-	fbBlockMS  = 8000
+	fbBlockMS  = 6000
 	fbBlockMax = 3
+	// after the 3rd block a hero waits fbReloadMS; blocks live less than that, so the field is clear for a while
+	fbReloadMS = 8000
+	// no blocks in the 3 columns in front of your own goal: a wall there with the hero behind it stopped every shot
+	fbGoalCols = 3
 	fbTrapFrom = 20000
 	fbStepMS   = 10
 	fbKickGap  = 150 // clients swing every 260 ms at most; a faster kick is a forged burst that charges the super
@@ -83,6 +87,8 @@ type football struct {
 	ball     fbBall
 	blocks   []*fbBlock
 	blockID  int
+	used     [2]int   // blocks built since the last reload
+	reloadAt [2]int64 // clock when the reload ends
 	p        [2]fbPlayer
 	trapNext int64
 	trap     *fbTrap
@@ -99,6 +105,7 @@ func (g *football) kickoff() {
 	g.phase, g.phaseT = "go", fbGoMS
 	g.ball = fbBall{x: fbW / 2, y: fbG - 220}
 	g.blocks, g.trap = nil, nil
+	g.used, g.reloadAt = [2]int{}, [2]int64{}
 	g.emit(-1, msg{"t": "ko", "sc": g.score, "sup": g.sup, "left": g.left, "gold": g.gold})
 	g.sendBlocks()
 }
@@ -299,10 +306,10 @@ func (g *football) blockAt(col, row int) *fbBlock {
 }
 
 // build: one tap puts a block right in front of the hero; a block there already gets one on top
-// (2 high at most), a full stack moves the spot one cell on. The 4th block takes away the oldest.
+// (2 high at most), a full stack moves the spot one cell on. The 3rd block starts the reload.
 func (g *football) build(s int, m inMsg) {
 	p, ok := g.near(s, m)
-	if !ok {
+	if !ok || g.clock < g.reloadAt[s] {
 		return
 	}
 	col := clampInt(int(math.Floor((p.x+float64(p.f)*44)/fbTile)), 2, fbCols-3)
@@ -313,22 +320,24 @@ func (g *football) build(s int, m inMsg) {
 			return
 		}
 	}
+	if nearOwnGoal(s, col) {
+		return
+	}
+	if g.used[s]++; g.used[s] >= fbBlockMax {
+		g.used[s], g.reloadAt[s] = 0, g.clock+fbReloadMS
+	}
 	g.blockID++
 	k := &fbBlock{id: g.blockID, s: s, col: col, row: row, born: g.clock}
 	g.blocks = append(g.blocks, k)
-	var mine []*fbBlock
-	for _, o := range g.blocks {
-		if o.s == s {
-			mine = append(mine, o)
-		}
-	}
-	if len(mine) > fbBlockMax {
-		oldest := mine[0]
-		g.dropBlocks(func(o *fbBlock) bool { return o == oldest })
-	} else {
-		g.sendBlocks()
-	}
+	g.sendBlocks()
 	g.popOut(s, k)
+}
+
+func nearOwnGoal(s, col int) bool {
+	if s == 0 {
+		return col < 2+fbGoalCols
+	}
+	return col > fbCols-3-fbGoalCols
 }
 
 func (g *football) freeRow(col int) int {
@@ -381,7 +390,13 @@ func (g *football) dropBlocks(gone func(*fbBlock) bool) {
 	g.sendBlocks()
 }
 
-func (g *football) sendBlocks() { g.emit(-1, msg{"t": "blk", "l": g.blockList()}) }
+func (g *football) sendBlocks() {
+	var reload [2]int64
+	for s := range reload {
+		reload[s] = max(0, g.reloadAt[s]-g.clock)
+	}
+	g.emit(-1, msg{"t": "blk", "l": g.blockList(), "u": g.used, "r": reload})
+}
 
 // blockList: [id, slot, col, row, crack, ms left] for each block
 func (g *football) blockList() [][6]int64 {
