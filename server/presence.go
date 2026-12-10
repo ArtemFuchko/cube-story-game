@@ -27,6 +27,7 @@ type Invite struct {
 	Room  string `json:"room"`
 	Arena int    `json:"arena"`
 	Coop  bool   `json:"coop,omitempty"`
+	Mode  string `json:"mode,omitempty"` // a mini-game room: foot | tennis
 	Type  string `json:"type,omitempty"` // "" arena/coop room invite | ask (wants to join your level) | call (come to my level) | go (accepted: join this room) | no (declined)
 	Lvl   int    `json:"lvl,omitempty"`
 	At    int64  `json:"at"`
@@ -214,7 +215,7 @@ func (s *Server) handleArenaInvite(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 403, map[string]string{"error": "not friends"})
 		return
 	}
-	arena, owner, coop := s.hub.RoomInfo(q.Room)
+	arena, owner, mode := s.hub.RoomInfo(q.Room)
 	if owner != d.User.ID {
 		writeJSON(w, 404, map[string]string{"error": "no room"})
 		return
@@ -225,7 +226,7 @@ func (s *Server) handleArenaInvite(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 409, map[string]string{"error": "offline"})
 		return
 	}
-	s.presence.Add(q.To, Invite{From: d.User.ID, Name: name, Room: q.Room, Arena: arena, Coop: coop, At: now.UnixMilli()})
+	s.presence.Add(q.To, Invite{From: d.User.ID, Name: name, Room: q.Room, Arena: arena, Coop: mode == "coop", Mode: mode, At: now.UnixMilli()})
 	writeJSON(w, 200, map[string]any{"sent": "game"})
 }
 
@@ -253,8 +254,8 @@ func (s *Server) handleJoin(w http.ResponseWriter, r *http.Request) {
 	switch q.Type {
 	case "ask", "no":
 	case "call", "go":
-		arena, owner, coop := s.hub.RoomInfo(q.Room)
-		if owner != d.User.ID || !coop {
+		arena, owner, mode := s.hub.RoomInfo(q.Room)
+		if owner != d.User.ID || mode != "coop" {
 			writeJSON(w, 404, map[string]string{"error": "no room"})
 			return
 		}
