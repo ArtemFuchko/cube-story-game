@@ -79,7 +79,7 @@ class Game extends Phaser.Scene {
     p.body.setSize(60, 195).setOffset(175, 140); p.setCollideWorldBounds(false);
     p.play(this.ak + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0; p.low = null; p.slideT = 0; p.slideCd = 0;
     this.physics.add.collider(p, this.solids);
-    this.physics.add.collider(this.mobs, this.solids, null, m => !m.noCollide);
+    this.physics.add.collider(this.mobs, this.solids, null, (m, s) => !m.noCollide && !(m.passPlats && s.y < m.body.bottom));
     this.physics.add.overlap(p, this.dias, (pl, d) => { if (this.coop && d.eid != null) COOP.send({ k: 'g', i: d.eid }); d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
     this.physics.add.overlap(p, this.hazards, () => this.fallOut(true));
     this.physics.add.overlap(p, this.chests, (pl, c) => this.openChest(c));
