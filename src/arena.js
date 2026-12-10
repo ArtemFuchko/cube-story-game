@@ -1366,7 +1366,7 @@ class ArenaLobby extends Phaser.Scene {
     if (!this.sys || !this.sys.settings || this.started) return;
     switch (m.t) {
       case 'room':
-        if ((m.arena && m.arena !== this.lvl) || !!m.coop !== !!this.d.coop) { this.started = true; this.d.coop = !!m.coop; NET.handler = null; this.scene.restart({ ...this.d, connected: true, first: m }); return; }
+        if ((m.arena && m.arena !== this.lvl) || !!m.coop !== !!this.d.coop || (MINI[m.mode] ? m.mode : undefined) !== this.d.mode) { this.started = true; this.d.coop = !!m.coop; this.d.mode = MINI[m.mode] ? m.mode : undefined; NET.handler = null; this.scene.restart({ ...this.d, connected: true, first: m }); return; }
         this.info = m; this.slot = m.you; if (this.offer) { this.offer.forEach(x => x.destroy()); this.offer = null; }
         this.codeT.setText(m.quick ? '' : tr('Кімната ') + m.id);
         if (m.state === 'countdown') this.showCount(3); else this.hideCount();
@@ -1477,9 +1477,11 @@ const ARINV = {
     if (iv.type) return JOIN.onInvite(iv);
     if (this.inFight()) return false;
     if (this.modal && this.modal.keep) return false;   // a join already in progress
-    const AN = [tr('Зомбі-село'), tr('Острів'), tr('Печера'), tr('Незер'), tr('Замок')];
-    const d = this.el(`<div style="font-size:42px">${iv.coop ? '🤝' : '⚔️'}</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${this.esc(iv.name)} ${iv.coop ? tr('кличе тебе пройти рівень разом!') : tr('кличе тебе на Арену!')}</div>` +
-      `<div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">${iv.coop ? tr('Рівень') : tr('Арена')}: ${AN[(iv.arena || 1) - 1] || ''}</div>` + this.btn(tr('Грати!'), '#ffd23f', 'go') + this.btn(tr('Ні'), '#c9c0dc', 'no'));
+    const AN = [tr('Зомбі-село'), tr('Острів'), tr('Печера'), tr('Незер'), tr('Замок')], mini = MINI[iv.mode];
+    const call = iv.coop ? tr('кличе тебе пройти рівень разом!') : mini ? tr('кличе тебе грати: ') + mini.name + '!' : tr('кличе тебе на Арену!');
+    const where = iv.coop ? tr('Рівень') + ': ' + (AN[(iv.arena || 1) - 1] || '') : mini ? tr('Поле: ') + arenaOf(iv.arena || 1).name : tr('Арена') + ': ' + (AN[(iv.arena || 1) - 1] || '');
+    const d = this.el(`<div style="font-size:42px">${iv.coop ? '🤝' : iv.mode === 'tennis' ? '🎾' : mini ? '⚽' : '⚔️'}</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${this.esc(iv.name)} ${call}</div>` +
+      `<div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">${where}</div>` + this.btn(tr('Грати!'), '#ffd23f', 'go') + this.btn(tr('Ні'), '#c9c0dc', 'no'));
     try { SFX.play('check'); } catch (e) {}
     d.querySelector('[data-b=no]').onclick = () => this.close();
     d.querySelector('[data-b=go]').onclick = () => {

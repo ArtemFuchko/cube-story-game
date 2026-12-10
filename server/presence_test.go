@@ -12,7 +12,7 @@ func TestPresenceInvites(t *testing.T) {
 	e := newShopEnv(t, 0)
 	a, b, c := TgUser{ID: 11, FirstName: "Артем"}, TgUser{ID: 22, FirstName: "Сава"}, TgUser{ID: 33, FirstName: "Чужий"}
 	e.srv.store.Link(11, 22)
-	room := e.srv.hub.CreateRoom(a, 1, "sava", "sava", false)
+	room := e.srv.hub.CreateRoom(a, 1, "sava", "sava", "")
 	// b is online
 	if w := e.api("POST", "/api/presence", b, "{}"); w.Code != 200 {
 		t.Fatalf("presence %d", w.Code)
@@ -52,6 +52,27 @@ func TestPresenceInvites(t *testing.T) {
 	_ = httptest.NewRecorder
 }
 
+func TestMiniGameRoom_InviteCarriesMode(t *testing.T) {
+	e := newShopEnv(t, 0)
+	a, b := TgUser{ID: 11, FirstName: "Артем"}, TgUser{ID: 22, FirstName: "Сава"}
+	e.srv.store.Link(11, 22)
+	if w := e.api("POST", "/api/arena/room", a, `{"arena":1,"hero":"sava","mode":"golf"}`); w.Code != 400 {
+		t.Fatalf("room for an unknown game: %d, want 400", w.Code)
+	}
+	w := e.api("POST", "/api/arena/room", a, `{"arena":1,"hero":"sava","mode":"tennis"}`)
+	var room struct{ Room string }
+	if err := json.Unmarshal(w.Body.Bytes(), &room); w.Code != 200 || err != nil || room.Room == "" {
+		t.Fatalf("tennis room: %d %s", w.Code, w.Body.String())
+	}
+	e.api("POST", "/api/presence", b, "{}")
+	if w := e.api("POST", "/api/arena/invite", a, `{"to":22,"room":"`+room.Room+`"}`); w.Code != 200 {
+		t.Fatalf("invite to the tennis room: %d %s", w.Code, w.Body.String())
+	}
+	if w := e.api("POST", "/api/presence", b, "{}"); !strings.Contains(w.Body.String(), `"mode":"tennis"`) || strings.Contains(w.Body.String(), `"coop"`) {
+		t.Fatalf("invite without the game mode: %s", w.Body.String())
+	}
+}
+
 func TestJoinFriendLevel(t *testing.T) {
 	e := newShopEnv(t, 0)
 	a, b := TgUser{ID: 11, FirstName: "Артем"}, TgUser{ID: 22, FirstName: "Сава"}
@@ -69,7 +90,7 @@ func TestJoinFriendLevel(t *testing.T) {
 	if !strings.Contains(w.Body.String(), `"type":"ask"`) || !strings.Contains(w.Body.String(), `"lvl":3`) {
 		t.Fatalf("ask not delivered %s", w.Body.String())
 	}
-	room := e.srv.hub.CreateRoom(b, 3, "ilya", "ilya", true)
+	room := e.srv.hub.CreateRoom(b, 3, "ilya", "ilya", "coop")
 	if w := e.api("POST", "/api/join", b, `{"to":11,"type":"go","room":"`+room.id+`"}`); w.Code != 200 {
 		t.Fatalf("go %d", w.Code)
 	}

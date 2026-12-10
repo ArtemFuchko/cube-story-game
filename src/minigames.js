@@ -46,9 +46,11 @@ class MiniMenu extends Phaser.Scene {
     this.draw();
     if (!modes.length) txt(this, w / 2, cy + 90, '…', 40, '#ffffff', 6);
     const online = API.on() && !!ME && !!(tg && tg.initData), by = H - 60;
-    this.quickB = arBtn(this, w / 2 - 140, by, tr('Швидка гра'), () => this.quick(), { w: 250, h: 64, size: 24, fill: 0x7fd0ff });
-    arBtn(this, w / 2 + 140, by, tr('З ботом'), () => this.vsBot(), { w: 250, h: 64, size: 24, fill: 0xc9c0dc });
-    if (!online || !modes.length) this.quickB.setEnabled(false);
+    const bw = Math.min(250, (w - 60) / 3 - 16);
+    this.invB = arBtn(this, w / 2 - bw - 16, by, tr('Запросити друга'), () => this.invite(), { w: bw, h: 64, size: bw < 230 ? 20 : 24, fill: AR_GOLD });
+    this.quickB = arBtn(this, w / 2, by, tr('Швидка гра'), () => this.quick(), { w: bw, h: 64, size: bw < 230 ? 20 : 24, fill: 0x7fd0ff });
+    arBtn(this, w / 2 + bw + 16, by, tr('З ботом'), () => this.vsBot(), { w: bw, h: 64, size: bw < 230 ? 20 : 24, fill: 0xc9c0dc });
+    if (!online || !modes.length) { this.quickB.setEnabled(false); this.invB.setEnabled(false); }
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
@@ -60,6 +62,12 @@ class MiniMenu extends Phaser.Scene {
       c.g.lineStyle(on ? 6 : 3, on ? AR_GOLD : 0x8a7aa0, 1); c.g.strokeRoundedRect(x, cy, cw, ch, 18);
       c.nm.setColor(on ? '#ffd23f' : '#ffffff');
     }
+  }
+  invite() {
+    if (!this.sel || this.busy) return; this.busy = true; this.invB.setLabel(tr('Створюю…'));
+    API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: this.lvl, hero: this.hero, pre: skinPre(this.hero), mode: this.sel }) }).then(r => {
+      this.busy = false; if (this.sys.isActive()) this.scene.start('arenaLobby', { room: r.room, mode: this.sel, lvl: this.lvl, hero: this.hero, host: true });
+    }).catch(() => { this.busy = false; if (this.sys.isActive()) { this.invB.setLabel(tr('Запросити друга')); arToast(this, tr('Немає звʼязку з сервером'), '#ff9a8a'); } });
   }
   quick() { if (this.sel) this.scene.start('arenaLobby', { quick: true, mode: this.sel, lvl: this.lvl, hero: this.hero }); }
   vsBot() { if (this.sel) MINI[this.sel].bot(this, this.lvl, this.hero); }
