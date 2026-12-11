@@ -279,13 +279,13 @@ class Menu extends Phaser.Scene {
     });
     return [g, t, z];
   }
-  // «◆ 300 / За діаманти»: unlock a skin for the client-side diamond wallet; dimmed with «Ще N ◆» when it is not enough
+  // «◆ 300 / За діаманти»: unlock a skin for the client-side diamond wallet; dimmed when it is not enough
   gemButton(x, y, h, sk, bw = 164) {
     const price = SHOP.gemPrice(sk), can = PROG.wallet >= price, bh = 48, g = this.add.graphics().setDepth(206);
     const draw = (col, dy) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(can ? 0x6fe6ff : 0x5d5670, 0);
     const fit = (t, max) => { if (t.width > max) t.setScale(max / t.width); return t; };
-    const t1 = fit(this.add.text(x, y - 11, can ? tr('За діаманти') : tr('Ще ') + (price - PROG.wallet), { fontFamily: FONT, fontSize: 15, fontStyle: '900', color: can ? '#1c1420' : '#ffb4a8' }).setOrigin(0.5).setDepth(207), bw - 14);
+    const t1 = fit(this.add.text(x, y - 11, tr('За діаманти'), { fontFamily: FONT, fontSize: 15, fontStyle: '900', color: can ? '#1c1420' : '#c9c0dc' }).setOrigin(0.5).setDepth(207), bw - 14);
     // the price: the blue diamond picture + number
     const t2 = this.add.text(x, y + 10, String(price), { fontFamily: FONT, fontSize: bw < 130 ? 20 : 22, fontStyle: '900', color: can ? '#1c1420' : '#a99fbd' }).setOrigin(0.5).setDepth(207);
     const gi = this.add.image(0, y + 10, 'diamond').setScale(0.3).setDepth(207); if (!can) gi.setAlpha(0.6);
