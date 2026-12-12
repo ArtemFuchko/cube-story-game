@@ -74,12 +74,14 @@ type Server struct {
 	presence   *Presence // online friends and in-game invites (presence.go)
 	codeGuard  codeGuard
 	friendReqs friendReqs
+	limiter    *rateLimiter
 }
 
 func NewServer(cfg Config, st *Store) *Server {
 	s := &Server{cfg: cfg, store: st, events: &EventLog{path: cfg.EventsPath}, guard: &loginGuard{fail: map[string][]time.Time{}}, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}, shop: &ShopStore{db: newShopDB()}}
 	s.hub = NewHub(st, func() time.Time { return s.now() })
 	s.presence = NewPresence()
+	s.limiter = newRateLimiter(func() time.Time { return s.now() })
 	return s
 }
 
@@ -112,7 +114,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/stats/logout", s.handleStatsLogout)
 	mux.HandleFunc("GET /stats", s.handleStatsApp)
 	mux.HandleFunc("GET /stats/{path...}", s.handleStatsApp)
-	return s.cors(mux)
+	return s.cors(s.limit(mux))
 }
 
 func (s *Server) cors(h http.Handler) http.Handler {
