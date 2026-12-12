@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestGemsCatalog(t *testing.T) {
@@ -27,9 +28,24 @@ func TestGemsUnlock(t *testing.T) {
 			t.Fatalf("%s: %d", body, w.Code)
 		}
 	}
+	if w := e.api("POST", "/api/shop/gems", sava, `{"item":"sava_night"}`); w.Code != 409 {
+		t.Fatalf("gems with no server wallet: %d %s, want 409", w.Code, w.Body)
+	}
+	if _, _, err := e.srv.store.SeedWallet(sava.ID, 299, time.Now()); err != nil {
+		t.Fatalf("seed wallet: %v", err)
+	}
+	if w := e.api("POST", "/api/shop/gems", sava, `{"item":"sava_night"}`); w.Code != 402 || !strings.Contains(w.Body.String(), `"wallet":299`) {
+		t.Fatalf("gems with 299 of 300 diamonds: %d %s, want 402 and the balance", w.Code, w.Body)
+	}
+	if _, err := e.srv.store.Spend(sava.ID, -201); err != nil {
+		t.Fatalf("top up: %v", err)
+	}
 	w := e.api("POST", "/api/shop/gems", sava, `{"item":"sava_night"}`)
 	if w.Code != 200 {
 		t.Fatalf("gems: %d %s", w.Code, w.Body)
+	}
+	if bal, _ := e.srv.store.WalletBal(sava.ID); bal != 200 {
+		t.Fatalf("wallet after a 300 skin from 500: %d, want 200", bal)
 	}
 	var res struct {
 		New   bool
@@ -44,6 +60,9 @@ func TestGemsUnlock(t *testing.T) {
 	_ = json.Unmarshal(w.Body.Bytes(), &res)
 	if w.Code != 200 || res.New {
 		t.Fatalf("repeat: %d %s", w.Code, w.Body)
+	}
+	if bal, _ := e.srv.store.WalletBal(sava.ID); bal != 200 {
+		t.Fatalf("wallet after a repeat unlock: %d, want 200 (no second charge)", bal)
 	}
 	if o := e.owned(sava); len(o) != 1 || o[0] != "sava_night" {
 		t.Fatalf("owned: %v", o)
@@ -94,6 +113,12 @@ func TestGiftUnlock(t *testing.T) {
 	var res struct {
 		New   bool
 		Owned []string
+	}
+	if w := e.api("POST", "/api/shop/gift", sava, `{"item":"sava_night"}`); w.Code != 409 {
+		t.Fatalf("gift with no boss result: %d %s, want 409", w.Code, w.Body)
+	}
+	if _, err := e.srv.store.Submit(sava.ID, bossLevel(1), Score{TimeMS: 90_000, At: time.Now()}); err != nil {
+		t.Fatalf("boss score: %v", err)
 	}
 	w := e.api("POST", "/api/shop/gift", sava, `{"item":"sava_night"}`)
 	if err := json.Unmarshal(w.Body.Bytes(), &res); w.Code != 200 || err != nil || !res.New || len(res.Owned) != 1 || res.Owned[0] != "sava_night" {

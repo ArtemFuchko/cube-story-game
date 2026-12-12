@@ -669,22 +669,41 @@ func (s *Server) handleShopInvoice(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"link": link, "item": it.ID, "price": it.Price})
 }
 
-// POST /api/shop/gems {item}: the game spent diamonds (client-side wallet) on a skin; record the
-// unlock so it survives reinstall and syncs to other devices via /api/shop/owned.
+// POST /api/shop/gems {item}: a skin for diamonds of the server wallet (wallet.go); the unlock
+// survives reinstall and syncs to other devices via /api/shop/owned.
 func (s *Server) handleShopGems(w http.ResponseWriter, r *http.Request) {
 	s.handleUnlock(w, r, "shop gems", func(it ShopItem) bool { return it.Gems > 0 }, func(u GemUnlock, it ShopItem) (bool, error) {
+		if s.shop.Owns(u.User, it.ID) {
+			return false, nil
+		}
+		if _, err := s.store.Spend(u.User, it.Gems); err != nil {
+			return false, err
+		}
 		u.Gems = it.Gems
-		return s.shop.RecordGemUnlock(u)
+		added, err := s.shop.RecordGemUnlock(u)
+		// not added: a second tap paid at the same moment, or the store failed; the diamonds go back
+		if !added || err != nil {
+			if _, rerr := s.store.Spend(u.User, -it.Gems); rerr != nil {
+				log.Printf("shop gems: give back %d diamonds to %d: %v", it.Gems, u.User, rerr)
+			}
+		}
+		return added, err
 	})
 }
 
-// POST /api/shop/gift {item}: the game gave a world skin for a boss. Like diamond unlocks it trusts
-// the client: the level progress lives on the device, so the server cannot check the boss.
+// POST /api/shop/gift {item}: a world skin for the boss of the world before it. The boss level must
+// have a result on this server; the game sends the result before it asks for the gift.
 func (s *Server) handleShopGift(w http.ResponseWriter, r *http.Request) {
-	s.handleUnlock(w, r, "shop gift", func(it ShopItem) bool { return it.World > 0 }, func(u GemUnlock, _ ShopItem) (bool, error) {
+	s.handleUnlock(w, r, "shop gift", func(it ShopItem) bool { return it.World > 0 }, func(u GemUnlock, it ShopItem) (bool, error) {
+		if !s.store.HasScore(u.User, bossLevel(it.World-1)) {
+			return false, errBossNotWon
+		}
 		return s.shop.RecordGift(u)
 	})
 }
+
+// bossLevel is the last of the five levels of a world, as the game counts them (game.js win).
+func bossLevel(world int) int { return world * 5 }
 
 // handleUnlock records a free-of-Stars unlock of an item that passes accept, and replies with what the user owns.
 func (s *Server) handleUnlock(w http.ResponseWriter, r *http.Request, op string, accept func(ShopItem) bool, record func(GemUnlock, ShopItem) (bool, error)) {
@@ -706,7 +725,15 @@ func (s *Server) handleUnlock(w http.ResponseWriter, r *http.Request, op string,
 	}
 	name := strings.TrimSpace(d.User.FirstName + " " + d.User.LastName)
 	added, err := record(GemUnlock{User: d.User.ID, Name: name, Item: it.ID, At: s.now()}, it)
-	if err != nil {
+	switch {
+	case errors.Is(err, errNotEnough):
+		bal, _ := s.store.WalletBal(d.User.ID)
+		writeJSON(w, http.StatusPaymentRequired, map[string]any{"error": err.Error(), "wallet": bal})
+		return
+	case errors.Is(err, errNoWallet), errors.Is(err, errBossNotWon):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": err.Error()})
+		return
+	case err != nil:
 		log.Printf("%s: %v", op, err)
 		writeJSON(w, 500, map[string]string{"error": "store"})
 		return

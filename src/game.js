@@ -345,8 +345,8 @@ class Game extends Phaser.Scene {
     const medal = medalTier(tms, this.LV.medalTimes || MEDAL_TIMES); if (medal > (PROG.medals[lid] || 0)) PROG.medals[lid] = medal;
     PROG.stars[lid] = Math.max(PROG.stars[lid] || 0, stars); PROG.unlocked = Math.max(PROG.unlocked, lid + 1); PROG.wallet += this.gems; saveProg();
     const li = LEVELS.findIndex(L => L.id === lid), bossWorld = li % 5 === 4 ? Math.floor(li / 5) + 1 : 0;
-    if (bossWorld) { this.gift = worldGift(this.heroId, bossWorld, !this.secretWorn); if (this.gift) ensureSkin(this, this.gift.pre); }   // a boss: the next world's skin
-    API.submit(lid, tms, this.gems, stars); STATS.levelEnd(this, 'win');
+    const sent = API.submit(lid, tms, this.gems, stars); STATS.levelEnd(this, 'win');
+    if (bossWorld) { this.gift = worldGift(this.heroId, bossWorld, !this.secretWorn, sent); if (this.gift) ensureSkin(this, this.gift.pre); }   // a boss: the next world's skin
     if (this.chicken) { this.chicken.setFlipX(true); this.tweens.add({ targets: this.chicken, y: this.chicken.y - 30, yoyo: true, repeat: 4, duration: 220 }); }
     else if (this.goal) this.tweens.add({ targets: this.goal, y: this.goal.y - 12, angle: 4, yoyo: true, repeat: 5, duration: 260 });
     const ov = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.55).setOrigin(0).setScrollFactor(0).setDepth(120);

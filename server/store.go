@@ -28,10 +28,11 @@ type Player struct {
 
 type dbFile struct {
 	Players map[string]*Player          `json:"players"`
-	Scores  map[string]map[string]Score `json:"scores"`          // user -> level -> best
-	Friends map[string]map[string]bool  `json:"friends"`         // user -> friend -> true
-	Arena   map[string]*ArenaStat       `json:"arena,omitempty"` // user -> online arena results
-	Mini    map[string]*ArenaStat       `json:"mini,omitempty"`  // "mode:user" -> online mini-game results
+	Scores  map[string]map[string]Score `json:"scores"`            // user -> level -> best
+	Friends map[string]map[string]bool  `json:"friends"`           // user -> friend -> true
+	Arena   map[string]*ArenaStat       `json:"arena,omitempty"`   // user -> online arena results
+	Mini    map[string]*ArenaStat       `json:"mini,omitempty"`    // "mode:user" -> online mini-game results
+	Wallets map[string]*Wallet          `json:"wallets,omitempty"` // user -> diamond wallet (wallet.go)
 }
 
 type Store struct {
@@ -248,7 +249,7 @@ func (s *Store) ArenaResult(user int64, win bool, want int, now time.Time) (int,
 	if s.db.Arena == nil {
 		s.db.Arena = map[string]*ArenaStat{}
 	}
-	return s.resultLocked(s.db.Arena, key(user), win, want, now)
+	return s.resultLocked(s.db.Arena, key(user), user, win, want, now)
 }
 
 // MiniResult is ArenaResult for a mini-game: its own wins and its own daily cap per game.
@@ -258,10 +259,10 @@ func (s *Store) MiniResult(mode string, user int64, win bool, want int, now time
 	if s.db.Mini == nil {
 		s.db.Mini = map[string]*ArenaStat{}
 	}
-	return s.resultLocked(s.db.Mini, mode+":"+key(user), win, want, now)
+	return s.resultLocked(s.db.Mini, mode+":"+key(user), user, win, want, now)
 }
 
-func (s *Store) resultLocked(stats map[string]*ArenaStat, k string, win bool, want int, now time.Time) (int, int, error) {
+func (s *Store) resultLocked(stats map[string]*ArenaStat, k string, user int64, win bool, want int, now time.Time) (int, int, error) {
 	st := stats[k]
 	if st == nil {
 		st = &ArenaStat{}
@@ -273,6 +274,7 @@ func (s *Store) resultLocked(stats map[string]*ArenaStat, k string, win bool, wa
 	}
 	got := max(0, min(want, rewardCap-st.DayDia))
 	st.DayDia += got
+	s.creditRewardLocked(user, got)
 	if win {
 		st.Wins++
 	} else {
