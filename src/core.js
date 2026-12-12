@@ -182,12 +182,12 @@ const skinOpen = sk => (!sk.secret && !sk.paid) || (sk.secret && PROG.secretSkin
 function skinPre(hero) { const sk = (SKINS[hero] || []).find(k => k.id === (PROG.skins[hero] || 'base')); return sk && skinOpen(sk) ? sk.pre : hero; }
 function setSkin(hero, id) { PROG.skins[hero] = id; PROG.skinsT = Date.now(); saveProg(); }
 // beating the boss of `world` gives the hero the skin of the next world, once; the skin is put on at once (equip)
-function worldGift(hero, world, equip) {
+function worldGift(hero, world, equip, after = Promise.resolve()) {
   const sk = (SKINS[hero] || []).find(k => k.world === world + 1);
   if (!sk || skinOpen(sk)) return null;
   PROG.giftSkins[sk.pre] = 1;
   if (equip) setSkin(hero, sk.id); else saveProg();
-  SHOP.gift(sk.pre);
+  after.then(() => SHOP.gift(sk.pre));   // after: the boss result, which the server checks before it records the gift
   return sk;
 }
 const HERO_ANIMS = ['idle', 'run', 'jump', 'attack', 'hurt', 'super', 'slide', 'crawl'];
@@ -254,9 +254,9 @@ function loadProg(cb) {
   setTimeout(fin, 1500);
   try {
     if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
-      tg.CloudStorage.getItem('progress', (err, val) => { try { if (!err && val) mergeProg(JSON.parse(val)); } catch (e) {} fin(); });
-    } else fin();
-  } catch (e) { fin(); }
+      tg.CloudStorage.getItem('progress', (err, val) => { try { if (!err && val) mergeProg(JSON.parse(val)); } catch (e) {} API.hello(!err); fin(); });
+    } else { API.hello(true); fin(); }
+  } catch (e) { API.hello(false); fin(); }
 }
 // ---------------- leaderboard server (see server/README.md) ----------------
 // Empty = no server yet: the leaderboard stays hidden and the map shows «Таблиця рекордів скоро».
@@ -272,15 +272,17 @@ const API = {
     if (!r.ok) throw new Error('api ' + r.status);
     return r.json();
   },
-  hello() { if (this.on()) this.call('/api/hello', { method: 'POST', body: '{}' }).catch(() => {}); },
+  // the server keeps the diamond wallet (server/wallet.go): the first hello brings the device balance, later answers replace it
+  // withWallet=false: the progress did not load, so its balance must not open the server wallet
+  hello(withWallet = true) { if (this.on()) this.call('/api/hello', { method: 'POST', body: withWallet ? JSON.stringify({ wallet: PROG.wallet, gems: Object.keys(PROG.gemSkins) }) : '{}' }).then(r => setWallet(r.wallet)).catch(() => {}); },
   submit(level, timeMS, diamonds, stars) {
     if (!this.on()) return Promise.resolve(null);
-    return this.call('/api/score', { method: 'POST', body: JSON.stringify({ level, time_ms: Math.round(timeMS), diamonds, stars }) }).catch(() => null);
+    return this.call('/api/score', { method: 'POST', body: JSON.stringify({ level, time_ms: Math.round(timeMS), diamonds, stars }) }).then(r => { setWallet(r && r.wallet); return r; }).catch(() => null);
   },
   board(level, scope) { return this.call(`/api/leaderboard?level=${level}&scope=${scope}`); },
   abs(u) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
 };
-API.hello();
+function setWallet(w) { if (typeof w === 'number' && w !== PROG.wallet) { PROG.wallet = w; saveProg(); } }
 // ---------------- skin shop for Telegram Stars (server/shop.go: catalog, prices, purchases) ----------------
 // The server is the source of truth: `owned` is replaced on every sync (refunds revoke), the local copy is only a cache.
 const SHOP = {
@@ -290,14 +292,15 @@ const SHOP = {
   price(id) { const it = this.items[id]; return (it && it.price) || 0; },
   canBuy(id) { return this.on() && this.price(id) > 0 && !this.owned.has(id); },
   gemPrice(sk) { const it = this.items[sk.pre]; return it ? (it.gems || 0) : (sk.gems || 0); },
-  // diamond unlocks: the wallet is client-side; the server only records the unlock (survives reinstall, syncs devices)
+  // diamond unlocks: the server takes the diamonds from its wallet and records the unlock (survives reinstall, syncs devices)
   gemUnlock(id) { return this.unlock('/api/shop/gems', id); },
   // boss gifts: recorded on the server so a reinstall or another device keeps them
   gift(id) { return this.unlock('/api/shop/gift', id); },
   unlock(path, id) {
     if (!API.on() || !ME) return Promise.resolve(false);
     return API.call(path, { method: 'POST', body: JSON.stringify({ item: id }) })
-      .then(r => { if (r && r.owned) { this.owned = new Set(r.owned); store.set('bought', JSON.stringify([...this.owned])); } return true; }).catch(() => false);
+      .then(r => { if (r && r.owned) { this.owned = new Set(r.owned); store.set('bought', JSON.stringify([...this.owned])); } return true; })
+      .catch(e => { if (e.message === 'api 402') { delete PROG.gemSkins[id]; saveProg(); API.hello(false); } return false; });   // the server wallet had too few: undo the local unlock
   },
   async sync() {
     if (!API.on() || !ME) return false;

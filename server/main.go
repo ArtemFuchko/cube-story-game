@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -158,7 +159,44 @@ func (s *Server) handleHello(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	writeJSON(w, 200, map[string]any{"id": d.User.ID, "name": displayName(d.User)})
+	var q struct {
+		Wallet *int     `json:"wallet"` // the device balance: only the first call that has it opens the server wallet
+		Gems   []string `json:"gems"`   // skins the device bought for diamonds before the wallet moved here
+	}
+	// an older game sends no body: it only gets no wallet
+	if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&q); err != nil {
+		q.Wallet = nil
+	}
+	if q.Wallet != nil {
+		s.seedWallet(d, *q.Wallet, q.Gems)
+	}
+	resp := map[string]any{"id": d.User.ID, "name": displayName(d.User)}
+	if bal, ok := s.store.WalletBal(d.User.ID); ok {
+		resp["wallet"] = bal
+	}
+	writeJSON(w, 200, resp)
+}
+
+// seedWallet opens the wallet with the device balance and records the device's diamond skins
+// without a charge: the device balance is already what is left after them. The skins go first:
+// an unlock retry that comes at the same time then finds no wallet or finds the skin owned.
+func (s *Server) seedWallet(d InitData, bal int, gems []string) {
+	if _, ok := s.store.WalletBal(d.User.ID); ok {
+		return
+	}
+	name := strings.TrimSpace(d.User.FirstName + " " + d.User.LastName)
+	for _, id := range gems {
+		it, ok := shopItem(id)
+		if !ok || it.Gems == 0 {
+			continue
+		}
+		if _, err := s.shop.RecordGemUnlock(GemUnlock{User: d.User.ID, Name: name, Item: it.ID, Gems: it.Gems, At: s.now()}); err != nil {
+			log.Printf("seed wallet: %v", err)
+		}
+	}
+	if _, _, err := s.store.SeedWallet(d.User.ID, bal, s.now()); err != nil {
+		log.Printf("seed wallet: %v", err)
+	}
 }
 
 type scoreReq struct {
@@ -202,7 +240,16 @@ func (s *Server) handleScore(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 500, map[string]string{"error": "store"})
 		return
 	}
-	writeJSON(w, 200, map[string]any{"best": best})
+	resp := map[string]any{"best": best}
+	bal, err := s.store.CreditLevel(d.User.ID, q.Diamonds, q.TimeMS, s.now())
+	switch {
+	case errors.Is(err, errNoWallet):
+	case err != nil:
+		log.Printf("credit level %d: %v", q.Level, err)
+	default:
+		resp["wallet"] = bal
+	}
+	writeJSON(w, 200, resp)
 }
 
 func (s *Server) handleLeaderboard(w http.ResponseWriter, r *http.Request) {
