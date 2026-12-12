@@ -1,0 +1,51 @@
+# A preview of the game for every PR: https://pr.176-103-48-121.sslip.io/<PR number>/
+# PR_PREVIEW_KEY can only rsync into ~/pr on the VPS (rrsync), it cannot run commands or read the server.
+# The preview has another origin than the API, so the server's CORS blocks it: no writes to players' data.
+name: PR preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    # PRs from forks get no secrets; only branches of this repo get a preview
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      N: ${{ github.event.pull_request.number }}
+      URL: https://pr.176-103-48-121.sslip.io/${{ github.event.pull_request.number }}/
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.PR_PREVIEW_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/preview && chmod 600 ~/.ssh/preview
+          echo "176.103.48.121 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDltRI4w/O5MF5cZ6ZF4Jn8DmD32ua1kT/AUQZ20m87f" > ~/.ssh/known_hosts
+      - if: github.event.action != 'closed'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: github.event.action != 'closed'
+        run: node deploy/build-site.mjs _site
+      - name: Upload
+        if: github.event.action != 'closed'
+        run: rsync -a --delete -e "ssh -i ~/.ssh/preview -o IdentitiesOnly=yes" _site/ "artem@176.103.48.121:$N/"
+      - name: Remove
+        if: github.event.action == 'closed'
+        run: mkdir -p empty && rsync -a --delete -e "ssh -i ~/.ssh/preview -o IdentitiesOnly=yes" empty/ "artem@176.103.48.121:$N/"
+      - name: Link in the PR
+        if: github.event.action == 'opened' || github.event.action == 'reopened'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment "$N" --repo "${{ github.repository }}" --body "Preview: $URL"
