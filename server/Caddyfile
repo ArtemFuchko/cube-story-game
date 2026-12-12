@@ -2,3 +2,10 @@
 	encode gzip
 	reverse_proxy leaderboard:8080
 }
+
+# PR previews (.github/workflows/preview.yml): static files only, on their own origin so they cannot use the API's cookies
+pr.{$DOMAIN} {
+	encode gzip
+	root * /srv/pr
+	file_server
+}

@@ -22,6 +22,7 @@ services:
       DOMAIN: ${DOMAIN:-api.example.com}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${HOME}/pr:/srv/pr:ro   # PR previews, uploaded by the restricted PR_PREVIEW_KEY
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
