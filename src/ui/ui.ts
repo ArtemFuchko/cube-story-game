@@ -1,8 +1,10 @@
 // Boot scene (loads the art) and UI helpers shared by all scenes: text, buttons, joystick, backdrops.
-'use strict';
+import { FONT, H, HEROES, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, makeHeroAnims, store, tg } from '../engine/core';
+import { LVL } from '../levels/shared/types';
+import { EDGE_INK, LOOK } from '../levels/shared/tiles';
 
 // ---------------- boot ----------------
-class Boot extends Phaser.Scene {
+export class Boot extends Phaser.Scene {
   constructor() { super('boot'); }
   preload() {
     const w = this.scale.width;
@@ -57,11 +59,11 @@ function makeChestTextures(scene: Phaser.Scene) {
     g.generateTexture('chest' + open, W, Hh); g.destroy();
   }
 }
-function txt(scene: Phaser.Scene, x: number, y: number, s: string | undefined, size: number | string, color = '#ffffff', stroke = 8) {   // s may be undefined: Phaser shows it as empty text
+export function txt(scene: Phaser.Scene, x: number, y: number, s: string | undefined, size: number | string, color = '#ffffff', stroke = 8) {   // s may be undefined: Phaser shows it as empty text
   return scene.add.text(x, y, s as string, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
 }
 // left/right safe area (the camera notch of a phone held sideways), in game units; phones get a small margin even if Telegram reports none
-function sideInset() {
+export function sideInset() {
   try {
     const k = (typeof game !== 'undefined' ? game.scale.width : 960) / Math.max(1, window.innerWidth);
     const a = Math.max((tg.safeAreaInset && (tg.safeAreaInset.left || tg.safeAreaInset.right)) || 0, (tg.contentSafeAreaInset && (tg.contentSafeAreaInset.left || tg.contentSafeAreaInset.right)) || 0);
@@ -69,24 +71,26 @@ function sideInset() {
     return Math.min(80, Math.max(a * k, phone ? 34 : 0));
   } catch (e) { return 0; }
 }
-function topInset() {
+export function topInset() {
   if (ROT.on) return 0;   // rotated phone: the Telegram bar is handled by the rotation offset
   try { const k = H / Math.max(1, window.innerHeight); return Math.min(70, (((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0)) * k); } catch (e) { return 0; }
 }
 // the camera may rise this far above the world: a hero on a top tier (row 2) stays below the HUD and the Telegram bar
-function camUp() { return 120 + topInset(); }
+export function camUp() { return 120 + topInset(); }
 // ---------- touch joystick (default; «🕹 Керування» in the pause switches to the old buttons) ----------
 // The left part of the screen is the stick: where the finger lands the ring appears, drag to move.
 // Sideways = walk, up = jump / swim up / fly up, down = slide / dive.
-const CTL = { stick: () => store.get('ctl') !== 'buttons' };
+export const CTL = { stick: () => store.get('ctl') !== 'buttons' };
+declare module '../engine/game' {
 interface Game { stickG: Phaser.GameObjects.Graphics | null; stickPtr: Phaser.Input.Pointer | null }
+}
 type StickScene = Phaser.Scene & { stickG?: Phaser.GameObjects.Graphics | null; stickPtr?: Phaser.Input.Pointer | null };
-function stickSetup(scene: StickScene, ui: Phaser.GameObjects.Container, btn: { [id: string]: any }) {
+export function stickSetup(scene: StickScene, ui: Phaser.GameObjects.Container, btn: { [id: string]: any }) {
   const on = CTL.stick(); scene.stickG = on ? scene.add.graphics() : null; scene.stickPtr = null;
   if (on) ui.add(scene.stickG!);
   for (const id of ['left', 'right']) if (btn[id]) btn[id].setVisible(!on);   // ▲ and ▼ stay on the right as buttons too
 }
-function stickRead(scene: StickScene, st: { left?: boolean; right?: boolean; jump?: boolean; down?: boolean }) {
+export function stickRead(scene: StickScene, st: { left?: boolean; right?: boolean; jump?: boolean; down?: boolean }) {
   const g = scene.stickG; if (!g) return null;
   const w = scene.scale.width, R = 62;
   let sp = scene.stickPtr; if (sp && !sp.isDown) sp = scene.stickPtr = null;
@@ -103,7 +107,7 @@ function stickRead(scene: StickScene, st: { left?: boolean; right?: boolean; jum
   g.fillStyle(0xffffff, sp ? 0.8 : 0.5); g.fillCircle(kx, ky, 28); g.lineStyle(3, 0x1c1420, 0.5); g.strokeCircle(kx, ky, 28);
   return sp;
 }
-function button(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, w = 240) {
+export function button(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, w = 240) {
   const c = scene.add.container(x, y), g = scene.add.graphics();
   g.fillStyle(0x1c1420, 1); g.fillRoundedRect(-w / 2 + 4, -28 + 6, w, 60, 18); g.fillStyle(0xffd23f, 1); g.fillRoundedRect(-w / 2, -30, w, 60, 18); g.lineStyle(5, 0x1c1420, 1); g.strokeRoundedRect(-w / 2, -30, w, 60, 18);
   const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: 28, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5);
@@ -113,7 +117,7 @@ function button(scene: Phaser.Scene, x: number, y: number, label: string, cb: ()
   const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (x: number, y?: number) => { sf(x, y); z.setScrollFactor(x, y); g.setScrollFactor(x, y); t.setScrollFactor(x, y); return c; };
   return c;
 }
-function bgLayers(scene: Phaser.Scene, lvl = 1) {
+export function bgLayers(scene: Phaser.Scene, lvl = 1) {
   const w = scene.scale.width;
   const lk = LOOK[lvl] || LOOK[0];
   const ls = (LVL[lvl] || LVL[1]).bg.map(([k, y, par], i) => { const t: Phaser.GameObjects.TileSprite & { par?: number } = scene.add.tileSprite(0, y, w, H, k).setOrigin(0).setScrollFactor(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); return t; });
@@ -123,7 +127,7 @@ function bgLayers(scene: Phaser.Scene, lvl = 1) {
 }
 // One level's own backdrop (its parallax layers from LVL[].bg + optional rows of its ground tiles) in a container,
 // so menus can show and crossfade it. opts: { ground: rows of ground tiles at the bottom (0 = none), depth }.
-function drawLevelBackdrop(scene: Phaser.Scene, lvl = 1, opts: BackdropOpts = {}) {
+export function drawLevelBackdrop(scene: Phaser.Scene, lvl = 1, opts: BackdropOpts = {}) {
   const w = scene.scale.width, L = LVL[lvl] || LVL[1], c: Phaser.GameObjects.Container & { layers?: any[]; lvl?: number } = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100);
   const lk = LOOK[lvl] || LOOK[0];
   c.layers = L.bg.map((b, i) => [...b, i] as [string, number, number, number]).filter(([k]) => scene.textures.exists(k)).map(([k, y, par, i]) => { const t: Phaser.GameObjects.TileSprite & { par?: number } = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); c.add(t); return t; });
@@ -134,10 +138,10 @@ function drawLevelBackdrop(scene: Phaser.Scene, lvl = 1, opts: BackdropOpts = {}
   c.lvl = lvl; return c;
 }
 interface BackdropOpts { ground?: number; depth?: number; shade?: number }
-interface LevelBackdrop { cur: any; old: any; tw: Phaser.Tweens.Tween | null; lvl(): number; set(l: number): void; update(t: number): void }
+export interface LevelBackdrop { cur: any; old: any; tw: Phaser.Tweens.Tween | null; lvl(): number; set(l: number): void; update(t: number): void }
 // A menu backdrop that follows the selected level: set(lvl) crossfades to that level's backdrop (~350 ms) and destroys
 // the old one after the fade, so at most two backdrops ever exist. update(t) gives the layers a slow parallax drift.
-function levelBackdrop(scene: Phaser.Scene, lvl: number, opts: BackdropOpts = {}): LevelBackdrop {
+export function levelBackdrop(scene: Phaser.Scene, lvl: number, opts: BackdropOpts = {}): LevelBackdrop {
   const bd = { cur: drawLevelBackdrop(scene, lvl, opts), old: null, tw: null } as LevelBackdrop;
   const shade = opts.shade == null ? 0.22 : opts.shade, d = (opts.depth != null ? opts.depth : -100) + 1, w = scene.scale.width;
   if (shade > 0) { // readability: soft dark bands at the top (title) and bottom (cards/buttons) plus an overall tint
@@ -159,7 +163,7 @@ function levelBackdrop(scene: Phaser.Scene, lvl: number, opts: BackdropOpts = {}
 }
 
 // wallet-side round buttons of the main screens: sound on/off and language
-function cornerButtons(scene: Phaser.Scene, top: number) {
+export function cornerButtons(scene: Phaser.Scene, top: number) {
   const w = scene.scale.width;
     // sound on/off: a round speaker button under the wallet
     {
@@ -186,9 +190,9 @@ function cornerButtons(scene: Phaser.Scene, top: number) {
 }
 
 // phone held upright: the game is shown turned by 90° (applyRot in scenes/main.ts)
-const ROT = { on: false, T: 0 };
+export const ROT = { on: false, T: 0 };
 // release of held pointers (the listeners are in scenes/main.ts)
-function freePointer(p: Phaser.Input.Pointer) { p.isDown = false; p.primaryDown = false; p.buttons = 0; p.upTime = game.loop.time; if (p.id) p.active = false; }
-function releasePointers() {
+export function freePointer(p: Phaser.Input.Pointer) { p.isDown = false; p.primaryDown = false; p.buttons = 0; p.upTime = game.loop.time; if (p.id) p.active = false; }
+export function releasePointers() {
   try { for (const p of game.input.pointers) if (p.isDown || (p.id && p.active)) freePointer(p); } catch (e) {}
 }

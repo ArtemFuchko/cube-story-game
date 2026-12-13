@@ -1,8 +1,11 @@
 // Arena data (rules, maps, colours) and the small UI kit in the game's style: the menu, the arena, co-op and the mini-games use them.
-'use strict';
-const AR = { HP: 100, HIT: 8, SLIDE: 6, SUP: 25, HZ: 10, INV: 600, ROUND_MS: 60000, WINS: 2, HZ_FROM: 20000, GO_MS: 1600, REND_MS: 3300, G: 9 * TILE, SPAWN: 200,
+import { API, API_URL, FONT, H, HEROES, LEVELS, ME, ROWS, SFX, TILE, WORLDS, assetUrl, store } from '../engine/core';
+import { LVL } from '../levels/shared/types';
+import { isSolid } from '../levels/shared/tiles';
+import { txt } from '../ui/ui';
+export const AR = { HP: 100, HIT: 8, SLIDE: 6, SUP: 25, HZ: 10, INV: 600, ROUND_MS: 60000, WINS: 2, HZ_FROM: 20000, GO_MS: 1600, REND_MS: 3300, G: 9 * TILE, SPAWN: 200,
   BOT_WIN: 2, BOT_LOSS: 1, BOT_CAP: 20 };
-const ARENAS = [
+export const ARENAS = [
   { lvl: 1, name: tr('Зомбі-село'), boss: tr('Зомбі-король'), hz: 'hands' },
   { lvl: 2, name: tr('Острів'), boss: tr('Капітан-скелет'), hz: 'barrel' },
   { lvl: 3, name: tr('Печера'), boss: tr('Павучиха'), hz: 'stal' },
@@ -13,22 +16,22 @@ const ARENAS = [
 for (const [lvl, hz] of [[10, 'bolt'], [15, 'icicle'], [20, 'dfire'], [25, 'swave'], [30, 'brick'], [35, 'boulder'], [40, 'laser'], [45, 'meteor']] as [number, string][]) {
   ARENAS.push({ lvl, hz, get name() { return (WORLDS[lvl / 5 - 1] || {}).name || ''; }, get boss() { return (LEVELS.find(l => l.id === lvl) || {}).name || ''; } });
 }
-const AR_ROLL: { [kind: string]: number } = { barrel: 1, wave: 1, swave: 1, boulder: 1 }, HOT_HZ: { [kind: string]: number } = { fire: 1, dfire: 1, meteor: 1, bolt: 1, laser: 1 };
-const AR_INK = 0x1c1420, AR_GOLD = 0xffd23f, AR_PANEL = 0x2c2238, AR_CARD = 0x3a2e4a;
+export const AR_ROLL: { [kind: string]: number } = { barrel: 1, wave: 1, swave: 1, boulder: 1 }, HOT_HZ: { [kind: string]: number } = { fire: 1, dfire: 1, meteor: 1, bolt: 1, laser: 1 };
+export const AR_INK = 0x1c1420, AR_GOLD = 0xffd23f, AR_PANEL = 0x2c2238, AR_CARD = 0x3a2e4a;
 const AR_PAL = [0x4aa8f0, 0xff8a2a, 0x3fd27a, 0xb06aff, 0xff7fd0, 0xff5a5a];
-const ANIM_CODES = ['idle', 'run', 'up', 'down', 'attack', 'hurt', 'super', 'slide'];
-const arenaOf = (lvl: number) => ARENAS.find(a => a.lvl === lvl) || ARENAS[0];
-const heroOf = (id: string) => HEROES.find(h => h.id === id) || HEROES[0];
-interface ArenaGeo { L: any; c0: number; c1: number; X0: number; X1: number; M: number }
+export const ANIM_CODES = ['idle', 'run', 'up', 'down', 'attack', 'hurt', 'super', 'slide'];
+export const arenaOf = (lvl: number) => ARENAS.find(a => a.lvl === lvl) || ARENAS[0];
+export const heroOf = (id: string) => HEROES.find(h => h.id === id) || HEROES[0];
+export interface ArenaGeo { L: any; c0: number; c1: number; X0: number; X1: number; M: number }
 const AR_GEO: { [lvl: number]: ArenaGeo } = {};
-function arenaGeo(lvl: number): ArenaGeo {
+export function arenaGeo(lvl: number): ArenaGeo {
   if (AR_GEO[lvl]) return AR_GEO[lvl];
   const L = (LVL[lvl] || LVL[1]).build(), A = L.arena;
   // a sky arena (the Phantom flight) has no ground of its own: give the fight one
   for (let c = A.x0; c <= A.x1; c++) if (!isSolid(L.grid[9][c])) for (let r = 9; r < ROWS; r++) L.grid[r][c] = '#';
   return (AR_GEO[lvl] = { L, c0: A.x0, c1: A.x1, X0: A.x0 * TILE, X1: A.x1 * TILE, M: (A.x0 + A.x1) * TILE });
 }
-const myName = () => (ME && (ME.first_name || ME.username)) || tr('Ти');
+export const myName = () => (ME && (ME.first_name || ME.username)) || tr('Ти');
 const palOf = (id: number | string) => AR_PAL[Math.abs(+id || 0) % AR_PAL.length];
 
 // ---------------- small UI kit in the game's style ----------------
@@ -36,7 +39,7 @@ const palOf = (id: number | string) => AR_PAL[Math.abs(+id || 0) % AR_PAL.length
 // end with «…». Without ellipsis the text is never cut: as a last resort it is scaled down. fmt wraps the (possibly
 // shortened) part into the full line, e.g. name => name + ' перемагає'. Call it again after setText (or pass full).
 interface FitOpts { full?: string; fmt?: (s: string) => string; minSize?: number; ellipsis?: boolean }
-function fitText(t: any, maxW: number, o: FitOpts = {}) {
+export function fitText(t: any, maxW: number, o: FitOpts = {}) {
   if (!t || !t.style) return t;
   if (o.full != null) t.fullText = o.full; else if (t.fullText == null || t.fitShown !== t.text) t.fullText = t.text;
   const full = String(t.fullText), fmt = o.fmt || (s => s), base = t.baseSize || (t.baseSize = parseFloat(t.style.fontSize) || 20);
@@ -52,7 +55,7 @@ function fitText(t: any, maxW: number, o: FitOpts = {}) {
   return t;
 }
 interface ArBtnOpts { w?: number; h?: number; fill?: number; size?: number; col?: string; icon?: (scene: any, x: number, y: number) => any }
-function arBtn(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, o: ArBtnOpts = {}) {
+export function arBtn(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, o: ArBtnOpts = {}) {
   const w = o.w || 240, h = o.h || 60, c: any = scene.add.container(x, y), g = scene.add.graphics();
   const draw = (fill: number) => {
     g.clear(); g.fillStyle(AR_INK, 1); g.fillRoundedRect(-w / 2 + 4, -h / 2 + 6, w, h, 18); g.fillStyle(fill, 1); g.fillRoundedRect(-w / 2, -h / 2, w, h, 18);
@@ -73,7 +76,7 @@ function arBtn(scene: Phaser.Scene, x: number, y: number, label: string, cb: () 
   c.setEnabled = (on: boolean) => { c.disabled = !on; c.setAlpha(on ? 1 : 0.55); return c; };
   return c;
 }
-function arPanel(scene: Phaser.Scene, x: number, y: number, w: number, h: number, border = AR_GOLD, fill = AR_PANEL, alpha = 0.95, r = 20, bw = 5) {
+export function arPanel(scene: Phaser.Scene, x: number, y: number, w: number, h: number, border = AR_GOLD, fill = AR_PANEL, alpha = 0.95, r = 20, bw = 5) {
   const g = scene.add.graphics();
   g.fillStyle(AR_INK, 0.55); g.fillRoundedRect(x + 4, y + 6, w, h, r);
   g.fillStyle(fill, alpha); g.fillRoundedRect(x, y, w, h, r); g.lineStyle(bw, border, 1); g.strokeRoundedRect(x, y, w, h, r); return g;
@@ -101,7 +104,7 @@ function avatarTex(scene: Phaser.Scene, id: number, cb: (key: string) => void) {
   scene.load.once('loaderror', (f: Phaser.Loader.File) => { if (f && f.key === raw) delete AV_PENDING[id]; });
   if (!scene.load.isLoading()) scene.load.start();
 }
-function arAvatar(scene: Phaser.Scene, x: number, y: number, r: number, pl: Pick<MatchPlayer, 'name' | 'id' | 'bot'>, into?: Phaser.GameObjects.Container) {
+export function arAvatar(scene: Phaser.Scene, x: number, y: number, r: number, pl: Pick<MatchPlayer, 'name' | 'id' | 'bot'>, into?: Phaser.GameObjects.Container) {
   const g = scene.add.graphics(), col = pl.bot ? 0x8a90a0 : palOf(pl.id || pl.name.length);
   g.fillStyle(AR_INK, 1); g.fillCircle(x, y, r + 4); g.fillStyle(col, 1); g.fillCircle(x, y, r);
   g.fillStyle(0xffffff, 0.18); g.fillCircle(x - r * 0.25, y - r * 0.3, r * 0.55);
@@ -119,8 +122,8 @@ function arAvatar(scene: Phaser.Scene, x: number, y: number, r: number, pl: Pick
   });
   return objs;
 }
-function arStar(scene: Phaser.Scene, x: number, y: number, on: boolean, s = 1) { return scene.add.star(x, y, 5, 6 * s, 14 * s, on ? AR_GOLD : 0x3a3048).setStrokeStyle(3, AR_INK); }
-function makeTrophy(scene: Phaser.Scene) {
+export function arStar(scene: Phaser.Scene, x: number, y: number, on: boolean, s = 1) { return scene.add.star(x, y, 5, 6 * s, 14 * s, on ? AR_GOLD : 0x3a3048).setStrokeStyle(3, AR_INK); }
+export function makeTrophy(scene: Phaser.Scene) {
   if (scene.textures.exists('trophy')) return;
   const g = scene.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options), S = 96;
   g.fillStyle(AR_INK, 1); g.fillRoundedRect(14, 10, 68, 50, 18); g.fillRect(36, 54, 24, 22); g.fillRoundedRect(22, 72, 52, 18, 5);
@@ -149,7 +152,7 @@ function headTexY(scene: Phaser.Scene, key: string, fname: string | number) {
   return (HEAD_CACHE[ck] = y);
 }
 // world position of the head top of a hero sprite (made by heroSprite / Fighter)
-function heroHead(scene: Phaser.Scene, s: Phaser.GameObjects.Sprite) {
+export function heroHead(scene: Phaser.Scene, s: Phaser.GameObjects.Sprite) {
   const key = s.texture.key, fr = s.frame, fw = fr.realWidth || 410, fh = fr.realHeight || 350;
   let ty = headTexY(scene, key, fr.name); if (ty == null) ty = HEAD_FB[key.split('_')[0]] || 100;
   const dx = (HEAD_X / 410 * fw - s.originX * fw) * s.scaleX * (s.flipX ? -1 : 1);
@@ -164,7 +167,7 @@ function makeSparkle(scene: Phaser.Scene) {
 }
 // the winner's crown: drops onto the head with a bounce, then sits there, bobbing and tilting a little, with sparkles.
 // It follows the head every frame (idle breathing, skin swap), so it is never left floating.
-function winnerCrown(scene: Phaser.Scene, s: Phaser.GameObjects.Sprite, o: { scale?: number; delay?: number } = {}) {
+export function winnerCrown(scene: Phaser.Scene, s: Phaser.GameObjects.Sprite, o: { scale?: number; delay?: number } = {}) {
   makeSparkle(scene);
   const sc = o.scale || 0.56, cr = scene.add.image(0, 0, 'zcrown').setOrigin(0.5, 50 / 60).setScale(sc).setAlpha(0).setDepth((s.depth || 0) + 1);
   const st = { drop: -170, bob: 0, ang: -24, sink: 7 * sc / 0.56, ready: false, hx: null as number | null, hy: null as number | null };
@@ -198,7 +201,7 @@ function winnerCrown(scene: Phaser.Scene, s: Phaser.GameObjects.Sprite, o: { sca
 }
 // crossed swords ⚔ drawn in the game's ink style
 // two kids side by side (the «Друзі» button)
-function friendsIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
+export function friendsIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
   const g = scene.add.graphics(), kid = (dx: number, dy: number, k: number, body: number) => {
     g.fillStyle(AR_INK, 1); g.fillCircle(x + dx * s, y + (dy - 12) * s * k, 11 * s * k); g.fillRoundedRect(x + (dx - 14 * k) * s, y + (dy + 1) * s, 28 * k * s, 22 * k * s, 9 * k * s);
     g.fillStyle(0xffe0c4, 1); g.fillCircle(x + dx * s, y + (dy - 12) * s * k, 8 * s * k);
@@ -206,7 +209,7 @@ function friendsIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
   };
   kid(10, -4, 0.85, 0xff7fd0); kid(-8, 0, 1, 0xffd23f); return g;
 }
-function swordsIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
+export function swordsIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
   const g = scene.add.graphics();
   const blade = (ang: number) => {
     const c = Math.cos(ang), sn = Math.sin(ang), P = (u: number, v: number) => [x + (u * c - v * sn) * s, y + (u * sn + v * c) * s];
@@ -218,24 +221,24 @@ function swordsIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
   };
   blade(-0.6); blade(0.6); return g;
 }
-function arToast(scene: Phaser.Scene, s: string, color = '#ffffff', y = H / 2) {
+export function arToast(scene: Phaser.Scene, s: string, color = '#ffffff', y = H / 2) {
   const t = fitText(txt(scene, scene.scale.width / 2, y, s, 26, color, 8), scene.scale.width - 40).setDepth(300).setScrollFactor(0).setAlpha(0);
   scene.tweens.add({ targets: t, alpha: 1, y: y - 20, duration: 220, hold: 1700, yoyo: true, onComplete: () => t.destroy() });
   return t;
 }
-function arGround(scene: Phaser.Scene, lvl: number, rows = 1) {
+export function arGround(scene: Phaser.Scene, lvl: number, rows = 1) {
   const w = scene.scale.width, T = LVL[lvl].tiles['#'];
   for (let x = 0; x < w + TILE; x += TILE) for (let r = 0; r < rows; r++) scene.add.image(x, H - TILE * (rows - r), r === 0 ? T[0] : T[1]).setOrigin(0).setDisplaySize(TILE, TILE);
 }
-function loadArenaThumbs(scene: Phaser.Scene) { for (const a of ARENAS) if (!scene.textures.exists('arena_' + a.lvl)) scene.load.image('arena_' + a.lvl, assetUrl(`assets/arena_${a.lvl}.jpg`)); }
-function thumbImg(scene: Phaser.Scene, lvl: number, x: number, y: number, w: number, h: number, r = 10) {
+export function loadArenaThumbs(scene: Phaser.Scene) { for (const a of ARENAS) if (!scene.textures.exists('arena_' + a.lvl)) scene.load.image('arena_' + a.lvl, assetUrl(`assets/arena_${a.lvl}.jpg`)); }
+export function thumbImg(scene: Phaser.Scene, lvl: number, x: number, y: number, w: number, h: number, r = 10) {
   if (!scene.textures.exists('arena_' + lvl)) return scene.add.rectangle(x, y, w, h, 0x3a3048);
   const im = scene.add.image(x, y, 'arena_' + lvl).setDisplaySize(w, h);
   const m = scene.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options); m.fillStyle(0xffffff); m.fillRoundedRect(x - w / 2, y - h / 2, w, h, r); im.setMask(m.createGeometryMask());
   return im;
 }
 // local daily cap for bot-match diamonds (online rewards are capped on the server)
-function botReward(win: boolean) {
+export function botReward(win: boolean) {
   const day = new Date().toISOString().slice(0, 10); let st: { day?: string; got?: number } = {};
   try { st = JSON.parse(store.get('arenaBot') || '{}'); } catch (e) {}
   if (st.day !== day) st = { day, got: 0 };
@@ -246,10 +249,10 @@ function botReward(win: boolean) {
 
 // MINI[mode] = { name, icon(scene, x, y, s), scene, bot(scene, lvl, hero) } — mode is the server room mode
 interface MiniGame { name: string; icon: (scene: any, x: number, y: number, s?: number) => any; scene: string; bot: (scene: any, lvl: number, hero: string) => void; rules?: string }
-const MINI: { [mode: string]: MiniGame } = {};
-const miniOrder = () => Object.keys(MINI);
+export const MINI: { [mode: string]: MiniGame } = {};
+export const miniOrder = () => Object.keys(MINI);
 
-function padIcon(scene: Phaser.Scene, x: number, y: number, s = 1, body = 0x7fd0ff) {
+export function padIcon(scene: Phaser.Scene, x: number, y: number, s = 1, body = 0x7fd0ff) {
   const g = scene.add.graphics();
   g.fillStyle(AR_INK, 1); g.fillRoundedRect(x - 28 * s, y - 16 * s, 56 * s, 32 * s, 14 * s); g.fillStyle(body, 1); g.fillRoundedRect(x - 25 * s, y - 13 * s, 50 * s, 26 * s, 12 * s);
   g.fillStyle(AR_INK, 1); g.fillRect(x - 18 * s, y - 2.5 * s, 14 * s, 5 * s); g.fillRect(x - 13.5 * s, y - 7 * s, 5 * s, 14 * s);

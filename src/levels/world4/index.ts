@@ -1,5 +1,13 @@
 // World 4 «Небо і Енд» (levels 16-20). Art: assets/w4_*.
-'use strict';
+import { CS, GRAV, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, MODES } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { EDGE_INK, LOOK, isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
+import { txt } from '../../ui/ui';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
 
 // ================= world 4: Небо і Енд =================
 WORLDS.push({ name: tr('Небо і Енд') });
@@ -70,7 +78,7 @@ EXT_ENTS.mplat = (sc, x, y, e) => {
   c.deco = d; d.setPosition(c.x, c.y);
   if (!sc.mplatSync) { sc.mplatSync = () => { for (const m of sc.mplats || []) if (m.deco) m.deco.setPosition(m.x, m.y); }; sc.events.on('postupdate', sc.mplatSync); sc.events.once('shutdown', () => { sc.events.off('postupdate', sc.mplatSync); sc.mplatSync = null; }); }
 };
-function updatePlats(sc: LvScene, dt: number) {
+export function updatePlats(sc: LvScene, dt: number) {
   const p = sc.player;
   for (const c of sc.mplats || []) {
     const v = c.body.velocity;
@@ -122,7 +130,7 @@ EXT_ENTS.dart = (sc, x, y, e) => {
   const yy = e.row * TILE + TILE / 2; sc.add.rectangle(x, yy, 26, 26, 0x5a3a1a).setStrokeStyle(4, 0x1c1420).setDepth(3);
   (sc.darts = sc.darts || []).push({ x, y: yy, dir: e.dir || -1, t: e.delay || 0, at: (e.at || 0) * TILE });
 };
-function updateDarts(sc: LvScene, dt: number) {
+export function updateDarts(sc: LvScene, dt: number) {
   const p = sc.player;
   for (const d of sc.darts || []) {
     d.t -= dt; if (d.t > 0 || Math.abs(p.x - d.x) > 700) continue; d.t = 1900;
@@ -141,7 +149,7 @@ EXT_ENTS.lever = (sc, x, y, e) => {
   const put = () => { const a = Phaser.Math.DegToRad(L.h.angle - 90); k.setPosition(x + Math.cos(a) * 46, y - 20 + Math.sin(a) * 46); }; put(); L.put = put;
   txt(sc, x, y - 90, '⚔︎', 20, '#ffd23f', 5).setDepth(3).setName('lvhint' + L.id);
 };
-function updateLevers(sc: LvScene) {
+export function updateLevers(sc: LvScene) {
   const p = sc.player;
   for (const L of sc.levers || []) {
     if (L.on || p.attacking <= 0 || Math.abs(p.x - L.x) > 90 || Math.abs(p.y - L.y) > 80) continue;
@@ -168,7 +176,7 @@ function buildLevel18() {
 }
 EXT_ENTS.pad = (sc, x, y, e) => { const im = sc.add.image(x, y - 6, 'w4_pad').setDisplaySize(TILE * 1.4, 18).setDepth(3); (sc.pads = sc.pads || []).push({ x, y, to: e.to, im }); const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.25).setDepth(3); sc.tweens.add({ targets: r, alpha: 0.05, scaleX: 1.3, yoyo: true, repeat: -1, duration: 600 }); };
 EXT_ENTS.padx = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id] = { x, y }; const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.18).setDepth(3); };
-function updatePads(sc: LvScene, dt: number) {
+export function updatePads(sc: LvScene, dt: number) {
   const p = sc.player; sc.padCd = Math.max(0, (sc.padCd || 0) - dt);
   for (const d of sc.pads || []) {
     if (sc.padCd > 0 || Math.abs(p.x - d.x) > 34 || Math.abs(p.y - d.y) > 14) continue;

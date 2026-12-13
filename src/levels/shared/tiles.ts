@@ -1,11 +1,11 @@
 // Solid tiles and their drawing: what the hero stands on, the per-level look and the edge outline.
-'use strict';
+import { ROWS, TILE } from '../../engine/core';
 
-const isSolid = (c: string) => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
+export const isSolid = (c: string) => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
 
 // readability: the backdrop is pushed back (tint per bg layer + a flat haze over it; levels 1-5 have it baked into the art) and solid tiles get a crisp outline
 // and a light «lip» on every walkable top, so kids can tell at a glance what they can stand on or bump into
-const LOOK: { [k: number]: { tint: number[]; haze: number[]; lip: number[] } } = {
+export const LOOK: { [k: number]: { tint: number[]; haze: number[]; lip: number[] } } = {
   0: { tint: [0xffffff, 0xe4ecf4, 0xd4dce8], haze: [0xe8f4ff, 0.16], lip: [0xd8ff9a, 0.9] },   // default for levels without their own look
   1: { tint: [], haze: [0xe8f4ff, 0.06], lip: [0xd8ff9a, 0.9] },
   2: { tint: [], haze: [0xf0f8ff, 0.06], lip: [0xfff4c0, 0.9] },
@@ -13,10 +13,10 @@ const LOOK: { [k: number]: { tint: number[]; haze: number[]; lip: number[] } } =
   4: { tint: [], haze: [0x2a0604, 0.14], lip: [0xffc070, 0.95] },
   5: { tint: [], haze: [0x0c1230, 0.14], lip: [0xe4ecff, 0.95] },
 };
-const EDGE_INK = 0x14101c;
+export const EDGE_INK = 0x14101c;
 // one static graphics per scene: dark outline on every exposed tile edge, a bright lip on exposed tops and a soft shadow under
 // overhangs. solidAt(col,row) works in display columns and returns the grid char (falsy = empty); spikes get no lip; drawn once, no per-frame cost beyond one batched draw
-function solidEdges(scene: Phaser.Scene, lvl: number, solidAt: (c: number, r: number) => any, c0: number, c1: number) {
+export function solidEdges(scene: Phaser.Scene, lvl: number, solidAt: (c: number, r: number) => any, c0: number, c1: number) {
   const lk = LOOK[lvl] || LOOK[0], g = scene.add.graphics().setDepth(0.5), T = TILE;
   for (let r = 0; r < ROWS; r++) for (let c = c0; c <= c1; c++) {
     const ch = solidAt(c, r); if (!ch) continue;

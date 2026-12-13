@@ -1,8 +1,13 @@
 // Leaderboard (Records), finale, pause.
-'use strict';
+import { API, CS, H, HEROES, LEVELS, MEDALS, MEDAL_TIMES, PROG, SECRET_PRE, SFX, SKINS, STATS, TILE, WORLDS, fitW, fmtTime, heroSprite, makeMedalTexture, medalTier, skinPre, store, tg } from '../engine/core';
+import { LVL } from '../levels/shared/types';
+import { loadWorldArt } from '../levels/shared/art';
+import { CTL, bgLayers, button, drawLevelBackdrop, sideInset, stickSetup, topInset, txt } from './ui';
+import { FRIENDS } from '../online/coop';
+import type { Game } from '../engine/game';
 
 // ---------------- leaderboard ----------------
-class Records extends Phaser.Scene {
+export class Records extends Phaser.Scene {
   declare listCam: Phaser.Cameras.Scene2D.Camera | null; declare listObjs: Phaser.GameObjects.GameObject[] | null; declare level: number; declare heroId: string; declare scope: string;
   declare bg: Phaser.GameObjects.TileSprite[]; declare hsw: { x: number; y: number } | null; declare listTop: number; declare status: Phaser.GameObjects.Text;
   constructor() { super('records'); }
@@ -108,7 +113,7 @@ class Records extends Phaser.Scene {
 // ---------------- pause ----------------
 // ---------------- finale: КІНЕЦЬ ПРИГОДИ ----------------
 const FW_COLS = [0xff3d5a, 0xffd23f, 0x3fd27a, 0x4aa8f0, 0xb06aff, 0xff7fd0, 0xff8a2a, 0x7af6ff, 0xffffff, 0xc8f060];
-class Finale extends Phaser.Scene {
+export class Finale extends Phaser.Scene {
   // «Світ N пройдено!»: shown after the last level of every world (and on a tap of the Castle's skin badges);
   // the very last world says «Кінець пригоди»
   declare heroId: string; declare world: number; declare giftPre: string; declare bd: any; declare heroes: any[];
@@ -161,7 +166,7 @@ class Finale extends Phaser.Scene {
   update(t: number) { if (this.bd && this.bd.layers) this.bd.layers.forEach((b: Phaser.GameObjects.TileSprite & { par?: number }) => b.tilePositionX = t * (b.par || 0.01) * 0.3); }
 }
 
-class Pause extends Phaser.Scene {
+export class Pause extends Phaser.Scene {
   declare pg: string; declare confirm: boolean;
   constructor() { super('pause'); }
   create() {

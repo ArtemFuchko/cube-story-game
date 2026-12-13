@@ -4,6 +4,14 @@
 // himself (to iron hooks), the two tiers of a train (roofs and wagons, tunnels push you inside),
 // and the boss Black Hat on the steam engine, pulled down from the cab with the lasso.
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/westlevel.js → assets/w14_*).
+import { CS, JUMP, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvInput, LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, shoot, stompCheck, updateShots } from '../shared/combat';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Дикий Захід') });
 const W14 = ['w14_town', 'w14_dunes', 'w14_canyon', 'w14_rail', 'w14_sandtop', 'w14_sandrock', 'w14_plank', 'w14_woodtop', 'w14_wood', 'w14_crate', 'w14_barrel', 'w14_cactus',

@@ -1,6 +1,13 @@
 // «Кубічні історії»: mini-game «Футбол» for two. A living black and white ball, build blocks, a field in an arena world.
 // The rules here (FootRef) mirror server/football.go: the server is the judge online, FootRef judges bot matches locally.
-'use strict';
+import { CS, GRAV, H, JUMP, ME, PROG, ROWS, SFX, SUPER_MAX, TILE, WORLD_H, game, saveProg, skinPre } from '../engine/core';
+import { LVL } from '../levels/shared/types';
+import { loadArt, loadWorldArt } from '../levels/shared/art';
+import { bgLayers, stickRead, stickSetup, topInset, txt } from '../ui/ui';
+import { AR, AR_GOLD, AR_INK, AR_PANEL, MINI, arAvatar, arBtn, arGround, arPanel, arToast, botReward, fitText, myName, winnerCrown } from './kit';
+import { NET } from './net';
+import { ArenaMatch, Fighter, RemoteFighter, botHero } from './arena';
+import { ballIcon } from '../scenes/minigames';
 const FB: { [k: string]: number } = { W: 960, G: AR.G, R: 22, GOAL_W: 96, BAR_H: 8, MATCH: 120000, GO: 1600, GOAL_MS: 2400, GRAV: 1300, KICK_VX: 620, KICK_VY: 380,
   SUP_VX: 1100, REACH: 80, BLOCK_MS: 6000, BLOCK_MAX: 3, RELOAD_MS: 8000, GOAL_COLS: 3, TRAP_FROM: 20000, COLS: 20, STEP: 10 };
 FB.BAR_Y = FB.G - 144;

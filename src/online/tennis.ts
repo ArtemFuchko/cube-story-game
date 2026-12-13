@@ -2,7 +2,12 @@
 // bounces twice on your side is a point for the other player, first to 5 wins. The racket hits by itself when the ball
 // comes close; the racket button makes a strong hit, a hit in a jump is a smash, the star button arms the hero's super.
 // Online: server/tennis.go runs the same ball physics and judges points; vs the bot a local judge (TnJudge) does it.
-'use strict';
+import { CS, H, ME, PROG, SFX, game, saveProg, skinPre } from '../engine/core';
+import { loadArt } from '../levels/shared/art';
+import { stickRead, stickSetup, topInset, txt } from '../ui/ui';
+import { AR_GOLD, AR_INK, AR_PANEL, MINI, arAvatar, arBtn, botReward, fitText, makeTrophy, myName } from './kit';
+import { NET } from './net';
+import { botHero } from './arena';
 
 const TN = { W: 960, NET_X: 480, NET_H: 56, R: 10, G: 1100, HZ: 120, BOUNCE: 0.7, ROLL: 0.9, WALL: 0.7, DEAD_VY: 150,
   WIN: 5, SUP: 5, SERVE_X: 150, SERVE_Y: 300, SERVE_MS: 1500, FIRST_MS: 1200, GROUND: 450,

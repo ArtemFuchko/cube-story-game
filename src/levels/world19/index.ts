@@ -5,6 +5,14 @@
 //  - out of the body: ▼ sends the ghost out; it flies through stone and gates, enemies can't touch it, it presses the
 //    blue ghost buttons that lift the gates; a candle over the sleeping body melts, then the ghost flies back.
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/halloweenlevel.js → assets/w19_*).
+import { CS, H, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { defLevel, mk } from '../shared/builder';
+import { W_LIGHT, bossBase, bossDown, clearShots, lightTexture, shoot, updateShots } from '../shared/combat';
+import { txt } from '../../ui/ui';
+import { COOP } from '../../online/coop';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Хелоуін') });
 const W19 = ['w19_sky', 'w19_house', 'w19_soiltop', 'w19_soil', 'w19_ledge', 'w19_hay', 'w19_pbox', 'w19_stone', 'w19_boardtop', 'w19_board', 'w19_bricktop', 'w19_brick', 'w19_beam',

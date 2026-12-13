@@ -1,14 +1,14 @@
 // The arena WebSocket: the arena, co-op and the mini-games talk to the server through it.
-'use strict';
+import { API_URL, tg } from '../engine/core';
 
 // ---------------- network: one WebSocket to the server's room (server/arena_room.go) ----------------
 // initData goes in the first message (never in the URL). Reconnects to the same room for up to 25 s.
-type ArDrag = { t: number; x: number; s: number; off?: undefined } | { t: number; off: true };
+export type ArDrag = { t: number; x: number; s: number; off?: undefined } | { t: number; off: true };
 interface ArenaNet {
   ws: WebSocket | null; handler: ((m: NetMsg) => void) | null; pending: NetMsg[]; opts: NetConnectOpts | null; room: string | null; slot: number; closedByUs: boolean; retryT: number | null; lostAt: number; pingT: number | null; ping: number;
   connect(opts: NetConnectOpts): void; open(): void; retry(): void; isOpen(): boolean | null; send(m: ClientMsg): void; close(): void; dispatch(m: NetMsg): void; flushPending(): void; active(): boolean;
 }
-const NET: ArenaNet = {
+export const NET: ArenaNet = {
   ws: null, handler: null, pending: [], opts: null, room: null, slot: 0, closedByUs: true, retryT: null, lostAt: 0, pingT: null, ping: 0,
   connect(opts) { const h = this.handler; this.close(); this.handler = h; this.opts = opts; this.closedByUs = false; this.room = opts.room || null; this.pending = []; this.lostAt = 0; this.open(); },
   open() {

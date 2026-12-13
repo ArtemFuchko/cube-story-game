@@ -2,6 +2,14 @@
 // walls and stomps foes, small: runs through one-row root tunnels) and swap magic (tap a rune stone or a foe and you
 // trade places with it). Also walking trees (their crowns are moving platforms), four forest foes and the boss
 // Dragon-Wizard. No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/forestlevel.js → assets/w15_*).
+import { CS, H, MOBS, SFX, TILE, WORLDS } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, shoot, stompCheck, updateShots } from '../shared/combat';
+import { makeTreasure } from '../world2/index';
+import { updatePlats } from '../world4/index';
 
 WORLDS.push({ name: tr('Зачарований ліс') });
 const W15 = ['w15_far', 'w15_mid', 'w15_mosstop', 'w15_soil', 'w15_root', 'w15_crack', 'w15_rune', 'w15_stonetop', 'w15_mushcap', 'w15_branch',

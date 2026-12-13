@@ -1,13 +1,17 @@
-// The level scene: create, update loop, UI, death and win. Its other methods are in game-*.js (mixin).
-'use strict';
-type GameHero = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { [k: string]: any };
-type GameMob = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { [k: string]: any };
-type GameFx<T> = T & { [k: string]: any };
+// The level scene: create, update loop, UI, death and win. Its other methods are in game-*.ts (mixin).
+import { API, CS, GRAV, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
+import { EXT_ENTS, LVL, MODES, resetModeState } from '../levels/shared/types';
+import { isSolid, solidEdges } from '../levels/shared/tiles';
+import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
+import { COOP } from '../online/coop';
+export type GameHero = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { [k: string]: any };
+export type GameMob = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { [k: string]: any };
+export type GameFx<T> = T & { [k: string]: any };
 type GameGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.Group;
 type GameStaticGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.StaticGroup;
 
 // ---------------- the level ----------------
-class Game extends Phaser.Scene {
+export class Game extends Phaser.Scene {
   declare heroId: string; declare levelId: number; declare ak: string; declare LV: any; declare L: any; declare mode: any; declare coop: any; declare ko: boolean; declare nextWait: any;
   declare player: GameHero; declare mobs: GameGroup<GameMob>; declare solids: GameStaticGroup<any>; declare hazards: Phaser.Physics.Arcade.StaticGroup; declare dias: GameStaticGroup<any>; declare chests: GameStaticGroup<any>;
   declare arrows: any; declare webs: GameGroup<any>; declare checks: { x: number; y: number; f: { setFrame(n: number): unknown }; on: boolean }[]; declare goal: any; declare chicken: Phaser.GameObjects.Sprite | null; declare cannon: any; declare bg: any; declare ambient: any; declare music: any;

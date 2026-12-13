@@ -1,11 +1,14 @@
 {
-  // src/**/*.ts are classic scripts (no import/export): they share one global scope, in the order lang.js loads them.
-  // tsc writes the .js next to them (git ignores those); a type error stops the build.
+  // src/**/*.ts are ES modules; src/index.ts imports them in the order they run. tsc only checks types,
+  // esbuild bundles src/index.ts into dist/game.js (npm run build).
   "compilerOptions": {
     "target": "es2022",
     "lib": ["es2022", "dom", "dom.iterable"],
     "strict": true,
-    "noEmitOnError": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "noEmit": true,
     "skipLibCheck": true,
     "types": [],
     "newLine": "lf"

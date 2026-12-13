@@ -2,8 +2,14 @@
 // Soft sync through the arena WebSocket (server/arena_room.go relays {t:'c', d}): each phone runs its own level
 // (mobs, bosses), and shares: the partner's hero (state ~15/s), mob kills, boss damage (shared boss HP ×1.6),
 // picked diamonds, opened chests, entering the boss arena, knock-out and revive, reaching the finish.
-'use strict';
-const COOP = {
+import { API, CS, H, LEVELS, PROG, SFX, TILE, WORLD_H, ensureSkin, game, heroSprite, skinPre, skinReady, store, tg } from '../engine/core';
+import type { LvScene } from '../levels/shared/types';
+import { mountUp } from '../levels/shared/combat';
+import { releasePointers, txt } from '../ui/ui';
+import { MINI, arenaOf, fitText, myName } from './kit';
+import { NET } from './net';
+import type { Game, GameMob } from '../engine/game';
+export const COOP = {
   sc: null as LvScene | null,
   send(d: CoopData) { NET.send({ t: 'c', d }); },
   partnerHere(sc: LvScene) { return sc.coop && sc.partner && !sc.coop.gone; },
@@ -306,7 +312,7 @@ const JOIN = {
 };
 
 // ---------------- «Друзі»: who is online, join them, call them, add a friend by code ----------------
-const FRIENDS = {
+export const FRIENDS = {
   async players(el: Element) {
     let pl; try { pl = (await API.call('/api/players')).players || []; } catch (e) { el.textContent = tr('Немає звʼязку з сервером'); return; }
     if (!pl.length) { el.textContent = tr('Зараз нікого нового онлайн'); return; }
@@ -387,7 +393,7 @@ const FRIENDS = {
 // ---------------- in-game invites: online friends get a popup instead of having to leave the game ----------------
 // The game pings /api/presence every 5 s (marks the player online, delivers invites). The room owner sees
 // «Друзі онлайн» in the lobby; a friend who isn't in the game gets a bot message with the room link.
-const ARINV = {
+export const ARINV = {
   modal: null as (HTMLDivElement & { keep?: boolean }) | null, busy: false,
   // outside: true → a tap on the dark backdrop around the box closes the window (lists only, never invites)
   el(html: string, outside?: boolean) {

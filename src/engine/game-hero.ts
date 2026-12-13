@@ -1,5 +1,11 @@
 // Game scene: hero attacks, slide, damage to mobs, super moves, chests.
-'use strict';
+import { CRAWL_V, CS, H, HEARTS, LOW_H, MOBS, ROWS, SFX, SLIDE_MS, SLIDE_V, SLIDE_V2, SUPER_MAX, TILE, flyRibbon, mixin, ribbonTex } from './core';
+import { isSolid } from '../levels/shared/tiles';
+import { txt } from '../ui/ui';
+import { COOP } from '../online/coop';
+import { Game } from './game';
+import type { GameHero, GameMob } from './game';
+declare module './game' {
 interface Game {
   swing(): any;
   hitScan(): any;
@@ -23,6 +29,7 @@ interface Game {
   heartStorm(p: GameHero): any;
   golKick(p: GameHero): any;
   openChest(c: any): any;
+}
 }
 
 mixin(Game, class {

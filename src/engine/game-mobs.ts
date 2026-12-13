@@ -1,5 +1,11 @@
 // Game scene: the update of each mob kind.
-'use strict';
+import { CS, MOBS, ROWS, SFX, TILE, WORLD_H, mixin } from './core';
+import type { LvScene } from '../levels/shared/types';
+import { isSolid } from '../levels/shared/tiles';
+import { txt } from '../ui/ui';
+import { Game } from './game';
+import type { GameFx, GameMob } from './game';
+declare module './game' {
 interface Game {
   updateMobs(dt: number): any;
   walkMob(m: GameMob): void;
@@ -25,6 +31,7 @@ interface Game {
   updateGhost(m: GameMob, dt: number): any;
   updateArmorSleep(m: GameMob): any;
   wakeArmor(m: GameMob): any;
+}
 }
 
 mixin(Game, class {

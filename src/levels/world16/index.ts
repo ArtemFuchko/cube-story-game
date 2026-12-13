@@ -4,6 +4,14 @@
 // small snowball (it knocks icicles down into bridges and breaks a chick out of its ice cube), an ice maze where the
 // hero cannot stop on ice, drifting floes, a belly slide and the boss Walrus Giant.
 // No word hints: only icons and animation. Art is baked in the studio (2d-video engine/arcticlevel.js → assets/w16_*).
+import { CS, JUMP, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, stompCheck } from '../shared/combat';
+import { updatePlats } from '../world4/index';
+import { dropSolid, innerEdges, pit, toySolid, wallUp } from '../world12/index';
 
 WORLDS.push({ name: tr('Арктика') });
 const W16 = ['w16_bg', 'w16_lair', 'w16_snowtop', 'w16_snow', 'w16_icetop', 'w16_ice', 'w16_bergtop', 'w16_berg', 'w16_shelf', 'w16_plate', 'w16_platep',

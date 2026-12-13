@@ -4,6 +4,14 @@
 // dotted = gone). Also robot dogs, drones, laser turrets, lab terminals that open doors, laser barriers, Sava's
 // flying car and the boss Mega-Robot. No word hints: only colours, icons and animation.
 // Art is baked in the studio (2d-video engine/cyberlevel.js → assets/w8_*).
+import { CS, MOBS, ROWS, SFX, TILE, WORLDS } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, mountUp, shoot, updateShots } from '../shared/combat';
+import { txt } from '../../ui/ui';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Кіберпанк') });
 const W8 = ['w8_city', 'w8_sky', 'w8_street', 'w8_streetdeep', 'w8_metaltop', 'w8_metal', 'w8_glasstop', 'w8_glass', 'w8_ledge', 'w8_vent', 'w8_crate',

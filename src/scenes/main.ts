@@ -1,5 +1,10 @@
 // Start: device rotation, the Phaser game, pointer release.
-'use strict';
+import { H, game, setGame, tg } from '../engine/core';
+import { Boot, ROT, freePointer, releasePointers } from '../ui/ui';
+import { ARINV } from '../online/coop';
+import { Home, Menu, WorldMap } from './menu';
+import { Game } from '../engine/game';
+import { Finale, Pause, Records } from '../ui/screens';
 
 // ---------------- start ----------------
 // ---------- phone held upright: show the game turned by 90°, so the kid just turns the phone ----------

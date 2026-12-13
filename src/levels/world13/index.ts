@@ -4,6 +4,14 @@
 // where it lands and melts again) and caramel walls (press toward one in the air to stick; a jump climbs,
 // a jump while pressing away leaps off). Foes: jelly bears, candy snakes, cupcake hoppers. Boss: the Cake Fortress.
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/candylevel.js → assets/w13_*).
+import { CS, GRAV, MOBS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Цукеркова країна') });
 const W13 = ['w13_land', 'w13_castle', 'w13_caketop', 'w13_cake', 'w13_chocotop', 'w13_choco', 'w13_wafer', 'w13_caramel',
