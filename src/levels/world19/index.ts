@@ -85,8 +85,8 @@ MOBS.hdoor = { tex: 'w19_door', body: [108, 250, 124, 200], hp: 99, speed: 0,
   },
   upd(sc, m, dt) {
     m.setVelocity(0, 0); m.setPosition(m.homeX, m.homeY);
-    if (m.open) return m.setFrame(m.v * 4 + 3);
-    if (m.knockT <= 0) return m.setFrame(m.v * 4);
+    if (m.open) { m.setFrame(m.v * 4 + 3); return; }
+    if (m.knockT <= 0) { m.setFrame(m.v * 4); return; }
     m.knockT -= dt; m.setFrame(m.v * 4 + 1 + (Math.floor(sc.time.now / 60) % 2));
     if (m.knockT > 0) return;
     m.open = true; m.body.enable = false; SFX.play('check');
