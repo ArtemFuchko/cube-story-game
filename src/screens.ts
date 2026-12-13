@@ -3,7 +3,7 @@
 
 // ---------------- leaderboard ----------------
 class Records extends Phaser.Scene {
-  declare listCam: Phaser.Cameras.Scene2D.Camera; declare listObjs: Phaser.GameObjects.GameObject[]; declare level: number; declare heroId: string; declare scope: string;
+  declare listCam: Phaser.Cameras.Scene2D.Camera | null; declare listObjs: Phaser.GameObjects.GameObject[] | null; declare level: number; declare heroId: string; declare scope: string;
   declare bg: Phaser.GameObjects.TileSprite[]; declare hsw: { x: number; y: number } | null; declare listTop: number; declare status: Phaser.GameObjects.Text;
   constructor() { super('records'); }
   init(d) { this.listCam = null; this.listObjs = null; this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || 'all'; }
@@ -78,7 +78,7 @@ class Records extends Phaser.Scene {
     const listObjs = this.listObjs = this.children.list.filter(o => !before.has(o)), vh = H - 76 - this.listTop;
     const cam = this.listCam = this.cameras.add(0, this.listTop, w, vh).setScroll(0, this.listTop);
     cam.ignore(this.children.list.filter(o => !listObjs.includes(o))); this.cameras.main.ignore(listObjs);
-    const max = Math.max(0, rows.length * rowH - vh); let sc = 0, d = null;
+    const max = Math.max(0, rows.length * rowH - vh); let sc = 0, d: { y: number; s: number } | null = null;
     if (max > 0) {
       this.input.on('pointerdown', p => { if (p.y > this.listTop && p.y < this.listTop + vh) d = { y: p.y, s: sc }; });
       this.input.on('pointermove', p => { if (!d || !p.isDown) return; sc = Phaser.Math.Clamp(d.s - (p.y - d.y), 0, max); cam.setScroll(0, this.listTop + sc); });
@@ -94,7 +94,7 @@ class Records extends Phaser.Scene {
       const img = this.add.image(x, y, key); const s = 32 / Math.max(1, Math.min(img.width, img.height)); img.setScale(s);
       const m = this.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options); m.fillStyle(0xffffff); m.fillCircle(x, y, 16); img.setMask(m.createGeometryMask());
       const ring = this.add.circle(x, y, 16).setStrokeStyle(3, 0x1c1420); placeholder.forEach(o => o.setVisible(false));
-      if (this.listCam) { this.cameras.main.ignore([img, ring]); this.listObjs.push(img, ring); }
+      if (this.listCam) { this.cameras.main.ignore([img, ring]); this.listObjs!.push(img, ring); }
     };
     if (this.textures.exists(key)) return place();
     this.load.setCORS('anonymous');

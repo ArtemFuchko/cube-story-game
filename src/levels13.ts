@@ -109,7 +109,7 @@ function frSetSize(sc, k) {
 
 // ---------- cracked walls: a column of cracked tiles; only the big hero breaks them (walk into them or swing) ----------
 EXT_ENTS.fwall = (sc, x, y, e) => {
-  const n = e.h || 3, tiles = [];
+  const n = e.h || 3, tiles: any[] = [];
   for (let i = 0; i < n; i++) tiles.push(sc.solids.create(x, y - TILE / 2 - i * TILE, 'w15_crack').setDisplaySize(TILE, TILE).setDepth(2).refreshBody());
   (sc.fwalls = sc.fwalls || []).push({ x, bottom: y, top: y - n * TILE, tiles, broken: false });
 };
@@ -140,8 +140,9 @@ EXT_ENTS.sstone = (sc, x, y) => {
   (sc.sstones = sc.sstones || []).push({ x, y, hx: x, hy: y, b, im, awayT: 0 });
 };
 // what can be swapped: rune stones, live foes (not a hidden vine), the wizard when he lets you
+type FrTarget = { s?: any; m?: any; x: number; y: number };
 function frTargets(sc) {
-  const cam = sc.cameras.main, inView = x => x > cam.scrollX + 10 && x < cam.scrollX + sc.scale.width - 10, out = [];
+  const cam = sc.cameras.main, inView = x => x > cam.scrollX + 10 && x < cam.scrollX + sc.scale.width - 10, out: FrTarget[] = [];
   for (const s of sc.sstones || []) if (inView(s.x)) out.push({ s, x: s.x, y: s.y - TILE / 2 });
   if (sc.LV.swapMobs) for (const m of sc.mobs.getChildren()) if (m.alive && m.body && m.visible && !(m.type === 'vine' && m.st === 'hid') && (!m.isBoss || m.swappable) && inView(m.x)) out.push({ m, x: m.body.center.x, y: m.body.center.y });
   return out;
@@ -174,7 +175,7 @@ function frTapSetup(sc) {
     if (sc.won || sc.respawning || (sc.swapCd || 0) > 0 || sc.frozenT > 0) return;
     // over a control button only a tap right on the object counts (the buttons sit low on the right, where stones often are)
     let onBtn = false; for (const id in sc.btn) { const b = sc.btn[id]; if (b.visible && Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y) < b.r + 26) onBtn = true; }
-    let best = null, bd = onBtn ? 40 : 80; for (const t of frTargets(sc)) { const d = Phaser.Math.Distance.Between(ptr.worldX, ptr.worldY, t.x, t.y); if (d < bd) { bd = d; best = t; } }
+    let best: FrTarget | null = null, bd = onBtn ? 40 : 80; for (const t of frTargets(sc)) { const d = Phaser.Math.Distance.Between(ptr.worldX, ptr.worldY, t.x, t.y); if (d < bd) { bd = d; best = t; } }
     if (best) frSwap(sc, best);
   };
   sc.input.on('pointerdown', sc.frTap);
@@ -184,7 +185,7 @@ function frTapSetup(sc) {
 }
 // the ring hint sits on the nearest target ahead of the hero (the keyboard E swaps with that one)
 function frHint(sc) {
-  const p = sc.player, f = p.facing || 1; let best = null, bd = 1e9;
+  const p = sc.player, f = p.facing || 1; let best: FrTarget | null = null, bd = 1e9;
   for (const t of frTargets(sc)) { const ahead = (t.x - p.x) * f, d = Math.abs(t.x - p.x) + Math.abs(t.y - p.y) * 0.5 + (ahead < -20 ? 400 : 0); if (d < bd && Math.abs(t.x - p.x) > 30) { bd = d; best = t; } }
   return best;
 }

@@ -22,7 +22,7 @@ function worldAnims(scene) {
 }
 // the world map shows the selected level's backdrop: stream the page's backgrounds, then redraw
 function loadWorldArt(scene, ids, done?) {
-  const keys = []; for (const id of ids) { const L = LVL[id]; if (!L || !L.art) continue; for (const b of L.bg) keys.push(b[0]); for (const k in L.tiles) [].concat(L.tiles[k]).forEach(t => keys.push(t)); }
+  const keys: string[] = []; for (const id of ids) { const L = LVL[id]; if (!L || !L.art) continue; for (const b of L.bg) keys.push(b[0]); for (const k in L.tiles) [].concat(L.tiles[k]).forEach(t => keys.push(t)); }
   loadArt(scene, keys, done);
 }
 
@@ -46,7 +46,7 @@ interface LevelBuilder {
   insides?: number[][]; pools?: any[];
 }
 function mk(W: number, G = 9): LevelBuilder {
-  const grid = Array.from({ length: ROWS }, () => Array(W).fill('.')), ents = [];
+  const grid = Array.from({ length: ROWS }, () => Array(W).fill('.')), ents: any[] = [];
   const set = (x, y, ch) => { if (x >= 0 && x < W && y >= 0 && y < ROWS) grid[y][x] = ch; };
   return {
     W, G, grid, ents, set,
@@ -110,7 +110,7 @@ function lightning(sc, x, warn = 900) {
     // a forked bolt: the main zigzag down the column plus short side branches left and right (only the main column hurts)
     const g = sc.add.graphics().setDepth(16), main = [[x, top]];
     let px = x, py = top; while (py < WORLD_H) { px = x + Phaser.Math.Between(-26, 26); py += Phaser.Math.Between(40, 70); main.push([px, py]); }
-    const branches = [];
+    const branches: number[][][] = [];
     main.forEach((pt, i) => { if (i < 1 || i > main.length - 3 || Math.random() > 0.5) return; const dir = Math.random() < 0.5 ? -1 : 1, br = [pt]; let bx = pt[0], by = pt[1]; const n = Phaser.Math.Between(2, 4);
       for (let k = 0; k < n; k++) { bx += dir * Phaser.Math.Between(22, 46); by += Phaser.Math.Between(16, 40); br.push([bx, by]); if (k === 1 && Math.random() < 0.5) branches.push([[bx, by], [bx + dir * 30, by + 18], [bx + dir * 44, by + 44]]); }
       branches.push(br); });
@@ -750,7 +750,7 @@ MODES.stealth = {
     sc.wasHidden = hidden;
     G.clear();
     // hide spots: soft green glow; the hidden one rustles; a bouncing arrow over the next one ahead
-    let next = null;
+    let next: any = null;
     for (const h of sc.hides || []) {
       const inIt = hidden && Math.abs(p.x - h.x) < h.w - 6;
       h.g.x = inIt ? Math.sin(time / 45) * 2.5 : 0;
@@ -869,7 +869,7 @@ function enderTp(sc, m, side) {
   if (!gy) { nx = p.x - side * f * dist; gy = enderSpot(sc, nx, p.y); }
   if (!gy) return;
   m.tpping = true; m.harmless = true; m.setVelocity(0, 0);
-  const warn = []; for (let i = 0; i < 10; i++) { const c = sc.add.rectangle(nx + Phaser.Math.Between(-26, 26), gy - Phaser.Math.Between(10, 170), 10, 10, i % 2 ? 0xc060ff : 0xe0a0ff).setDepth(9).setAlpha(0); warn.push(c); sc.tweens.add({ targets: c, alpha: 1, y: c.y - 20, duration: 250, yoyo: true, repeat: 1, delay: i * 25 }); }
+  const warn: Phaser.GameObjects.Rectangle[] = []; for (let i = 0; i < 10; i++) { const c = sc.add.rectangle(nx + Phaser.Math.Between(-26, 26), gy - Phaser.Math.Between(10, 170), 10, 10, i % 2 ? 0xc060ff : 0xe0a0ff).setDepth(9).setAlpha(0); warn.push(c); sc.tweens.add({ targets: c, alpha: 1, y: c.y - 20, duration: 250, yoyo: true, repeat: 1, delay: i * 25 }); }
   const ring = sc.add.ellipse(nx, gy - 4, 90, 22, 0xc060ff, 0.5).setDepth(8); sc.tweens.add({ targets: ring, scaleX: 1.4, alpha: 0.2, yoyo: true, repeat: 1, duration: 230 });
   for (let i = 0; i < 6; i++) { const c = sc.add.rectangle(m.x + Phaser.Math.Between(-26, 26), m.y - Phaser.Math.Between(10, 170), 10, 10, 0xc060ff).setDepth(9); sc.tweens.add({ targets: c, alpha: 0, y: c.y - 40, duration: 450, onComplete: () => c.destroy() }); }
   sc.tweens.add({ targets: m, alpha: 0, duration: 200 }); SFX.tone(300, 900, 0.15, 'sine', 0.06);

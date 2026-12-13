@@ -14,16 +14,16 @@ const COOP = {
     const d = ARINV.el(tr('<div style="font-size:40px">🤝</div><div style="font-size:24px;color:#ffd23f;margin:4px 0">Граємо разом</div>') +
       tr('<div style="font-size:16px;color:#c9c0dc;margin-bottom:12px">Рівень: {0}. Ви проходите його вдвох, кожен на своєму телефоні.</div>', ARINV.esc(L.name)) +
       ARINV.btn(tr('Покликати друга'), '#ffd23f', 'inv') + ARINV.btn(tr('Швидка гра'), '#7fd0ff', 'quick') + '<br>' + ARINV.btn(tr('Закрити'), '#c9c0dc', 'x'));
-    d.querySelector<HTMLButtonElement>('[data-b=x]').onclick = () => ARINV.close();
-    if (!(tg && tg.initData)) { d.querySelector<HTMLButtonElement>('[data-b=inv]').disabled = d.querySelector<HTMLButtonElement>('[data-b=quick]').disabled = true; d.querySelector('div > div:nth-child(3)').textContent = tr('Гра разом працює лише в Telegram'); return; }
-    d.querySelector<HTMLButtonElement>('[data-b=quick]').onclick = () => { ARINV.close(); scene.scene.start('arenaLobby', { quick: true, coop: true, lvl, hero }); };
-    d.querySelector<HTMLButtonElement>('[data-b=inv]').onclick = async (e: PointerEvent & { target: HTMLButtonElement }) => {
-      e.target.disabled = true; e.target.textContent = tr('Створюю…');
+    d.querySelector<HTMLButtonElement>('[data-b=x]')!.onclick = () => ARINV.close();
+    if (!(tg && tg.initData)) { d.querySelector<HTMLButtonElement>('[data-b=inv]')!.disabled = d.querySelector<HTMLButtonElement>('[data-b=quick]')!.disabled = true; d.querySelector('div > div:nth-child(3)')!.textContent = tr('Гра разом працює лише в Telegram'); return; }
+    d.querySelector<HTMLButtonElement>('[data-b=quick]')!.onclick = () => { ARINV.close(); scene.scene.start('arenaLobby', { quick: true, coop: true, lvl, hero }); };
+    d.querySelector<HTMLButtonElement>('[data-b=inv]')!.onclick = async (e: PointerEvent) => {
+      (e.target as HTMLButtonElement).disabled = true; (e.target as HTMLButtonElement).textContent = tr('Створюю…');
       try {
         const r = await API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: lvl, hero, pre: skinPre(hero), mode: 'coop' }) });
         ARINV.close();
         scene.scene.start('arenaLobby', { room: r.room, lvl, hero, host: true, coop: true });
-      } catch (er) { e.target.textContent = tr('Не вдалося, ще раз'); e.target.disabled = false; }
+      } catch (er) { (e.target as HTMLButtonElement).textContent = tr('Не вдалося, ще раз'); (e.target as HTMLButtonElement).disabled = false; }
     };
   },
 
@@ -204,26 +204,26 @@ const COOP = {
 // and send «go» with the room; I connect and appear next to them. call: from the pause menu I call a friend
 // to my level (room made first); they accept and join the same way.
 const JOIN = {
-  pending: null,
+  pending: null as { to: any; t: number; at: any } | null,
   asked: {},
   // anti-spam: 3 asks/calls to the same friend go at once, then a 15 s pause before the next 3
   lim: {},
   cool(id) { const L = this.lim[id]; if (!L) return 0; const r = L.until - Date.now(); if (L.until && r <= 0) { delete this.lim[id]; return 0; } return Math.max(0, r); },
   note(id) { const L = this.lim[id] = this.lim[id] || { n: 0, until: 0 }; L.n++; if (L.n >= 3) { L.n = 0; L.until = Date.now() + 15000; } },   // friend id → when I last asked to join them (a «yes» can come after a mix-up of answers)
-  gameScene() { const g = game.scene.getScene('game'); return g && (g.sys.isActive() || g.sys.isPaused()) ? g : null; },
+  gameScene() { const g = game.scene.getScene('game') as Game; return g && (g.sys.isActive() || g.sys.isPaused()) ? g : null; },
   async post(body) { return API.call('/api/join', { method: 'POST', body: JSON.stringify(body) }); },
   onInvite(iv) {
     const AN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
     // a «no» counts only if it answers the current ask (a late «no» to an earlier ask must not cancel a new one)
-    if (iv.type === 'no') { if (this.pending && this.pending.to === iv.from && !(this.pending.at && iv.at && iv.at < this.pending.at)) { this.pending = null; ARINV.el(tr('<div style="font-size:20px">{0} зараз не може грати разом</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Добре'), '#ffd23f', 'x')).querySelector<HTMLButtonElement>('[data-b=x]').onclick = () => ARINV.close(); } return true; }
+    if (iv.type === 'no') { if (this.pending && this.pending.to === iv.from && !(this.pending.at && iv.at && iv.at < this.pending.at)) { this.pending = null; ARINV.el(tr('<div style="font-size:20px">{0} зараз не може грати разом</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Добре'), '#ffd23f', 'x')).querySelector<HTMLButtonElement>('[data-b=x]')!.onclick = () => ARINV.close(); } return true; }
     if (iv.type === 'go') { const recent = this.asked[iv.from] && Date.now() - this.asked[iv.from] < 120000; if ((this.pending && this.pending.to === iv.from) || recent) { delete this.asked[iv.from]; this.joinRoom(iv.room, iv.name); } return true; }
-    if (iv.type === 'friendok') { const d = ARINV.el(tr('<div style="font-size:40px">🎉</div><div style="font-size:22px;color:#9ff09a">Тепер ви друзі з {0}!</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Ура!'), '#ffd23f', 'x')); d.querySelector<HTMLButtonElement>('[data-b=x]').onclick = () => ARINV.close(); try { SFX.play('check'); } catch (e) {} return true; }
+    if (iv.type === 'friendok') { const d = ARINV.el(tr('<div style="font-size:40px">🎉</div><div style="font-size:22px;color:#9ff09a">Тепер ви друзі з {0}!</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Ура!'), '#ffd23f', 'x')); d.querySelector<HTMLButtonElement>('[data-b=x]')!.onclick = () => ARINV.close(); try { SFX.play('check'); } catch (e) {} return true; }
     if (iv.type === 'friend') {
       if (ARINV.modal) return false;
       const d = ARINV.el(tr('<div style="font-size:40px">👋</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 12px">{0} хоче з тобою дружити!</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Так'), '#ffd23f', 'yes') + ARINV.btn(tr('Ні'), '#c9c0dc', 'no'));
       try { SFX.play('check'); } catch (e) {}
-      d.querySelector<HTMLButtonElement>('[data-b=no]').onclick = () => ARINV.close();
-      d.querySelector<HTMLButtonElement>('[data-b=yes]').onclick = async () => { ARINV.close(); try { await API.call('/api/friends/accept', { method: 'POST', body: JSON.stringify({ to: iv.from }) }); } catch (e) {} };
+      d.querySelector<HTMLButtonElement>('[data-b=no]')!.onclick = () => ARINV.close();
+      d.querySelector<HTMLButtonElement>('[data-b=yes]')!.onclick = async () => { ARINV.close(); try { await API.call('/api/friends/accept', { method: 'POST', body: JSON.stringify({ to: iv.from }) }); } catch (e) {} };
       return true;
     }
     const top = ARINV.topScene(), k = top && top.scene.key;
@@ -232,8 +232,8 @@ const JOIN = {
       if (!gs || (gs.coop && !gs.coop.gone) || gs.won) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return true; }
       const d = ARINV.el(tr('<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 12px">Додати {0}?</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Так'), '#ffd23f', 'yes') + ARINV.btn(tr('Ні'), '#c9c0dc', 'no'));
       try { SFX.play('check'); } catch (e) {}
-      d.querySelector<HTMLButtonElement>('[data-b=no]').onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
-      d.querySelector<HTMLButtonElement>('[data-b=yes]').onclick = async () => {
+      d.querySelector<HTMLButtonElement>('[data-b=no]')!.onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
+      d.querySelector<HTMLButtonElement>('[data-b=yes]')!.onclick = async () => {
         ARINV.close();
         if (gs.coop) COOP.solo(gs);   // the old partner is gone: a fresh room for the one who asks (often the same friend coming back)
         try { const room = await this.hostRoom(gs); await this.post({ to: iv.from, type: 'go', room }); gs.banner(tr('Чекаємо ') + iv.name + '…', 20); } catch (e) { gs.banner(tr('Не вдалося зʼєднатись'), 20); }
@@ -245,10 +245,10 @@ const JOIN = {
       if (ARINV.inFight() || (ARINV.modal && ARINV.modal.keep)) { this.post({ to: iv.from, type: 'no' }).catch(() => {}); return false; }
       const d = ARINV.el(tr('<div style="font-size:40px">🤝</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">{0} кличе тебе пройти рівень разом!</div><div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">Рівень: {1}</div>', ARINV.esc(iv.name), ARINV.esc(AN(iv.lvl))) + ARINV.btn(tr('Грати!'), '#ffd23f', 'yes') + ARINV.btn(tr('Ні'), '#c9c0dc', 'no'));
       try { SFX.play('check'); } catch (e) {}
-      d.querySelector<HTMLButtonElement>('[data-b=no]').onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
-      d.querySelector<HTMLButtonElement>('[data-b=yes]').onclick = () => {
+      d.querySelector<HTMLButtonElement>('[data-b=no]')!.onclick = () => { ARINV.close(); this.post({ to: iv.from, type: 'no' }).catch(() => {}); };
+      d.querySelector<HTMLButtonElement>('[data-b=yes]')!.onclick = () => {
         // from an arena screen: leave my waiting room and go home first, so a failed join doesn't strand me there
-        if (/^arena/.test(k)) { ARINV.leaveRoom(); NET.handler = null; game.scene.getScenes(true).forEach(s => s.scene.stop()); game.scene.start('home'); }
+        if (/^arena/.test(k!)) { ARINV.leaveRoom(); NET.handler = null; game.scene.getScenes(true).forEach(s => s.scene.stop()); game.scene.start('home'); }
         this.joinRoom(iv.room, iv.name);
       };
       return true;
@@ -259,7 +259,7 @@ const JOIN = {
   async hostRoom(gs) {
     if (gs.coopRoom) return gs.coopRoom;
     const r = await API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: gs.levelId, hero: gs.heroId, pre: skinPre(gs.heroId), mode: 'coop' }) });
-    gs.coopRoom = r.room; let info = null;
+    gs.coopRoom = r.room; let info: any = null;
     NET.handler = m => {
       if (!gs.sys || gs.coop) return;
       if (m.t === 'room') { info = m; NET.send({ t: 'ready', on: true }); }
@@ -275,8 +275,8 @@ const JOIN = {
     this.pending = null;
     const hero = store.get('hero') || 'sava', d = ARINV.el(tr('<div style="font-size:22px;color:#ffd23f">Приєднуюсь до {0}…</div>', ARINV.esc(name || tr('друга'))) + ARINV.btn(tr('Скасувати'), '#c9c0dc', 'x'));
     (d as HTMLDivElement & { keep?: boolean }).keep = true;
-    d.querySelector<HTMLButtonElement>('[data-b=x]').onclick = () => { ARINV.close(); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); };
-    let info = null;
+    d.querySelector<HTMLButtonElement>('[data-b=x]')!.onclick = () => { ARINV.close(); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); };
+    let info: any = null;
     NET.handler = m => {
       if (m.t === 'room') { info = m; NET.send({ t: 'ready', on: true }); }
       if (m.t === 'start' && m.coop && info) {
@@ -288,7 +288,7 @@ const JOIN = {
         NET.handler = null;
         game.scene.start('game', { hero: me.hero || hero, level: m.arena, coop: { slot: m.you, room, partner: info.players[1 - m.you] || { name: name, hero: 'sava' }, dropIn: true } });
       }
-      if (m.t === 'err' || m.t === 'gone') { const dd = ARINV.el(tr('<div style="font-size:20px">Не вдалося приєднатись</div>') + ARINV.btn(tr('Добре'), '#ffd23f', 'x')); dd.querySelector<HTMLButtonElement>('[data-b=x]').onclick = () => ARINV.close(); NET.close(); }
+      if (m.t === 'err' || m.t === 'gone') { const dd = ARINV.el(tr('<div style="font-size:20px">Не вдалося приєднатись</div>') + ARINV.btn(tr('Добре'), '#ffd23f', 'x')); dd.querySelector<HTMLButtonElement>('[data-b=x]')!.onclick = () => ARINV.close(); NET.close(); }
     };
     NET.connect({ room, hero, pre: skinPre(hero) });
   },
@@ -298,7 +298,7 @@ const JOIN = {
     this.note(f.id);
     this.pending = { to: f.id, t: Date.now(), at: r && r.at }; this.asked[f.id] = Date.now();
     const d = ARINV.el(tr('<div style="font-size:20px;color:#ffd23f">Чекаємо, поки {0} відповість…</div>', ARINV.esc(f.name)) + ARINV.btn(tr('Скасувати'), '#c9c0dc', 'x'));
-    d.querySelector<HTMLButtonElement>('[data-b=x]').onclick = () => { this.pending = null; delete this.asked[f.id]; ARINV.close(); };
+    d.querySelector<HTMLButtonElement>('[data-b=x]')!.onclick = () => { this.pending = null; delete this.asked[f.id]; ARINV.close(); };
     setTimeout(() => { if (this.pending && this.pending.to === f.id && Date.now() - this.pending.t > 59000) { this.pending = null; ARINV.close(); } }, 60000);
     return true;
   },
@@ -315,7 +315,7 @@ const FRIENDS = {
       tr('<button data-fr="{0}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#7ddc5a;color:#1c1420;cursor:pointer">Додати в друзі</button></div>', f.id)).join('');
     el.querySelectorAll<HTMLButtonElement>('button[data-fr]').forEach(b => b.onclick = async () => {
       b.disabled = true; b.textContent = '…';
-      try { await API.call('/api/friends/request', { method: 'POST', body: JSON.stringify({ to: +b.dataset.fr }) }); b.textContent = tr('Запит надіслано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); }
+      try { await API.call('/api/friends/request', { method: 'POST', body: JSON.stringify({ to: +b.dataset.fr! }) }); b.textContent = tr('Запит надіслано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); }
     });
   },
   // «+ Друг»: players online now + adding by code
@@ -323,15 +323,15 @@ const FRIENDS = {
     const d = ARINV.el('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' + ARINV.btn(tr('◀ Назад'), '#c9c0dc', 'back') + tr('<span style="font-size:24px;color:#ffd23f">Новий друг</span><span style="width:90px"></span></div>') +
       tr('<div style="font-size:18px;color:#ffd23f;margin:6px 0 4px">Гравці онлайн</div><div data-p style="font-size:15px;color:#c9c0dc">Завантаження…</div>') +
       '<div data-add style="margin-top:14px;font-size:15px;color:#c9c0dc"></div>', true);
-    d.querySelector<HTMLButtonElement>('[data-b=back]').onclick = () => this.open(gs);
-    this.players(d.querySelector('[data-p]'));
-    const add = d.querySelector('[data-add]');
+    d.querySelector<HTMLButtonElement>('[data-b=back]')!.onclick = () => this.open(gs);
+    this.players(d.querySelector('[data-p]')!);
+    const add = d.querySelector('[data-add]')!;
     add.innerHTML = tr('Або впиши код друга:<br><input data-code maxlength="6" style="font:900 18px Rubik,Arial,sans-serif;width:120px;text-transform:uppercase;text-align:center;border:3px solid #1c1420;border-radius:10px;padding:6px;margin:6px" placeholder="КОД">') +
       tr('<button data-addb style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:7px 12px;background:#7ddc5a;color:#1c1420">Додати</button><div data-msg style="margin-top:4px"></div>') +
       tr('<div style="margin-top:6px">Твій код: <b data-my style="color:#fff;font-size:20px;letter-spacing:2px">…</b></div>');
     API.call('/api/friends').then(r => { const m = add.querySelector('[data-my]'); if (m) m.textContent = r.code || ''; }).catch(() => {});
-    add.querySelector<HTMLButtonElement>('[data-addb]').onclick = async () => {
-      const code = add.querySelector<HTMLInputElement>('[data-code]').value.trim(), msg = add.querySelector('[data-msg]');
+    add.querySelector<HTMLButtonElement>('[data-addb]')!.onclick = async () => {
+      const code = add.querySelector<HTMLInputElement>('[data-code]')!.value.trim(), msg = add.querySelector('[data-msg]')!;
       try { const x = await API.call('/api/friends/add', { method: 'POST', body: JSON.stringify({ code }) }); msg.innerHTML = tr('<span style="color:#9ff09a">Тепер ви друзі з ') + ARINV.esc(x.name) + '!</span>'; setTimeout(() => this.open(gs), 1200); }
       catch (e) { msg.innerHTML = tr('<span style="color:#ff9a8a">Такого коду немає</span>'); }
     };
@@ -341,11 +341,11 @@ const FRIENDS = {
     const d = ARINV.el(tr('<div style="position:relative;text-align:center;padding:0 54px 10px;min-width:300px;box-sizing:border-box;margin-bottom:10px;border-bottom:3px solid #ffd23f"><span style="font-size:26px;color:#ffd23f;line-height:44px">Друзі</span>') +
       '<button data-plus style="position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;font:900 28px/1 Rubik,Arial,sans-serif;border:3px solid #1c1420;background:#7ddc5a;color:#1c1420;cursor:pointer;padding:0">+</button></div>' +
       tr('<div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">') + ARINV.btn(tr('Закрити'), '#c9c0dc', 'x') + '</div>', true);
-    const list = d.querySelector('[data-l]');
+    const list = d.querySelector('[data-l]')!;
     let timer = 0, sig = '';
     const stop = () => clearInterval(timer);
-    d.querySelector<HTMLButtonElement>('[data-b=x]').onclick = () => { stop(); ARINV.close(); };
-    d.querySelector<HTMLButtonElement>('[data-plus]').onclick = () => { stop(); this.addView(gs); };
+    d.querySelector<HTMLButtonElement>('[data-b=x]')!.onclick = () => { stop(); ARINV.close(); };
+    d.querySelector<HTMLButtonElement>('[data-plus]')!.onclick = () => { stop(); this.addView(gs); };
     const load = async () => {
       if (!d.isConnected) return stop();
       let r; try { r = await API.call('/api/friends'); } catch (e) { if (!sig) list.textContent = tr('Немає звʼязку з сервером'); return; }
@@ -367,7 +367,7 @@ const FRIENDS = {
         (can ? (JOIN.cool(f.id) ? `<button disabled data-cool="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#b8ad8a;color:#1c1420;opacity:.85"><span class="csg-spin"></span><span data-s>${Math.ceil(JOIN.cool(f.id) / 1000)}</span></button>`
           : `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:${join ? '#7ddc5a' : '#ffd23f'};color:#1c1420;cursor:pointer">${join ? tr('Приєднатись') : tr('Покликати')}</button>`) : '') + '</div>').join('');
       list.querySelectorAll<HTMLButtonElement>('button[data-id]').forEach(b => b.onclick = async () => {
-        const f = fr.find(x => x.id === +b.dataset.id); b.disabled = true; b.textContent = '…'; stop();
+        const f = fr.find(x => x.id === +b.dataset.id!); b.disabled = true; b.textContent = '…'; stop();
         if (gs && f.w !== 'level') { try { await JOIN.call(f, gs); b.textContent = tr('Покликано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); } setTimeout(() => { if (d.isConnected) { sig = ''; load(); timer = setInterval(load, 4000); } }, 1500); }
         else if (!(await JOIN.ask(f))) { b.textContent = tr('Вже не в грі'); }
       });
@@ -376,7 +376,7 @@ const FRIENDS = {
     if (!document.getElementById('csg-spin-css')) { const st = document.createElement('style'); st.id = 'csg-spin-css'; st.textContent = '@keyframes csgspin{to{transform:rotate(360deg)}}.csg-spin{display:inline-block;width:12px;height:12px;border:3px solid #1c1420;border-top-color:transparent;border-radius:50%;animation:csgspin .8s linear infinite;vertical-align:-2px;margin-right:6px}'; document.head.appendChild(st); }
     const tick = setInterval(() => {
       if (!d.isConnected) return clearInterval(tick);
-      list.querySelectorAll<HTMLButtonElement>('button[data-cool]').forEach(b => { const ms = JOIN.cool(+b.dataset.cool); if (ms > 0) b.querySelector('[data-s]').textContent = Math.ceil(ms / 1000) as any; else { sig = ''; load(); } });
+      list.querySelectorAll<HTMLButtonElement>('button[data-cool]').forEach(b => { const ms = JOIN.cool(+b.dataset.cool!); if (ms > 0) b.querySelector('[data-s]')!.textContent = Math.ceil(ms / 1000) as any; else { sig = ''; load(); } });
     }, 500);
     await load();
     timer = setInterval(load, 4000);

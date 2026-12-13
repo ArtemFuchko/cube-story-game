@@ -115,7 +115,7 @@ function aimPointer(sc) {
 }
 // without a hand aim the lantern turns by itself: to a bat that swoops, else to the next sleeping ghost ahead, else to any bat near
 function autoAim(sc, ox, oy, d) {
-  let step = null, bat = null, sd = 1e9, bd = 1e9;
+  let step: number[] | null = null, bat: number[] | null = null, sd = 1e9, bd = 1e9;
   for (const m of sc.mobs.getChildren()) if (m.type === 'hbat' && m.alive && m.st !== 'sleep') {
     const dx = m.x - ox, k = Math.hypot(dx, m.y - 30 - oy);
     if (m.st === 'dive' && k < 300) return [m.x, m.y - 30];
@@ -240,7 +240,7 @@ function ghostUpdate(sc, dt, time) {
   p.inv = 200; p.setAlpha(0.72);
   const fr = p.frame, cut = fr.height * 0.76; p.setCrop(0, 0, fr.width, cut);
   // a wavy sheet under the cropped body: wide at the waist, its tip trails behind
-  const d = p.flipX ? -1 : 1, tg = sc.ghostTail, wy = p.y - (fr.height * p.originY - cut) * p.scaleY - 4, wv = Math.sin(time / 160) * 5, pts = [];
+  const d = p.flipX ? -1 : 1, tg = sc.ghostTail, wy = p.y - (fr.height * p.originY - cut) * p.scaleY - 4, wv = Math.sin(time / 160) * 5, pts: number[][] = [];
   for (let i = 0; i <= 8; i++) { const k = i / 8; pts.push([p.x - 22 + 44 * k, wy]); }
   pts.push([p.x + 22 - d * 4, wy + 22], [p.x + d * 2, wy + 34 + wv], [p.x - d * 16, wy + 30 - wv], [p.x - d * 30, wy + 46 + wv], [p.x - d * 24, wy + 20], [p.x - 22, wy + 14]);
   tg.clear(); tg.fillStyle(0xd8ecff, 0.8); tg.lineStyle(3, 0x1c1420, 0.8);

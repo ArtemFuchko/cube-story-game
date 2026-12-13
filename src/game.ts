@@ -10,8 +10,8 @@ type GameStaticGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.StaticG
 class Game extends Phaser.Scene {
   declare heroId: string; declare levelId: number; declare ak: string; declare LV: any; declare L: any; declare mode: any; declare coop: any; declare ko: boolean; declare nextWait: any;
   declare player: GameHero; declare mobs: GameGroup<GameMob>; declare solids: GameStaticGroup<any>; declare hazards: Phaser.Physics.Arcade.StaticGroup; declare dias: GameStaticGroup<any>; declare chests: GameStaticGroup<any>;
-  declare arrows: any; declare webs: GameGroup<any>; declare checks: { x: number; y: number; f: { setFrame(n: number): unknown }; on: boolean }[]; declare goal: any; declare chicken: Phaser.GameObjects.Sprite; declare cannon: any; declare bg: any; declare ambient: any; declare music: any;
-  declare bossOn: boolean; declare king: GameMob; declare bossUI: Phaser.GameObjects.Container; declare bossG: Phaser.GameObjects.Graphics; declare bossName: Phaser.GameObjects.Text; declare arenaWalls: Phaser.Physics.Arcade.StaticGroup; declare wallCol: Phaser.Physics.Arcade.Collider[]; declare pillars: any[]; declare gift: any; declare secretWorn: boolean;
+  declare arrows: any; declare webs: GameGroup<any>; declare checks: { x: number; y: number; f: { setFrame(n: number): unknown }; on: boolean }[]; declare goal: any; declare chicken: Phaser.GameObjects.Sprite | null; declare cannon: any; declare bg: any; declare ambient: any; declare music: any;
+  declare bossOn: boolean; declare king: GameMob | null; declare bossUI: Phaser.GameObjects.Container | null; declare bossG: Phaser.GameObjects.Graphics; declare bossName: Phaser.GameObjects.Text; declare arenaWalls: Phaser.Physics.Arcade.StaticGroup | null; declare wallCol: Phaser.Physics.Arcade.Collider[] | null; declare pillars: any[]; declare gift: any; declare secretWorn: boolean;
   declare floorTiles: any[]; declare fireSpawners: any[]; declare miniShocks: any[]; declare shocks: any[]; declare summoned: GameMob[]; declare balls: any[]; declare rocks: any[]; declare capFx: any[]; declare golemFx: any[]; declare qFx: any[]; declare lavaSprites: any[]; declare tileAt: { [k: string]: any };
   declare respawning: boolean; declare endX: number; declare maxX: number; declare bannerN: number; declare spawn: { x: number; y: number }; declare spawnEnt: any; declare hearts: number; declare gems: number; declare totalGems: number; declare charge: number; declare elapsed: number; declare clockSec: number; declare deaths: number; declare lost: number; declare won: boolean; declare lavaOn: boolean; declare mobTotal: number; declare mobKills: number; declare lastDust: number;
   declare keys: any; declare q: { [k: string]: boolean }; declare btn: { [k: string]: any }; declare attackHeld: boolean; declare jumpHeld: boolean; declare downHeld: boolean; declare superHeld: boolean;
@@ -40,13 +40,13 @@ class Game extends Phaser.Scene {
       const c = L.grid[y][x], px = x * TILE, py = y * TILE;
       if (c === '#') { const top = y === 0 || L.grid[y - 1][x] !== '#'; this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles['#'][top ? 0 : 1]).setDisplaySize(TILE, TILE).refreshBody(); }
       else if (c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'G') { const t = this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody(); if (c === 'D') (this.floorTiles = this.floorTiles || []).push(t); if (c === 'I' || c === 'G') (this.tileAt = this.tileAt || {})[x + ',' + y] = t; }
-      else if (c === 'R') { const t = this.solids.create(px + TILE / 2, py + TILE / 2, null).setVisible(false); t.body.setSize(TILE, TILE); t.refreshBody(); }
+      else if (c === 'R') { const t = this.solids.create(px + TILE / 2, py + TILE / 2, null!).setVisible(false); t.body.setSize(TILE, TILE); t.refreshBody(); }
       else if (c === 'L' || c === 'W') {
         const top = L.grid[y - 1][x] !== c;
         const lv = LV.lava || ['tile_lava', 'lava'];
         const s = this.add.sprite(px + TILE / 2, py + TILE / 2 + (top ? 10 : 0), c === 'L' ? lv[0] : LV.water[0]).setDisplaySize(TILE, TILE).setDepth(5);
         if (top) s.play(c === 'L' ? lv[1] : LV.water[1]); else s.setFrame(0);
-        if (top) { const hz = this.hazards.create(px + TILE / 2, py + TILE / 2 + 22, null).setVisible(false); hz.body.setSize(TILE, TILE); hz.kind = c; }
+        if (top) { const hz = this.hazards.create(px + TILE / 2, py + TILE / 2 + 22, null!).setVisible(false); hz.body.setSize(TILE, TILE); hz.kind = c; }
       }
     }
     const inArena = c => L.arena && c >= L.arena.x0 && c <= L.arena.x1;   // arena islands can be smashed: no fixed outline for them
@@ -93,7 +93,7 @@ class Game extends Phaser.Scene {
     p.body.setSize(60, 195).setOffset(175, 140); p.setCollideWorldBounds(false);
     p.play(this.ak + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0; p.low = null; p.slideT = 0; p.slideCd = 0;
     this.physics.add.collider(p, this.solids);
-    this.physics.add.collider(this.mobs, this.solids, null, (m: any, s: any) => !m.noCollide && !(m.passPlats && s.y < m.body.bottom));
+    this.physics.add.collider(this.mobs, this.solids, null!, (m: any, s: any) => !m.noCollide && !(m.passPlats && s.y < m.body.bottom));
     this.physics.add.overlap(p, this.dias, (pl, d: any) => { if (this.coop && d.eid != null) COOP.send({ k: 'g', i: d.eid }); d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
     this.physics.add.overlap(p, this.hazards, () => this.fallOut(true));
     this.physics.add.overlap(p, this.chests, (pl, c) => this.openChest(c));
@@ -204,7 +204,7 @@ class Game extends Phaser.Scene {
     const sp = stickRead(this, st);
     for (const ptr of this.input.manager.pointers) {
       if (!ptr.isDown || ptr === sp) continue;
-      let best = null, bd = 1e9;
+      let best: string | null = null, bd = 1e9;
       for (const id in this.btn) { if (!this.btn[id].visible) continue; const b = this.btn[id], d = Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y); if (d < b.r + 22 && d - b.r < bd) { bd = d - b.r; best = id; } }
       if (best) st[best] = true;
     }
@@ -292,7 +292,7 @@ class Game extends Phaser.Scene {
     if (c.opened || this.won) return; c.opened = true; c.setTexture('chest1'); SFX.play('win'); this.cameras.main.flash(300, 255, 240, 160);
     PROG.secretSkins = true; saveProg();
     for (let i = 0; i < 3; i++) this.time.delayedCall(i * 160, () => this.sparkle(c.x + Phaser.Math.Between(-30, 30), c.y - 40));
-    const w = this.scale.width, objs = [];
+    const w = this.scale.width, objs: any[] = [];
     objs.push(this.add.rectangle(0, 0, w, H, 0x1c1420, 0.7).setOrigin(0));
     objs.push(txt(this, w / 2, 90, tr('Секретні скіни відкрито!'), 38, '#ffd23f', 10));
     const withSecret = HEROES.filter(h => SECRET_PRE[h.id]);

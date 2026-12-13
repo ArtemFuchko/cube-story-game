@@ -126,7 +126,7 @@ function wsMgStart(sc, B) {
     sc.mg.t = 1500 + Math.random() * 1500;
   } else if (B.kind === 'bottles') {
     for (let i = 0; i < 6; i++) wsMgAdd(sc, sc.add.image(gx + 140 + i * TILE, gy - 70, 'w14_plank').setDisplaySize(TILE, TILE).setDepth(3));
-    const seq = ['b', 'b', 'b', 'b', 'b', 'b', 'c', 'c'].map(v => [Math.random(), v] as [number, string]).sort((a, c) => a[0] - c[0]).map(v => v[1]); while (seq[0] === 'c') seq.push(seq.shift());
+    const seq = ['b', 'b', 'b', 'b', 'b', 'b', 'c', 'c'].map(v => [Math.random(), v] as [number, string]).sort((a, c) => a[0] - c[0]).map(v => v[1]); while (seq[0] === 'c') seq.push(seq.shift()!);
     sc.mg.seq = seq; sc.mg.st = 'gap'; sc.mg.t = 700;
     sc.mg.icons = [0, 1, 2, 3, 4].map(i => wsMgAdd(sc, sc.add.image(w / 2 + (i - 2) * 34, 92, 'w14_bottle', 0).setScale(0.45).setScrollFactor(0).setDepth(106).setAlpha(0.35)));
   } else {
@@ -290,7 +290,7 @@ EXT_ENTS.wsCrate = (sc, x, y) => {
   c.body.pushable = false; c.body.setDragX(900); c.homeX = c.x; c.homeY = c.y; c.pullT = 0;
 };
 function wsLassoTarget(sc) {
-  const p = sc.player, f = p.facing || 1, hy = p.y - 60; let best = null, bd = 1e9;
+  const p = sc.player, f = p.facing || 1, hy = p.y - 60; let best: { t: any; x: number; y: number; kind: string } | null = null, bd = 1e9;
   const look = (t, x, y, kind, minDx) => { const dx = (x - p.x) * f, d = Math.hypot(x - p.x, y - hy); if (dx > minDx && d < (kind === 'hook' ? WS_HOOK_R : WS_LASSO_R) && d < bd) { bd = d; best = { t, x, y, kind }; } };
   for (const H of sc.hooks || []) look(H, H.x, H.y, 'hook', -10);
   for (const c of sc.crateG ? sc.crateG.getChildren() : []) look(c, c.x, c.y, 'crate', 60);
@@ -420,7 +420,7 @@ function buildLevel68() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Ласо в каньйоні') };
 }
 // a wsWagon: roof row 5, floor row 9; the open space between is the inside. hatches: roof holes (absolute cols)
-function wsWagon(b, a, e, hatches = []) {
+function wsWagon(b, a, e, hatches: number[] = []) {
   b.plat(a, e, WS_ROOF, 'D'); b.ground(a, e, '#');
   // a one-row step in the hatch: from the floor alone a jump barely clears the roof
   for (const h of hatches) { b.set(h, WS_ROOF, '.'); b.set(h + 1, WS_ROOF, '.'); b.col(h + 1, 8, 8, 'S'); }

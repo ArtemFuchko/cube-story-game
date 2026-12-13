@@ -82,7 +82,7 @@ const LEVELS = [
 // worlds = pages of the map (5 levels each); levels2.js adds worlds 2-4
 const WORLDS = [{ name: tr('Пригода') }];
 // copies the methods of a class body onto C.prototype, as class methods (not enumerable): lets one scene live in several files
-function mixin(C, M) { for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(C.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k)); }
+function mixin(C, M) { for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(C.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k)!); }
 const fitW = (t, maxW) => { if (t.width > maxW) t.setScale(maxW / t.width); return t; };
 const PROG: { [k: string]: any } = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {}, giftSkins: {} };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
@@ -135,7 +135,7 @@ function ribbonTex(scene) {
   const rain = [0xff4f6a, 0xff9a2a, 0xffd23f, 0x4fd66a, 0x26b6ff, 0x9a5cff];
   const N = 40, mid = t => ({ x: 10 + t * (W - 20), y: Hh / 2 + Math.sin(t * Math.PI * 2.5) * 13 });
   const band = (g, t0, t1, half, col) => {   // a filled piece of the band between t0 and t1
-    const top = [], bot = [];
+    const top: { x: number; y: number }[] = [], bot: { x: number; y: number }[] = [];
     for (let k = 0; k <= 8; k++) { const t = t0 + (t1 - t0) * k / 8, a = mid(t), b = mid(Math.min(1, t + 0.01)), c0 = mid(Math.max(0, t - 0.01));
       const dx = b.x - c0.x, dy = b.y - c0.y, l = Math.hypot(dx, dy) || 1, w = half * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.15)));
       top.push({ x: a.x - dy / l * w, y: a.y + dx / l * w }); bot.unshift({ x: a.x + dy / l * w, y: a.y - dx / l * w }); }
@@ -230,7 +230,7 @@ function makeHangerTexture(scene) {
   g.fillStyle(INK, 1); g.fillCircle(c, c, 54);
   g.fillStyle(0xffefaa, 1); g.fillCircle(c, c, 47);
   g.fillStyle(0xffd65a, 1); g.fillCircle(c, c + 2, 42);
-  const bez = (p0, p1, p2, n = 16) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push(new Phaser.Math.Vector2((1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])); } return o; };
+  const bez = (p0, p1, p2, n = 16) => { const o: Phaser.Math.Vector2[] = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push(new Phaser.Math.Vector2((1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])); } return o; };
   const top = [c, c - 14];
   const L = bez(top, [c - 18, c - 6], [c - 38, c + 12]), R = bez(top, [c + 18, c - 6], [c + 38, c + 12]), B = bez([c - 40, c + 15], [c, c + 22], [c + 40, c + 15]);
   // hook: stem up into a curl that goes over the top to the right and down, opening facing left
@@ -329,7 +329,7 @@ SHOP.sync().then(changed => {   // refresh the menu if purchases or prices arriv
 });
 // ---------------- own analytics (server/events.go, page /stats) ----------------
 const STATS = {
-  sid: (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24), aid: 0, cur: null, q: [],
+  sid: (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24), aid: 0, cur: null as any, q: [] as any[],
   active: 0, mark: Date.now(), visible: true,
   sms() { return Math.round(this.active + (this.visible ? Date.now() - this.mark : 0)); },
   push(e, beacon?) { if (!API.on()) return; e.sid = this.sid; e.sms = this.sms(); this.q.push(e); this.flush(beacon); },
@@ -357,9 +357,9 @@ setInterval(() => { if (STATS.visible && STATS.cur) STATS.snap(false); }, 60000)
 
 // ---------------- sound: synthesized chiptune sfx + optional music ----------------
 const SFX = {
-  ctx: null, on: store.get('sound') !== '0', music: null,
+  ctx: null as AudioContext | null, on: store.get('sound') !== '0', music: null as Phaser.Sound.BaseSound | null,
   unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
-  tone(f0, f1, dur, type = 'square', vol = 0.12, delay = 0) {
+  tone(f0, f1, dur, type: OscillatorType = 'square', vol = 0.12, delay = 0) {
     if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
@@ -405,7 +405,7 @@ const SFX = {
     const start = () => {
       if (this.wanted !== key || !this.on) return;
       try { if (this.music) { this.music.stop(); this.music.destroy(); } } catch (e) {}
-      try { this.music = scene.sound.add(key, { loop: true, volume: 0.32 }); this.music.play(); this.cur = key; } catch (e) {}
+      try { this.music = scene.sound.add(key, { loop: true, volume: 0.32 }); this.music!.play(); this.cur = key; } catch (e) {}
     };
     if (scene.cache.audio.exists(key)) return start();
     if (this.failed[key]) return;
