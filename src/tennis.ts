@@ -340,7 +340,8 @@ class TennisResult extends Phaser.Scene {
     this.add.image(60, 150 + top, 'diamond').setScale(0.4);
     txt(this, 90, 150 + top, rew.dia > 0 ? `+${rew.dia}` : '0', 30, '#9ff6ff', 6).setOrigin(0, 0.5);
     const bx = w - 150;
-    arBtn(this, bx, 200 + top, tr('Ще раз'), () => this.again(), { w: 240, h: 66, size: 30 });
+    const again = arBtn(this, bx, 200 + top, tr('Ще раз'), () => this.again(), { w: 240, h: 66, size: 30 });
+    if (net && d.left) again.setEnabled(false);
     arBtn(this, bx, 282 + top, tr('Вийти'), () => { if (net) { NET.send({ t: 'leave' }); NET.close(); } this.scene.start('miniMenu'); }, { w: 240, h: 54, size: 24, fill: 0xc9c0dc });
     if (net) { NET.handler = m => { if (m.t === 'room' && m.state === 'countdown') { NET.handler = null; this.scene.start('arenaLobby', { room: m.id, mode: 'tennis', lvl: d.lvl, hero: d.me.hero, connected: true, first: m }); } }; NET.flushPending(); }
   }
