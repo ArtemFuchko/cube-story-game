@@ -46,7 +46,7 @@ const refit = () => { const r = ROT.on; applyRot(); const w = gameWidth(); if (w
 const refitSoon = (ms: number) => { setTimeout(refit, ms); setTimeout(refit, ms + 600); };
 window.addEventListener('resize', () => refitSoon(150));
 window.addEventListener('orientationchange', () => { releasePointers(); setTimeout(refit, 400); });
-try { tg && tg.onEvent && (tg.onEvent('viewportChanged', () => refitSoon(100)), tg.onEvent('fullscreenChanged', () => refitSoon(100)), tg.onEvent('contentSafeAreaChanged', () => refitSoon(100))); } catch (e) {}
+try { if (tg && tg.onEvent) { tg.onEvent('viewportChanged', () => refitSoon(100)); tg.onEvent('fullscreenChanged', () => refitSoon(100)); tg.onEvent('contentSafeAreaChanged', () => refitSoon(100)); } } catch (e) {}
 game.events.once('ready', () => { lastW = game.scale.width; refitSoon(400); setTimeout(refit, 2500); });
 // a phone call, the notification shade or Telegram's own sheets can swallow touchend: the held button (▲ in flight,
 // the joystick) then stays «pressed» forever. Release every pointer whenever the page loses focus or a touch is cancelled.
@@ -64,4 +64,4 @@ window.addEventListener('touchstart', e => {
   const held = new Set(Array.from(e.touches, t => t.identifier)); for (const t of e.changedTouches) held.delete(t.identifier);
   try { for (const p of game.input.pointers) if (p.id && p.active && !held.has(p.identifier)) freePointer(p); } catch (err) {}
 }, true);
-try { tg && tg.onEvent && (tg.onEvent('deactivated', releasePointers), tg.onEvent('activated', releasePointers)); } catch (e) {}
+try { if (tg && tg.onEvent) { tg.onEvent('deactivated', releasePointers); tg.onEvent('activated', releasePointers); } } catch (e) {}
