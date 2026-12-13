@@ -6,15 +6,6 @@ import { levelBackdrop, topInset, txt } from '../ui/ui';
 import type { LevelBackdrop } from '../ui/ui';
 import { ARENAS, AR_CARD, AR_GOLD, AR_INK, MINI, arBtn, arToast, fitText, miniOrder, padIcon } from '../online/kit';
 
-export function ballIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
-  const g = scene.add.graphics();
-  g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 19 * s); g.fillStyle(0xffffff, 1); g.fillCircle(x, y, 15 * s);
-  g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 5 * s);
-  for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 0.4; g.fillCircle(x + Math.cos(a) * 12 * s, y + Math.sin(a) * 12 * s, 3.4 * s); }
-  return g;
-}
-
-
 class MiniMenu extends Phaser.Scene {
   declare lvl: number; declare hero: string; declare bd: LevelBackdrop; declare sel: string; declare busy: boolean;
   declare cards: { mode: string; x: number; g: Phaser.GameObjects.Graphics; ic: any; nm: any }[]; declare dims: { cw: number; ch: number; cy: number }; declare invB: any; declare quickB: any;

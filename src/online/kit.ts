@@ -259,3 +259,11 @@ export function padIcon(scene: Phaser.Scene, x: number, y: number, s = 1, body =
   g.fillStyle(0xe8403a, 1); g.fillCircle(x + 11 * s, y + 3 * s, 4 * s); g.fillStyle(AR_GOLD, 1); g.fillCircle(x + 18 * s, y - 4 * s, 4 * s);
   return g;
 }
+
+export function ballIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
+  const g = scene.add.graphics();
+  g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 19 * s); g.fillStyle(0xffffff, 1); g.fillCircle(x, y, 15 * s);
+  g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 5 * s);
+  for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 0.4; g.fillCircle(x + Math.cos(a) * 12 * s, y + Math.sin(a) * 12 * s, 3.4 * s); }
+  return g;
+}
