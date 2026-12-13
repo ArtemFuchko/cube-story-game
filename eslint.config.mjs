@@ -1,33 +1,28 @@
-// ESLint for the game. src/*.js are plain browser scripts that share one global scope (lang.js loads them in order),
-// so a name declared at the top of one file is a global for all others: the list is read from the files themselves,
-// and no-undef still catches a typo or a name that no file declares.
-import js from '@eslint/js'; import globals from 'globals'; import fs from 'node:fs';
-
-const shared = {};
-for (const f of fs.readdirSync('src')) {
-  const src = fs.readFileSync('src/' + f, 'utf8');
-  for (const m of src.matchAll(/^(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/gm)) shared[m[1]] = 'writable';
-  for (const m of src.matchAll(/^const\s+(?:[A-Za-z_$][\w$]*\s*=[^,;]*?,\s*)+([A-Za-z_$][\w$]*)\s*=/gm)) shared[m[1]] = 'writable';
-  for (const m of src.matchAll(/^const \{ ([^}]+) \}|^const ([\w$]+(?:\s*=\s*[^,;\n]+)?(?:,\s*[\w$]+\s*=[^,;\n]+)+);/gm)) {
-    for (const n of (m[1] || m[2]).split(',')) { const k = n.split('=')[0].trim(); if (/^[A-Za-z_$][\w$]*$/.test(k)) shared[k] = 'writable'; }
-  }
-}
+// ESLint for the game. src/*.ts are type-checked by tsc (undefined names, wrong args), so ESLint checks the rest:
+// typescript-eslint's recommended rules on the sources. src/*.js is tsc output and is not linted.
+import js from '@eslint/js'; import globals from 'globals'; import tseslint from 'typescript-eslint';
 
 export default [
+  { ignores: ['src/*.js'] },
   js.configs.recommended,
+  ...tseslint.configs.recommended.map(c => ({ ...c, files: ['src/**/*.ts'] })),
   {
-    files: ['src/**/*.js', 'lang.js'],
-    languageOptions: {
-      ecmaVersion: 2022, sourceType: 'script',
-      globals: { ...globals.browser, ...shared, Phaser: 'readonly', tr: 'readonly', LANG: 'readonly' },
-    },
+    files: ['src/**/*.ts'],
     rules: {
-      // a top-level name is used by the other files: only check names inside functions
-      'no-unused-vars': ['warn', { vars: 'local', args: 'none', caughtErrors: 'none' }],
-      'no-redeclare': 'off',
+      // a top-level name is used by the other files (one global scope): only check names inside functions
+      '@typescript-eslint/no-unused-vars': ['warn', { vars: 'local', args: 'none', caughtErrors: 'none' }],
       // `if (handled) {} else fallback()` is a pattern of the game code
       'no-empty': 'off',
+      // `a && b()` and `c ? d() : e()` as statements are patterns of the game code
+      '@typescript-eslint/no-unused-expressions': ['error', { allowShortCircuit: true, allowTernary: true }],
+      // about 750 explicit any are left from the TS port: a warning until they are typed
+      '@typescript-eslint/no-explicit-any': 'warn',
     },
+  },
+  {
+    files: ['lang.js'],
+    languageOptions: { sourceType: 'script', globals: { ...globals.browser, tr: 'readonly' } },
+    rules: { 'no-unused-vars': ['error', { caughtErrors: 'none' }], 'no-empty': 'off' },
   },
   { files: ['sw.js'], languageOptions: { sourceType: 'script', globals: globals.serviceworker } },
   { files: ['tests/**', 'deploy/**', 'eslint.config.mjs'], languageOptions: { sourceType: 'module', globals: globals.node } },

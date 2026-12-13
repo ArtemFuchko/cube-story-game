@@ -8,7 +8,6 @@
     "build": "tsc -p .",
     "dev": "tsc -p . -w",
     "pretest": "tsc -p .",
-    "prelint": "tsc -p .",
     "presmoke": "tsc -p ."
   },
   "devDependencies": {
@@ -17,6 +16,7 @@
     "globals": "15.14.0",
     "phaser": "3.80.1",
     "playwright": "^1.66.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0"
   }
 }
