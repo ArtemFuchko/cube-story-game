@@ -6,7 +6,7 @@ interface MiniGame { name: string; icon: (scene: any, x: number, y: number, s?: 
 const MINI: { [mode: string]: MiniGame } = {};
 const miniOrder = () => Object.keys(MINI);
 
-function ballIcon(scene, x, y, s = 1) {
+function ballIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
   const g = scene.add.graphics();
   g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 19 * s); g.fillStyle(0xffffff, 1); g.fillCircle(x, y, 15 * s);
   g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 5 * s);
@@ -14,7 +14,7 @@ function ballIcon(scene, x, y, s = 1) {
   return g;
 }
 
-function padIcon(scene, x, y, s = 1, body = 0x7fd0ff) {
+function padIcon(scene: Phaser.Scene, x: number, y: number, s = 1, body = 0x7fd0ff) {
   const g = scene.add.graphics();
   g.fillStyle(AR_INK, 1); g.fillRoundedRect(x - 28 * s, y - 16 * s, 56 * s, 32 * s, 14 * s); g.fillStyle(body, 1); g.fillRoundedRect(x - 25 * s, y - 13 * s, 50 * s, 26 * s, 12 * s);
   g.fillStyle(AR_INK, 1); g.fillRect(x - 18 * s, y - 2.5 * s, 14 * s, 5 * s); g.fillRect(x - 13.5 * s, y - 7 * s, 5 * s, 14 * s);
@@ -42,7 +42,7 @@ class MiniMenu extends Phaser.Scene {
       const G = MINI[mode], x = w / 2 + (i - (modes.length - 1) / 2) * (cw + 24), g = this.add.graphics();
       const ic = G.icon(this, x, cy + 86, 1.6), nm = fitText(txt(this, x, cy + 170, G.name, 26, '#ffffff', 6), cw - 20);
       const z = this.add.zone(x, cy + ch / 2, cw, ch).setInteractive({ useHandCursor: true });
-      z.on('pointerup', p => { if (p.getDistance() > 12) return; SFX.play('click'); this.sel = mode; store.set('miniSel', mode); this.draw(); });
+      z.on('pointerup', (p: Phaser.Input.Pointer) => { if (p.getDistance() > 12) return; SFX.play('click'); this.sel = mode; store.set('miniSel', mode); this.draw(); });
       return { mode, x, g, ic, nm };
     });
     this.dims = { cw, ch, cy };

@@ -12,16 +12,16 @@ MODE_KEYS.push('waves', 'waveG', 'stepT', 'airVy', 'quietCaught', 'ears', 'roarG
 const QUIET = { '#': ['w5_slatetop', 'w5_slate'], '=': 'w5_ledge', S: 'w5_brick', D: 'w5_mosstop', H: 'w5_rugtop', C: 'w5_slate' };
 const QUIET_BG = [['w5_sky', 0, 0.03], ['w5_city', 0, 0.3]];
 const QUIET_LOOK = { tint: [0xffffff, 0xe0eef0], haze: [0x1d4048, 0.38], lip: [0x3ff0ff, 0.9] };
-const SILENT = { D: 1, H: 1 };
+const SILENT: { [k: string]: number } = { D: 1, H: 1 };
 const WAVE = { step: 330, land: 430, v: 620, every: 380 };
 
 // floor strip a..e at the ground row: ch on top (D moss, H rug), plain slate below
-function quietFloor(b, a, e, ch, top = b.G) { for (let x = a; x <= e; x++) { b.set(x, top, ch); for (let y = top + 1; y < ROWS; y++) b.set(x, y, 'C'); } }
+function quietFloor(b: LevelBuilder, a: number, e: number, ch: string, top = b.G) { for (let x = a; x <= e; x++) { b.set(x, top, ch); for (let y = top + 1; y < ROWS; y++) b.set(x, y, 'C'); } }
 // a tall bookshelf behind the hero (decor)
 EXT_ENTS.shelf = (sc, x, y, e) => { for (let r = 1; r <= (e.h || 3); r++) sc.add.image(x, y - r * TILE + TILE / 2, 'w5_shelf').setDisplaySize(TILE * 1.4, TILE).setDepth(1).setTint(0xc8d4dc); };
 
 // ---------- mobs ----------
-const calmFrame = (m, time, alarm) => m.setFrame((alarm ? 2 : 0) + (Math.floor((time + m.ph) / 420) % 2));
+const calmFrame = (m: GameMob, time: number, alarm: boolean) => m.setFrame((alarm ? 2 : 0) + (Math.floor((time + m.ph) / 420) % 2));
 MOBS.listener = { tex: 'w5_listener', body: [118, 134, 124, 106], hp: 2, speed: 0, rate: 3,
   init(sc, m) { m.harmless = true; m.anims.stop(); m.ph = Math.random() * 800; m.warnT = 0; m.ear = sc.add.image(m.x, m.y - 175, 'w5_ear').setScale(0.55).setDepth(60).setVisible(false); (sc.ears = sc.ears || []).push(m); },
   upd(sc, m, dt) { m.setVelocityX(0); const t = sc.time.now; m.warnT = Math.max(0, m.warnT - dt); calmFrame(m, t, m.warnT > 0);
@@ -40,28 +40,28 @@ MOBS.earjelly = { tex: 'w5_jelly', body: [60, 96, 110, 170], hp: 1, speed: 0, ra
 EXT_ENTS.mossvent = (sc, x, y) => { sc.add.image(x, y + 2, 'w5_vent').setOrigin(0.5, 1).setScale(0.62).setDepth(2); (sc.vents = sc.vents || []).push({ x, y, t: 0 }); };
 
 // ---------- sound waves ----------
-function waveAt(sc, x, y, big) {
+function waveAt(sc: LvScene, x: number, y: number, big: boolean) {
   (sc.waves = sc.waves || []).push({ x, y, r: 10, max: big ? WAVE.land : WAVE.step, heard: new Set() });
   SFX.tone(big ? 140 : 220, big ? 90 : 160, big ? 0.12 : 0.05, 'triangle', big ? 0.07 : 0.03);
   const k = sc.king; if (k && k.hearAt && sc.bossOn) k.hearAt(x);
 }
-function caughtByNoise(sc, who) {
+function caughtByNoise(sc: LvScene, who: GameMob) {
   if (sc.quietCaught || sc.respawning) return; sc.quietCaught = true;
   SFX.play('ready'); sc.cameras.main.flash(200, 120, 230, 255); sc.cameras.main.shake(260, 0.008);
   heroSpin(sc);
   sc.time.delayedCall(450, () => { sc.quietCaught = false; if (sc.player.active) sc.fallOut(false); });
 }
-function hearWave(sc, m, w) {
+function hearWave(sc: LvScene, m: GameMob, w: any) {
   if (!m.alive || w.heard.has(m)) return; w.heard.add(m);
   if (m.type === 'shrieker') { m.shriekT = 1400; shriekFx(sc, m); caughtByNoise(sc, m); return; }
   if (m.type === 'listener') { if (m.warnT > 0) { m.warnT = 1600; caughtByNoise(sc, m); } else { m.warnT = 1500; SFX.tone(900, 1300, 0.12, 'square', 0.05); } }
 }
-function shriekFx(sc, m) {
+function shriekFx(sc: LvScene, m: GameMob) {
   SFX.noise(0.35, 0.18, 1600);
   for (let i = 0; i < 3; i++) { const r = sc.add.rectangle(m.x, m.y - 110, 60, 30).setStrokeStyle(8, 0xe8e2d0).setDepth(14);
     sc.tweens.add({ targets: r, scaleX: 6, scaleY: 5, y: m.y - 200, alpha: 0, delay: i * 160, duration: 700, onComplete: () => r.destroy() }); }
 }
-function quietWaves(sc, dt, onGround) {   // not updateWaves: levels8.js has a global function with that name, and the later script wins
+function quietWaves(sc: LvScene, dt: number, onGround: boolean) {   // not updateWaves: levels8.js has a global function with that name, and the later script wins
   const p = sc.player, g = sc.waveG; if (!g) return;
   const row = sc.L.grid[Math.floor((p.body.bottom + 4) / TILE)] || [], under = row[Math.floor(p.x / TILE)];
   const silent = SILENT[under] || p.low === 'crawl' || sc.respawning;
@@ -76,10 +76,10 @@ function quietWaves(sc, dt, onGround) {   // not updateWaves: levels8.js has a g
     g.lineStyle(5, 0x3ff0ff, k); g.strokePath();
     for (const m of sc.mobs.getChildren()) if (m.alive && !m.isBoss && Math.hypot(m.x - w.x, (m.y - 40) - w.y) < w.r + 30) hearWave(sc, m, w);
   }
-  sc.waves = (sc.waves || []).filter(w => w.r < w.max);
+  sc.waves = (sc.waves || []).filter((w: any) => w.r < w.max);
 }
 // holding ▼ on the ground sneaks: crawling, slow and silent (no slide in this world, a slide would be loud)
-function sneakMove(sc, c, onGround) {
+function sneakMove(sc: LvScene, c: LvInput, onGround: boolean) {
   const p = sc.player; if (p.low === 'slide') return false;
   if (c.down && onGround) {
     if (!p.low) { sc.setLowBody(true); p.low = 'crawl'; }
@@ -96,18 +96,18 @@ MODES.quiet = {
   respawn(sc) { sc.waves = []; sc.quietCaught = false; clearShots(sc); for (const m of sc.mobs.getChildren()) { m.warnT = 0; m.shriekT = 0; } },
 };
 // the lake is the swim mode without its word banners
-const muted = (sc, fn) => { const b = sc.banner; sc.banner = () => {}; try { return fn(); } finally { sc.banner = b; } };
+const muted = (sc: LvScene, fn: () => void) => { const b = sc.banner; sc.banner = () => {}; try { return fn(); } finally { sc.banner = b; } };
 MODES.lake = {
-  create(sc) { muted(sc, () => MODES.swim.create(sc)); },
-  move(sc, c, dt, time, onGround) { return MODES.swim.move(sc, c, dt, time, onGround); },
-  update(sc, dt, time) { muted(sc, () => MODES.swim.update(sc, dt, time)); },
-  respawn(sc) { MODES.swim.respawn(sc); },
+  create(sc) { muted(sc, () => MODES.swim.create!(sc)); },
+  move(sc, c, dt, time, onGround) { return MODES.swim.move!(sc, c, dt, time, onGround); },
+  update(sc, dt, time) { muted(sc, () => MODES.swim.update!(sc, dt, time)); },
+  respawn(sc) { MODES.swim.respawn!(sc); },
 };
 
 // ---------- 21: Сходи вниз (stairs down into the dark city) ----------
 function buildLevel21() {
   const b = mk(190), G = b.G;
-  const step = (a, e, top) => b.ground(a, e, '#', top);
+  const step = (a: number, e: number, top: number) => b.ground(a, e, '#', top);
   step(0, 18, 5); b.ent('start', 3, 5); b.gems(6, 9, 4); b.ent('chest', 15, 5);
   step(19, 26, 6); step(27, 34, 7); step(35, 42, 8); b.gems(28, 33, 6);
   step(43, 70, 9); b.ent('check', 45); quietFloor(b, 50, 58, 'D'); b.ent('listener', 54); b.gems(51, 57, 7); b.plat(62, 65, 6); b.ent('chest', 64, 6);
@@ -166,7 +166,7 @@ function buildLevel24() {
   b.ent('listener', 114); b.ent('shrieker', 122); b.ent('listener', 128); quietFloor(b, 132, 136, 'D'); b.ent('check', 140);
   b.ent('shrieker', 148); b.ent('listener', 156); b.ent('shrieker', 164); b.ent('listener', 172); b.ent('check', 180);
   // upper tier: mossy ledges (silent landings), steps up from the hall, gems and chests up there
-  const up = (a, e, r = 5) => { b.plat(a, e, r, 'D'); };
+  const up = (a: number, e: number, r = 5) => { b.plat(a, e, r, 'D'); };
   b.plat(14, 15, 7); up(17, 27); up(30, 35, 4); b.gems(18, 26, 4); b.ent('chest', 33, 4);
   b.plat(42, 43, 7); up(45, 58); up(61, 72, 4); b.gems(46, 57, 4); b.ent('chest', 70, 4);
   b.plat(78, 79, 7); up(81, 92); up(95, 104, 4); b.gems(82, 91, 4); b.ent('chest', 102, 4);
@@ -195,15 +195,15 @@ EXT_ENTS.guardian = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w5_guardian', 0).setScale(CS * 0.8).setDepth(8);
   k.setOrigin(560 / 1200, 1660 / 1700); k.body.setSize(260, 680).setOffset(150, 150); k.setFlipX(true);
   bossBase(sc, k, { kind: 'guardian', name: tr('СЛІПИЙ СТОРОЖ'), intro: tr('Сліпий Сторож!'), hp: 24, noPillars: true, anim: null });
-  k.hearAt = wx => { if (!sc.bossOn || !k.alive || ['prep', 'roar', 'rest'].includes(k.state)) return; k.target = wx; if (k.state !== 'listen') { k.state = 'listen'; k.t = k.ph2 ? 380 : 600; } };
-  k.bossUpdate = (dt, time) => guardianUpdate(sc, k, dt, time);
+  k.hearAt = (wx: number) => { if (!sc.bossOn || !k.alive || ['prep', 'roar', 'rest'].includes(k.state)) return; k.target = wx; if (k.state !== 'listen') { k.state = 'listen'; k.t = k.ph2 ? 380 : 600; } };
+  k.bossUpdate = (dt: number, time: number) => guardianUpdate(sc, k, dt, time);
   k.bossKill = () => { k.roar = null; sc.roarG.clear(); bossDown(sc, k, tr('Сторож заснув назавжди!')); };
   sc.roarG = sc.add.graphics().setDepth(14);
   k.bossReset = () => { k.roar = null; sc.roarG.clear(); k.state = 'sleep'; k.ph2 = false; k.target = null; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); k.setFlipX(true); };
 };
 // frames of w5_guardian: 0-1 walk, 2 listening, 3 angry, 4 jaw half open, 5 roar
 const ROAR = { len: 760, v: 0.95, ms: 1200, mouthX: 111, mouthY: 245 };
-function guardianUpdate(sc, k, dt, time) {
+function guardianUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; k.setTint(0xd8f8ff); sc.cameras.main.shake(300, 0.01); }
   k.t -= dt;
@@ -231,7 +231,7 @@ function guardianUpdate(sc, k, dt, time) {
   } else if (k.state === 'rest') { k.setVelocityX(0); k.setFrame(4); if (k.t <= 0) { k.state = 'wander'; k.target = null; } }
 }
 // the roar flies forward at head height: a crouching hero (▼) slips under it
-function roarStep(sc, k, dt) {
+function roarStep(sc: LvScene, k: GameMob, dt: number) {
   const R = k.roar, p = sc.player, g = sc.roarG; R.t += dt;
   const front = Math.min(ROAR.len, R.t * ROAR.v), fade = Math.min(1, (ROAR.ms - R.t) / 300);
   g.clear();
@@ -239,7 +239,7 @@ function roarStep(sc, k, dt) {
     const dx = front - i * 95; if (dx < 20) continue;
     const cx = R.x + R.dir * dx, q = dx / ROAR.len, h = 46 + q * 70, w = 18 + q * 22, a = fade * (1 - q * 0.55);
     const pts = [[cx - R.dir * w, R.y - h], [cx, R.y - h * 0.5], [cx + R.dir * w * 0.6, R.y], [cx, R.y + h * 0.5], [cx - R.dir * w, R.y + h]];
-    const path = (lw, col, al) => { g.lineStyle(lw, col, al); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const pt of pts.slice(1)) g.lineTo(pt[0], pt[1]); g.strokePath(); };
+    const path = (lw: number, col: number, al: number) => { g.lineStyle(lw, col, al); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const pt of pts.slice(1)) g.lineTo(pt[0], pt[1]); g.strokePath(); };
     path(16, 0x0c1418, a * 0.8); path(10, i % 2 ? 0x3ff0ff : 0xe8f6ff, a); path(3, 0xffffff, a);
   }
   // shaking air and stone dust inside the roar
@@ -251,7 +251,7 @@ function roarStep(sc, k, dt) {
 }
 
 // ================= registry: world 5 =================
-const quietLevel = (o) => ({ medal: [120, 170, 230], lazy: W5, bg: QUIET_BG, tiles: QUIET, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: QUIET_LOOK, ...o });
+const quietLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W5, bg: QUIET_BG, tiles: QUIET, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: QUIET_LOOK, ...o });
 defLevel(21, quietLevel({ name: tr('Сходи вниз'), build: buildLevel21, mode: 'quiet', music: 'music_level1', winText: tr('Спуск пройдено!') }));
 defLevel(22, quietLevel({ name: tr('Сонні сенсори'), build: buildLevel22, mode: 'quiet', music: 'music_level2', winText: tr('Ніхто не прокинувся!') }));
 defLevel(23, quietLevel({ name: tr('Підземне озеро'), build: buildLevel23, mode: 'lake', music: 'music_level3', medal: [120, 170, 230], ckTile: 'w5_ruin',

@@ -64,7 +64,7 @@ class Menu extends Phaser.Scene {
   declare arrows: { t: any; z: Phaser.GameObjects.Zone }[]; declare dots: Phaser.GameObjects.Arc[]; declare walletTxt: any; declare arenaBtn: any; declare wardrobeHero: HeroCard['h'];
   declare wdScroll: number | null; declare wdTop: Phaser.Cameras.Scene2D.Camera | null; declare topSet: Set<Phaser.GameObjects.GameObject>; declare wdCam: Phaser.Cameras.Scene2D.Camera | null; declare wdCleanup: (() => void) | null;
   constructor() { super('menu'); }
-  init(d) { this.keepIdx = d && d.idx != null ? d.idx : null; this.wardrobe = null; this.drag = null; this.snapTw = null; this.picked = false; }
+  init(d: any) { this.keepIdx = d && d.idx != null ? d.idx : null; this.wardrobe = null; this.drag = null; this.snapTw = null; this.picked = false; }
   create() {
     const w = this.scale.width;
     SFX.playMusic(this, 'music_menu');
@@ -91,34 +91,34 @@ class Menu extends Phaser.Scene {
         card.hg = this.add.image(0, y - 207, 'hanger').setScale(0.46);
         this.tweens.add({ targets: card.hg, scale: 0.5, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
         card.hz = this.add.zone(0, y - 207, 64, 64).setInteractive({ useHandCursor: true });
-        card.hz.on('pointerdown', (ptr, lx, ly, ev) => { ev && ev.stopPropagation(); if (this.picked) return; SFX.unlock(); SFX.play('click'); this.openWardrobe(h); });
+        card.hz.on('pointerdown', (ptr: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); if (this.picked) return; SFX.unlock(); SFX.play('click'); this.openWardrobe(h); });
       }
       return card;
     });
     // arrows ‹ › and dots
-    const arrow = (dir) => {
+    const arrow = (dir: number) => {
       const ax = dir < 0 ? 40 : w - 40, t = txt(this, ax, y - 110, dir < 0 ? '‹' : '›', 74, '#ffd23f', 10);
       const z = this.add.zone(ax, y - 110, 80, 130).setInteractive({ useHandCursor: true });
-      z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (this.wardrobe || this.picked) return; SFX.unlock(); SFX.play('click'); this.snapTo(this.idx + dir); });
+      z.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); if (this.wardrobe || this.picked) return; SFX.unlock(); SFX.play('click'); this.snapTo(this.idx + dir); });
       return { t, z };
     };
     this.arrows = [arrow(-1), arrow(1)];
     this.dots = HEROES.map((h, i) => this.add.circle(w / 2 + (i - (HEROES.length - 1) / 2) * 26, H - 24, 8, 0xffffff, 1).setStrokeStyle(4, 0x1c1420));
     // drag: only when the press is not on another interactive object (hanger, arrows, wardrobe overlay)
     this.drag = null;
-    this.input.on('pointerdown', (ptr, over) => {
+    this.input.on('pointerdown', (ptr: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (this.wardrobe || this.picked || (over && over.length)) return;
       if (this.snapTw) { this.snapTw.stop(); this.snapTw = null; }
       this.drag = { x0: ptr.x, y0: ptr.y, s0: this.scrollX, t0: ptr.downTime || this.time.now, moved: false, lx: ptr.x, lt: this.time.now, v: 0 };
     });
-    this.input.on('pointermove', ptr => {
+    this.input.on('pointermove', (ptr: Phaser.Input.Pointer) => {
       const d = this.drag; if (!d || !ptr.isDown) return;
       const dx = ptr.x - d.x0; if (Math.abs(dx) > 10) d.moved = true;
       const max = (HEROES.length - 1) * SP; let sx = d.s0 - dx;
       if (sx < 0) sx *= 0.35; else if (sx > max) sx = max + (sx - max) * 0.35;   // rubber band at the ends
       this.scrollX = sx; const now = this.time.now; if (now > d.lt) { d.v = (ptr.x - d.lx) / (now - d.lt); d.lx = ptr.x; d.lt = now; }
     });
-    const up = ptr => {
+    const up = (ptr: Phaser.Input.Pointer) => {
       const d = this.drag; if (!d) return; this.drag = null;
       if (!d.moved) { this.tapAt(ptr.x, ptr.y); return; }
       let i = Math.round(this.scrollX / SP);
@@ -163,12 +163,12 @@ class Menu extends Phaser.Scene {
     this.dots.forEach((dt, i) => dt.setFillStyle(i === cur ? 0xffd23f : 0xffffff, i === cur ? 1 : 0.6).setScale(i === cur ? 1.25 : 1));
     this.arrows[0].t.setAlpha(this.scrollX > SP * 0.3 ? 1 : 0.25); this.arrows[1].t.setAlpha(this.scrollX < (n - 1.3) * SP ? 1 : 0.25);
   }
-  snapTo(i) {
+  snapTo(i: number) {
     i = Phaser.Math.Clamp(i, 0, HEROES.length - 1); this.idx = i;
     if (this.snapTw) this.snapTw.stop();
     this.snapTw = this.tweens.add({ targets: this, scrollX: i * this.sp, duration: 260, ease: 'Cubic.out', onComplete: () => { this.snapTw = null; } });
   }
-  tapAt(px, py) {
+  tapAt(px: number, py: number) {
     const w = this.scale.width, y = H - TILE * 1.5;
     if (py < y - 260 || py > y + 30) return;
     const i = Math.round((px - w / 2 + this.scrollX) / this.sp);
@@ -176,19 +176,19 @@ class Menu extends Phaser.Scene {
     if (i === this.idx && Math.abs(this.scrollX - i * this.sp) < 12) this.pick(i);
     else { SFX.unlock(); SFX.play('click'); this.snapTo(i); }
   }
-  pick(i) {
+  pick(i: number) {
     if (this.picked || this.wardrobe) return; this.picked = true;
     const c = this.cards[i], h = c.h; SFX.unlock(); SFX.play('click'); store.set('hero', h.id);
     c.picking = true; c.spr.play(c.spr.heroPre + '_attack'); c.ring.setFillStyle(0xffd23f, 0.8);
     this.time.delayedCall(320, () => this.scene.start('home'));
   }
   update(t: number) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; if (this.cards) this.layoutCards(); }
-  openWardrobe(h) {
+  openWardrobe(h: HeroCard['h']) {
     if (this.wardrobeHero !== h) this.wdScroll = null;   // reopening the same hero (after buying / picking) keeps the scroll
     this.closeWardrobe(); this.wardrobeHero = h;
     const w = this.scale.width, skins = SKINS[h.id]; if (!skins) return;
     const objs: Phaser.GameObjects.GameObject[] = this.wardrobe = [];
-    const gemCard = sk => !skinOpen(sk) && SHOP.gemPrice(sk) > 0;   // first skin: Stars or diamonds, two buttons
+    const gemCard = (sk: any) => !skinOpen(sk) && SHOP.gemPrice(sk) > 0;   // first skin: Stars or diamonds, two buttons
     const gemRow = skins.some(gemCard);
     const shop = gemRow || skins.some(sk => !skinOpen(sk) && (SHOP.canBuy(sk.pre) || sk.paid));   // a price row is shown on some card
     const secretHint = skins.some(sk => sk.secret && !skinOpen(sk));
@@ -201,7 +201,7 @@ class Menu extends Phaser.Scene {
     const pTop = gemRow ? 40 : shop ? 50 : 60, pH = gemRow ? 492 : shop ? 470 : 440;
     const panel = this.add.graphics().setDepth(201);
     panel.fillStyle(0x2c2238, 0.97); panel.fillRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22); panel.lineStyle(5, 0xffd23f, 1); panel.strokeRoundedRect(w / 2 - tw / 2 - 30, pTop, tw + 60, pH, 22);
-    const pz = this.add.zone(w / 2, pTop + pH / 2, tw + 60, pH).setInteractive().setDepth(201); pz.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
+    const pz = this.add.zone(w / 2, pTop + pH / 2, tw + 60, pH).setInteractive().setDepth(201); pz.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => ev && ev.stopPropagation());
     objs.push(panel, pz, txt(this, w / 2, pTop + 38, tr('Скіни: ') + h.name, 32, h.col, 8).setDepth(202));
     if (secretHint) objs.push(txt(this, w / 2, pTop + pH - 32, tr('Секретний скін можна відкрити безкоштовно: переможи Темного лицаря'), 16, '#c9bede', 5).setDepth(202));
     const cx0 = w / 2 - tw / 2 + cw / 2, before = new Set(this.children.list);
@@ -217,7 +217,7 @@ class Menu extends Phaser.Scene {
       // locked skins stay in full colour (you see what you buy); a lock badge sits in the card corner
       const spr = this.add.sprite(cx, sy, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.05 * Math.max(0.72, k)).setDepth(203).play(h.id + '_idle');
       if (sk.pre !== h.id) { spr.setVisible(skinReady(this, sk.pre)); ensureSkin(this, sk.pre, () => { if (spr.active) { spr.setTexture(sk.pre + '_idle'); spr.play(sk.pre + '_idle'); spr.setVisible(true); } }); }
-      const fit = (t, max) => { if (t.width > max) t.setScale(max / t.width); return t; };
+      const fit = (t: Phaser.GameObjects.Text, max: number) => { if (t.width > max) t.setScale(max / t.width); return t; };
       objs.push(spr, fit(txt(this, cx, py + lift + (buy || gc ? 90 : 100), sk.name, 22, open ? '#ffffff' : '#e6def2', 6).setDepth(203), cw - 10));
       const lock = () => this.add.image(cx + cw / 2 - 24 * Math.max(0.8, k), py - ch / 2 + 74, 'lock').setScale(0.72 * Math.max(0.8, k)).setDepth(204);
       if (gc) {   // «⭐ 5» Купити (Telegram Stars) + «◆ 300» За діаманти
@@ -231,8 +231,8 @@ class Menu extends Phaser.Scene {
       else if (!open) objs.push(lock(), fit(txt(this, cx, py + 128, tr('Переможи Темного лицаря'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
       else if (sel) objs.push(txt(this, cx, py + 128, tr('✓ Обрано'), 18, '#ffd23f', 5).setDepth(203));
       const z = this.add.zone(cx, py, cw, ch).setInteractive({ useHandCursor: open }).setDepth(205);
-      z.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
-      z.on('pointerup', (p, lx, ly, ev) => {   // on release, so a sideways drag through the row doesn't pick a skin
+      z.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => ev && ev.stopPropagation());
+      z.on('pointerup', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => {   // on release, so a sideways drag through the row doesn't pick a skin
         ev && ev.stopPropagation();
         if (this.buying || p.getDistance() > 12) return;   // a drag through the scrolling row, not a tap
         if (!open) { SFX.play('hurt'); this.tweens.add({ targets: spr, x: { from: cx - 6, to: cx + 6 }, duration: 60, yoyo: true, repeat: 2, onComplete: () => spr.setX(cx) }); return; }
@@ -243,16 +243,16 @@ class Menu extends Phaser.Scene {
     if (scrolls) this.wardrobeScroll(objs, before, cw, gap, rowW, tw, pTop, pH, skins.findIndex(sk => skinPre(h.id) === sk.pre));
     const xb = txt(this, w / 2 + tw / 2 + 8, pTop + 22, '✕', 34, '#ffffff', 7).setDepth(206);
     const xz = this.add.zone(xb.x, xb.y, 70, 70).setInteractive({ useHandCursor: true }).setDepth(206);
-    xz.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (this.buying) return; SFX.play('click'); this.closeWardrobe(); });
+    xz.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); if (this.buying) return; SFX.play('click'); this.closeWardrobe(); });
     objs.push(xb, xz);
   }
-  equipSkin(h, sk) {
+  equipSkin(h: HeroCard['h'], sk: any) {
     setSkin(h.id, sk.id);
     const ms = this.heroSprites[h.id]; const swap = () => { if (ms.active) { ms.heroPre = sk.pre; ms.setTexture(sk.pre + '_idle'); ms.play(sk.pre + '_attack'); ms.once('animationcomplete', () => ms.play(sk.pre + '_idle')); } };
     if (sk.pre === h.id) swap(); else ensureSkin(this, sk.pre, swap);
   }
   // «⭐ 25»: a Telegram Stars price pill at the top of a card
-  priceTag(x, y, price) {
+  priceTag(x: number, y: number, price: number) {
     const t = this.add.text(0, 0, String(price), { fontFamily: FONT, fontSize: 24, fontStyle: '900', color: '#1c1420' }).setOrigin(0, 0.5).setDepth(207);
     const bw = t.width + 56, g = this.add.graphics().setDepth(206);
     g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - 17 + 4, bw, 34, 17);
@@ -261,14 +261,14 @@ class Menu extends Phaser.Scene {
     t.setPosition(x - bw / 2 + 40, y + 1);
     return [g, st, t];
   }
-  buyButton(x, y, h, sk, spr, bw = 164) {
+  buyButton(x: number, y: number, h: HeroCard['h'], sk: any, spr: Phaser.GameObjects.Sprite, bw = 164) {
     const bh = 44, g = this.add.graphics().setDepth(206);
-    const draw = (col, dy) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
+    const draw = (col: number, dy: number) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(0xffd23f, 0);
     const t = this.add.text(x, y + 1, tr('Купити'), { fontFamily: FONT, fontSize: bw < 130 ? 20 : 24, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(207);
     const z = this.add.zone(x, y, bw, bh + 10).setInteractive({ useHandCursor: true }).setDepth(208);
-    z.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
-    z.on('pointerup', (p, lx, ly, ev) => {   // on release: a drag through the scrolling row must not buy
+    z.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => ev && ev.stopPropagation());
+    z.on('pointerup', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => {   // on release: a drag through the scrolling row must not buy
       ev && ev.stopPropagation();
       if (this.buying || p.getDistance() > 12) return;   // a drag through the scrolling row, not a tap
       SFX.unlock(); SFX.play('click'); this.buying = true; draw(0xc9a02a, 3); t.setText(tr('Чекаю...')).setY(y + 4);
@@ -287,11 +287,11 @@ class Menu extends Phaser.Scene {
     return [g, t, z];
   }
   // «◆ 300 / За діаманти»: unlock a skin for the client-side diamond wallet; dimmed when it is not enough
-  gemButton(x, y, h, sk, bw = 164) {
+  gemButton(x: number, y: number, h: HeroCard['h'], sk: any, bw = 164) {
     const price = SHOP.gemPrice(sk), can = PROG.wallet >= price, bh = 48, g = this.add.graphics().setDepth(206);
-    const draw = (col, dy) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
+    const draw = (col: number, dy: number) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(can ? 0x6fe6ff : 0x5d5670, 0);
-    const fit = (t, max) => { if (t.width > max) t.setScale(max / t.width); return t; };
+    const fit = (t: Phaser.GameObjects.Text, max: number) => { if (t.width > max) t.setScale(max / t.width); return t; };
     const t1 = fit(this.add.text(x, y - 11, tr('За діаманти'), { fontFamily: FONT, fontSize: 15, fontStyle: '900', color: can ? '#1c1420' : '#c9c0dc' }).setOrigin(0.5).setDepth(207), bw - 14);
     // the price: the blue diamond picture + number
     const t2 = this.add.text(x, y + 10, String(price), { fontFamily: FONT, fontSize: bw < 130 ? 20 : 22, fontStyle: '900', color: can ? '#1c1420' : '#a99fbd' }).setOrigin(0.5).setDepth(207);
@@ -299,8 +299,8 @@ class Menu extends Phaser.Scene {
     { const tot = 22 + 4 + t2.width; gi.setX(x - tot / 2 + 11); t2.setX(x - tot / 2 + 26 + t2.width / 2); }
     if (!can) g.setAlpha(0.85);
     const z = this.add.zone(x, y, bw, bh + 6).setInteractive({ useHandCursor: can }).setDepth(208);
-    z.on('pointerdown', (p, lx, ly, ev) => ev && ev.stopPropagation());
-    z.on('pointerup', (p, lx, ly, ev) => {
+    z.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => ev && ev.stopPropagation());
+    z.on('pointerup', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => {
       ev && ev.stopPropagation();
       if (this.buying || p.getDistance() > 12) return;   // a drag through the scrolling row, not a tap
       SFX.unlock();
@@ -309,11 +309,11 @@ class Menu extends Phaser.Scene {
     });
     return [g, t1, t2, gi, z];
   }
-  gemConfirm(h, sk, price) {
+  gemConfirm(h: HeroCard['h'], sk: any, price: number) {
     const w = this.scale.width, objs: Phaser.GameObjects.GameObject[] = [], D = 230; this.buying = true;
     const close = () => { objs.forEach(o => o.destroy()); this.buying = false; };
     const bl = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive().setDepth(D);
-    bl.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); });
+    bl.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); });
     const pw = 420, ph = 220, px = w / 2 - pw / 2, py = H / 2 - ph / 2, pg = this.add.graphics().setDepth(D + 1);
     pg.fillStyle(0x1c1420, 1); pg.fillRoundedRect(px + 4, py + 6, pw, ph, 22);
     pg.fillStyle(0x2c2238, 1); pg.fillRoundedRect(px, py, pw, ph, 22); pg.lineStyle(5, 0x6fe6ff, 1); pg.strokeRoundedRect(px, py, pw, ph, 22);
@@ -324,13 +324,13 @@ class Menu extends Phaser.Scene {
     const h1 = txt(this, 0, py + 92, sk.name + '   ' + tr('у тебе'), 18, '#9ff6ff', 5).setOrigin(0, 0.5).setDepth(D + 2), ha = gemAmount(this, 0, py + 92, PROG.wallet, 18, '#9ff6ff', D + 2, 'left');
     const hw2 = h1.width + 8 + 18 * 1.05 + 6 + ha.width, hx = w / 2 - hw2 / 2; h1.setX(hx); ha.gemIcon.setX(hx + h1.width + 8 + 9.5); ha.setX(hx + h1.width + 8 + 18 * 1.05 + 6);
     objs.push(bl, pg, q1, qa, qa.gemIcon, q2, h1, ha, ha.gemIcon);
-    const btn = (bx, label, col, cb) => {
+    const btn = (bx: number, label: string, col: number, cb: () => void) => {
       const bw = 150, bh = 52, g = this.add.graphics().setDepth(D + 2), by = py + ph - 52;
-      const draw = dy => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(bx - bw / 2 + 3, by - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(bx - bw / 2, by - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(bx - bw / 2, by - bh / 2 + dy, bw, bh, 14); };
+      const draw = (dy: number) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(bx - bw / 2 + 3, by - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(bx - bw / 2, by - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(bx - bw / 2, by - bh / 2 + dy, bw, bh, 14); };
       draw(0);
       const t = this.add.text(bx, by + 1, label, { fontFamily: FONT, fontSize: 26, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(D + 3);
       const z = this.add.zone(bx, by, bw, bh + 8).setInteractive({ useHandCursor: true }).setDepth(D + 4);
-      z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); draw(3); t.setY(by + 4); cb(); });
+      z.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); draw(3); t.setY(by + 4); cb(); });
       objs.push(g, t, z);
     };
     btn(w / 2 - 92, tr('Так'), 0x7ddc5a, () => {
@@ -346,36 +346,36 @@ class Menu extends Phaser.Scene {
     this.onTop(objs);
   }
   // things over a scrolling skins row (the confirm box, toasts) go on a camera above the cards' camera
-  onTop(list) {
+  onTop(list: Phaser.GameObjects.GameObject[]) {
     if (!this.wdCam) return;
     if (!this.wdTop) { this.wdTop = this.cameras.add(0, 0, this.scale.width, H); this.topSet = new Set(); }
     list.forEach(o => this.topSet.add(o));
     this.wdTop.ignore(this.children.list.filter(o => !this.topSet.has(o))); this.cameras.main.ignore(list); this.wdCam.ignore(list);
   }
-  wardrobeToast(s, color) {
+  wardrobeToast(s: string, color: string) {
     const t = txt(this, this.scale.width / 2, H / 2, s, 28, color, 9).setDepth(220).setAlpha(0); this.onTop([t]);
     this.tweens.add({ targets: t, alpha: 1, y: H / 2 - 20, duration: 220, hold: 1600, yoyo: true, onComplete: () => t.destroy() });
   }
   // a long row of skins: the cards live on their own camera over the panel and scroll with a finger drag / mouse wheel;
   // soft ◀ ▶ chevrons on the edges show there is more
-  wardrobeScroll(objs, before, cw, gap, rowW, tw, pTop, pH, selIdx) {
+  wardrobeScroll(objs: Phaser.GameObjects.GameObject[], before: Set<Phaser.GameObjects.GameObject>, cw: number, gap: number, rowW: number, tw: number, pTop: number, pH: number, selIdx: number) {
     const w = this.scale.width, vx = w / 2 - tw / 2 - 8, vy = pTop + 64, vw = tw + 16, vh = pH - 70, max = rowW - tw;
     const cards = this.children.list.filter(o => !before.has(o));
     const cam = this.cameras.add(vx, vy, vw, vh).setScroll(vx, vy);
     cam.ignore(this.children.list.filter(o => !cards.includes(o))); this.cameras.main.ignore(cards);
     let sc = this.wdScroll != null ? this.wdScroll : Phaser.Math.Clamp(selIdx * (cw + gap) - tw / 2 + cw / 2, 0, max), d: ArDrag | null = null;
     const chev = this.add.graphics().setDepth(209); objs.push(chev); this.cameras.main.ignore(chev);   // drawn by the card camera, on top of the cards
-    const set = v => { sc = this.wdScroll = Phaser.Math.Clamp(v, 0, max); cam.setScroll(vx + sc, vy);
+    const set = (v: number) => { sc = this.wdScroll = Phaser.Math.Clamp(v, 0, max); cam.setScroll(vx + sc, vy);
       chev.clear(); for (const [on, x, dir] of [[sc > 2, vx + sc + 18, -1], [sc < max - 2, vx + sc + vw - 18, 1]] as [boolean, number, number][]) if (on) {
         const y = vy + vh / 2; chev.fillStyle(0x1c1420, 0.75); chev.fillCircle(x, y, 20); chev.fillStyle(0xffd23f, 1); chev.fillTriangle(x + dir * 9, y, x - dir * 5, y - 10, x - dir * 5, y + 10); } };
     set(sc);
     // the cards swallow pointerdown/up, so the drag is read from pointermove alone (downX = where the finger landed)
-    const move = p => {
+    const move = (p: Phaser.Input.Pointer) => {
       if (!p.isDown) { d = null; return; }
       if (!d || d.t !== p.downTime) { d = p.downX > vx && p.downX < vx + vw && p.downY > vy && p.downY < vy + vh ? { t: p.downTime, x: p.downX, s: sc } : { t: p.downTime, off: true }; }
       if (!d.off && Math.abs(p.x - d.x) > 10) set(d.s - (p.x - d.x));
     };
-    const wheel = (p, o, dx, dy) => set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy));
+    const wheel = (p: Phaser.Input.Pointer, o: Phaser.GameObjects.GameObject[], dx: number, dy: number) => set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy));
     this.input.on('pointermove', move); this.input.on('wheel', wheel);
     this.wdCam = cam;
     this.wdCleanup = () => { this.input.off('pointermove', move); this.input.off('wheel', wheel); this.cameras.remove(cam); this.wdCam = null; if (this.wdTop) { this.cameras.remove(this.wdTop); this.wdTop = null; } };
@@ -384,12 +384,13 @@ class Menu extends Phaser.Scene {
 }
 
 // a number with the real blue diamond in front (kids tell diamonds from ⭐ Stars by the picture, not by a ◆ sign)
-function gemAmount(scene, x, y, n, size, color, depth = 0, align = 'center') {
-  const t = txt(scene, 0, y, String(n), size, color, Math.max(4, size / 4)).setOrigin(0, 0.5).setDepth(depth);
+type GemText = Phaser.GameObjects.Text & { gemIcon: Phaser.GameObjects.Image; setAmount(v: number): GemText };
+function gemAmount(scene: Phaser.Scene, x: number, y: number, n: number, size: number, color: string, depth = 0, align = 'center') {
+  const t = txt(scene, 0, y, String(n), size, color, Math.max(4, size / 4)).setOrigin(0, 0.5).setDepth(depth) as GemText;
   const ic = scene.add.image(0, y, 'diamond').setScale(size / 64).setDepth(depth), iw = size * 1.05, tot = iw + 6 + t.width;
   const left = align === 'right' ? x - tot : align === 'left' ? x : x - tot / 2;
   ic.setX(left + iw / 2); t.setX(left + iw + 6);
-  t.gemIcon = ic; t.setAmount = v => { t.setText(String(v)); if (align === 'right') { const tt = iw + 6 + t.width; ic.setX(x - tt + iw / 2); t.setX(x - tt + iw + 6); } return t; };
+  t.gemIcon = ic; t.setAmount = (v: number) => { t.setText(String(v)); if (align === 'right') { const tt = iw + 6 + t.width; ic.setX(x - tt + iw / 2); t.setX(x - tt + iw + 6); } return t; };
   return t;
 }
 
@@ -398,12 +399,12 @@ class WorldMap extends Phaser.Scene {
   declare heroId: string; declare pageReq: number | null; declare selI: number; declare page: number; declare bd: LevelBackdrop; declare sw: { x: number; y: number } | null;
   declare pts: { x: number; y: number }[]; declare selRing: Phaser.GameObjects.Arc; declare locked: boolean; declare playB: any; declare hero: any; declare heroTw: Phaser.Tweens.Tween; declare going: boolean;
   constructor() { super('map'); }
-  init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.pageReq = d && d.page != null ? d.page : null; }
+  init(d: any) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.pageReq = d && d.page != null ? d.page : null; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');
     // worlds of 5 levels each, one page per world; a world opens when the last level of the previous one is beaten
-    const isOpen = L => L && L.ready && L.id <= PROG.unlocked;
+    const isOpen = (L: { id: number; ready: boolean } | undefined) => L && L.ready && L.id <= PROG.unlocked;
     const lastOpen = LEVELS.reduce((a, L, i) => (isOpen(L) ? i : a), 0), si = LEVELS.findIndex(L => L.id === +store.get('mapSel')!);
     const pages = Math.ceil(LEVELS.length / 5);
     this.selI = si >= 0 && isOpen(LEVELS[si]) ? si : lastOpen;
@@ -419,15 +420,15 @@ class WorldMap extends Phaser.Scene {
     this.add.image(w - 96, 50 + top, 'diamond').setScale(0.36);
     txt(this, w - 76, 50 + top, String(PROG.wallet), 26, '#ffffff', 6).setOrigin(0, 0.5);
     // page arrows on the sides
-    const arrow = (x, dir) => {
+    const arrow = (x: number, dir: number) => {
       const c = this.add.circle(x, 300, 30, 0x1c1420, 0.55).setStrokeStyle(4, 0xffffff, 0.8).setInteractive({ useHandCursor: true }).setDepth(5);
       txt(this, x + dir * 2, 300, dir > 0 ? '▶\uFE0E' : '◀\uFE0E', 26, '#ffffff', 0).setDepth(6);
       c.on('pointerdown', () => { SFX.play('click'); this.scene.restart({ hero: this.heroId, page: page + dir }); });
     };
     const sx = sideInset();
     // swipe left/right anywhere on the map flips the world page (the arrows stay too)
-    this.input.on('pointerdown', ptr => { this.sw = { x: ptr.x, y: ptr.y }; });
-    this.input.on('pointerup', ptr => {
+    this.input.on('pointerdown', (ptr: Phaser.Input.Pointer) => { this.sw = { x: ptr.x, y: ptr.y }; });
+    this.input.on('pointerup', (ptr: Phaser.Input.Pointer) => {
       const s0 = this.sw; this.sw = null; if (!s0 || this.going) return;
       const dx = ptr.x - s0.x, dy = ptr.y - s0.y;
       if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
@@ -453,7 +454,7 @@ class WorldMap extends Phaser.Scene {
       else {
         for (let q = 0; q < 3; q++) this.add.star(p.x - 30 + q * 30, p.y - 64, 5, 7, 15, q < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
         if (PROG.times[L.id]) txt(this, p.x, p.y + 96, '⏱\uFE0E ' + fmtTime(PROG.times[L.id]), 18, '#ffe9a0', 5);
-        if (PROG.medals[L.id]) { makeMedalTexture(this); this.add.image(p.x + 54, p.y + 95, MEDALS[PROG.medals[L.id]].key).setScale(0.3); }
+        if (PROG.medals[L.id]) { makeMedalTexture(this); this.add.image(p.x + 54, p.y + 95, MEDALS[PROG.medals[L.id] as keyof typeof MEDALS].key).setScale(0.3); }
       }
       if (open) {
         c.setInteractive({ useHandCursor: true });
@@ -478,7 +479,7 @@ class WorldMap extends Phaser.Scene {
     this.select(this.selI, true);
     if (this.input.keyboard) {
       this.input.keyboard.on('keydown-ENTER', () => this.play());
-      const step = dir => { for (let j = this.selI + dir; j >= p0 && j < p0 + n; j += dir) if (isOpen(LEVELS[j])) return this.select(j); };
+      const step = (dir: number) => { for (let j = this.selI + dir; j >= p0 && j < p0 + n; j += dir) if (isOpen(LEVELS[j])) return this.select(j); };
       this.input.keyboard.on('keydown-LEFT', () => step(-1)); this.input.keyboard.on('keydown-RIGHT', () => step(1));
     }
     this.going = false;
@@ -486,7 +487,7 @@ class WorldMap extends Phaser.Scene {
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
   // over the Castle: the secret skins this level unlocks (a lock until it is beaten); after the win a tap replays the finale
-  skinBadges(cp) {
+  skinBadges(cp: { x: number; y: number }) {
     const won = !!PROG.stars[5], man = this.cache.json.get('man') || {}, pres = Object.values(SECRET_PRE), y = cp.y - 122;
     pres.forEach((pre, q) => {
       const x = cp.x + (q - (pres.length - 1) / 2) * 52, k = pre + '_idle';

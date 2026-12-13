@@ -31,7 +31,7 @@ const game = new Phaser.Game({
 {
   const sm = game.scale, pb = sm.getParentBounds.bind(sm), ub = sm.updateBounds.bind(sm);
   sm.getParentBounds = function () { if (!ROT.on) return pb(); const ps = this.parentSize, w = window.innerHeight - ROT.T, h = window.innerWidth; if (ps.width !== w || ps.height !== h) { ps.setSize(w, h); return true; } return false; };
-  const css = (c, k) => parseFloat(c.style[k]) || (k === 'width' ? c.offsetWidth : c.offsetHeight);
+  const css = (c: HTMLCanvasElement, k: 'width' | 'height') => parseFloat(c.style[k]) || (k === 'width' ? c.offsetWidth : c.offsetHeight);
   sm.updateBounds = function () { if (!ROT.on) return ub(); const b = this.canvasBounds, c = this.canvas; b.x = parseFloat(c.style.marginLeft) || 0; b.y = parseFloat(c.style.marginTop) || 0; b.width = css(c, 'width'); b.height = css(c, 'height'); };
   const uc = sm.updateCenter.bind(sm);
   sm.updateCenter = function () { if (!ROT.on) return uc(); const c = this.canvas; c.style.marginLeft = Math.floor((this.parentSize.width - css(c, 'width')) / 2) + 'px'; c.style.marginTop = Math.floor((this.parentSize.height - css(c, 'height')) / 2) + 'px'; };
@@ -43,7 +43,7 @@ let lastW = 0;
 const refit = () => { const r = ROT.on; applyRot(); const w = gameWidth(); if (w !== lastW || r !== ROT.on) releasePointers(); if (w !== lastW) { lastW = w; game.scale.setGameSize(w, H); } else game.scale.refresh(); };
 // Telegram grows its webview in steps (expand, then fullscreen) and an event can come while the size is still the old one:
 // fit again a little later too, or the game can stay small in the middle of the screen until a restart
-const refitSoon = ms => { setTimeout(refit, ms); setTimeout(refit, ms + 600); };
+const refitSoon = (ms: number) => { setTimeout(refit, ms); setTimeout(refit, ms + 600); };
 window.addEventListener('resize', () => refitSoon(150));
 window.addEventListener('orientationchange', () => { releasePointers(); setTimeout(refit, 400); });
 try { tg && tg.onEvent && (tg.onEvent('viewportChanged', () => refitSoon(100)), tg.onEvent('fullscreenChanged', () => refitSoon(100)), tg.onEvent('contentSafeAreaChanged', () => refitSoon(100))); } catch (e) {}
@@ -51,7 +51,7 @@ game.events.once('ready', () => { lastW = game.scale.width; refitSoon(400); setT
 // a phone call, the notification shade or Telegram's own sheets can swallow touchend: the held button (▲ in flight,
 // the joystick) then stays «pressed» forever. Release every pointer whenever the page loses focus or a touch is cancelled.
 // a freed touch slot must also lose `active`: Android reuses touch ids, and Phaser routes moves / ends by id to the first active slot
-function freePointer(p) { p.isDown = false; p.primaryDown = false; p.buttons = 0; p.upTime = game.loop.time; if (p.id) p.active = false; }
+function freePointer(p: Phaser.Input.Pointer) { p.isDown = false; p.primaryDown = false; p.buttons = 0; p.upTime = game.loop.time; if (p.id) p.active = false; }
 function releasePointers() {
   try { for (const p of game.input.pointers) if (p.isDown || (p.id && p.active)) freePointer(p); } catch (e) {}
 }

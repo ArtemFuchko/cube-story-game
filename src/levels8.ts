@@ -11,7 +11,7 @@ MODE_KEYS.push('geys', 'dip', 'dipNeck', 'dipX', 'neckV', 'neckKeys', 'rexImg', 
 const DINO = { '#': ['w10_sandtop', 'w10_sand'], '=': 'w10_ledge', S: 'w10_spring', D: 'w10_springtop', H: 'w10_bone', C: 'w10_fossil' };
 const DINO_LOOK = { tint: [0xffffff, 0xffffff], haze: [0xe8a070, 0.06], lip: [0xffe6a8, 0.9] };
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
-const dnOff = d => d * 0.5 * CS;
+const dnOff = (d: any) => d * 0.5 * CS;
 const GROUND_Y = 9 * TILE;
 
 // ---------- mobs ----------
@@ -31,7 +31,7 @@ MOBS.compy = { tex: 'w10_compy', body: [118, 150, 64, 70], hp: 1, speed: 0, rate
 // grabs it and runs away; a hit makes it drop the egg
 MOBS.raptor = { tex: 'w10_raptor', body: [270, 240, 100, 110], hp: 2, speed: 0, rate: 12,
   init(sc, m) { m.anims.stop(); m.dir = -1; m.leapCd = 600; },
-  onHit(sc, m) { if (m.hasEgg) eggDrop(sc, m.x, m.y, 0); },
+  onHit(sc: LvScene, m: GameMob) { if (m.hasEgg) eggDrop(sc, m.x, m.y, 0); },
   upd(sc, m, dt) {
     const p = sc.player, e = sc.egg, ground = m.body.blocked.down; m.leapCd -= dt;
     if (m.y > WORLD_H + 40) { if (m.hasEgg) eggBack(sc); m.alive = false; m.destroy(); return; }
@@ -69,7 +69,7 @@ EXT_ENTS.gey = (sc, x, y, e) => {
   const im = sc.add.sprite(x, y, 'w10_gey', 0).setOrigin(0.5, 1640 / 1700).setScale(CS).setDepth(6);
   (sc.geys = sc.geys || []).push({ x, y, h: (e.h || 6) * TILE, off: (e.ph || 0) * GEY_P, im, top: y, on: false });
 };
-function updateGeysers(sc, time) {
+function updateGeysers(sc: LvScene, time: number) {
   const p = sc.player;
   for (const g of sc.geys || []) {
     const ph = ((time + g.off) % GEY_P) / GEY_P, warn = ph >= 0.45 && ph < 0.65;
@@ -91,13 +91,13 @@ function updateGeysers(sc, time) {
   }
   for (const g of sc.geys || []) if (!g.on) g.burst = false;
 }
-const inGeyser = sc => (sc.geys || []).some(g => g.on && g.lift);
+const inGeyser = (sc: LvScene) => (sc.geys || []).some((g: any) => g.on && g.lift);
 // the ground wave of a stomp: rolls along the floor, hurts the hero if he stands on the ground row; stops at a pit
-function addWave(sc, x, dir, v = 400) {
+function addWave(sc: LvScene, x: number, dir: number, v = 400) {
   const im = sc.add.sprite(x, GROUND_Y + 2, 'w10_wave', 0).setOrigin(0.5, 280 / 300).setScale(CS * 1.3).setFlipX(dir < 0).setDepth(12);
   (sc.dnWaves = sc.dnWaves || []).push({ im, dir, v, life: 4000 });
 }
-function updateWaves(sc, dt, time) {
+function updateWaves(sc: LvScene, dt: number, time: number) {
   const p = sc.player, onGround = p.body.blocked.down || p.body.touching.down;
   for (const w of sc.dnWaves || []) {
     w.life -= dt; w.im.x += w.dir * w.v * dt / 1000; w.im.setFrame(Math.floor(time / 100) % 2);
@@ -106,9 +106,9 @@ function updateWaves(sc, dt, time) {
     if (Math.abs(p.x - w.im.x) < 40 && onGround && p.body.bottom > GROUND_Y - 8 && !inGeyser(sc)) sc.hurt(w.dir);
     if (w.life <= 0) { sc.puff(w.im.x, GROUND_Y); w.im.destroy(); }
   }
-  sc.dnWaves = (sc.dnWaves || []).filter(w => w.life > 0);
+  sc.dnWaves = (sc.dnWaves || []).filter((w: any) => w.life > 0);
 }
-function clearWaves(sc) { (sc.dnWaves || []).forEach(w => w.im.destroy()); sc.dnWaves = []; }
+function clearWaves(sc: LvScene) { (sc.dnWaves || []).forEach((w: any) => w.im.destroy()); sc.dnWaves = []; }
 MODES.geyser = {
   move(sc, c) {
     // jump off the top of a column like off the ground
@@ -128,7 +128,7 @@ const NECK_TIP = Array.from({ length: NECK_N + 1 }, (_, i) => {
   for (let k = 1; k <= 7; k++) { const a = a0 * (1 - (k / 7) * 0.55); px += Math.cos(a) * 78; py -= Math.sin(a) * 78; }
   return [dnOff((px + 46) * DIP_S), dnOff((py - 46) * DIP_S)];
 });
-const neckTipAt = v => { const f = Math.min(NECK_N, Math.round(v * NECK_N)); return NECK_TIP[f]; };
+const neckTipAt = (v: any) => { const f = Math.min(NECK_N, Math.round(v * NECK_N)); return NECK_TIP[f]; };
 MODES.neck = {
   ahead: true,
   create(sc) {
@@ -138,7 +138,7 @@ MODES.neck = {
     if (sc.input.keyboard) sc.neckKeys = sc.input.keyboard.addKeys('DOWN,S');
     p.body.moves = false; MODES.neck.pin(sc);
   },
-  pin(sc) {
+  pin(sc: LvScene) {
     const p = sc.player, [tx, ty] = neckTipAt(sc.neckV);
     sc.dip.setPosition(sc.dipX, GROUND_Y).setFrame(Math.floor(sc.dipX / 30) % 4);
     sc.dipNeck.setPosition(sc.dipX, GROUND_Y).setFrame(Math.round(sc.neckV * NECK_N));
@@ -201,14 +201,14 @@ EXT_ENTS.egg = (sc, x, y) => {
   const im = sc.add.sprite(x, y, 'w10_egg', 0).setOrigin(0.5, 200 / 220).setScale(CS * 0.85).setDepth(11);
   sc.egg = { im, x, y, state: 'ground', holder: null };
 };
-function eggDrop(sc, x, y, dir) {
+function eggDrop(sc: LvScene, x: number, y: number, dir: number) {
   const e = sc.egg; if (!e) return; if (e.holder) e.holder.hasEgg = false; e.holder = null;
   const nx = x + dir * 50, gy = sc.groundBelow(nx, y - 60);
   if (gy === y - 60 || gy >= WORLD_H) { eggBack(sc); return; }   // no ground under it: back to the hands
   e.state = 'ground'; e.x = nx; e.y = gy; sc.eggCd = 600;
   sc.tweens.add({ targets: e.im, x: nx, y: gy, duration: 260, ease: 'Quad.in' });
 }
-function eggBack(sc) { const e = sc.egg; if (!e) return; if (e.holder) e.holder.hasEgg = false; e.holder = null; e.state = 'hand'; sc.sparkle(sc.player.x, sc.player.y - 110); }
+function eggBack(sc: LvScene) { const e = sc.egg; if (!e) return; if (e.holder) e.holder.hasEgg = false; e.holder = null; e.state = 'hand'; sc.sparkle(sc.player.x, sc.player.y - 110); }
 MODES.egg = {
   create(sc) { sc.nestX = sc.endX; sc.endX = 1e9; sc.eggCd = 0; sc.eggHearts = sc.hearts; },
   // with the egg in the hands attack puts it down instead of a swing (the held flag stops the game's swing this frame)
@@ -234,13 +234,13 @@ MODES.egg = {
   },
   respawn(sc) { clearShots(sc); const e = sc.egg; if (e && e.state !== 'nest') eggBack(sc); sc.eggHearts = sc.hearts; },
 };
-const makeNest = (sc, x, y) => { const n = sc.add.sprite(x, y, 'w10_nest', 0).setOrigin(0.5, 280 / 300).setScale(CS).setDepth(3); sc.nestImg = n; return n; };
+const makeNest = (sc: LvScene, x: number, y: number) => { const n = sc.add.sprite(x, y, 'w10_nest', 0).setOrigin(0.5, 280 / 300).setScale(CS).setDepth(3); sc.nestImg = n; return n; };
 
 // ---------- 46: Долина гейзерів (two tiers; geysers throw the hero to the top one) ----------
 function buildLevel46() {
   const b = mk(200), G = b.G;
-  const tier = (a, e) => { b.plat(a, e, 3, '#'); b.plat(a, e, 4, '#'); };
-  const spring = (a, e) => { b.ground(a, e, 'D', G); for (let x = a; x <= e; x++) for (let y = G + 1; y < ROWS; y++) b.set(x, y, 'S'); };
+  const tier = (a: any, e: any) => { b.plat(a, e, 3, '#'); b.plat(a, e, 4, '#'); };
+  const spring = (a: any, e: any) => { b.ground(a, e, 'D', G); for (let x = a; x <= e; x++) for (let y = G + 1; y < ROWS; y++) b.set(x, y, 'S'); };
   b.ground(0, 14); b.ent('start', 3); b.gems(5, 8, 7); b.ent('compy', 12);
   spring(15, 22); b.ent('gey', 18, G, { h: 4.5 }); b.gems(18, 18, 3); b.plat(21, 24, 5, '='); b.gems(21, 24, 4);
   b.ground(23, 40); b.ent('check', 26); b.ent('raptor', 33); b.plat(36, 38, 5, '='); b.ent('chest', 37, 5);
@@ -261,7 +261,7 @@ function buildLevel46() {
 function buildLevel47() {
   const b = mk(240);
   b.ground(0, 239); b.ent('start', 6);
-  const arch = (a, e, to) => b.ceil(a, e, to, 'C');
+  const arch = (a: any, e: any, to: any) => b.ceil(a, e, to, 'C');
   b.gems(14, 18, 5); b.gems(24, 28, 2); arch(34, 37, 3); b.gems(34, 37, 5);
   b.gems(44, 48, 1); b.ent('ptero', 54, 3); arch(60, 63, 1); b.gems(60, 63, 4); b.ent('check', 66);
   b.gems(70, 73, 2); arch(78, 80, 3); arch(86, 88, 3); b.gems(81, 85, 1); b.ent('ptero', 94, 2);
@@ -316,12 +316,12 @@ EXT_ENTS.trex = (sc, x, y) => {
   const k = sc.mobs.create(x, y - 4, 'w10_king', 0).setScale(CS).setDepth(8);
   k.setOrigin(880 / 1600, 970 / 1000); k.body.setSize(200, 270).setOffset(340, 215); k.anims.stop(); k.setFlipX(true);
   bossBase(sc, k, { kind: 'trex', name: tr('КОРОЛЬ ТІ-РЕКС'), intro: tr('Король Ті-Рекс!'), hp: 14, noPillars: true, anim: null });
-  k.bossUpdate = (dt, time) => trexUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => trexUpdate(sc, k, dt, time);
   k.bossKill = () => { trexClear(sc); bossDown(sc, k, tr('Короля переможено!')); };
   k.bossReset = () => { trexClear(sc); clearShots(sc); clearWaves(sc); k.state = 'sleep'; k.ph2 = false; k.cyc = 0; k.harmless = false; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); k.setFlipX(true); };
 };
-function trexClear(sc) { for (const o of sc.kgFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.kgFx = []; }
-function trexUpdate(sc, k, dt, time) {
+function trexClear(sc: LvScene) { for (const o of sc.kgFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.kgFx = []; }
+function trexUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 80, x1 = A.x1 * TILE - 80;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; k.dizzyCd = Math.max(0, (k.dizzyCd || 0) - dt);
@@ -352,7 +352,7 @@ function trexUpdate(sc, k, dt, time) {
   }
 }
 // rocks fall from the cave roof; a dark shadow on the floor grows first where each one lands
-function trexRocks(sc, k) {
+function trexRocks(sc: LvScene, k: GameMob) {
   SFX.tone(200, 90, 0.6, 'sawtooth', 0.06); sc.cameras.main.shake(400, 0.006);
   const A = sc.L.arena, n = k.ph2 ? 6 : 4, xs = [sc.player.x];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 60, A.x1 * TILE - 60));
@@ -371,7 +371,7 @@ function trexRocks(sc, k) {
 }
 
 // ================= registry: world 10 =================
-const dinoLevel = (o) => ({ medal: [120, 170, 230], lazy: W10, tiles: DINO, bg: [['w10_sky', 0, 0.05], ['w10_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DINO_LOOK, mode: 'geyser', ...o });
+const dinoLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W10, tiles: DINO, bg: [['w10_sky', 0, 0.05], ['w10_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DINO_LOOK, mode: 'geyser', ...o });
 defLevel(46, dinoLevel({ name: tr('Долина гейзерів'), build: buildLevel46, music: 'music_level1', winText: tr('Долину пройдено!') }));
 defLevel(47, dinoLevel({ name: tr('Шия диплодока'), build: buildLevel47, mode: 'neck', medal: [95, 105, 130], music: 'music_level2', winText: tr('Доїхали!') }));
 defLevel(48, dinoLevel({ name: tr('Тупіт Ті-Рекса'), build: buildLevel48, mode: 'stomp', medal: [90, 105, 130], chaseSpeed: 150, music: 'music_level3', winText: tr('Ті-Рекс відстав!') }));

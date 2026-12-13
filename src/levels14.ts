@@ -14,25 +14,25 @@ const ARC = { '#': ['w16_snowtop', 'w16_snow'], I: 'w16_icetop', H: 'w16_ice', S
 const ARC_LOOK = { tint: [0xffffff], haze: [0x24345a, 0.1], lip: [0xffffff, 0.9] };
 const GY16 = 9 * TILE;
 const BALL_BIG = 40;
-const cellAt = (sc, x, y) => { const r = sc.L.grid[Math.floor(y / TILE)]; return r ? r[Math.floor(x / TILE)] : undefined; };
+const cellAt = (sc: LvScene, x: number, y: number) => { const r = sc.L.grid[Math.floor(y / TILE)]; return r ? r[Math.floor(x / TILE)] : undefined; };
 
 // ---------------- snowballs the hero pushes ----------------
 // radius in world px; the baked ball has radius 100, so scale = r / 100
 EXT_ENTS.aball = (sc, x, y, e) => {
-  const b = sc.physics.add.sprite(x, y - 4, 'w16_ball', 0).setOrigin(0.5, 215 / 220).setDepth(7);
+  const b: any = sc.physics.add.sprite(x, y - 4, 'w16_ball', 0).setOrigin(0.5, 215 / 220).setDepth(7);
   b.body.setSize(170, 170).setOffset(25, 45); b.body.pushable = false; b.setDragX(0);
   b.r0 = e.r || 14; b.rMax = e.max || 48; b.home = [x, y - 4]; b.pushT = 0; b.dist = 0;
   arcBallSize(b, b.r0); sc.physics.add.collider(b, sc.solids);
   (sc.arBalls = sc.arBalls || []).push(b);
 };
-function arcBallSize(b, r) { b.r = r; b.setScale(r / 100); }
-function arcBallReset(sc, b) { b.setPosition(b.home[0], b.home[1]).setVelocity(0, 0).setVisible(true).setActive(true); b.body.enable = true; b.dist = 0; b.used = false; arcBallSize(b, b.r0); sc.puff(b.x, b.y); }
-function arcBallsCreate(sc) {
-  for (const b of sc.arBalls || []) sc.physics.add.collider(sc.player, b, (p, ball) => {
+function arcBallSize(b: any, r: any) { b.r = r; b.setScale(r / 100); }
+function arcBallReset(sc: LvScene, b: any) { b.setPosition(b.home[0], b.home[1]).setVelocity(0, 0).setVisible(true).setActive(true); b.body.enable = true; b.dist = 0; b.used = false; arcBallSize(b, b.r0); sc.puff(b.x, b.y); }
+function arcBallsCreate(sc: LvScene) {
+  for (const b of sc.arBalls || []) sc.physics.add.collider(sc.player, b, (p: any, ball: any) => {
     if (p.body.touching.right && p.facing > 0) { ball.pushDir = 1; ball.pushT = 140; } else if (p.body.touching.left && p.facing < 0) { ball.pushDir = -1; ball.pushT = 140; }
   });
 }
-function arcBallsUpdate(sc, dt) {
+function arcBallsUpdate(sc: LvScene, dt: number) {
   for (const b of sc.arBalls || []) {
     if (!b.body.enable) continue;
     const on = b.body.blocked.down, under = cellAt(sc, b.x, b.body.bottom + 4);
@@ -46,15 +46,15 @@ function arcBallsUpdate(sc, dt) {
     if (b.y > WORLD_H + 40 || cellAt(sc, b.x, b.y - 4) === 'W') { b.body.enable = false; b.setVisible(false); sc.time.delayedCall(700, () => b.active && arcBallReset(sc, b)); }
   }
 }
-const bigBallNear = (sc, x, dx) => (sc.arBalls || []).find(b => b.body.enable && b.r >= BALL_BIG && b.body.blocked.down && Math.abs(b.x - x) < dx);
+const bigBallNear = (sc: LvScene, x: number, dx: number) => (sc.arBalls || []).find((b: any) => b.body.enable && b.r >= BALL_BIG && b.body.blocked.down && Math.abs(b.x - x) < dx);
 
 // ---------------- thrown snowballs: every sword swing throws one ----------------
-function arcThrow(sc) {
+function arcThrow(sc: LvScene) {
   const p = sc.player, f = p.facing || 1, img = sc.add.image(p.x + f * 30, p.y - 70, 'w16_shot').setScale(CS).setDepth(12).setFlipX(f < 0);
   (sc.arShots = sc.arShots || []).push({ img, vx: f * 600 + (sc.belly ? p.body.velocity.x : 0), vy: sc.belly ? -220 : -380, life: 1400 });
   SFX.tone(500, 300, 0.06, 'sine', 0.04);
 }
-function arcShotsUpdate(sc, dt) {
+function arcShotsUpdate(sc: LvScene, dt: number) {
   const p = sc.player;
   if (p.attacking > 0 && !sc.arAtk) arcThrow(sc);
   sc.arAtk = p.attacking > 0;
@@ -70,7 +70,7 @@ function arcShotsUpdate(sc, dt) {
     }
     if (hit || s.life <= 0) { s.life = 0; sc.puff(x, y + 8); s.img.destroy(); }
   }
-  sc.arShots = (sc.arShots || []).filter(s => s.life > 0);
+  sc.arShots = (sc.arShots || []).filter((s: any) => s.life > 0);
 }
 
 // ---------------- 76 puzzles: plate + gate, seesaw, snowman, icicle bridge, chick in ice ----------------
@@ -84,9 +84,9 @@ EXT_ENTS.agate = (sc, x, y, e) => {
   const cells: any[] = []; for (let r = e.row - 3; r < e.row; r++) cells.push(toySolid(sc, e.x, r, null));
   (sc.arGates = sc.arGates || {})[e.id] = { spr, cells, open: false };
 };
-function arcOpenGate(sc, id) {
+function arcOpenGate(sc: LvScene, id: any) {
   const gt = sc.arGates && sc.arGates[id]; if (!gt || gt.open) return;
-  gt.open = true; gt.cells.forEach(t => dropSolid(sc, t)); [1, 2, 3].forEach((f, i) => sc.time.delayedCall(i * 120, () => gt.spr.active && gt.spr.setFrame(f)));
+  gt.open = true; gt.cells.forEach((t: number) => dropSolid(sc, t)); [1, 2, 3].forEach((f, i) => sc.time.delayedCall(i * 120, () => gt.spr.active && gt.spr.setFrame(f)));
   SFX.play('check'); sc.cameras.main.shake(200, 0.004);
 }
 // seesaw 4 tiles wide: a big ball on its left half lifts the right end (2 rows up), the hero climbs it to a high ledge
@@ -94,11 +94,11 @@ EXT_ENTS.asaw = (sc, x, y, e) => {
   const spr = sc.add.sprite(x, y, 'w16_seesaw', 0).setOrigin(0.5, 190 / 200).setScale(CS * 1.15).setDepth(3);
   (sc.arSaws = sc.arSaws || []).push({ x, c: e.x, row: e.row, spr, cells: null });
 };
-function arcSawsUpdate(sc) {
+function arcSawsUpdate(sc: LvScene) {
   for (const s of sc.arSaws || []) {
-    const ball = (sc.arBalls || []).find(b => b.body.enable && b.r >= BALL_BIG && b.x > s.x - TILE * 2.3 && b.x < s.x - TILE * 0.2 && b.body.bottom > (s.row - 1) * TILE);
+    const ball = (sc.arBalls || []).find((b: any) => b.body.enable && b.r >= BALL_BIG && b.x > s.x - TILE * 2.3 && b.x < s.x - TILE * 0.2 && b.body.bottom > (s.row - 1) * TILE);
     if (ball && !s.cells) { s.spr.setFrame(1); s.cells = [toySolid(sc, s.c + 1, s.row - 2, null), toySolid(sc, s.c + 2, s.row - 2, null)]; SFX.tone(300, 700, 0.15, 'sine', 0.05); }
-    else if (!ball && s.cells) { s.spr.setFrame(0); s.cells.forEach(t => dropSolid(sc, t)); s.cells = null; }
+    else if (!ball && s.cells) { s.spr.setFrame(0); s.cells.forEach((t: number) => dropSolid(sc, t)); s.cells = null; }
   }
 }
 // snowman of two balls: push a third ball into him, he wakes up and holds the gate open
@@ -106,10 +106,10 @@ EXT_ENTS.asnowman = (sc, x, y, e) => {
   const spr = sc.add.sprite(x, y, 'w16_snowman', 0).setOrigin(0.5, 350 / 360).setScale(CS * 0.8).setDepth(3);
   (sc.arMen = sc.arMen || []).push({ x, spr, id: e.id, awake: false });
 };
-function arcMenUpdate(sc, time) {
+function arcMenUpdate(sc: LvScene, time: number) {
   for (const s of sc.arMen || []) {
     if (s.awake) { s.spr.setFrame(Math.floor(time / 500) % 2 ? 2 : 1); continue; }
-    const b = (sc.arBalls || []).find(ball => ball.body.enable && Math.abs(ball.x - s.x) < 50 && Math.abs(ball.body.bottom - s.spr.y) < 30);
+    const b = (sc.arBalls || []).find((ball: any) => ball.body.enable && Math.abs(ball.x - s.x) < 50 && Math.abs(ball.body.bottom - s.spr.y) < 30);
     if (!b) continue;
     b.body.enable = false; b.setVisible(false); s.awake = true; sc.sparkle(s.x, s.spr.y - 120); SFX.play('gem');
     sc.time.delayedCall(400, () => arcOpenGate(sc, s.id));
@@ -121,7 +121,7 @@ EXT_ENTS.aicicle = (sc, x, y, e) => {
   sc.tweens.add({ targets: spr, angle: 2, yoyo: true, repeat: -1, duration: 700 });
   (sc.arIcis = sc.arIcis || []).push({ x, y: iy, spr, pit: e.pit, down: false });
 };
-function arcIcicleFall(sc, ic) {
+function arcIcicleFall(sc: LvScene, ic: any) {
   ic.down = true; sc.tweens.killTweensOf(ic.spr); ic.spr.setFrame(1); SFX.noise(0.12, 0.08, 2400);
   sc.tweens.add({ targets: ic.spr, y: GY16 - 40, angle: 70, duration: 380, ease: 'Quad.in', onComplete: () => {
     ic.spr.destroy(); const [a, z] = ic.pit;
@@ -135,12 +135,12 @@ EXT_ENTS.achick = (sc, x, y) => {
   const spr = sc.add.sprite(x, y, 'w16_chick', 0).setOrigin(0.5, 230 / 240).setScale(CS * 0.8).setDepth(4);
   (sc.arChicks = sc.arChicks || []).push({ x, y, spr, free: false });
 };
-function arcChickFree(sc, c) {
+function arcChickFree(sc: LvScene, c: any) {
   c.free = true; c.spr.setFrame(1); SFX.noise(0.12, 0.1, 2600);
   sc.time.delayedCall(250, () => { if (!c.spr.active) return; c.spr.setFrame(2); sc.sparkle(c.x, c.y - 60); SFX.play('gem'); sc.tweens.add({ targets: c.spr, y: c.y - 20, yoyo: true, repeat: 2, duration: 160 }); });
   for (let i = 0; i < 4; i++) { const d = sc.dias.create(c.x + (i - 1.5) * 26, c.y - 90 - (i % 2) * 20, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
 }
-function arcPuzzles(sc, time) {
+function arcPuzzles(sc: LvScene, time: number) {
   const p = sc.player;
   for (const pl of sc.arPlates || []) if (!pl.on && bigBallNear(sc, pl.x, 30)) { pl.on = true; pl.img.setTexture('w16_platep').setDisplaySize(TILE, TILE); arcOpenGate(sc, pl.id); }
   arcSawsUpdate(sc); arcMenUpdate(sc, time);
@@ -194,7 +194,7 @@ MOBS.aowl = { tex: 'w16_owl', body: [140, 150, 110, 100], hp: 1, speed: 0, rate:
       }
     }
   },
-  onHit(sc, m) { sc.tweens.killTweensOf(m); m.st = 'fly'; m.t = 1500; m.homeY = Math.min(m.homeY, m.y); } };
+  onHit(sc: LvScene, m: any) { sc.tweens.killTweensOf(m); m.st = 'fly'; m.t = 1500; m.homeY = Math.min(m.homeY, m.y); } };
 
 // ---------------- 76: snowball puzzles (mode snowball) ----------------
 MODES.snowball = {
@@ -231,7 +231,7 @@ function buildLevel76() {
 // ---------------- 77: ice maze (mode icemaze) ----------------
 // on ice the hero cannot stop: he slides until he hits a block; snow stops him. A jump keeps the slide speed
 const SLIDE16 = 360;
-function arcWallAhead(sc, dir) {
+function arcWallAhead(sc: LvScene, dir: any) {
   const p = sc.player, g = sc.L.grid, cx = Math.floor((dir > 0 ? p.body.right + 4 : p.body.x - 4) / TILE), r0 = Math.floor((p.body.y + 6) / TILE), r1 = Math.floor((p.body.bottom - 6) / TILE);
   for (let r = r0; r <= r1; r++) if (g[r] && isSolid(g[r][cx])) return true;
   return false;
@@ -262,8 +262,8 @@ MODES.icemaze = {
   respawn(sc) { sc.slideV = 0; sc.airV = 0; },
 };
 // a strip of ice floor
-const iceFloor = (b, a, z) => { for (let c = a; c <= z; c++) { b.set(c, b.G, 'I'); for (let r = b.G + 1; r < ROWS; r++) b.set(c, r, 'H'); } };
-const icePlat = (b, a, z, row) => { for (let c = a; c <= z; c++) b.set(c, row, 'I'); };
+const iceFloor = (b: any, a: any, z: any) => { for (let c = a; c <= z; c++) { b.set(c, b.G, 'I'); for (let r = b.G + 1; r < ROWS; r++) b.set(c, r, 'H'); } };
+const icePlat = (b: any, a: any, z: any, row: any) => { for (let c = a; c <= z; c++) b.set(c, row, 'I'); };
 function buildLevel77() {
   const b = mk(200), G = b.G;
   b.ground(0, 199); b.ent('start', 3); b.gems(5, 7, 7);
@@ -290,7 +290,7 @@ function buildLevel77() {
 // lower way: drifting floes over the sea; upper way: a berg staircase, a ball to roll over the top to a high step
 function buildLevel78() {
   const b = mk(200), G = b.G;
-  const sea = (a, z) => { for (let c = a; c <= z; c++) { b.set(c, G, '.'); for (let r = G + 1; r < ROWS; r++) b.set(c, r, 'W'); } };
+  const sea = (a: any, z: any) => { for (let c = a; c <= z; c++) { b.set(c, G, '.'); for (let r = G + 1; r < ROWS; r++) b.set(c, r, 'W'); } };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 8, 7); b.ent('aseal', 14);
   sea(20, 31); b.ent('mplat', 23, 8, { w: 3, dx: 6, spd: 70 }); b.gems(22, 29, 6);
   b.ent('check', 35); b.ent('afox', 40);
@@ -339,7 +339,7 @@ MODES.belly = {
 function buildLevel79() {
   const b = mk(230), G = b.G;
   // pit under a low ice slab (rows 4..6): a jump hits the ceiling, the icicle bridge is the way
-  const tunnel = (a, z) => { for (let c = a - 3; c <= z + 3; c++) b.col(c, 4, 6, 'S'); pit(b, a, z); b.ent('aicicle', (a + z) / 2, G, { top: 7, pit: [a, z] }); };
+  const tunnel = (a: any, z: any) => { for (let c = a - 3; c <= z + 3; c++) b.col(c, 4, 6, 'S'); pit(b, a, z); b.ent('aicicle', (a + z) / 2, G, { top: 7, pit: [a, z] }); };
   b.ground(0, 229); b.ent('start', 3); b.gems(10, 14, 8);
   pit(b, 22, 24); b.gems(21, 25, 6); b.ent('aseal', 34, G, {}); b.gems(38, 42, 8);
   tunnel(52, 55); b.gems(49, 58, 8); b.ent('check', 62);
@@ -371,13 +371,13 @@ EXT_ENTS.awalrus = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w16_walrus', 0).setScale(CS).setDepth(6).setOrigin(0.5, 430 / 450);
   k.body.setAllowGravity(false); k.body.setSize(320, 210).setOffset(90, 220); k.anims.stop(); k.harmless = true; k.noCollide = true;
   bossBase(sc, k, { kind: 'awalrus', name: tr('МОРЖ-ВЕЛЕТЕНЬ'), intro: tr('Морж-Велетень!'), hp: 9, noPillars: true, anim: null });
-  k.bossUpdate = (dt, time) => walrusUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => walrusUpdate(sc, k, dt, time);
   k.bossKill = () => { walrusClear(sc); bossDown(sc, k, tr('Моржа переможено!')); };
   k.bossReset = () => { walrusClear(sc); k.state = 'sleep'; k.cyc = 0; k.setPosition(k.homeX, k.homeY); k.setFrame(0); };
 };
-const waFx = (sc, o) => { (sc.waFx = sc.waFx || []).push(o); return o; };
-function walrusClear(sc) { for (const o of sc.waFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.waFx = []; }
-function walrusUpdate(sc, k, dt, time) {
+const waFx = (sc: LvScene, o: any) => { (sc.waFx = sc.waFx || []).push(o); return o; };
+function walrusClear(sc: LvScene) { for (const o of sc.waFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.waFx = []; }
+function walrusUpdate(sc: LvScene, k: any, dt: number, time: number) {
   const fast = k.hp <= 4 ? 0.75 : 1; k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'idle'; k.t = 1400; k.cyc = 0; }
   if (k.state === 'idle') {
@@ -402,7 +402,7 @@ function walrusUpdate(sc, k, dt, time) {
   }
 }
 // tusk slam: ice spikes pop up one after another along the floor toward the hero
-function walrusWave(sc, k) {
+function walrusWave(sc: LvScene, k: any) {
   SFX.noise(0.3, 0.12, 400); sc.cameras.main.shake(300, 0.008);
   const A = sc.L.arena, x0 = k.x - 150;
   for (let i = 0; x0 - i * TILE > A.x0 * TILE; i++) {
@@ -416,7 +416,7 @@ function walrusWave(sc, k) {
   }
 }
 // icicles fall from above: the first over the hero, the rest at random spots; a shadow grows first
-function walrusRain(sc, k) {
+function walrusRain(sc: LvScene, k: any) {
   const A = sc.L.arena, n = k.hp <= 4 ? 4 : 3, xs = [sc.player.x];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 80, (A.x1 - 8) * TILE));
   xs.forEach((x, i) => {
@@ -435,8 +435,8 @@ function walrusRain(sc, k) {
 }
 
 // ================= registry: world 16 =================
-const arcGoal = (sc, x, y) => sc.add.sprite(x, y + 2, 'w16_chick', 2).setOrigin(0.5, 230 / 240).setScale(CS * 0.9).setDepth(3);
-const arcLevel = (o) => ({ medal: [120, 170, 230], lazy: W16, tiles: ARC, bg: [['w16_bg', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: arcGoal, look: ARC_LOOK, ckTile: 'w16_bergtop', platTex: 'w16_icetop', ...o });
+const arcGoal = (sc: LvScene, x: number, y: number) => sc.add.sprite(x, y + 2, 'w16_chick', 2).setOrigin(0.5, 230 / 240).setScale(CS * 0.9).setDepth(3);
+const arcLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W16, tiles: ARC, bg: [['w16_bg', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: arcGoal, look: ARC_LOOK, ckTile: 'w16_bergtop', platTex: 'w16_icetop', ...o });
 defLevel(76, arcLevel({ name: tr('Сніжна куля'), build: buildLevel76, mode: 'snowball', medal: [150, 210, 290], music: 'music_level1', winText: tr('Загадки розгадано!') }));
 defLevel(77, arcLevel({ name: tr('Крижаний лабіринт'), build: buildLevel77, mode: 'icemaze', music: 'music_level2', winText: tr('Лабіринт пройдено!') }));
 defLevel(78, arcLevel({ name: tr('Айсберг угору'), build: buildLevel78, mode: 'snowball', music: 'music_level3', winText: tr('На вершині!') }));

@@ -6,7 +6,7 @@ class Records extends Phaser.Scene {
   declare listCam: Phaser.Cameras.Scene2D.Camera | null; declare listObjs: Phaser.GameObjects.GameObject[] | null; declare level: number; declare heroId: string; declare scope: string;
   declare bg: Phaser.GameObjects.TileSprite[]; declare hsw: { x: number; y: number } | null; declare listTop: number; declare status: Phaser.GameObjects.Text;
   constructor() { super('records'); }
-  init(d) { this.listCam = null; this.listObjs = null; this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || 'all'; }
+  init(d: any) { this.listCam = null; this.listObjs = null; this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || 'all'; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');
@@ -26,13 +26,13 @@ class Records extends Phaser.Scene {
       r.on('pointerdown', () => { if (!on) { SFX.play('click'); this.scene.restart({ level: L.id, hero: this.heroId, scope: this.scope }); } });
     });
     const half = (lv.length * (tw + 8)) / 2 + aw / 2 + 4;
-    const arrow = (dir) => { const nw = wi + dir; if (nw < 0 || nw >= pages) return; const x = w / 2 + dir * half;
+    const arrow = (dir: number) => { const nw = wi + dir; if (nw < 0 || nw >= pages) return; const x = w / 2 + dir * half;
       const c = this.add.circle(x, 100 + top, 20, 0x1c1420, 0.6).setStrokeStyle(3, 0xffffff, 0.8).setInteractive({ useHandCursor: true }); txt(this, x + dir, 100 + top, dir > 0 ? '▶\uFE0E' : '◀\uFE0E', 18, '#ffffff', 0);
       c.on('pointerdown', () => { SFX.play('click'); this.scene.restart({ level: LEVELS[nw * 5].id, hero: this.heroId, scope: this.scope }); }); };
     arrow(-1); arrow(1);
     // swipe left/right switches the world
-    this.input.on('pointerdown', p => { this.hsw = { x: p.x, y: p.y }; });
-    this.input.on('pointerup', p => { const s0 = this.hsw; this.hsw = null; if (!s0) return; const dx = p.x - s0.x, dy = p.y - s0.y; if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { this.hsw = { x: p.x, y: p.y }; });
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => { const s0 = this.hsw; this.hsw = null; if (!s0) return; const dx = p.x - s0.x, dy = p.y - s0.y; if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       const nw = wi + (dx < 0 ? 1 : -1); if (nw < 0 || nw >= pages) return; SFX.play('click'); this.scene.restart({ level: LEVELS[nw * 5].id, hero: this.heroId, scope: this.scope }); });
     // scope toggle
     [['friends', tr('Друзі')], ['all', tr('Усі')]].forEach(([k, label], i) => {
@@ -48,7 +48,7 @@ class Records extends Phaser.Scene {
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ level: this.level, hero: this.heroId, scope: this.scope }));
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
-  show(entries) {
+  show(entries: any[]) {
     if (!this.sys || !this.sys.isActive()) return;
     const w = this.scale.width, rowH = 40, maxRows = Math.floor((H - 76 - this.listTop) / rowH);
     if (!entries.length) {
@@ -80,13 +80,13 @@ class Records extends Phaser.Scene {
     cam.ignore(this.children.list.filter(o => !listObjs.includes(o))); this.cameras.main.ignore(listObjs);
     const max = Math.max(0, rows.length * rowH - vh); let sc = 0, d: { y: number; s: number } | null = null;
     if (max > 0) {
-      this.input.on('pointerdown', p => { if (p.y > this.listTop && p.y < this.listTop + vh) d = { y: p.y, s: sc }; });
-      this.input.on('pointermove', p => { if (!d || !p.isDown) return; sc = Phaser.Math.Clamp(d.s - (p.y - d.y), 0, max); cam.setScroll(0, this.listTop + sc); });
+      this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (p.y > this.listTop && p.y < this.listTop + vh) d = { y: p.y, s: sc }; });
+      this.input.on('pointermove', (p: Phaser.Input.Pointer) => { if (!d || !p.isDown) return; sc = Phaser.Math.Clamp(d.s - (p.y - d.y), 0, max); cam.setScroll(0, this.listTop + sc); });
       this.input.on('pointerup', () => { d = null; });
-      this.input.on('wheel', (p, o, dx, dy) => { sc = Phaser.Math.Clamp(sc + dy, 0, max); cam.setScroll(0, this.listTop + sc); });
+      this.input.on('wheel', (p: Phaser.Input.Pointer, o: Phaser.GameObjects.GameObject[], dx: number, dy: number) => { sc = Phaser.Math.Clamp(sc + dy, 0, max); cam.setScroll(0, this.listTop + sc); });
     }
   }
-  loadAvatar(e, x, y, placeholder) {
+  loadAvatar(e: any, x: number, y: number, placeholder: { setVisible(v: boolean): unknown }[]) {
     const url = API.abs(e.avatar) || API.abs(e.photo); if (!url) return;
     const key = 'av_' + e.id;
     const place = () => {
@@ -113,7 +113,7 @@ class Finale extends Phaser.Scene {
   // the very last world says «Кінець пригоди»
   declare heroId: string; declare world: number; declare giftPre: string; declare bd: any; declare heroes: any[];
   constructor() { super('finale'); }
-  init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.world = Math.max(1, Math.min(WORLDS.length, (d && d.world) || 1)); this.giftPre = d && d.gift; }
+  init(d: any) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.world = Math.max(1, Math.min(WORLDS.length, (d && d.world) || 1)); this.giftPre = d && d.gift; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20), wi = this.world - 1, lv = LEVELS.slice(wi * 5, wi * 5 + 5), boss = lv[lv.length - 1] || LEVELS[4];
     const last = this.world >= WORLDS.length || !LEVELS[(wi + 1) * 5] || !LEVELS[(wi + 1) * 5].ready;
@@ -131,10 +131,10 @@ class Finale extends Phaser.Scene {
     const gift = this.world === 1 && PROG.secretSkins, giftSk = this.giftPre && (SKINS[this.heroId] || []).find(k => k.pre === this.giftPre);   // giftSk: the boss gift (worldGift)
     const prize = gift && giftSk ? tr('Нагорода: нові скіни і «{0}»!', giftSk.name) : gift ? tr('Нагорода: нові скіни!') : giftSk ? tr('Нагорода: скін «{0}»!', giftSk.name) : '';
     if (prize) fitW(txt(this, w / 2, 172 + top, prize, 22, '#ffd23f', 6), w - 40);
-    const gy = H - TILE * 2, team = gift ? HEROES.filter(h => SECRET_PRE[h.id]) : HEROES, slot = Math.min(210, w / (team.length + 0.6));
+    const gy = H - TILE * 2, team = gift ? HEROES.filter(h => SECRET_PRE[h.id as keyof typeof SECRET_PRE]) : HEROES, slot = Math.min(210, w / (team.length + 0.6));
     this.heroes = team.map((h, i) => {
-      const pre = gift ? SECRET_PRE[h.id] : skinPre(h.id), x = w / 2 + (i - (team.length - 1) / 2) * slot;
-      const s = heroSprite(this, x, gy, h.id, pre, CS * (gift ? 1.4 : 1.2));
+      const pre = gift ? SECRET_PRE[h.id as keyof typeof SECRET_PRE] : skinPre(h.id), x = w / 2 + (i - (team.length - 1) / 2) * slot;
+      const s: Phaser.GameObjects.Sprite & { heroPre?: string; baseY?: number } = heroSprite(this, x, gy, h.id, pre, CS * (gift ? 1.4 : 1.2));
       const nm = gift ? SKINS[h.id].find(k => k.pre === pre).name : h.name;
       fitW(txt(this, x, gy + 32, nm, 18, h.col, 5), slot - 12);
       if (h.id === this.heroId) this.add.ellipse(x, gy, 140, 26, 0xffd23f, 0.45).setDepth(-1);
@@ -158,7 +158,7 @@ class Finale extends Phaser.Scene {
       em.explode(46); this.time.delayedCall(1400, () => em.destroy());
     } });
   }
-  update(t: number) { if (this.bd && this.bd.layers) this.bd.layers.forEach(b => b.tilePositionX = t * (b.par || 0.01) * 0.3); }
+  update(t: number) { if (this.bd && this.bd.layers) this.bd.layers.forEach((b: Phaser.GameObjects.TileSprite & { par?: number }) => b.tilePositionX = t * (b.par || 0.01) * 0.3); }
 }
 
 class Pause extends Phaser.Scene {
@@ -177,15 +177,15 @@ class Pause extends Phaser.Scene {
     main.push(button(this, w / 2, y += step, tr('⚙\uFE0E Налаштування'), () => page('set'), 340), button(this, w / 2, y += step, tr('🏠\uFE0E Меню'), () => page('conf'), 340));
     // settings
     const snd = button(this, w / 2, 200, SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк'), () => {
-      SFX.toggle(); snd.list[1].setText(SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк')); snd.setScale(1);
+      SFX.toggle(); (snd.list[1] as Phaser.GameObjects.Text).setText(SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк')); snd.setScale(1);
       if (SFX.on) { const gs = this.scene.get('game') as Game; SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 400);
     const clk = () => store.get('clock') !== '0';
     const cb = button(this, w / 2, 272, clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'), () => {
-      store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'));
+      store.set('clock', clk() ? '0' : '1'); (cb.list[1] as Phaser.GameObjects.Text).setText(clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'));
       const gs = this.scene.get('game') as Game; gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 400);
     const ctlL = () => CTL.stick() ? tr('🕹\uFE0E Керування: джойстик') : tr('🕹\uFE0E Керування: кнопки');
     const cc = button(this, w / 2, 344, ctlL(), () => {
-      store.set('ctl', CTL.stick() ? 'buttons' : 'stick'); cc.list[1].setText(ctlL()); STATS.push({ type: 'ctl', result: CTL.stick() ? 'stick' : 'buttons' });
+      store.set('ctl', CTL.stick() ? 'buttons' : 'stick'); (cc.list[1] as Phaser.GameObjects.Text).setText(ctlL()); STATS.push({ type: 'ctl', result: CTL.stick() ? 'stick' : 'buttons' });
       const gs = this.scene.get('game') as Game; if (gs && gs.ui) { if (gs.stickG) { gs.stickG.destroy(); gs.stickG = null; } stickSetup(gs, gs.ui, gs.btn); gs.layoutUI(); } }, 400);
     const set = [txt(this, w / 2, 110, tr('НАЛАШТУВАННЯ'), 46, '#ffd23f', 11), snd, cb, cc, button(this, w / 2, 430, tr('◀\uFE0E Назад'), () => page('main'), 260)];
     // «are you sure?» before leaving the level: «Ні» goes back to the pause menu, «Так» exits as before
@@ -193,7 +193,7 @@ class Pause extends Phaser.Scene {
     const conf = [pg, txt(this, w / 2, 235, tr('Вийти?'), 44, '#ffd23f', 10),
       button(this, w / 2 - 110, 330, tr('✓ Так'), () => { this.scene.stop(); (this.scene.get('game') as Game).toMenu(); }, 190),
       button(this, w / 2 + 110, 330, tr('✕ Ні'), () => page('main'), 190)];
-    const vis = (o, on: boolean) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
+    const vis = (o: any, on: boolean) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
     const page = (n: string, quiet?: boolean) => { if (!quiet) SFX.play('click'); this.pg = n; main.forEach(o => vis(o, n === 'main')); set.forEach(o => vis(o, n === 'set')); conf.forEach(o => vis(o, n === 'conf')); this.confirm = n === 'conf'; };
     page('main', true);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pg !== 'main' ? page('main') : resume());

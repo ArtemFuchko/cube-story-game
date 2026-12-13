@@ -7,9 +7,9 @@
 const TN = { W: 960, NET_X: 480, NET_H: 56, R: 10, G: 1100, HZ: 120, BOUNCE: 0.7, ROLL: 0.9, WALL: 0.7, DEAD_VY: 150,
   WIN: 5, SUP: 5, SERVE_X: 150, SERVE_Y: 300, SERVE_MS: 1500, FIRST_MS: 1200, GROUND: 450,
   SPEED: 300, JUMP: 560, HG: 1500, REACH: 50, REACH_SWING: 66, SWING_MS: 280, HIT_CD: 260, MAX_V: 900 };
-const TN_SUPER = { sava: 'fire', ilya: 'triple', alisa: 'wave', sasha: 'zap', marik: 'cannon', sonya: 'disco', ira: 'heart', kira: 'loop', matvii: 'rocket' };
-const TN_FX = { fire: [0xff7a1a, 0], triple: [0x9a7aff, 5], wave: [0xff4fb0, 2], zap: [0xbfe4ff, 3], cannon: [0xffffff, 5], disco: [0x3fd8c8, 4], heart: [0xff6a9a, 1], loop: [0x9a6ac8, 5], rocket: [0x3fe8ff, 3] };
-const TN_COL = { sava: 0xe8403a, ilya: 0x6a4aa8, alisa: 0xff4fb0, sasha: 0x3a8ae8, marik: 0xff8a2a, sonya: 0x3fd8c8, ira: 0xd8a030, kira: 0x9a6ac8, matvii: 0x3fe8ff };
+const TN_SUPER: { [hero: string]: string } = { sava: 'fire', ilya: 'triple', alisa: 'wave', sasha: 'zap', marik: 'cannon', sonya: 'disco', ira: 'heart', kira: 'loop', matvii: 'rocket' };
+const TN_FX: { [kind: string]: number[] } = { fire: [0xff7a1a, 0], triple: [0x9a7aff, 5], wave: [0xff4fb0, 2], zap: [0xbfe4ff, 3], cannon: [0xffffff, 5], disco: [0x3fd8c8, 4], heart: [0xff6a9a, 1], loop: [0x9a6ac8, 5], rocket: [0x3fe8ff, 3] };
+const TN_COL: { [hero: string]: number } = { sava: 0xe8403a, ilya: 0x6a4aa8, alisa: 0xff4fb0, sasha: 0x3a8ae8, marik: 0xff8a2a, sonya: 0x3fd8c8, ira: 0xd8a030, kira: 0x9a6ac8, matvii: 0x3fe8ff };
 interface TnBall { x: number; y: number; vx: number; vy: number; side: number; bounces: number }
 interface TnHit { x: number; y: number; vx: number; vy: number; sup?: boolean }
 interface TnPlayer { s: number; hero: string; x: number; y: number; vy: number; spr: Phaser.GameObjects.Sprite; swingT: number; cd: number; run: number; armed: boolean; tx: number; ty: number; ta: number }
@@ -129,15 +129,15 @@ class TennisMatch extends Phaser.Scene {
     });
     // touch buttons: octagons with icons (no words)
     this.input.addPointer(3); this.btn = {};
-    const oct = (gr, r, fill, a) => { const k = 0.41, pts = [[-r * k, -r], [r * k, -r], [r, -r * k], [r, r * k], [r * k, r], [-r * k, r], [-r, r * k], [-r, -r * k]].map(([x, y]) => new Phaser.Geom.Point(x, y)); gr.fillStyle(fill, a); gr.fillPoints(pts, true); gr.lineStyle(4, 0xffffff, 0.7); gr.strokePoints(pts, true); };
+    const oct = (gr: Phaser.GameObjects.Graphics, r: number, fill: number, a: number) => { const k = 0.41, pts = [[-r * k, -r], [r * k, -r], [r, -r * k], [r, r * k], [r * k, r], [-r * k, r], [-r, r * k], [-r, -r * k]].map(([x, y]) => new Phaser.Geom.Point(x, y)); gr.fillStyle(fill, a); gr.fillPoints(pts, true); gr.lineStyle(4, 0xffffff, 0.7); gr.strokePoints(pts, true); };
     const mk = (id: string, r: number, icon: (c: TnBtn, r: number) => void) => { const c = this.add.container(0, 0) as TnBtn, gr = this.add.graphics(); oct(gr, r, AR_INK, 0.42); c.add(gr); icon(c, r); c.r = r; ui.add(c); this.btn[id] = c; return c; };
-    const arrow = (c, r, a) => { const gr = this.add.graphics(); gr.fillStyle(0xf4f4ee, 1); gr.lineStyle(3, AR_INK, 1); const p = [[0.55, 0], [-0.1, -0.55], [-0.1, -0.22], [-0.55, -0.22], [-0.55, 0.22], [-0.1, 0.22], [-0.1, 0.55]].map(([x, y]) => new Phaser.Geom.Point(r * (x * Math.cos(a) - y * Math.sin(a)), r * (x * Math.sin(a) + y * Math.cos(a)))); gr.fillPoints(p, true); gr.strokePoints(p, true); c.add(gr); };
+    const arrow = (c: TnBtn, r: number, a: number) => { const gr = this.add.graphics(); gr.fillStyle(0xf4f4ee, 1); gr.lineStyle(3, AR_INK, 1); const p = [[0.55, 0], [-0.1, -0.55], [-0.1, -0.22], [-0.55, -0.22], [-0.55, 0.22], [-0.1, 0.22], [-0.1, 0.55]].map(([x, y]) => new Phaser.Geom.Point(r * (x * Math.cos(a) - y * Math.sin(a)), r * (x * Math.sin(a) + y * Math.cos(a)))); gr.fillPoints(p, true); gr.strokePoints(p, true); c.add(gr); };
     mk('left', 44, (c, r) => arrow(c, r, Math.PI)); mk('right', 44, (c, r) => arrow(c, r, 0)); mk('jump', 46, (c, r) => arrow(c, r, -Math.PI / 2));
     mk('hit', 52, (c, r) => { const gr = this.add.graphics(), col = TN_COL[this.me.hero]; gr.lineStyle(7, 0x3a3a44, 1); gr.lineBetween(-r * 0.4, r * 0.45, -r * 0.05, r * 0.05); gr.fillStyle(col, 1); gr.fillEllipse(r * 0.15, -r * 0.2, r * 0.6, r * 0.75); gr.lineStyle(3, AR_INK, 1); gr.strokeEllipse(r * 0.15, -r * 0.2, r * 0.6, r * 0.75); gr.fillStyle(0xf4f4ee, 0.55); gr.fillEllipse(r * 0.15, -r * 0.2, r * 0.4, r * 0.55); c.add(gr); c.add(this.add.image(r * 0.42, -r * 0.5, 'tn_ball', 0).setDisplaySize(18, 18)); });
     mk('super', 46, (c, r) => { c.star = this.add.graphics(); c.add(c.star); });
     stickSetup(this, ui, this.btn);
     this.menuB = txt(this, w - 34, 30 + top, '☰', 30, '#ffffff', 6).setInteractive({ useHandCursor: true }); ui.add(this.menuB);
-    this.menuB.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); this.openMenu(); });
+    this.menuB.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); this.openMenu(); });
     const b = this.btn;
     b.left.setPosition(70, H - 64); b.right.setPosition(180, H - 64);
     b.hit.setPosition(w - 76, H - 74); b.jump.setPosition(w - 196, H - 66); b.super.setPosition(w - 90, H - 196);
@@ -203,7 +203,7 @@ class TennisMatch extends Phaser.Scene {
     const down: Phaser.Input.Pointer[] = []; for (const ptr of this.input.manager.pointers) if (ptr.isDown && ptr !== this.stickPtr) down.push(ptr);
     for (const [id, b] of Object.entries(this.btn)) {
       const on = b.visible && down.some(p => Math.hypot(p.x - b.x, p.y - b.y) < b.r + 12); b.setScale(on ? 0.92 : 1);
-      if (id === 'hit' || id === 'super') { if (on && !b.was) st[id === 'hit' ? 'hit' : 'sup'] = true; b.was = on; } else if (on) st[id] = true;
+      if (id === 'hit' || id === 'super') { if (on && !b.was) st[id === 'hit' ? 'hit' : 'sup'] = true; b.was = on; } else if (on) st[id as keyof TnInput] = true;
     }
     return st;
   }
@@ -352,8 +352,8 @@ class TennisResult extends Phaser.Scene {
 }
 
 function tennisIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
-  const g = scene.add.graphics(), cy = y + 6 * s, P = (a, u, v) => new Phaser.Geom.Point(x + (u * Math.cos(a) - v * Math.sin(a)) * s, cy + (u * Math.sin(a) + v * Math.cos(a)) * s);
-  const racket = (a, col) => {
+  const g = scene.add.graphics(), cy = y + 6 * s, P = (a: number, u: number, v: number) => new Phaser.Geom.Point(x + (u * Math.cos(a) - v * Math.sin(a)) * s, cy + (u * Math.sin(a) + v * Math.cos(a)) * s);
+  const racket = (a: number, col: number) => {
     g.lineStyle(10 * s, AR_INK, 1); g.strokePoints([P(a, 0, 30), P(a, 0, -2)]); g.lineStyle(6 * s, 0x3a3a44, 1); g.strokePoints([P(a, 0, 30), P(a, 0, -2)]);
     const head: Phaser.Geom.Point[] = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; head.push(P(a, Math.cos(t) * 17, -24 + Math.sin(t) * 21)); }
     g.fillStyle(col, 1); g.fillPoints(head, true); g.lineStyle(4 * s, AR_INK, 1); g.strokePoints(head, true);

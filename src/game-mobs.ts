@@ -1,32 +1,32 @@
 // Game scene: the update of each mob kind.
 'use strict';
 interface Game {
-  updateMobs(dt): any;
-  ceilBelow(x): any;
-  updateHanger(m): any;
-  updateBat(m, dt): any;
-  updateSlime(m, dt): any;
-  splatWeb(w): any;
+  updateMobs(dt: number): any;
+  ceilBelow(x: number): any;
+  updateHanger(m: GameMob): any;
+  updateBat(m: GameMob, dt: number): any;
+  updateSlime(m: GameMob, dt: number): any;
+  splatWeb(w: any): any;
   slowHero(): any;
-  updateRiser(m): any;
-  updateJumper(m, dt): any;
-  updateGull(m, dt): any;
-  updatePirate(m, dt): any;
-  updateArcher(m, dt): any;
-  breakArrow(a): any;
-  updateBrute(m, dt): any;
-  miniShock(x, gy, dir, dist): any;
-  updateIfrit(m, dt): any;
-  updateFire(dt, time): any;
-  guardBlock(m, side): any;
-  updateGuard(m, dt): any;
-  updateGhost(m, dt): any;
-  updateArmorSleep(m): any;
-  wakeArmor(m): any;
+  updateRiser(m: GameMob): any;
+  updateJumper(m: GameMob, dt: number): any;
+  updateGull(m: GameMob, dt: number): any;
+  updatePirate(m: GameMob, dt: number): any;
+  updateArcher(m: GameMob, dt: number): any;
+  breakArrow(a: any): any;
+  updateBrute(m: GameMob, dt: number): any;
+  miniShock(x: number, gy: number, dir: number, dist: number): any;
+  updateIfrit(m: GameMob, dt: number): any;
+  updateFire(dt: number, time: number): any;
+  guardBlock(m: GameMob, side: number): any;
+  updateGuard(m: GameMob, dt: number): any;
+  updateGhost(m: GameMob, dt: number): any;
+  updateArmorSleep(m: GameMob): any;
+  wakeArmor(m: GameMob): any;
 }
 
 mixin(Game, class {
-  updateMobs(this: Game, dt) {
+  updateMobs(this: Game, dt: number) {
     const cam = this.cameras.main, vx0 = cam.scrollX - 200, vx1 = cam.scrollX + this.scale.width + 200;
     for (const m of this.mobs.getChildren()) {
       if (m.hidden) { this.updateRiser(m); continue; }
@@ -36,7 +36,7 @@ mixin(Game, class {
       if (m.y > WORLD_H + 40) { if (m.cid != null && MOBS[m.type] && MOBS[m.type].hp < 999) this.mobKills++; m.alive = false; m.body.enable = false; m.setVisible(false); continue; }
       const active = m.x > vx0 && m.x < vx1; if (!active) { m.setVelocityX(0); continue; }
       if (m.stun > 0) { m.stun -= dt; continue; }
-      if (MOBS[m.type] && MOBS[m.type].upd) { MOBS[m.type].upd(this, m, dt); continue; }
+      if (MOBS[m.type] && MOBS[m.type].upd) { MOBS[m.type].upd!(this, m, dt); continue; }
       if (m.rising) { m.setVelocityX(0); continue; }
       if (m.type === 'archer') { this.updateArcher(m, dt); continue; }
       if (m.type === 'jspider' && this.updateJumper(m, dt)) continue;
@@ -61,8 +61,8 @@ mixin(Game, class {
       m.setVelocityX(m.dir * (near && m.type === 'stray' ? 100 : m.speed)); m.setFlipX(m.dir < 0);
     }
   }
-  ceilBelow(this: Game, x) { const tx = Math.floor(x / TILE); let r = 0; while (r < ROWS && this.L.grid[r][tx] === 'C') r++; return r * TILE; }
-  updateHanger(this: Game, m) {
+  ceilBelow(this: Game, x: number) { const tx = Math.floor(x / TILE); let r = 0; while (r < ROWS && this.L.grid[r][tx] === 'C') r++; return r * TILE; }
+  updateHanger(this: Game, m: GameMob) {
     const p = this.player, t = this.time.now, sx = Math.sin(t / 700 + m.sway) * 6;
     m.x = m.homeX + sx; m.thread.clear(); m.thread.lineStyle(3, 0xe8e8ff, 0.9); m.thread.lineBetween(m.homeX, m.ceilY, m.x, m.y + 4);
     if (Math.abs(p.x - m.x) < 154 && p.y > m.y) {
@@ -72,7 +72,7 @@ mixin(Game, class {
       m.dir = Math.sign(p.x - m.x) || 1; m.stun = 450; m.play('hspider_walk');
     }
   }
-  updateBat(this: Game, m, dt) {
+  updateBat(this: Game, m: GameMob, dt: number) {
     const p = this.player, t = this.time.now;
     if (m.bstate !== 'fly') return;
     const nx = m.homeX + Math.sin(t / 900 + m.ph) * 110; m.setFlipX(nx < m.x); m.x = nx; m.y = m.homeY + Math.sin(t / 260 + m.ph) * 26; m.setVelocity(0, 0);
@@ -89,10 +89,10 @@ mixin(Game, class {
       });
     }
   }
-  updateSlime(this: Game, m, dt) {
+  updateSlime(this: Game, m: GameMob, dt: number) {
     const onG = m.body.blocked.down; m.hopT -= dt;
     if (!onG) return true;
-    m.setVelocityX(0); if (m.frame.name !== 0 && m.hopT > 150) m.setFrame(0);
+    m.setVelocityX(0); if ((m.frame.name as string | number) !== 0 && m.hopT > 150) m.setFrame(0);
     if (m.hopT <= 150 && m.hopT > 0) { m.setFrame(1); return true; }
     if (m.hopT <= 0) {
       const p = this.player, dx = p.x - m.x; if (Math.abs(dx) < 380) m.dir = Math.sign(dx) || m.dir;
@@ -103,12 +103,12 @@ mixin(Game, class {
     }
     return true;
   }
-  splatWeb(this: Game, w) { if (!w.active) return; w.body.enable = false; this.tweens.add({ targets: w, scale: w.scale * 1.6, alpha: 0, duration: 260, onComplete: () => w.destroy() }); }
+  splatWeb(this: Game, w: any) { if (!w.active) return; w.body.enable = false; this.tweens.add({ targets: w, scale: w.scale * 1.6, alpha: 0, duration: 260, onComplete: () => w.destroy() }); }
   slowHero(this: Game) {
     const p = this.player; if (p.inv > 0 && p.slowT <= 0) return; if (p.slowT <= 0) this.banner(tr('Павутиння!'), 20);
     p.slowT = 2000; SFX.play('hurt');
   }
-  updateRiser(this: Game, m) {
+  updateRiser(this: Game, m: GameMob) {
     const p = this.player; if (Math.abs(p.x - m.x) > 260 || Math.abs(p.y - m.y) > 140) return;
     m.hidden = false; m.rising = true; m.setVisible(true); m.setFlipX(p.x < m.x); m.dir = p.x < m.x ? -1 : 1; m.play(MOBS[m.type].riseAnim); const wet = m.type === 'drowned';
     if (m.mound) { this.tweens.add({ targets: m.mound, alpha: 0, duration: 500, onComplete: () => m.mound.destroy() }); }
@@ -119,7 +119,7 @@ mixin(Game, class {
     this.time.delayedCall(330, () => { if (!m.active) return; m.alive = true; m.body.enable = true; m.body.setVelocity(0, 0); });
     m.once('animationcomplete', () => { if (!m.active || !m.alive) return; m.rising = false; if (m.type === 'zriser') m.speed = 80; m.play(m.type + '_walk'); });
   }
-  updateJumper(this: Game, m, dt) {
+  updateJumper(this: Game, m: GameMob, dt: number) {
     const p = this.player, dx = p.x - m.x, onG = m.body.blocked.down;
     m.jT -= dt;
     if (m.jstate === 'walk') {
@@ -136,7 +136,7 @@ mixin(Game, class {
     if (m.jstate === 'rest') { m.setVelocityX(0); if (m.jT <= 0) m.jstate = 'walk'; return true; }
     return false;
   }
-  updateGull(this: Game, m, dt) {
+  updateGull(this: Game, m: GameMob, dt: number) {
     const p = this.player, t = this.time.now;
     if (m.gstate !== 'fly') return;
     const nx = m.homeX + Math.sin(t / 1100 + m.ph) * 140; m.setFlipX(nx < m.x); m.x = nx; m.y = m.homeY + Math.sin(t / 380 + m.ph) * 8; m.setVelocity(0, 0);
@@ -156,7 +156,7 @@ mixin(Game, class {
       });
     }
   }
-  updatePirate(this: Game, m, dt) {
+  updatePirate(this: Game, m: GameMob, dt: number) {
     const p = this.player, dx = p.x - m.x; m.atkT -= dt;
     if (m.swinging) { m.setVelocityX(0); return true; }
     if (m.atkT <= 0 && Math.abs(dx) < (m.atkR || 130) && Math.abs(p.y - m.y) < 90) {
@@ -170,7 +170,7 @@ mixin(Game, class {
     }
     return false;
   }
-  updateArcher(this: Game, m, dt) {
+  updateArcher(this: Game, m: GameMob, dt: number) {
     const p = this.player, dx = p.x - m.x; m.setVelocityX(0); m.setFlipX(dx < 0);
     if (m.drawing) return;
     m.shootT -= dt;
@@ -185,10 +185,10 @@ mixin(Game, class {
       });
     }
   }
-  breakArrow(this: Game, a) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
+  breakArrow(this: Game, a: any) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
 
   // ---------- level 4 foes: brute, ifrit, lava fireballs ----------
-  updateBrute(this: Game, m, dt) {
+  updateBrute(this: Game, m: GameMob, dt: number) {
     const p = this.player, dx = p.x - m.x; m.atkT -= dt;
     if (m.raising) { m.setVelocityX(0); return true; }
     if (m.atkT <= 0 && Math.abs(dx) < 230 && Math.abs(p.y - m.y) < 100) {
@@ -206,11 +206,11 @@ mixin(Game, class {
     }
     return false;
   }
-  miniShock(this: Game, x, gy, dir, dist) {
+  miniShock(this: Game, x: number, gy: number, dir: number, dist: number) {
     const w: GameFx<Phaser.GameObjects.Sprite> = this.add.sprite(x, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.5).setDepth(9).setTint(0xffb070).play('shockwave');
     w.setFlipX(dir < 0); w.vx = dir * 280; w.left = dist; (this.miniShocks = this.miniShocks || []).push(w);
   }
-  updateIfrit(this: Game, m, dt) {
+  updateIfrit(this: Game, m: GameMob, dt: number) {
     const p = this.player, t = this.time.now, dx = p.x - m.x, near = Math.abs(dx) < 620;
     const tx = near ? Phaser.Math.Clamp(p.x + (m.x < p.x ? -250 : 250), m.homeX - 280, m.homeX + 280) : m.homeX + Math.sin(t / 1300 + m.ph) * 120;
     m.x += (tx - m.x) * Math.min(1, dt / 700); m.y = m.homeY + Math.sin(t / 420 + m.ph) * 12; m.setVelocity(0, 0); m.setFlipX(dx < 0);
@@ -231,7 +231,7 @@ mixin(Game, class {
       });
     }
   }
-  updateFire(this: Game, dt, time) {
+  updateFire(this: Game, dt: number, time: number) {
     const p = this.player;
     for (const w of (this.miniShocks || [])) {
       if (!w.active) continue;
@@ -257,14 +257,14 @@ mixin(Game, class {
   }
 
   // ---------- level 5 foes ----------
-  guardBlock(this: Game, m, side) {
+  guardBlock(this: Game, m: GameMob, side: number) {
     const p = this.player; SFX.tone(1400, 900, 0.09, 'square', 0.08); SFX.noise(0.06, 0.15, 6000);
     const sx = m.x + side * 34, sy = m.body.y + m.body.height * 0.45;
     for (let i = 0; i < 7; i++) { const c = this.add.star(sx, sy, 4, 2, 7, 0xffffff).setDepth(20); const a = (side > 0 ? 0 : Math.PI) + Phaser.Math.FloatBetween(-0.9, 0.9); this.tweens.add({ targets: c, x: sx + Math.cos(a) * 46, y: sy + Math.sin(a) * 46, alpha: 0, duration: 260, onComplete: () => c.destroy() }); }
     p.setVelocityX(side * 240); p.attacking = 0;
     if (!m.blockTxt || !m.blockTxt.active) { m.blockTxt = txt(this, m.x, m.body.y - 18, tr('Бий ззаду!'), 16, '#bfe8ff', 5).setDepth(20); this.tweens.add({ targets: m.blockTxt, y: m.blockTxt.y - 26, alpha: 0, delay: 500, duration: 500, onComplete: () => m.blockTxt && m.blockTxt.destroy() }); }
   }
-  updateGuard(this: Game, m, dt) {
+  updateGuard(this: Game, m: GameMob, dt: number) {
     const p = this.player, dx = p.x - m.x; m.atkT -= dt;
     if (m.busy) { m.setVelocityX(0); return true; }
     if (Math.abs(dx) < 420 && Math.abs(p.y - m.y) < 140) { m.dir = Math.sign(dx) || m.dir; m.setFlipX(m.dir < 0); }
@@ -281,7 +281,7 @@ mixin(Game, class {
     if (Math.abs(dx) < 130) { m.setVelocityX(0); return true; }
     return false;
   }
-  updateGhost(this: Game, m, dt) {
+  updateGhost(this: Game, m: GameMob, dt: number) {
     const p = this.player, t = this.time.now, dx = p.x - m.x; m.gT -= dt; m.atkCd -= dt;
     if (m.gstate === 'tell' || m.gstate === 'dash') return;
     if (m.gstate === 'back') { if (m.gT <= 0) m.gstate = 'float'; return; }
@@ -304,11 +304,11 @@ mixin(Game, class {
       });
     }
   }
-  updateArmorSleep(this: Game, m) {
+  updateArmorSleep(this: Game, m: GameMob) {
     const p = this.player; m.setVelocityX(0);
     if (Math.abs(p.x - m.x) < 200 && Math.abs(p.y - m.y) < 150) this.wakeArmor(m);
   }
-  wakeArmor(this: Game, m) {
+  wakeArmor(this: Game, m: GameMob) {
     if (!m.asleep) return; m.asleep = false; m.dir = Math.sign(this.player.x - m.x) || 1; m.setFlipX(m.dir < 0);
     m.setTexture('k5_armor_wake', 0); SFX.play('ready'); m.stun = 600;
     const ex = txt(this, m.x, m.body.y - 30, '!', 40, '#ff3a3a', 7).setDepth(20);

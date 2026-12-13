@@ -1,48 +1,48 @@
 // Game scene: bosses of world 1 (king, queen, captain, golem, dark knight) and the boss arena.
 'use strict';
 interface Game {
-  spawnKing(x, y): any;
+  spawnKing(x: number, y: number): any;
   startBoss(): any;
-  bossBar(create?): any;
-  updateBoss(dt, time): any;
+  bossBar(create?: boolean): any;
+  updateBoss(dt: number, time: number): any;
   kingSlam(): any;
-  killKing(k): any;
+  killKing(k: GameMob): any;
   endArena(): any;
   resetArena(): any;
-  killBoss(k): any;
-  queenHang(k, y): any;
-  queenStand(k): any;
-  spawnQueen(x): any;
+  killBoss(k: GameMob): any;
+  queenHang(k: GameMob, y: number): any;
+  queenStand(k: GameMob): any;
+  spawnQueen(x: number): any;
   clearQueenFx(): any;
-  resetQueen(k): any;
-  updateQueen(k, dt, time): any;
-  queenSummon(k): any;
-  killQueen(k): any;
-  spawnCaptain(x, y): any;
+  resetQueen(k: GameMob): any;
+  updateQueen(k: GameMob, dt: number, time: number): any;
+  queenSummon(k: GameMob): any;
+  killQueen(k: GameMob): any;
+  spawnCaptain(x: number, y: number): any;
   clearCaptainFx(): any;
-  updateCaptain(k, dt, time): any;
-  captainLand(k): any;
+  updateCaptain(k: GameMob, dt: number, time: number): any;
+  captainLand(k: GameMob): any;
   dropBarrels(): any;
-  killCaptain(k): any;
-  spawnGolem(x, y): any;
+  killCaptain(k: GameMob): any;
+  spawnGolem(x: number, y: number): any;
   clearGolemFx(): any;
   floorTop(): any;
-  onIslandNear(k): any;
+  onIslandNear(k: GameMob): any;
   smashIsland(): any;
-  golemLandX(k, dir): any;
-  updateGolem(k, dt, time): any;
-  throwRock(k, lead): any;
-  rockSplash(x, gy): any;
-  killGolem(k): any;
-  spawnDK(x, y): any;
-  dkWave(k, dirs): any;
-  updateDK(k, dt, time): any;
-  killDK(k): any;
+  golemLandX(k: GameMob, dir: number): any;
+  updateGolem(k: GameMob, dt: number, time: number): any;
+  throwRock(k: GameMob, lead: number): any;
+  rockSplash(x: number, gy: number): any;
+  killGolem(k: GameMob): any;
+  spawnDK(x: number, y: number): any;
+  dkWave(k: GameMob, dirs: number[]): any;
+  updateDK(k: GameMob, dt: number, time: number): any;
+  killDK(k: GameMob): any;
 }
 
 mixin(Game, class {
   // ---------- boss: Зомбі-король ----------
-  spawnKing(this: Game, x, y) {
+  spawnKing(this: Game, x: number, y: number) {
     const k = this.king = this.mobs.create(x, y - 4, 'zking_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('zking_walk').get(0).height, B = [180, 90, 105, 368];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
@@ -68,7 +68,7 @@ mixin(Game, class {
     this.cameras.main.shake(300, 0.006); SFX.play('sava');
     this.bossBar(true);
   }
-  bossBar(this: Game, create) {
+  bossBar(this: Game, create?: boolean) {
     const w = this.scale.width, k = this.king!, top = topInset(), bw = Math.min(520, w * 0.5), x = w / 2 - bw / 2, y = 62 + top;
     if (create || !this.bossUI) {
       this.bossUI && this.bossUI.destroy();
@@ -82,7 +82,7 @@ mixin(Game, class {
     if (kk > 0) { g.fillStyle(k.kind === 'dknight' ? (kk < 0.5 ? 0xd05aff : 0x9a3aff) : kk < 0.5 ? 0xff7a2a : 0xff3d5a, 1); g.fillRoundedRect(x, y, Math.max(14, bw * kk), 18, 7); }
     this.bossName.setPosition(w / 2, y - 18);
   }
-  updateBoss(this: Game, dt, time) {
+  updateBoss(this: Game, dt: number, time: number) {
     const k = this.king; if (!k) return;
     const p = this.player, A = this.L.arena;
     if (!this.bossOn && k.alive && p.x > A.trigger * TILE && !this.won) this.startBoss();
@@ -137,7 +137,7 @@ mixin(Game, class {
       }
     }
   }
-  killKing(this: Game, k) {
+  killKing(this: Game, k: GameMob) {
     k.alive = false; k.state = 'dead'; k.body.enable = false; k.anims.stop(); k.setTexture('zking_dead'); SFX.play('kill'); SFX.play('win');
     this.cameras.main.shake(500, 0.016); this.cameras.main.flash(300, 255, 240, 200);
     for (let i = 0; i < 5; i++) this.time.delayedCall(i * 120, () => { const b = this.add.image(k.x + Phaser.Math.Between(-60, 60), k.y - Phaser.Math.Between(40, 200), 'burst').setScale(0.4).setDepth(20); this.tweens.add({ targets: b, scale: 1, alpha: 0, duration: 350, onComplete: () => b.destroy() }); });
@@ -175,16 +175,16 @@ mixin(Game, class {
       if (k.kind === 'lavagolem') { k.noCollide = false; k.setScale(CS * 1.3); }
       this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim); k.anims.pause(); k.setFlipX(true); }
   }
-  killBoss(this: Game, k) { if (k.bossKill) return k.bossKill(); if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else if (k.kind === 'dknight') this.killDK(k); else this.killKing(k); }
+  killBoss(this: Game, k: GameMob) { if (k.bossKill) return k.bossKill(); if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else if (k.kind === 'dknight') this.killDK(k); else this.killKing(k); }
   // ---------- boss: Павучиха ----------
-  queenHang(this: Game, k, y) {
+  queenHang(this: Game, k: GameMob, y: number) {
     k.hangMode = true; k.body.setAllowGravity(false); k.setVelocity(0, 0); k.setTexture('c3_queen_hang', 0); k.setOrigin(0.5, 15 / 380); k.play('queen_hang');
     k.body.setSize(220, 170).setOffset(180, 20); if (y != null) k.y = y;
   }
-  queenStand(this: Game, k) {
+  queenStand(this: Game, k: GameMob) {
     k.hangMode = false; k.setTexture('c3_queen_walk', 0); k.setOrigin(0.5, 365 / 380); k.body.setSize(200, 165).setOffset(220, 200); k.body.setAllowGravity(true); k.y = 9 * TILE - 2; k.play('queen_walk');
   }
-  spawnQueen(this: Game, x) {
+  spawnQueen(this: Game, x: number) {
     const k = this.king = this.mobs.create(x, 0, 'c3_queen_hang').setScale(0.95).setDepth(8);
     k.kind = 'queen'; k.bossName = tr('ПАВУЧИХА'); k.walkAnim = 'queen_hang'; k.type = 'queen'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 28; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.volleys = 0; k.dir = -1; k.homeX = x;
     k.ceilY = this.ceilBelow(x); k.hangY = k.ceilY + 80; this.queenHang(k, k.hangY); k.thread = this.add.graphics().setDepth(7);
@@ -195,10 +195,10 @@ mixin(Game, class {
     this.webs && this.webs.clear(true, true);
     const k = this.king; if (k && k.stars) { k.stars.destroy(); k.stars = null; }
   }
-  resetQueen(this: Game, k) {
+  resetQueen(this: Game, k: GameMob) {
     this.clearQueenFx(); this.tweens.killTweensOf(k); k.clearTint(); k.harmless = false; k.state = 'sleep'; k.volleys = 0; k.x = k.homeX; this.queenHang(k, k.hangY); k.anims.pause();
   }
-  updateQueen(this: Game, k, dt, time) {
+  updateQueen(this: Game, k: GameMob, dt: number, time: number) {
     const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2, x0 = (A.x0 + 2) * TILE, x1 = (A.x1 - 2) * TILE;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Павучиха розлютилась!'), 26); }
     k.thread.clear(); if (k.hangMode) { k.thread.lineStyle(4, 0xe8e8ff, 0.9); k.thread.lineBetween(k.x, k.ceilY, k.x, k.y + 10); }
@@ -240,7 +240,7 @@ mixin(Game, class {
       }
     }
   }
-  queenSummon(this: Game, k) {
+  queenSummon(this: Game, k: GameMob) {
     this.summoned = this.summoned.filter(m => m.active && m.alive);
     const fl = this.add.circle(k.x, 9 * TILE - 80, 30, 0xc84aff, 0.7).setDepth(19); this.qFx.push(fl);
     this.tweens.add({ targets: fl, scale: 6, alpha: 0, duration: 500, onComplete: () => fl.destroy() }); SFX.play('ilya');
@@ -249,7 +249,7 @@ mixin(Game, class {
       this.summoned.push(m);
     }
   }
-  killQueen(this: Game, k) {
+  killQueen(this: Game, k: GameMob) {
     k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.harmless = true; k.body.enable = false; k.clearTint(); SFX.play('kill'); SFX.play('win');
     this.cameras.main.shake(500, 0.016); this.cameras.main.flash(300, 240, 220, 255);
     this.clearQueenFx(); k.thread.clear();
@@ -270,7 +270,7 @@ mixin(Game, class {
     this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
   }
   // ---------- boss: Капітан-скелет ----------
-  spawnCaptain(this: Game, x, y) {
+  spawnCaptain(this: Game, x: number, y: number) {
     const k = this.king = this.mobs.create(x, y - 4, 'i2_cap_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('i2_cap_walk').get(0).height, B = [205, 150, 110, 330];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
@@ -285,7 +285,7 @@ mixin(Game, class {
     (this.capFx || []).forEach(o => { this.tweens.killTweensOf(o); o.destroy(); }); this.capFx = [];
     if (this.cannon) { this.tweens.killTweensOf(this.cannon); this.cannon.setFrame(0).setScale(0.8); }
   }
-  updateCaptain(this: Game, k, dt, time) {
+  updateCaptain(this: Game, k: GameMob, dt: number, time: number) {
     const p = this.player, A = this.L.arena, deckY = 9 * TILE, ph2 = k.hp <= k.maxHp / 2;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Капітан розлютився!'), 26); }
     // cannon balls roll and bounce along the deck
@@ -301,7 +301,7 @@ mixin(Game, class {
     else if (k.state === 'walk') {
       k.dir = face; k.setFlipX(k.dir < 0);
       k.setVelocityX(Math.abs(p.x - k.x) > 90 ? k.dir * (ph2 ? 115 : 80) : 0);
-      if (!k.anims.isPlaying || k.anims.currentAnim.key !== 'cap_walk') k.play('cap_walk');
+      if (!k.anims.isPlaying || k.anims.currentAnim!.key !== 'cap_walk') k.play('cap_walk');
       if (k.t <= 0) {
         k.cycles++; k.setVelocityX(0);
         if (k.cycles % 2 === 1) { k.state = 'cannon'; k.t = ph2 ? 600 : 800; k.anims.stop(); k.setTexture('i2_cap_walk', 0); this.cannon.setFrame(1); SFX.play('ready');
@@ -328,7 +328,7 @@ mixin(Game, class {
       }
     } else if (k.state === 'recover') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = ph2 ? 1600 : 2100; } }
   }
-  captainLand(this: Game, k) {
+  captainLand(this: Game, k: GameMob) {
     const p = this.player, ph2 = k.hp <= k.maxHp / 2;
     k.body.setAllowGravity(true); k.setVelocity(0, 0); this.cameras.main.shake(220, 0.01); this.puff(k.x, k.y);
     k.setFrame(1); SFX.play('swing');
@@ -355,7 +355,7 @@ mixin(Game, class {
       });
     });
   }
-  killCaptain(this: Game, k) {
+  killCaptain(this: Game, k: GameMob) {
     k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.body.enable = false; k.anims.stop(); k.clearTint(); k.setTexture('i2_cap_dead'); SFX.play('kill'); SFX.play('win');
     this.cameras.main.shake(500, 0.016); this.cameras.main.flash(300, 255, 240, 200);
     this.clearCaptainFx();
@@ -376,7 +376,7 @@ mixin(Game, class {
   }
 
   // ---------- boss: Лавовий голем ----------
-  spawnGolem(this: Game, x, y) {
+  spawnGolem(this: Game, x: number, y: number) {
     const k = this.king = this.mobs.create(x, y - 4, 'n4_golem_walk').setScale(CS * 1.3).setDepth(8);
     const fh = this.textures.get('n4_golem_walk').get(0).height, B = [235, 260, 130, 380];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
@@ -393,7 +393,7 @@ mixin(Game, class {
   }
   floorTop(this: Game) { return 9 * TILE; }
   // hero standing on an island (raised platform in the arena) within the golem's reach
-  onIslandNear(this: Game, k) {
+  onIslandNear(this: Game, k: GameMob) {
     const p = this.player, onG = p.body.blocked.down || p.body.touching.down;
     if (!onG || p.body.bottom > this.floorTop() - 20 || Math.abs(p.x - k.x) > 240) return false;
     const r = Math.floor((p.body.bottom + 4) / TILE), c = Math.floor(p.x / TILE), g = this.L.grid;
@@ -412,9 +412,9 @@ mixin(Game, class {
     }
   }
   // sprite x where the golem fits on the arena floor past the islands in front of him, or null
-  golemLandX(this: Game, k, dir) {
+  golemLandX(this: Game, k: GameMob, dir: number) {
     const g = this.L.grid, A = this.L.arena, bw = k.body.width, rTop = Math.floor((this.floorTop() - k.body.height) / TILE);
-    const free = c => c >= A.x0 && c <= A.x1 && g.slice(rTop, 9).every(row => !isSolid(row[c]));
+    const free = (c: number) => c >= A.x0 && c <= A.x1 && g.slice(rTop, 9).every((row: any[]) => !isSolid(row[c]));
     let c = Math.floor(k.body.center.x / TILE) + dir;
     while (c >= A.x0 && c <= A.x1 && free(c)) c += dir;
     for (; c >= A.x0 && c <= A.x1; c += dir) {
@@ -426,7 +426,7 @@ mixin(Game, class {
     }
     return null;
   }
-  updateGolem(this: Game, k, dt, time) {
+  updateGolem(this: Game, k: GameMob, dt: number, time: number) {
     const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2;
     if (ph2 && !k.ph2) { k.ph2 = true; k.walkAnim = 'lgolem_angry'; this.banner(tr('Голем розлютився!'), 26); }
     // rocks in flight
@@ -479,7 +479,7 @@ mixin(Game, class {
         return;
       }
       k.setVelocityX(far ? k.dir * (ph2 ? 85 : 55) : 0);
-      if (!k.anims.isPlaying || k.anims.currentAnim.key !== k.walkAnim) k.play(k.walkAnim);
+      if (!k.anims.isPlaying || k.anims.currentAnim!.key !== k.walkAnim) k.play(k.walkAnim);
       if (k.t <= 0) {
         k.cycles++; k.setVelocityX(0); k.anims.stop();
         if (ph2 && k.cycles % 3 === 0) { k.state = 'lavaTell'; k.t = 1000; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); this.banner(k.lavaText || tr('Лава! Стрибай на острівці!'), 24); }
@@ -516,18 +516,18 @@ mixin(Game, class {
       if (k.t <= 0) { this.lavaSprites.forEach(s => this.tweens.add({ targets: s, alpha: 0, duration: 300, onComplete: () => s.destroy() })); this.lavaSprites = []; this.lavaOn = false; k.state = 'recover'; k.t = 500; }
     } else if (k.state === 'recover') { k.setVelocityX(0); if (k.t <= 0) { k.play(k.walkAnim); k.state = 'walk'; k.t = ph2 ? 1700 : 2200; } }
   }
-  throwRock(this: Game, k, lead) {
+  throwRock(this: Game, k: GameMob, lead: number) {
     const p = this.player, x0 = k.x + (k.flipX ? -40 : 40), y0 = k.y - 290, T = 0.95;
     const tx = p.x + lead, ty = p.y - 30;
     const r: GameFx<Phaser.GameObjects.Image> = this.add.image(x0, y0, 'n4_rock').setScale(0.6).setDepth(12); r.vx = (tx - x0) / T; r.vy = (ty - y0 - 0.5 * 1300 * T * T) / T; this.rocks.push(r);
   }
-  rockSplash(this: Game, x, gy) {
+  rockSplash(this: Game, x: number, gy: number) {
     SFX.play('hit'); this.cameras.main.shake(100, 0.005);
     for (let i = 0; i < 7; i++) { const c = this.add.rectangle(x + Phaser.Math.Between(-16, 16), gy - 14, Phaser.Math.Between(8, 14), Phaser.Math.Between(8, 14), i % 2 ? 0xff8a2a : 0x4a4048).setDepth(13); this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-60, 60), y: c.y - Phaser.Math.Between(20, 60), angle: 180, alpha: 0, duration: 450, onComplete: () => c.destroy() }); }
     const f: GameFx<Phaser.GameObjects.Sprite> = this.add.sprite(x, gy - 12, 'n4_fireball').setScale(0.38).setDepth(9).play('fireb'); f.splash = true; this.golemFx.push(f);
     this.tweens.add({ targets: f, alpha: 0, scale: 0.2, duration: 1000, onComplete: () => f.destroy() });
   }
-  killGolem(this: Game, k) {
+  killGolem(this: Game, k: GameMob) {
     k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.body.enable = false; k.anims.stop(); k.clearTint(); k.setTexture('n4_golem_crack'); SFX.play('kill');
     this.clearGolemFx(); this.shocks.forEach(w => w.destroy()); this.shocks = [];
     this.cameras.main.shake(500, 0.016);
@@ -546,7 +546,7 @@ mixin(Game, class {
 
   // ---------- boss: Темний лицар ----------
   // he spawns under a hanging platform and stood stuck in it: he walks through anything above his feet, the arena walls hold him
-  spawnDK(this: Game, x, y) {
+  spawnDK(this: Game, x: number, y: number) {
     const k = this.king = this.mobs.create(x, y - 4, 'k5_dk_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('k5_dk_walk').get(0).height, B = [255, 160, 95, 315];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
@@ -555,7 +555,7 @@ mixin(Game, class {
     k.play('dk_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
     this.shocks = []; this.summoned = [];
   }
-  dkWave(this: Game, k, dirs) {
+  dkWave(this: Game, k: GameMob, dirs: number[]) {
     const gy = k.body.bottom; this.cameras.main.shake(300, 0.01); SFX.play('ilya');
     const b = this.add.image(k.x, gy - 30, 'burst').setScale(0.5).setDepth(20).setTint(0xb06aff); this.tweens.add({ targets: b, scale: 1.1, alpha: 0, duration: 380, onComplete: () => b.destroy() });
     for (const d of dirs) {
@@ -563,7 +563,7 @@ mixin(Game, class {
       w.setFlipX(d < 0); w.vx = d * (k.ph2 ? 330 : 280); w.active = true; this.shocks.push(w);
     }
   }
-  updateDK(this: Game, k, dt, time) {
+  updateDK(this: Game, k: GameMob, dt: number, time: number) {
     const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2, dx = p.x - k.x;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Лицар розлютився!'), 26); }
     k.t -= dt; const face = Math.sign(dx) || k.dir;
@@ -572,7 +572,7 @@ mixin(Game, class {
     else if (k.state === 'walk') {
       k.dir = face; k.setFlipX(k.dir < 0);
       k.setVelocityX(Math.abs(dx) > 110 ? k.dir * (ph2 ? 125 : 85) : 0);
-      if (!k.anims.isPlaying || k.anims.currentAnim.key !== 'dk_walk') k.play('dk_walk');
+      if (!k.anims.isPlaying || k.anims.currentAnim!.key !== 'dk_walk') k.play('dk_walk');
       if (k.t <= 0 || (Math.abs(dx) < 140 && Math.abs(p.y - k.y) < 120 && k.t < 1200)) { k.combo = ph2 ? 4 : 3; k.cstep = 0; k.state = 'cTell'; k.t = ph2 ? 230 : 320; k.setVelocityX(0); k.anims.stop(); k.setTexture('k5_dk_swing', 0); SFX.play('ready'); }
     } else if (k.state === 'cTell') {
       k.setVelocityX(0); k.setTint(Math.floor(time / 70) % 2 ? 0xff7070 : 0xffffff);
@@ -599,7 +599,7 @@ mixin(Game, class {
       }
     } else if (k.state === 'waves') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = ph2 ? 1400 : 1900; k.play('dk_walk'); } }
   }
-  killDK(this: Game, k) {
+  killDK(this: Game, k: GameMob) {
     k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.anims.stop(); k.clearTint(); k.setVelocity(0, 0); k.setTexture('k5_dk_kneel'); SFX.play('kill');
     k.body.setAllowGravity(false); k.body.enable = false;
     this.shocks.forEach(w => w.destroy()); this.shocks = [];

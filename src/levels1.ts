@@ -6,16 +6,16 @@ function buildLevel1() {
   const W = 150, G = 9; // ground surface row
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];
-  const ground = (a, b, top = G) => { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) grid[y][x] = '#'; };
-  const pool = (a, b, ch) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = ch; };
-  const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
-  const ent = (type, x, row = G) => ents.push({ type, x, row });
+  const ground = (a: number, b: number, top = G) => { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) grid[y][x] = '#'; };
+  const pool = (a: number, b: number, ch: string) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = ch; };
+  const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
+  const ent = (type: string, x: number, row = G) => ents.push({ type, x, row });
   ground(0, 15); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('zombie', 13);
   ground(19, 35); plat(23, 26, 6); ent('d', 24, 5); ent('d', 25, 8); ent('chest', 25, 6); ent('jspider', 29); ent('zombie', 34);
   pool(36, 38, 'L');
   ground(39, 56); ent('check', 41); plat(47, 48, 8, 'S'); plat(48, 48, 7, 'S'); ent('d', 48, 5); ent('skeleton', 45); ent('zriser', 52);
   pool(57, 61, 'W'); plat(58, 60, 7);  ent('d', 59, 6);
-  const roof = (a, b) => { plat(a, b, 6); for (const c of [a, b]) { grid[7][c] = 'S'; grid[8][c] = 'S'; } };
+  const roof = (a: number, b: number) => { plat(a, b, 6); for (const c of [a, b]) { grid[7][c] = 'S'; grid[8][c] = 'S'; } };
   ground(62, 81); ent('check', 63); ent('jspider', 66); ent('d', 70, 7); ent('d', 71, 7); ent('chest', 69); roof(73, 76); ent('archer', 75, 6); ent('mutant', 79);
   ground(85, 104); plat(87, 89, 7); plat(91, 93, 5); ent('d', 92, 4); ent('d', 93, 4); ent('d', 88, 6); ent('zombie', 90); ent('chest', 95); ent('zriser', 99);
   pool(105, 107, 'L');
@@ -24,20 +24,24 @@ function buildLevel1() {
   return { W, grid, ents, name: tr('Зомбі-село'), arena: { x0: 127, x1: 145, trigger: 129 } };
 }
 
-const isSolid = c => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
+const isSolid = (c: string) => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
 // hooks for worlds 2-4 (levels2.js): extra entity spawners and level modes (swim, fly, ride, chase...)
-const EXT_ENTS: { [k: string]: any } = {}, MODES: { [k: string]: any } = {};
+type LvScene = Game & { [k: string]: any };
+type LvEnt = (sc: LvScene, x: number, y: number, e: any, ei?: number) => void;
+type LvInput = { left: boolean; right: boolean; jump: boolean; attack: boolean; sup: boolean; down: boolean };
+type LvMode = { create?(sc: LvScene): void; update?(sc: LvScene, dt: number, time: number): void; move?(sc: LvScene, inp: LvInput, dt: number, time: number, onGround: boolean): any; anim?(sc: LvScene, want: string, onGround: boolean): any; attack?(sc: LvScene): any; respawn?(sc: LvScene, dead?: boolean): void; [k: string]: any };
+const EXT_ENTS: { [k: string]: LvEnt } = {}, MODES: { [k: string]: LvMode } = {};
 
 // ---------------- level 3: Печера ----------------
 function buildLevel3() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];
-  const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
-  const pool = (a, b) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'W'; };
-  const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
-  const ceil = (a, b, to) => { for (let x = a; x <= b; x++) for (let y = 0; y <= to; y++) grid[y][x] = 'C'; };   // low rock ceiling down to row `to`
-  const ent = (type, x, row = G) => ents.push({ type, x, row });
+  const ground = (a: number, b: number, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
+  const pool = (a: number, b: number) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'W'; };
+  const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
+  const ceil = (a: number, b: number, to: number) => { for (let x = a; x <= b; x++) for (let y = 0; y <= to; y++) grid[y][x] = 'C'; };   // low rock ceiling down to row `to`
+  const ent = (type: string, x: number, row = G) => ents.push({ type, x, row });
   ceil(0, W - 1, 0);
   ground(0, 14); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('bat', 12, 4);
   pool(15, 17);
@@ -59,10 +63,10 @@ function buildLevel2() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];
-  const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
-  const pool = (a, b) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'W'; };
-  const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
-  const ent = (type, x, row = G) => ents.push({ type, x, row });
+  const ground = (a: number, b: number, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
+  const pool = (a: number, b: number) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'W'; };
+  const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
+  const ent = (type: string, x: number, row = G) => ents.push({ type, x, row });
   ground(0, 14); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('crab', 11);
   pool(15, 17);
   ground(18, 34); plat(22, 25, 6); ent('chest', 24, 6); ent('d', 23, 5); ent('d', 25, 5); ent('gull', 28, 3); ent('pirate', 31);
@@ -82,10 +86,10 @@ function buildLevel4() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];
-  const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
-  const pool = (a, b) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'L'; };
-  const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
-  const ent = (type, x, row = G) => ents.push({ type, x, row });
+  const ground = (a: number, b: number, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
+  const pool = (a: number, b: number) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'L'; };
+  const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
+  const ent = (type: string, x: number, row = G) => ents.push({ type, x, row });
   ground(0, 14); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('pigw', 12);
   pool(15, 18); plat(16, 17, 7); ent('d', 16, 6); ent('fireb', 18);
   ground(19, 36); ent('chest', 22); ent('pigw', 26); plat(29, 33, 6, 'S'); ent('d', 30, 8); ent('d', 32, 8); ent('ifrit', 35, 5);
@@ -107,11 +111,11 @@ function buildLevel5() {
   const W = 155, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];
-  const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
-  const spikes = (a, b) => { ground(a, b); for (let x = a; x <= b; x++) grid[G][x] = 'K'; };
-  const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
-  const ceil = (a, b, to) => { for (let x = a; x <= b; x++) for (let y = 0; y <= to; y++) grid[y][x] = 'C'; };
-  const ent = (type, x, row = G) => ents.push({ type, x, row });
+  const ground = (a: number, b: number, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
+  const spikes = (a: number, b: number) => { ground(a, b); for (let x = a; x <= b; x++) grid[G][x] = 'K'; };
+  const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
+  const ceil = (a: number, b: number, to: number) => { for (let x = a; x <= b; x++) for (let y = 0; y <= to; y++) grid[y][x] = 'C'; };
+  const ent = (type: string, x: number, row = G) => ents.push({ type, x, row });
   ground(0, 14); ent('start', 3); ent('d', 6, 7); ent('d', 7, 7); ent('d', 8, 7); ent('guard', 12);
   spikes(15, 17);
   ground(18, 34); plat(21, 24, 6); ent('chest', 22, 6); ent('d', 23, 5); ent('d', 24, 5); ent('sknight', 28); ent('slime', 32);
@@ -130,7 +134,8 @@ function buildLevel5() {
 }
 
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
-const LVL = {
+type LvLevel = { build(): any; bg: [string, number, number][]; tiles: { [k: string]: any }; [k: string]: any };
+const LVL: { [k: number]: LvLevel } = {
   1: { build: buildLevel1, bg: [['l1_sky', 0, 0.05], ['l1_far', 0, 0.2], ['l1_near', -38, 0.45]], ambient: w1Chickens, tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },
     water: ['tile_water', 'water'], music: 'music_level1', goal: 'chicken', winText: tr('Курочку врятовано!') },
   2: { build: buildLevel2, bg: [['l2_sky', 0, 0.03], ['l2_far', 0, 0.12], ['l2_near', -38, 0.4]], ambient: w1Crabs, tiles: { '#': ['i2_sandtop', 'i2_sand'], '=': 'i2_pier', S: 'i2_rock', D: 'tile_plank', H: 'i2_hull' },
@@ -144,7 +149,7 @@ const LVL = {
 };
 // readability: the backdrop is pushed back (tint per bg layer + a flat haze over it; levels 1-5 have it baked into the art) and solid tiles get a crisp outline
 // and a light «lip» on every walkable top, so kids can tell at a glance what they can stand on or bump into
-const LOOK = {
+const LOOK: { [k: number]: { tint: number[]; haze: number[]; lip: number[] } } = {
   0: { tint: [0xffffff, 0xe4ecf4, 0xd4dce8], haze: [0xe8f4ff, 0.16], lip: [0xd8ff9a, 0.9] },   // default for levels without their own look
   1: { tint: [], haze: [0xe8f4ff, 0.06], lip: [0xd8ff9a, 0.9] },
   2: { tint: [], haze: [0xf0f8ff, 0.06], lip: [0xfff4c0, 0.9] },
@@ -155,7 +160,7 @@ const LOOK = {
 const EDGE_INK = 0x14101c;
 // one static graphics per scene: dark outline on every exposed tile edge, a bright lip on exposed tops and a soft shadow under
 // overhangs. solidAt(col,row) works in display columns and returns the grid char (falsy = empty); spikes get no lip; drawn once, no per-frame cost beyond one batched draw
-function solidEdges(scene, lvl, solidAt, c0, c1) {
+function solidEdges(scene: Phaser.Scene, lvl: number, solidAt: (c: number, r: number) => any, c0: number, c1: number) {
   const lk = LOOK[lvl] || LOOK[0], g = scene.add.graphics().setDepth(0.5), T = TILE;
   for (let r = 0; r < ROWS; r++) for (let c = c0; c <= c1; c++) {
     const ch = solidAt(c, r); if (!ch) continue;
@@ -175,18 +180,18 @@ function solidEdges(scene, lvl, solidAt, c0, c1) {
 // A prop that lives on a parallax layer scrolls with it and repeats every layer width (960), like the layer does.
 // Each prop gets one copy per screen width so wide screens show it too. layer = index in LVL[].bg; upd(p, sx, dt) moves a prop, sx = its screen x.
 const W1_LAYER = 960;
-function layerProps(sc, layer, list, tex, upd) {
+function layerProps<T extends { x: number; y: number }>(sc: LvScene, layer: number, list: T[], tex: string, upd: (p: T & { dx: number; dy: number; sprites: Phaser.GameObjects.Sprite[] }, sx: number, dt: number) => void) {
   const par = sc.LV.bg[layer][2], n = Math.ceil(sc.scale.width / W1_LAYER) + 1, cam = sc.cameras.main;
   const props = list.map(o => ({ ...o, dx: 0, dy: 0, sprites: Array.from({ length: n }, () => sc.add.sprite(0, o.y, tex, 0).setScrollFactor(0)) }));
-  return dt => props.forEach(p => {
+  return (dt: number) => props.forEach(p => {
     const sx = (((p.x - cam.scrollX * par) % W1_LAYER) + W1_LAYER) % W1_LAYER;
     upd(p, sx, dt);
     p.sprites.forEach((s, k) => s.setPosition(sx + p.dx + (k - 1) * W1_LAYER, p.y + p.dy));
   });
 }
-const heroSx = sc => sc.player ? sc.player.x - sc.cameras.main.scrollX : -9999;
+const heroSx = (sc: LvScene) => sc.player ? sc.player.x - sc.cameras.main.scrollX : -9999;
 // level 1: chickens run to and fro along the village behind the fence, with short stops
-function w1Chickens(sc) {
+function w1Chickens(sc: LvScene) {
   const list = [60, 210, 470, 700, 860].map((x, i) => ({ x, y: 393, sp: 34 + i * 7, dir: i % 2 ? -1 : 1, t: i * 0.4 }));
   return layerProps(sc, 2, list, 'l1_chicken', (p, sx, dt) => {
     p.t += dt / 1000;
@@ -197,14 +202,14 @@ function w1Chickens(sc) {
   });
 }
 // level 2: small beach crabs on the sand run away from the hero, dig in, and come back once the hero is far away
-function w1Crabs(sc) {
-  const L = sc.L, G = 9, solidAt = c => L.grid[G] && L.grid[G][c] === '#' && L.grid[G - 1][c] === '.';
+function w1Crabs(sc: LvScene) {
+  const L = sc.L, G = 9, solidAt = (c: number) => L.grid[G] && L.grid[G][c] === '#' && L.grid[G - 1][c] === '.';
   const crabs: { home: number; x: number; st: string; t: number; dir?: number; s: Phaser.GameObjects.Sprite }[] = [];
   for (let c = 12; c < L.W - 6; c += 17) if (solidAt(c) && solidAt(c - 1) && solidAt(c + 1)) {
     const home = c * TILE + TILE / 2;
     crabs.push({ home, x: home, st: 'idle', t: Math.random() * 3, s: sc.add.sprite(home, G * TILE, 'l2_crab', 0).setOrigin(0.5, 140 / 160).setDepth(1) });
   }
-  return dt => {
+  return (dt: number) => {
     const hx = sc.player ? sc.player.x : -9999, k = dt / 1000;
     for (const cr of crabs) {
       cr.t += k;
@@ -225,7 +230,7 @@ function w1Crabs(sc) {
 }
 // level 3: bats hang under the stalactites of the crystal layer; when the hero runs under one it flies up and away,
 // and hangs back a few seconds later
-function w1Bats(sc) {
+function w1Bats(sc: LvScene) {
   const list = [60, 230, 395, 560, 800].map((x, i) => ({ x, y: 112 + (i % 3) * 6, st: 'hang', t: 0, side: i % 2 ? 1 : -1 }));
   return layerProps(sc, 1, list, 'l3_bat', (p, sx, dt) => {
     const k = dt / 1000;
@@ -240,12 +245,12 @@ function w1Bats(sc) {
   });
 }
 // level 4: over the visible lava, bubbles swell and pop and sparks fly up and fade
-function w1LavaFx(sc) {
+function w1LavaFx(sc: LvScene) {
   const L = sc.L, tops: number[][] = [];
   for (let y = 1; y < ROWS; y++) for (let x = 0; x < L.W; x++) if (L.grid[y][x] === 'L' && L.grid[y - 1][x] !== 'L') tops.push([x * TILE, y * TILE]);
   if (!tops.length) return null;
   let wait = 0;
-  return dt => {
+  return (dt: number) => {
     wait -= dt; if (wait > 0) return; wait = 180;
     const cam = sc.cameras.main, seen = tops.filter(([x]) => x > cam.scrollX - TILE && x < cam.scrollX + sc.scale.width);
     if (!seen.length) return;
@@ -260,7 +265,7 @@ function w1LavaFx(sc) {
   };
 }
 // level 5: torch flames on the arcade columns flicker; the holders are in the l5_near layer art
-function w1Torches(sc) {
+function w1Torches(sc: LvScene) {
   const list = [0, 240, 480, 720].map(x => ({ x, y: 212, f: 0, next: 0 }));
   return layerProps(sc, 2, list, 'l5_torch', (p, sx, dt) => {
     p.next -= dt;

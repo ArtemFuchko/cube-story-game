@@ -10,14 +10,14 @@ const W7 = ['w7_jungle', 'w7_volcano', 'w7_grasstop', 'w7_dirt', 'w7_templetop',
 MODE_KEYS.push('vines', 'held', 'grabCd', 'lavaY', 'lavaImg', 'lavaEdge', 'zones', 'rockfalls', 'leaves', 'crocs', 'raftLand', 'raftX', 'raftY', 'raftShore');
 const JUNGLE = { '#': ['w7_grasstop', 'w7_dirt'], '=': 'w7_branch', S: 'w7_temple', D: 'w7_templetop', H: 'w7_plank', C: 'w7_dirt', G: 'w7_temple', K: 'k5_spikes' };
 const JUNGLE_LOOK = { tint: [0xffffff], haze: [0x1e3a24, 0.16], lip: [0x9be86a, 0.9] };
-const w7Anims = sc => {
-  for (const [key, tex, rate] of [['w7_mud_a', 'w7_mud', 3], ['w7_lava_a', 'w7_lava', 4]]) if (sc.textures.exists(tex) && !sc.anims.exists(key)) sc.anims.create({ key, frames: sc.anims.generateFrameNumbers(tex, {}), frameRate: rate, repeat: -1 });
+const w7Anims = (sc: LvScene) => {
+  for (const [key, tex, rate] of [['w7_mud_a', 'w7_mud', 3], ['w7_lava_a', 'w7_lava', 4]] as [string, string, number][]) if (sc.textures.exists(tex) && !sc.anims.exists(key)) sc.anims.create({ key, frames: sc.anims.generateFrameNumbers(tex, {}), frameRate: rate, repeat: -1 });
 };
 // the grid row of the first solid block at or below row r in column c (for shadows and landing spots)
-const floorRow = (sc, c, r = 0) => { for (let y = Math.max(0, r); y < ROWS; y++) if (isSolid((sc.L.grid[y] || [])[c])) return y; return ROWS; };
+const floorRow = (sc: LvScene, c: number, r = 0) => { for (let y = Math.max(0, r); y < ROWS; y++) if (isSolid((sc.L.grid[y] || [])[c])) return y; return ROWS; };
 
 // ---------- mobs (art faces +x) ----------
-const hold = (m, dt) => { if (m.stun > 0) { m.stun -= dt; return true; } return false; };
+const hold = (m: GameMob, dt: number) => { if (m.stun > 0) { m.stun -= dt; return true; } return false; };
 // monkey: sits on a branch, lobs coconuts at Sava in an arc
 MOBS.monkey = { tex: 'w7_monkey', body: [95, 100, 110, 150], hp: 2, speed: 0, rate: 5,
   init(sc, m) { m.anims.stop(); m.setFrame(0); m.throwT = 900 + Math.random() * 900; },
@@ -92,12 +92,12 @@ EXT_ENTS.liana = (sc, x, y, e) => {
   const ring = sc.add.circle(x, ay + len, 22, 0xfff07a, 0.3).setDepth(8); sc.tweens.add({ targets: ring, scale: 1.5, alpha: 0.05, yoyo: true, repeat: -1, duration: 600 });
   (sc.vines = sc.vines || []).push({ x, y: ay, len, img, ring, ang: 0, angV: 0 });
 };
-const ringPos = v => [v.x - Math.sin(v.ang) * v.len, v.y + Math.cos(v.ang) * v.len];
-function grabVine(sc, v) {
+const ringPos = (v: any) => [v.x - Math.sin(v.ang) * v.len, v.y + Math.cos(v.ang) * v.len];
+function grabVine(sc: LvScene, v: any) {
   const p = sc.player; sc.held = v; p.body.setAllowGravity(false);
   v.angV = Phaser.Math.Clamp(-p.body.velocity.x / v.len, -2.2, 2.2); SFX.tone(400, 700, 0.08, 'triangle', 0.05);
 }
-function letGo(sc, jump) {
+function letGo(sc: LvScene, jump: boolean) {
   const v = sc.held, p = sc.player; if (!v) return; sc.held = null; p.body.setAllowGravity(true); sc.grabCd = { v, t: 450 };
   if (jump) { const vx = -Math.cos(v.ang) * v.angV * v.len * SWING.boost, vy = -Math.sin(v.ang) * v.angV * v.len - SWING.lift; p.setVelocity(vx, vy); SFX.play('jump'); }
 }
@@ -130,7 +130,7 @@ MODES.swing7 = {
 };
 function buildLevel31() {
   const b = mk(184), G = b.G;
-  const swamp = (a, e, vines) => { b.pool(a, e, 'W'); for (const x of vines) b.ent('liana', x, 0, { len: 6 }); };
+  const swamp = (a: number, e: number, vines: number[]) => { b.pool(a, e, 'W'); for (const x of vines) b.ent('liana', x, 0, { len: 6 }); };
   b.ground(0, 14); b.ent('start', 3); b.gems(6, 9, 7); b.ent('chest', 12);
   swamp(15, 23, [18]); b.gems(17, 20, 5);
   b.ground(24, 33); b.ent('check', 25); b.plat(28, 31, 5); b.ent('monkey', 30, 5); b.gems(27, 32, 7);
@@ -161,9 +161,9 @@ EXT_ENTS.croc = (sc, x, y) => {
 // the ride mode plus crocodiles that open their jaws as the raft comes close
 // on the far bank (plank tiles under the hero) the raft stays at the shore and the hero runs on
 MODES.raft7 = { ...MODES.ride,
-  anim(sc, want, onGround) { return sc.raftLand ? want : MODES.ride.anim(sc, want, onGround); },
+  anim(sc, want, onGround) { return sc.raftLand ? want : MODES.ride.anim!(sc, want, onGround); },
   update(sc, dt, time) {
-    MODES.ride.update(sc, dt, time);
+    MODES.ride.update!(sc, dt, time);
     const p = sc.player, row = sc.L.grid[Math.floor((p.body.bottom + 4) / TILE)];
     sc.raftLand = !!row && row[Math.floor(p.x / TILE)] === 'H' && p.x > 20 * TILE;
     if (sc.raftLand && sc.raftX != null) {
@@ -174,7 +174,7 @@ MODES.raft7 = { ...MODES.ride,
   } };
 function buildLevel32() {
   const b = mk(240), G = b.G;
-  const river = (a, e, top = G) => b.ground(a, e, '#', top);
+  const river = (a: number, e: number, top = G) => b.ground(a, e, '#', top);
   b.ground(0, 8, 'H'); b.ent('start', 3); river(9, 30); b.gems(12, 15, 7);
   b.ent('rlog', 20); b.gems(19, 21, 6); river(31, 33, G - 1); river(34, 50); b.gems(30, 33, 6);
   b.ent('check', 36); b.ent('croc', 44); b.gems(42, 45, 6); b.ent('rlog', 52); river(51, 70); b.gems(56, 60, 7);
@@ -192,7 +192,7 @@ function buildLevel32() {
 MODES.temple7 = { update(sc, dt) { updateShots(sc, dt); updateDarts(sc, dt); updateLevers(sc); } , respawn(sc) { clearShots(sc); } };
 function buildLevel33() {
   const b = mk(210), G = b.G;
-  const roof = (a, e, ch = 'S') => { b.plat(a, e, 3, ch); if (ch === 'S') b.plat(a, e, 4, 'S'); };
+  const roof = (a: number, e: number, ch = 'S') => { b.plat(a, e, 3, ch); if (ch === 'S') b.plat(a, e, 4, 'S'); };
   b.ground(0, 209); b.ent('start', 3); b.gems(6, 8, 7);
   // lower hall: spikes, darts, snakes from the roof, levers that open the gates
   b.ent('frog', 18); b.ground(24, 26, 'K', G); b.gems(24, 26, 6); b.ent('dart', 32, 7, { dir: -1, at: 40 }); b.ent('lever', 36);
@@ -220,7 +220,7 @@ function buildLevel33() {
 const LAVA = { rest: 10.6 * TILE, rise: 9, rise2: 12, drain: 140 };
 EXT_ENTS.lzone = (sc, x, y, e) => { (sc.zones = sc.zones || []).push({ x0: x, x1: (e.to + 0.5) * TILE, fast: !!e.fast }); };
 EXT_ENTS.rockfall = (sc, x) => { (sc.rockfalls = sc.rockfalls || []).push({ x, t: 0, warn: null }); };
-function dropRock(sc, r) {
+function dropRock(sc: LvScene, r: any) {
   const c = Math.floor(r.x / TILE), gy = floorRow(sc, c, 2) * TILE;
   r.warn = sc.add.rectangle(r.x, gy - 6, 70, 12, 0xff3a2a, 0.8).setStrokeStyle(3, 0x1c1420).setDepth(7);
   sc.tweens.add({ targets: r.warn, alpha: 0.2, yoyo: true, repeat: 3, duration: 110 });
@@ -240,7 +240,7 @@ MODES.volcano7 = {
     sc.lavaEdge = sc.add.rectangle(0, sc.lavaY, sc.L.W * TILE, 8, 0xffd23f).setOrigin(0, 0.5).setDepth(12);
   },
   update(sc, dt, time) {
-    const p = sc.player, s = dt / 1000, z = (sc.zones || []).find(q => p.x > q.x0 && p.x < q.x1);
+    const p = sc.player, s = dt / 1000, z = (sc.zones || []).find((q: any) => p.x > q.x0 && p.x < q.x1);
     if (z && !sc.respawning) sc.lavaY -= (z.fast ? LAVA.rise2 : LAVA.rise) * s; else sc.lavaY = Math.min(LAVA.rest, sc.lavaY + LAVA.drain * s);
     sc.lavaImg.y = sc.lavaY + Math.sin(time / 300) * 3; sc.lavaImg.tilePositionX = time / 40; sc.lavaEdge.y = sc.lavaImg.y;
     if (p.body.bottom > sc.lavaY + 14 && !sc.respawning) sc.fallOut(true);
@@ -252,7 +252,7 @@ MODES.volcano7 = {
 function buildLevel34() {
   const b = mk(214), G = b.G;
   // one climb: ground at its start, lava pool under it, ledges stepping up to a top shelf with the checkpoint, then steps down
-  const climb = (x0, fast) => {
+  const climb = (x0: number, fast: boolean) => {
     b.ent('lzone', x0, G, { to: x0 + 27, fast });
     b.pool(x0 + 1, x0 + 46, 'L', G + 1);
     const steps = [[x0 + 2, 8], [x0 + 7, 7], [x0 + 12, 6], [x0 + 17, 5], [x0 + 22, 4]];
@@ -272,7 +272,7 @@ function buildLevel34() {
 // ---------- 35: Кам’яний Тотем (boss) ----------
 // three heads: the top one attacks (fire spit, leaf boomerang or a stomp), then the totem crouches and the top head can be hit.
 // Every 4 hits break a head; with fewer heads it is angrier and faster.
-const TOTEM = { perHead: 4, scale: 0.5, bodyW: 240, h: { 3: [470, 390], 2: [342, 275], 1: [210, 160] } };
+const TOTEM: { perHead: number; scale: number; bodyW: number; h: { [k: number]: number[] } } = { perHead: 4, scale: 0.5, bodyW: 240, h: { 3: [470, 390], 2: [342, 275], 1: [210, 160] } };
 function buildLevel35() {
   const b = mk(142), G = b.G;
   b.ground(0, 141); b.ent('start', 3); b.gems(6, 9, 7);
@@ -288,15 +288,15 @@ EXT_ENTS.totem = (sc, x, y) => {
   k.setOrigin(0.5, 620 / 630); k.body.setAllowGravity(false); k.setImmovable(true);
   bossBase(sc, k, { kind: 'totem', name: tr('КАМ’ЯНИЙ ТОТЕМ'), intro: tr('Кам’яний Тотем!'), hp: TOTEM.perHead * 3, noPillars: true, anim: null });
   k.anims.stop(); k.setFrame(0); totemBody(k, 3, 0); k.graceUntil = Infinity; k.harmless = true; sc.leaves = [];
-  k.bossUpdate = (dt, time) => totemUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => totemUpdate(sc, k, dt, time);
   k.bossKill = () => { clearLeaves(sc); bossDown(sc, k, tr('Тотем розсипався!')); };
   k.bossReset = () => { clearShots(sc); clearLeaves(sc); k.hp = k.maxHp; k.state = 'sleep'; k.t = 0; k.setPosition(k.homeX, k.homeY); k.setFrame(0); totemBody(k, 3, 0); k.graceUntil = Infinity; };
 };
-const totemHeads = k => Math.max(1, Math.ceil(k.hp / TOTEM.perHead));
-function totemBody(k, heads, crouch) { const h = TOTEM.h[heads][crouch ? 1 : 0]; k.body.setSize(TOTEM.bodyW, h).setOffset(100, 620 - h); }
-function totemFrame(k, heads, pose) { k.setFrame((3 - heads) * 3 + pose); totemBody(k, heads, pose === 1); }
-function clearLeaves(sc) { (sc.leaves || []).forEach(l => l.img.destroy()); sc.leaves = []; }
-function totemUpdate(sc, k, dt, time) {
+const totemHeads = (k: GameMob) => Math.max(1, Math.ceil(k.hp / TOTEM.perHead));
+function totemBody(k: GameMob, heads: number, crouch: number | boolean) { const h = TOTEM.h[heads][crouch ? 1 : 0]; k.body.setSize(TOTEM.bodyW, h).setOffset(100, 620 - h); }
+function totemFrame(k: GameMob, heads: number, pose: number) { k.setFrame((3 - heads) * 3 + pose); totemBody(k, heads, pose === 1); }
+function clearLeaves(sc: LvScene) { (sc.leaves || []).forEach((l: any) => l.img.destroy()); sc.leaves = []; }
+function totemUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, heads = totemHeads(k), angry = heads < 3, sp = angry ? (heads === 1 ? 1.6 : 1.3) : 1, gy = 9 * TILE, dir = p.x < k.x ? -1 : 1;
   k.t -= dt * sp; updateShots(sc, dt);
   // a broken head: stone chunks fly off, the stack drops
@@ -307,7 +307,7 @@ function totemUpdate(sc, k, dt, time) {
     if (Math.abs(l.img.x - p.x) < 40 && Math.abs(l.img.y - (p.y - 50)) < 50) sc.hurt(l.vx > 0 ? 1 : -1);
     if (Math.sign(l.vx) !== l.out && Math.abs(l.img.x - k.x) < 40) l.done = true;
   }
-  sc.leaves = sc.leaves.filter(l => { if (l.done) l.img.destroy(); return !l.done; });
+  sc.leaves = sc.leaves.filter((l: any) => { if (l.done) l.img.destroy(); return !l.done; });
   const topKind = heads === 3 ? 'fire' : heads === 2 ? 'leaf' : 'stomp';
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'idle'; k.t = 1200; }
   if (k.state === 'idle') { totemFrame(k, heads, 0); k.graceUntil = Infinity; if (k.t <= 0) { k.state = 'attack'; k.t = 900; k.shotN = 0; } }
@@ -319,13 +319,13 @@ function totemUpdate(sc, k, dt, time) {
   } else if (k.state === 'crouch') {
     totemFrame(k, heads, 1); k.graceUntil = 0;
     if (!k.stomped) { k.stomped = true; sc.cameras.main.shake(260, 0.012); SFX.play('fall');
-      for (const d of [-1, 1]) { const w = sc.add.image(k.x + d * 110, gy - 16, 'w7_rock').setScale(0.42).setDepth(15); w.vx = d * (topKind === 'stomp' ? 380 : 300); w.active = true; sc.shocks.push(w); } }
+      for (const d of [-1, 1]) { const w = sc.add.image(k.x + d * 110, gy - 16, 'w7_rock').setScale(0.42).setDepth(15) as Phaser.GameObjects.Image & { vx: number }; w.vx = d * (topKind === 'stomp' ? 380 : 300); w.active = true; sc.shocks.push(w); } }
     if (k.t <= 0) { k.state = 'idle'; k.t = 1100; }
   }
 }
 
 // ================= registry: world 7 =================
-const jungleLevel = (o) => ({ medal: [120, 170, 230], lazy: W7, bg: [['w7_jungle', 0, 0.1]], tiles: JUNGLE, water: ['w7_mud', 'w7_mud_a'], goal: 'custom', makeGoal: makeTreasure, look: JUNGLE_LOOK, ...o });
+const jungleLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W7, bg: [['w7_jungle', 0, 0.1]], tiles: JUNGLE, water: ['w7_mud', 'w7_mud_a'], goal: 'custom', makeGoal: makeTreasure, look: JUNGLE_LOOK, ...o });
 defLevel(31, jungleLevel({ name: tr('Ліани над болотом'), build: buildLevel31, mode: 'swing7', music: 'music_level1', winText: tr('Болото позаду!') }));
 defLevel(32, jungleLevel({ name: tr('Пліт по річці'), build: buildLevel32, mode: 'raft7', music: 'music_level2', medal: [70, 90, 120], vehicle: 'w7_raft', vehicleScale: 0.5, vehicleDy: 2, rideSpeed: 280, rideText: '🌊',
   tiles: { ...JUNGLE, '#': ['w7_river', 'w7_riverdeep'], H: 'w7_grasstop' }, winText: tr('Річку подолано!') }));
@@ -336,4 +336,4 @@ defLevel(34, jungleLevel({ name: tr('Вулкан прокидається'), bu
   winText: tr('Вулкан позаду!'), look: { tint: [0xffffff], haze: [0x2a0e10, 0.18], lip: [0xffa040, 0.9] } }));
 defLevel(35, jungleLevel({ name: tr('Кам’яний Тотем'), build: buildLevel35, mode: 'temple7', music: 'music_level5', medal: [150, 210, 290], goal: 'portal',
   tiles: { ...JUNGLE, '#': ['w7_templetop', 'w7_temple'] }, winText: tr('Джунглі врятовано!') }));
-for (let id = 31; id <= 35; id++) { const prep = LVL[id].prepare; LVL[id].prepare = sc => { prep(sc); w7Anims(sc); }; }
+for (let id = 31; id <= 35; id++) { const prep = LVL[id].prepare; LVL[id].prepare = (sc: LvScene) => { prep(sc); w7Anims(sc); }; }

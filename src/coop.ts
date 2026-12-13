@@ -4,12 +4,12 @@
 // picked diamonds, opened chests, entering the boss arena, knock-out and revive, reaching the finish.
 'use strict';
 const COOP = {
-  sc: null,
-  send(d) { NET.send({ t: 'c', d }); },
-  partnerHere(sc) { return sc.coop && sc.partner && !sc.coop.gone; },
+  sc: null as LvScene | null,
+  send(d: any) { NET.send({ t: 'c', d }); },
+  partnerHere(sc: LvScene) { return sc.coop && sc.partner && !sc.coop.gone; },
 
   // ---------- entry from the world map ----------
-  menu(scene, lvl, hero) {
+  menu(scene: Phaser.Scene, lvl: number, hero: string) {
     const L = LEVELS.find(l => l.id === lvl) || LEVELS[0];
     const d = ARINV.el(tr('<div style="font-size:40px">🤝</div><div style="font-size:24px;color:#ffd23f;margin:4px 0">Граємо разом</div>') +
       tr('<div style="font-size:16px;color:#c9c0dc;margin-bottom:12px">Рівень: {0}. Ви проходите його вдвох, кожен на своєму телефоні.</div>', ARINV.esc(L.name)) +
@@ -28,7 +28,7 @@ const COOP = {
   },
 
   // ---------- in the level ----------
-  setup(sc) {
+  setup(sc: LvScene) {
     this.sc = sc; const c = sc.coop, p = sc.player;
     c.gone = false; c.tgt = null; c.last = 0; c.ko = false; c.fin = false; c.revCd = 0;
     // the partner's hero, interpolated
@@ -37,7 +37,7 @@ const COOP = {
     sc.partner.pre = skinReady(sc, pp) ? pp : c.partner.hero;
     ensureSkin(sc, pp, () => { sc.partner.pre = pp; });
     // name plates over both heroes (the partner's in their colour, mine in gold)
-    const plate = (name, col) => { const t = txt(sc, 0, 0, '', 17, col, 5).setDepth(30); fitText(t, 150, { full: name, ellipsis: true, minSize: 12 }); return t; };
+    const plate = (name: string, col: string) => { const t = txt(sc, 0, 0, '', 17, col, 5).setDepth(30); fitText(t, 150, { full: name, ellipsis: true, minSize: 12 }); return t; };
     sc.myTag = plate(myName(), '#ffd23f');
     sc.pTag = plate(c.partner.name || tr('Друг'), '#9ff6ff');
     // knocked-out partner: a ring that says «натисни удар»
@@ -49,11 +49,11 @@ const COOP = {
     sc.pArrowT = txt(sc, -14, 30, '', 14, '#ffffff', 4); sc.pArrow.add([ag, sc.pArrowT]);
     // the boss is shared: more HP for two
     if (sc.king && !sc.king.coopHp) { sc.king.coopHp = true; sc.king.maxHp = Math.round(sc.king.maxHp * 1.6); sc.king.hp = sc.king.maxHp; }
-    const h = m => this.onNet(sc, m); NET.handler = h; NET.flushPending();
+    const h = (m: any) => this.onNet(sc, m); NET.handler = h; NET.flushPending();
     sc.events.once('shutdown', () => { if (this.sc === sc) this.sc = null; if (NET.handler === h) NET.handler = null; });
     sc.banner(tr('Граємо разом!'), 26);
   },
-  update(sc, time, dt) {
+  update(sc: LvScene, time: number, dt: number) {
     const c = sc.coop, p = sc.player; if (!c || !sc.partner) return;
     // my state, ~15 per second
     if (time - c.last > 66) {
@@ -99,8 +99,8 @@ const COOP = {
   },
   // levels that scroll by themselves (flight, glide, ride, surf): both move at the same speed, so whoever is behind
   // (joined late, respawned at a flag) could never catch up. Far behind: hop next to the partner; a bit behind: 1.6x speed.
-  auto(sc) { const m = sc.LV && sc.LV.mode; return (m === 'fly' || m === 'glide') ? !!sc.flying : m === 'surf' ? !!sc.riding : m === 'ride'; },
-  catchUp(sc, dt) {
+  auto(sc: LvScene) { const m = sc.LV && sc.LV.mode; return (m === 'fly' || m === 'glide') ? !!sc.flying : m === 'surf' ? !!sc.riding : m === 'ride'; },
+  catchUp(sc: LvScene, dt: number) {
     const c = sc.coop, p = sc.player, P = sc.partner; sc.catchK = 1;
     if (!c.tgt || c.gone || c.tgt.ko || sc.won || sc.ko || sc.bossOn || !this.autoLevel(sc)) return;
     const gap = c.tgt.x - p.x;
@@ -108,12 +108,12 @@ const COOP = {
     else if (gap > 260 && this.auto(sc)) sc.catchK = 1.6;
   },
   // the vehicle I sit in (cart, board, Phantom, wings…) as seen relative to me, so the partner can draw a copy of it
-  vehState(sc) {
+  vehState(sc: LvScene) {
     const p = sc.player, o = sc.vehicle || (sc.riding && sc.board) || (sc.flying && sc.mount);
     if (!o || !o.visible) return null;
     return { t: o.texture.key, fr: o.frame.name, s: +o.scaleX.toFixed(3), dx: Math.round(o.x - p.x), dy: Math.round(o.y - p.y), fx: o.flipX ? 1 : 0, ox: +o.originX.toFixed(3), oy: +o.originY.toFixed(3), an: Math.round(o.angle), z: o.depth - p.depth, cr: p.isCropped ? +(p._crop.height / p.frame.height).toFixed(3) : 0 };
   },
-  drawPartnerVeh(sc, v) {
+  drawPartnerVeh(sc: LvScene, v: any) {
     const P = sc.partner;
     if (!v || !sc.textures.exists(v.t)) { if (sc.pVeh) sc.pVeh.setVisible(false); if (P.isCropped) P.setCrop(); return; }
     if (!sc.pVeh || sc.pVeh.texture.key !== v.t) { if (sc.pVeh) sc.pVeh.destroy(); sc.pVeh = sc.add.sprite(0, 0, v.t); }
@@ -121,15 +121,15 @@ const COOP = {
     sc.pVeh.setVisible(true).setOrigin(v.ox, v.oy).setScale(v.s).setPosition(P.x + v.dx, P.y + v.dy).setFlipX(!!v.fx).setAngle(v.an).setDepth(P.depth + v.z).setAlpha(P.alpha);
     if (v.cr) P.setCrop(0, 0, P.frame.width, P.frame.height * v.cr); else if (P.isCropped) P.setCrop();
   },
-  autoLevel(sc) { const m = sc.LV && sc.LV.mode; return m === 'fly' || m === 'glide' || m === 'surf' || m === 'ride'; },
-  hopTo(sc) {
+  autoLevel(sc: LvScene) { const m = sc.LV && sc.LV.mode; return m === 'fly' || m === 'glide' || m === 'surf' || m === 'ride'; },
+  hopTo(sc: LvScene) {
     const c = sc.coop, p = sc.player; if (!c.tgt) return;
     sc.sparkle(p.x, p.y - 60); p.setPosition(c.tgt.x - 120, Math.min(c.tgt.y, WORLD_H - 80)); p.setVelocity(0, 0); p.inv = Math.max(p.inv, 1500);
     if (sc.mount && !sc.flying && typeof mountUp === 'function') mountUp(sc, true);
     if (sc.flyX != null) sc.flyX = Math.max(0, p.x - 200);
     sc.sparkle(p.x, p.y - 60); SFX.play('check');
   },
-  knockOut(sc) {
+  knockOut(sc: LvScene) {
     const p = sc.player;
     // a self-scrolling level leaves a knocked-out hero behind for good: get back up next to the friend instead
     if (this.autoLevel(sc) && sc.coop.tgt && !sc.coop.tgt.ko) { sc.hearts = 3; sc.hud(); p.hurtT = 0; this.hopTo(sc); return; }
@@ -139,14 +139,14 @@ const COOP = {
     sc.banner(tr('Ой! Друг може тебе підняти'), 22);
     this.send({ k: 'ko' });
   },
-  reviveMe(sc, byFriend) {
+  reviveMe(sc: LvScene, byFriend: boolean) {
     if (!sc.ko) return; const p = sc.player; sc.ko = false;
     p.setAngle(0).clearTint(); p.hurtT = 0; p.inv = 1500;
     if (sc.koTxt) { sc.koTxt.destroy(); sc.koTxt = null; }
     if (byFriend) { sc.hearts = 3; sc.hud(); sc.sparkle(p.x, p.y - 60); SFX.play('check'); sc.banner(tr('Друг тебе підняв!'), 24); }
     else sc.respawn(true);
   },
-  onNet(sc, m) {
+  onNet(sc: LvScene, m: any) {
     if (!sc.sys || !sc.sys.settings || !sc.sys.isActive && !sc.scene.isPaused()) return;
     const c = sc.coop;
     switch (m.t) {
@@ -156,16 +156,16 @@ const COOP = {
       case 'net': if (m.dead && !c.gone) { c.gone = true; sc.banner(tr('Звʼязок втрачено, граєш сам'), 20); } break;
     }
   },
-  handle(sc, d) {
+  handle(sc: LvScene, d: any) {
     const c = sc.coop, p = sc.player;
     sc.remoteHit = true;
     try {
       switch (d.k) {
         case 'st': c.tgt = d; if (!c.seen) { c.seen = true; sc.partner.setPosition(d.x, d.y); if (c.dropIn) { p.setPosition(d.x - 50, d.y - 20); p.setVelocity(0, 0); sc.spawn = { x: d.x - 50, y: d.y }; sc.banner(tr('Ти з другом!'), 24); } } break;
-        case 'kill': { const m = sc.mobs.getChildren().find(x => x.cid === d.i && x.alive); if (m) sc.kill(m, d.d || 1); break; }
+        case 'kill': { const m = sc.mobs.getChildren().find((x: GameMob) => x.cid === d.i && x.alive); if (m) sc.kill(m, d.d || 1); break; }
         case 'bd': { const k = sc.king; if (k && k.alive && sc.bossOn) sc.damage(k, d.n || 1, 1); break; }
-        case 'g': { const dd = sc.dias.getChildren().find(x => x.eid === d.i); if (dd) { sc.sparkle(dd.x, dd.y); dd.destroy(); } break; }
-        case 'ch': { const ch = sc.chests.getChildren().find(x => x.eid === d.i); if (ch && !ch.opened) sc.openChest(ch); break; }
+        case 'g': { const dd = sc.dias.getChildren().find((x: any) => x.eid === d.i); if (dd) { sc.sparkle(dd.x, dd.y); dd.destroy(); } break; }
+        case 'ch': { const ch = sc.chests.getChildren().find((x: any) => x.eid === d.i); if (ch && !ch.opened) sc.openChest(ch); break; }
         case 'boss': {
           const k = sc.king, A = sc.L.arena;
           if (k && k.alive && !sc.bossOn && A && !sc.won) { p.setPosition((A.trigger + 2) * TILE, 8 * TILE); p.setVelocity(0, 0); sc.cameras.main.flash(200, 255, 255, 255); sc.banner(tr('Друг кличе на боса!'), 22); }
@@ -184,19 +184,19 @@ const COOP = {
     } finally { sc.remoteHit = false; }
   },
   // the partner left for good: back to a plain solo run, so someone (or the same friend) can join again
-  solo(sc) {
+  solo(sc: LvScene) {
     for (const k of ['partner', 'pVeh', 'myTag', 'pTag', 'revRing', 'revTxt', 'pArrow']) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
     if (sc.ko) this.reviveMe(sc, false);
     sc.coop = null; sc.coopRoom = null; if (this.sc === sc) this.sc = null; NET.handler = null; NET.close();
   },
   // «Далі разом»: the host picks the next level for both (solo = the partner has left)
-  next(sc, solo?) {
+  next(sc: LvScene, solo?: boolean) {
     const i = LEVELS.findIndex(L => L.id === sc.levelId), nx = LEVELS[i + 1];
     if (!nx || !nx.ready || solo) { SFX.stopMusic(); this.leave(sc); if (nx && nx.ready && nx.id <= PROG.unlocked) sc.scene.start('game', { hero: sc.heroId, level: nx.id }); else sc.scene.start('map', { hero: sc.heroId }); return; }
     this.send({ k: 'next', l: nx.id }); this.go(sc, nx.id);
   },
-  go(sc, lvl) { const c = sc.coop; SFX.stopMusic(); store.set('mapSel', lvl); sc.scene.start('game', { hero: sc.heroId, level: lvl, coop: { slot: c.slot, room: c.room, partner: c.partner } }); },
-  leave(sc) { NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); },
+  go(sc: LvScene, lvl: number) { const c = sc.coop; SFX.stopMusic(); store.set('mapSel', lvl); sc.scene.start('game', { hero: sc.heroId, level: lvl, coop: { slot: c.slot, room: c.room, partner: c.partner } }); },
+  leave(sc: LvScene) { NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); },
 };
 
 // ---------------- joining a friend who is already playing a level (drop-in) ----------------
@@ -205,15 +205,15 @@ const COOP = {
 // to my level (room made first); they accept and join the same way.
 const JOIN = {
   pending: null as { to: any; t: number; at: any } | null,
-  asked: {},
+  asked: {} as { [id: string]: number },
   // anti-spam: 3 asks/calls to the same friend go at once, then a 15 s pause before the next 3
-  lim: {},
-  cool(id) { const L = this.lim[id]; if (!L) return 0; const r = L.until - Date.now(); if (L.until && r <= 0) { delete this.lim[id]; return 0; } return Math.max(0, r); },
-  note(id) { const L = this.lim[id] = this.lim[id] || { n: 0, until: 0 }; L.n++; if (L.n >= 3) { L.n = 0; L.until = Date.now() + 15000; } },   // friend id → when I last asked to join them (a «yes» can come after a mix-up of answers)
+  lim: {} as { [id: string]: { n: number; until: number } },
+  cool(id: number) { const L = this.lim[id]; if (!L) return 0; const r = L.until - Date.now(); if (L.until && r <= 0) { delete this.lim[id]; return 0; } return Math.max(0, r); },
+  note(id: number) { const L = this.lim[id] = this.lim[id] || { n: 0, until: 0 }; L.n++; if (L.n >= 3) { L.n = 0; L.until = Date.now() + 15000; } },   // friend id → when I last asked to join them (a «yes» can come after a mix-up of answers)
   gameScene() { const g = game.scene.getScene('game') as Game; return g && (g.sys.isActive() || g.sys.isPaused()) ? g : null; },
-  async post(body) { return API.call('/api/join', { method: 'POST', body: JSON.stringify(body) }); },
-  onInvite(iv) {
-    const AN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
+  async post(body: any) { return API.call('/api/join', { method: 'POST', body: JSON.stringify(body) }); },
+  onInvite(iv: any) {
+    const AN = (n: number) => (LEVELS.find(l => l.id === n) || {}).name || '';
     // a «no» counts only if it answers the current ask (a late «no» to an earlier ask must not cancel a new one)
     if (iv.type === 'no') { if (this.pending && this.pending.to === iv.from && !(this.pending.at && iv.at && iv.at < this.pending.at)) { this.pending = null; ARINV.el(tr('<div style="font-size:20px">{0} зараз не може грати разом</div>', ARINV.esc(iv.name)) + ARINV.btn(tr('Добре'), '#ffd23f', 'x')).querySelector<HTMLButtonElement>('[data-b=x]')!.onclick = () => ARINV.close(); } return true; }
     if (iv.type === 'go') { const recent = this.asked[iv.from] && Date.now() - this.asked[iv.from] < 120000; if ((this.pending && this.pending.to === iv.from) || recent) { delete this.asked[iv.from]; this.joinRoom(iv.room, iv.name); } return true; }
@@ -256,7 +256,7 @@ const JOIN = {
     return false;
   },
   // the player in the level makes a co-op room, connects and keeps playing; the partner appears when they arrive
-  async hostRoom(gs) {
+  async hostRoom(gs: LvScene) {
     if (gs.coopRoom) return gs.coopRoom;
     const r = await API.call('/api/arena/room', { method: 'POST', body: JSON.stringify({ arena: gs.levelId, hero: gs.heroId, pre: skinPre(gs.heroId), mode: 'coop' }) });
     gs.coopRoom = r.room; let info: any = null;
@@ -271,7 +271,7 @@ const JOIN = {
     return r.room;
   },
   // join a friend's room straight into their level
-  joinRoom(room, name) {
+  joinRoom(room: string, name: string) {
     this.pending = null;
     const hero = store.get('hero') || 'sava', d = ARINV.el(tr('<div style="font-size:22px;color:#ffd23f">Приєднуюсь до {0}…</div>', ARINV.esc(name || tr('друга'))) + ARINV.btn(tr('Скасувати'), '#c9c0dc', 'x'));
     (d as HTMLDivElement & { keep?: boolean }).keep = true;
@@ -292,7 +292,7 @@ const JOIN = {
     };
     NET.connect({ room, hero, pre: skinPre(hero) });
   },
-  async ask(f) {
+  async ask(f: any) {
     if (this.cool(f.id)) return true;
     let r; try { r = await this.post({ to: f.id, type: 'ask' }); } catch (e) { return false; }
     this.note(f.id);
@@ -302,7 +302,7 @@ const JOIN = {
     setTimeout(() => { if (this.pending && this.pending.to === f.id && Date.now() - this.pending.t > 59000) { this.pending = null; ARINV.close(); } }, 60000);
     return true;
   },
-  async call(f, gs) { if (this.cool(f.id)) return; const room = await this.hostRoom(gs); await this.post({ to: f.id, type: 'call', room }); this.note(f.id); },
+  async call(f: any, gs: LvScene) { if (this.cool(f.id)) return; const room = await this.hostRoom(gs); await this.post({ to: f.id, type: 'call', room }); this.note(f.id); },
 };
 
 // ---------------- «Друзі»: who is online, join them, call them, add a friend by code ----------------
@@ -310,7 +310,7 @@ const FRIENDS = {
   async players(el: Element) {
     let pl; try { pl = (await API.call('/api/players')).players || []; } catch (e) { el.textContent = tr('Немає звʼязку з сервером'); return; }
     if (!pl.length) { el.textContent = tr('Зараз нікого нового онлайн'); return; }
-    el.innerHTML = pl.map(f => `<div style="display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:#3fd27a;flex:none"></span>` +
+    el.innerHTML = pl.map((f: any) => `<div style="display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:#3fd27a;flex:none"></span>` +
       `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}</span>` +
       tr('<button data-fr="{0}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#7ddc5a;color:#1c1420;cursor:pointer">Додати в друзі</button></div>', f.id)).join('');
     el.querySelectorAll<HTMLButtonElement>('button[data-fr]').forEach(b => b.onclick = async () => {
@@ -319,7 +319,7 @@ const FRIENDS = {
     });
   },
   // «+ Друг»: players online now + adding by code
-  addView(gs) {
+  addView(gs: LvScene | null) {
     const d = ARINV.el('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' + ARINV.btn(tr('◀ Назад'), '#c9c0dc', 'back') + tr('<span style="font-size:24px;color:#ffd23f">Новий друг</span><span style="width:90px"></span></div>') +
       tr('<div style="font-size:18px;color:#ffd23f;margin:6px 0 4px">Гравці онлайн</div><div data-p style="font-size:15px;color:#c9c0dc">Завантаження…</div>') +
       '<div data-add style="margin-top:14px;font-size:15px;color:#c9c0dc"></div>', true);
@@ -336,8 +336,8 @@ const FRIENDS = {
       catch (e) { msg.innerHTML = tr('<span style="color:#ff9a8a">Такого коду немає</span>'); }
     };
   },
-  async open(gs) {
-    const LN = n => (LEVELS.find(l => l.id === n) || {}).name || '';
+  async open(gs: LvScene | null) {
+    const LN = (n: number) => (LEVELS.find(l => l.id === n) || {}).name || '';
     const d = ARINV.el(tr('<div style="position:relative;text-align:center;padding:0 54px 10px;min-width:300px;box-sizing:border-box;margin-bottom:10px;border-bottom:3px solid #ffd23f"><span style="font-size:26px;color:#ffd23f;line-height:44px">Друзі</span>') +
       '<button data-plus style="position:absolute;right:0;top:0;width:44px;height:44px;border-radius:50%;font:900 28px/1 Rubik,Arial,sans-serif;border:3px solid #1c1420;background:#7ddc5a;color:#1c1420;cursor:pointer;padding:0">+</button></div>' +
       tr('<div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">') + ARINV.btn(tr('Закрити'), '#c9c0dc', 'x') + '</div>', true);
@@ -352,22 +352,23 @@ const FRIENDS = {
       const fr = r.friends || [];
       if (!fr.length) { list.innerHTML = tr('Поки немає друзів. Натисни «+», щоб додати.'); return; }
       // «Приєднатись» only for a friend who is online right now and playing a level (not busy with someone else)
-      const rows = fr.map(f => {
+      const rows = fr.map((f: any) => {
         const st = !f.online ? tr('не в грі') : f.busy ? tr('вже грає з кимось') : f.w === 'level' ? tr('проходить ') + LN(f.lvl) : f.w === 'arena' ? tr('на Арені') : tr('у меню');
         // in a level: a friend who is also in a level can be joined (I leave mine); a friend in the menus gets called.
         // in the menus: only a friend in a level can be joined
         const join = f.w === 'level', can = f.online && !f.busy && (gs ? !(gs.coop && !gs.coop.gone) : join);
         return { f, st, can, join };
       });
-      const s2 = JSON.stringify(rows.map(x => [x.f.id, x.st, x.can, x.join, JOIN.cool(x.f.id) > 0]));
+      const s2 = JSON.stringify(rows.map((x: any) => [x.f.id, x.st, x.can, x.join, JOIN.cool(x.f.id) > 0]));
       if (s2 === sig) return;   // nothing changed: keep the buttons as they are
       sig = s2;
-      list.innerHTML = rows.map(({ f, st, can, join }) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
+      list.innerHTML = rows.map(({ f, st, can, join }: any) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
         `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${st}</span></span>` +
         (can ? (JOIN.cool(f.id) ? `<button disabled data-cool="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#b8ad8a;color:#1c1420;opacity:.85"><span class="csg-spin"></span><span data-s>${Math.ceil(JOIN.cool(f.id) / 1000)}</span></button>`
           : `<button data-id="${f.id}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:${join ? '#7ddc5a' : '#ffd23f'};color:#1c1420;cursor:pointer">${join ? tr('Приєднатись') : tr('Покликати')}</button>`) : '') + '</div>').join('');
       list.querySelectorAll<HTMLButtonElement>('button[data-id]').forEach(b => b.onclick = async () => {
-        const f = fr.find(x => x.id === +b.dataset.id!); b.disabled = true; b.textContent = '…'; stop();
+        const f = fr.find((x: any) => x.id === +b.dataset.id!);
+ b.disabled = true; b.textContent = '…'; stop();
         if (gs && f.w !== 'level') { try { await JOIN.call(f, gs); b.textContent = tr('Покликано ✓'); } catch (e) { b.textContent = tr('Не вдалося'); } setTimeout(() => { if (d.isConnected) { sig = ''; load(); timer = setInterval(load, 4000); } }, 1500); }
         else if (!(await JOIN.ask(f))) { b.textContent = tr('Вже не в грі'); }
       });

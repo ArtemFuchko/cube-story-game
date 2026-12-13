@@ -7,13 +7,13 @@ const VER = (document.currentScript && (document.currentScript as HTMLScriptElem
 // asset URL: the deploy build (deploy/build-site.mjs) puts each file's content hash into window.ASSET_V, so a file
 // keeps its URL and stays in the player's cache until it changes; a local run without the build falls back to VER.
 // "hash:altHash" means the build also made a smaller copy: .webp of a PNG, .m4a of an MP3.
-const ASSET_V = window.ASSET_V || {}, ASSET_ALT = { png: 'webp', mp3: 'm4a' };
+const ASSET_V: Record<string, string> = window.ASSET_V || {}, ASSET_ALT = { png: 'webp', mp3: 'm4a' };
 // [smaller copy, original] when the build made one, else [original]
-const assetUrls = f => {
+const assetUrls = (f: string) => {
   const [h, a] = (ASSET_V[f] || '').split(':'), main = f + '?v=' + (h || VER);
-  return a ? [f.replace(/\.(\w+)$/, (m, e) => '.' + ASSET_ALT[e]) + '?v=' + a, main] : [main];
+  return a ? [f.replace(/\.(\w+)$/, (m, e) => '.' + ASSET_ALT[e as keyof typeof ASSET_ALT]) + '?v=' + a, main] : [main];
 };
-const assetUrl = f => { const u = assetUrls(f); return u.length > 1 && window.WEBP_OK ? u[0] : u[u.length - 1]; };
+const assetUrl = (f: string) => { const u = assetUrls(f); return u.length > 1 && window.WEBP_OK ? u[0] : u[u.length - 1]; };
 const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
 const FONT = 'Rubik, "Arial Black", Arial, sans-serif';
 const CS = 0.56;                       // character scale (baked texture -> world)
@@ -32,18 +32,18 @@ const HEROES = [
   { id: 'kira', name: tr('Кіра'), col: '#ff6ac0', superName: tr('Сальто'), tall: 36 },
 ];
 // texture-space bodies: [x, y, w, h] inside one frame
-const MOBS: { [k: string]: any } = {
+const MOBS: { [k: string]: { init?(sc: LvScene, m: GameMob): void; upd?(sc: LvScene, m: GameMob, dt: number): void; [k: string]: any } } = {
   zombie: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 3, speed: 45 },
   skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 1, speed: 90 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
   // the big mutant is a tank: hits don't push him back; near the hero he stops for a moment, gets angry (red, flailing arms) and charges 30% faster
   mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45, upd(sc, m, dt) {
     const p = sc.player, dx = p.x - m.x, near = Math.abs(dx) < 270 && Math.abs(p.y - m.y) < 160, far = Math.abs(dx) > 480;
-    const row = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], ground = c => row && isSolid(row[Math.floor(c / TILE)]);
+    const row = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], ground = (c: number) => row && isSolid(row[Math.floor(c / TILE)]);
     if (m.rage > 0) { m.rage -= dt; m.setVelocityX(0); m.x += Math.sin(sc.time.now / 25) * 1.5; if (m.rage <= 0) { m.angry = true; m.play('mutant_angry'); } return; }
     if (!m.angry && near && !m.calmT) { m.rage = 500; m.anims.pause(); if (m.preFX) { if (!m.rageFx) m.rageFx = m.preFX.addGlow(0xff3a2a, 6, 0, false, 0.1, 12); } else m.setTint(0xff8a7a); SFX.play('ready'); m.dir = Math.sign(dx) || m.dir; m.setFlipX(m.dir < 0);
       const mk = txt(sc, m.x + 30, m.body.y - 20, '💢', 30, '#ff4a3a', 0).setDepth(14); sc.tweens.add({ targets: mk, y: mk.y - 30, alpha: 0, delay: 500, duration: 500, onComplete: () => mk.destroy() }); return; }
-    if (m.angry && far) { m.angry = false; m.clearTint(); if (m.rageFx) { m.preFX.remove(m.rageFx); m.rageFx = null; } m.play('mutant_walk'); m.calmT = 1500; }
+    if (m.angry && far) { m.angry = false; m.clearTint(); if (m.rageFx) { m.preFX!.remove(m.rageFx); m.rageFx = null; } m.play('mutant_walk'); m.calmT = 1500; }
     if (m.calmT) { m.calmT = Math.max(0, m.calmT - dt); }
     if (m.angry) { m.dir = Math.sign(dx) || m.dir; if (!m.preFX && !m.isTinted) m.setTint(0xff8a7a); if (Math.abs(dx) < 135 && Math.abs(p.y - m.y) < 120 && p.inv <= 0 && !sc.graced(m)) sc.hurt(Math.sign(dx) || 1); }   // the flailing arms reach further than the body
     const ahead = m.x + m.dir * 50;
@@ -71,8 +71,8 @@ const MOBS: { [k: string]: any } = {
   larmor: { tex: 'k5_armor_walk', body: [180, 175, 75, 205], hp: 3, speed: 55 },
 };
 const store = {
-  get(k) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem('csg_' + k, v); } catch (e) {} try { tg && tg.CloudStorage && tg.CloudStorage.setItem(k, String(v)); } catch (e) {} },
+  get(k: string) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },
+  set(k: string, v: string | number) { try { localStorage.setItem('csg_' + k, v as string); } catch (e) {} try { tg && tg.CloudStorage && tg.CloudStorage.setItem(k, String(v)); } catch (e) {} },
 };
 
 // ---------------- progress: unlocked levels, stars, diamond wallet ----------------
@@ -82,14 +82,14 @@ const LEVELS = [
 // worlds = pages of the map (5 levels each); levels2.js adds worlds 2-4
 const WORLDS = [{ name: tr('Пригода') }];
 // copies the methods of a class body onto C.prototype, as class methods (not enumerable): lets one scene live in several files
-function mixin(C, M) { for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(C.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k)!); }
-const fitW = (t, maxW) => { if (t.width > maxW) t.setScale(maxW / t.width); return t; };
+function mixin(C: Function, M: Function) { for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(C.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k)!); }
+const fitW = <T extends { width: number; setScale(s: number): unknown }>(t: T, maxW: number): T => { if (t.width > maxW) t.setScale(maxW / t.width); return t; };
 const PROG: { [k: string]: any } = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {}, giftSkins: {} };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
 const MEDAL_TIMES = [120, 180, 240];
 const MEDALS = { 3: { key: 'medal_gold', name: tr('Золотий годинник!') }, 2: { key: 'medal_silver', name: tr('Срібний годинник!') }, 1: { key: 'medal_bronze', name: tr('Бронзовий годинник!') } };
-const medalTier = (ms, mt = MEDAL_TIMES) => ms <= mt[0] * 1000 ? 3 : ms <= mt[1] * 1000 ? 2 : ms <= mt[2] * 1000 ? 1 : 0;
-function mergeProg(o) {
+const medalTier = (ms: number, mt = MEDAL_TIMES) => ms <= mt[0] * 1000 ? 3 : ms <= mt[1] * 1000 ? 2 : ms <= mt[2] * 1000 ? 1 : 0;
+function mergeProg(o: any) {
   if (!o || typeof o !== 'object') return;
   PROG.unlocked = Math.max(PROG.unlocked, +o.unlocked || 1);
   // wallet = balance; merge by «earned» (balance + spent) so an older copy with more diamonds cannot undo a purchase
@@ -110,12 +110,12 @@ function mergeProg(o) {
   }
   for (const k in PROG.times) PROG.medals[k] = Math.max(PROG.medals[k] || 0, medalTier(PROG.times[k]));
 }
-const fmtTime = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const fmtTime = (ms: number) => { const t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 const MEDAL_COLS = { medal_gold: [0xd8960e, 0xffd23f, 0xfff3c0], medal_silver: [0x8a909c, 0xd6dce6, 0xf6f8fc], medal_bronze: [0x8a4a1e, 0xc9783a, 0xf5d2b0] };
-function makeMedalTexture(scene) { for (const k in MEDAL_COLS) makeMedal(scene, k, MEDAL_COLS[k]); }
-function makeMedal(scene, key, [dark, mid, face]) {
+function makeMedalTexture(scene: Phaser.Scene) { for (const k in MEDAL_COLS) makeMedal(scene, k, MEDAL_COLS[k as keyof typeof MEDAL_COLS]); }
+function makeMedal(scene: Phaser.Scene, key: string, [dark, mid, face]: number[]) {
   if (scene.textures.exists(key)) return;
-  const g = scene.make.graphics({ x: 0, y: 0, add: false }), S = 96, c = S / 2;
+  const g = scene.make.graphics({ x: 0, y: 0, add: false } as Phaser.Types.GameObjects.Graphics.Options), S = 96, c = S / 2;
   g.fillStyle(0x1c1420, 1); g.fillRect(c - 12, 2, 24, 12); g.fillRect(c - 30, 10, 14, 10); g.fillRect(c + 16, 10, 14, 10);
   g.fillStyle(mid, 1); g.fillRect(c - 8, 5, 16, 7);
   g.fillStyle(0x1c1420, 1); g.fillCircle(c, c + 6, 40);
@@ -129,12 +129,12 @@ function makeMedal(scene, key, [dark, mid, face]) {
   g.generateTexture(key, S, S); g.destroy();
 }
 // Кіра's super: painted gymnastics ribbons (wavy bands, ink outline, a light stripe), 6 colours, the last one rainbow
-function ribbonTex(scene) {
+function ribbonTex(scene: Phaser.Scene) {
   if (scene.textures.exists('paint_rib0')) return;
   const W = 150, Hh = 56, INK = 0x1c1420, cols = [[0xff4fa8, 0xffb0dc], [0x26d6e0, 0xb8f6ff], [0xffd23f, 0xfff2a8], [0x9a5cff, 0xd8c0ff], [0xff8a2a, 0xffd0a0], null];
   const rain = [0xff4f6a, 0xff9a2a, 0xffd23f, 0x4fd66a, 0x26b6ff, 0x9a5cff];
-  const N = 40, mid = t => ({ x: 10 + t * (W - 20), y: Hh / 2 + Math.sin(t * Math.PI * 2.5) * 13 });
-  const band = (g, t0, t1, half, col) => {   // a filled piece of the band between t0 and t1
+  const N = 40, mid = (t: number) => ({ x: 10 + t * (W - 20), y: Hh / 2 + Math.sin(t * Math.PI * 2.5) * 13 });
+  const band = (g: Phaser.GameObjects.Graphics, t0: number, t1: number, half: number, col: number) => {   // a filled piece of the band between t0 and t1
     const top: { x: number; y: number }[] = [], bot: { x: number; y: number }[] = [];
     for (let k = 0; k <= 8; k++) { const t = t0 + (t1 - t0) * k / 8, a = mid(t), b = mid(Math.min(1, t + 0.01)), c0 = mid(Math.max(0, t - 0.01));
       const dx = b.x - c0.x, dy = b.y - c0.y, l = Math.hypot(dx, dy) || 1, w = half * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, t * 1.15)));
@@ -142,7 +142,7 @@ function ribbonTex(scene) {
     g.fillStyle(col, 1); g.fillPoints(top.concat(bot), true);
   };
   cols.forEach((cc, i) => {
-    const g = scene.make.graphics({ add: false });
+    const g = scene.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options);
     for (let k = 0; k < N; k++) band(g, k / N, (k + 1.3) / N, 12, INK);
     for (let k = 0; k < N; k++) band(g, k / N, (k + 1.3) / N, 8.5, cc ? cc[0] : rain[Math.floor(k / N * rain.length)]);
     for (let k = 0; k < N; k++) band(g, k / N, (k + 1.3) / N, 2.6, cc ? cc[1] : 0xffffff);
@@ -150,7 +150,7 @@ function ribbonTex(scene) {
   });
 }
 // one painted ribbon flying from (x0,y0) to (tx,ty), spinning and fluttering, then fading
-function flyRibbon(scene, x0, y0, tx, ty, delay, dur, depth?) {
+function flyRibbon(scene: Phaser.Scene, x0: number, y0: number, tx: number, ty: number, delay: number, dur: number, depth?: number) {
   const r = scene.add.image(x0, y0, 'paint_rib' + Phaser.Math.Between(0, 5)).setScale(0.25).setDepth(depth || 21).setAngle(Phaser.Math.Between(0, 360));
   const sc = Phaser.Math.FloatBetween(0.7, 1.15), spin = Phaser.Math.RND.pick([-1, 1]) * Phaser.Math.Between(200, 420);
   scene.tweens.add({ targets: r, x: tx, y: ty, scaleX: sc, angle: r.angle + spin, delay, duration: dur, ease: 'Cubic.out' });
@@ -165,7 +165,7 @@ function saveProg() { store.set('progress', JSON.stringify(PROG)); }
 // order = wardrobe order = ascending price (server/shop.go shopCatalog). secret: also free after the finale; paid: shop only
 // world: the skin of that world; the hero who first beats the boss of the world before gets it as a gift (worldGift)
 // gems: diamond price (Stars x 60), used until the server catalog loads; generated from server/shop.go and 2d-video engine/skins4.js
-const SKINS = {
+const SKINS: { [hero: string]: any[] } = {
   sava: [{ id: 'base', pre: 'sava', name: tr('Звичайний') }, { id: 'night', pre: 'sava_night', name: tr('Сава-Нічний вартовий'), paid: true, world: 2, gems: 300 }, { id: 'winter', pre: 'sava_winter', name: tr('Сава-Сніжок'), paid: true, world: 3, gems: 300 }, { id: 'end', pre: 'sava_end', name: tr('Сава-Ендер'), paid: true, world: 4, gems: 300 }, { id: 'quiet', pre: 'sava_quiet', name: tr('Сава-Сторож тиші'), paid: true, world: 5, gems: 300 }, { id: 'city', pre: 'sava_city', name: tr('Сава-Графіті'), paid: true, world: 6, gems: 300 }, { id: 'lava', pre: 'sava_lava', name: tr('Сава-Вождь вулкана'), paid: true, world: 7, gems: 300 }, { id: 'home', pre: 'sava_home', name: tr('Сава-Єнот'), paid: true, gems: 600 }, { id: 'anime', pre: 'sava_anime', name: tr('Сава-Самурай'), paid: true, gems: 600 }, { id: 'dino', pre: 'sava_dino', name: tr('Сава з печери'), paid: true, world: 10, gems: 600 }, { id: 'pirate', pre: 'sava_pirate', name: tr('Сава-Пірат'), paid: true, world: 11, gems: 600 }, { id: 'toy', pre: 'sava_toy', name: tr('Сава-Іграшка'), paid: true, world: 12, gems: 600 }, { id: 'candy', pre: 'sava_candy', name: tr('Сава-Цукерка'), paid: true, world: 13, gems: 600 }, { id: 'west', pre: 'sava_west', name: tr('Сава-Шериф'), paid: true, world: 14, gems: 600 }, { id: 'forest', pre: 'sava_forest', name: tr('Сава-Лісовик'), paid: true, world: 15, gems: 600 }, { id: 'arctic', pre: 'sava_arctic', name: tr('Сава-Полярник'), paid: true, world: 16, gems: 600 }, { id: 'dream', pre: 'sava_dream', name: tr('Сава-Сонько'), paid: true, world: 17, gems: 600 }, { id: 'techno', pre: 'sava_techno', name: tr('Кібер-Сава'), paid: true, world: 8, gems: 900 }, { id: 'space', pre: 'sava_space', name: tr('Сава-Астронавт'), paid: true, world: 9, gems: 900 }, { id: 'halloween', pre: 'sava_halloween', name: tr('Сава-Чарівник'), paid: true, world: 19, gems: 900 }, { id: 'gold', pre: 'sava_gold', name: tr('Золотий лицар'), secret: true, gems: 1200 }, { id: 'rome', pre: 'sava_rome', name: tr('Сава-Легіонер'), paid: true, world: 18, gems: 1200 }, { id: 'aquapark', pre: 'sava_aquapark', name: tr('Сава-Плавець'), paid: true, world: 20, gems: 1200 }],
   ilya: [{ id: 'base', pre: 'ilya', name: tr('Звичайний') }, { id: 'night', pre: 'ilya_night', name: tr('Ілюша-Нічний вартовий'), paid: true, world: 2, gems: 300 }, { id: 'winter', pre: 'ilya_winter', name: tr('Ілюша-Сніжок'), paid: true, world: 3, gems: 300 }, { id: 'end', pre: 'ilya_end', name: tr('Ілюша-Ендер'), paid: true, world: 4, gems: 300 }, { id: 'quiet', pre: 'ilya_quiet', name: tr('Ілюша-Тінь глибин'), paid: true, world: 5, gems: 300 }, { id: 'city', pre: 'ilya_city', name: tr('Ілюша-Графіті'), paid: true, world: 6, gems: 300 }, { id: 'jungle', pre: 'ilya_jungle', name: tr('Ілюша-Дослідник'), paid: true, world: 7, gems: 300 }, { id: 'anime', pre: 'ilya_anime', name: tr('Ілюша-Шінобі'), paid: true, gems: 600 }, { id: 'techno', pre: 'ilya_techno', name: tr('Кібер-Ілюша'), paid: true, gems: 600 }, { id: 'dino', pre: 'ilya_dino', name: tr('Ілюша з печери'), paid: true, world: 10, gems: 600 }, { id: 'pirate', pre: 'ilya_pirate', name: tr('Ілюша-Пірат'), paid: true, world: 11, gems: 600 }, { id: 'toy', pre: 'ilya_toy', name: tr('Ілюша-Іграшка'), paid: true, world: 12, gems: 600 }, { id: 'candy', pre: 'ilya_candy', name: tr('Ілюша-Цукерка'), paid: true, world: 13, gems: 600 }, { id: 'west', pre: 'ilya_west', name: tr('Ілюша-Шериф'), paid: true, world: 14, gems: 600 }, { id: 'forest', pre: 'ilya_forest', name: tr('Ілюша-Лісовик'), paid: true, world: 15, gems: 600 }, { id: 'arctic', pre: 'ilya_arctic', name: tr('Ілюша-Полярник'), paid: true, world: 16, gems: 600 }, { id: 'dream', pre: 'ilya_dream', name: tr('Ілюша-Сонько'), paid: true, world: 17, gems: 600 }, { id: 'holo', pre: 'ilya_holo', name: tr('Голо-Ілюша'), paid: true, world: 8, gems: 900 }, { id: 'space', pre: 'ilya_space', name: tr('Ілюша-Комета'), paid: true, world: 9, gems: 900 }, { id: 'halloween', pre: 'ilya_halloween', name: tr('Ілюша-Чарівник'), paid: true, world: 19, gems: 900 }, { id: 'light', pre: 'ilya_light', name: tr('Світлий плащ'), secret: true, gems: 1200 }, { id: 'rome', pre: 'ilya_rome', name: tr('Ілюша-Легіонер'), paid: true, world: 18, gems: 1200 }, { id: 'aquapark', pre: 'ilya_aquapark', name: tr('Ілюша-Плавець'), paid: true, world: 20, gems: 1200 }],
   alisa: [{ id: 'base', pre: 'alisa', name: tr('Звичайний') }, { id: 'night', pre: 'alisa_night', name: tr('Аліса-Нічна вартова'), paid: true, world: 2, gems: 300 }, { id: 'winter', pre: 'alisa_winter', name: tr('Аліса-Сніжинка'), paid: true, world: 3, gems: 300 }, { id: 'end', pre: 'alisa_end', name: tr('Аліса-Ендер'), paid: true, world: 4, gems: 300 }, { id: 'quiet', pre: 'alisa_quiet', name: tr('Аліса-Тиха нота'), paid: true, world: 5, gems: 300 }, { id: 'city', pre: 'alisa_city', name: tr('Аліса-Графіті'), paid: true, world: 6, gems: 300 }, { id: 'jungle', pre: 'alisa_jungle', name: tr('Аліса-Дослідниця'), paid: true, world: 7, gems: 300 }, { id: 'anime', pre: 'alisa_anime', name: tr('Аліса-Чарівниця'), paid: true, gems: 600 }, { id: 'techno', pre: 'alisa_techno', name: tr('Неон-Аліса'), paid: true, gems: 600 }, { id: 'dino', pre: 'alisa_dino', name: tr('Аліса з печери'), paid: true, world: 10, gems: 600 }, { id: 'pirate', pre: 'alisa_pirate', name: tr('Аліса-Піратка'), paid: true, world: 11, gems: 600 }, { id: 'toy', pre: 'alisa_toy', name: tr('Аліса-Іграшка'), paid: true, world: 12, gems: 600 }, { id: 'candy', pre: 'alisa_candy', name: tr('Аліса-Цукерка'), paid: true, world: 13, gems: 600 }, { id: 'west', pre: 'alisa_west', name: tr('Аліса-Шериф'), paid: true, world: 14, gems: 600 }, { id: 'forest', pre: 'alisa_forest', name: tr('Аліса-Лісовичка'), paid: true, world: 15, gems: 600 }, { id: 'arctic', pre: 'alisa_arctic', name: tr('Аліса-Полярниця'), paid: true, world: 16, gems: 600 }, { id: 'dream', pre: 'alisa_dream', name: tr('Аліса-Сонька'), paid: true, world: 17, gems: 600 }, { id: 'holo', pre: 'alisa_holo', name: tr('Голо-Аліса'), paid: true, world: 8, gems: 900 }, { id: 'space', pre: 'alisa_space', name: tr('Аліса-Астронавт'), paid: true, world: 9, gems: 900 }, { id: 'halloween', pre: 'alisa_halloween', name: tr('Аліса-Відьмочка'), paid: true, world: 19, gems: 900 }, { id: 'star', pre: 'alisa_star', name: tr('Зоряна сцена'), secret: true, gems: 1200 }, { id: 'rome', pre: 'alisa_rome', name: tr('Аліса-Легіонерка'), paid: true, world: 18, gems: 1200 }, { id: 'aquapark', pre: 'alisa_aquapark', name: tr('Аліса-Плавчиня'), paid: true, world: 20, gems: 1200 }],
@@ -178,11 +178,11 @@ const SKINS = {
 };
 const SKIN_PRE_RE = new RegExp('^(' + Object.values(SKINS).flat().filter(k => k.id !== 'base').map(k => k.pre).join('|') + ')_');
 const SECRET_PRE = { sava: 'sava_gold', ilya: 'ilya_light', alisa: 'alisa_star' };
-const skinOpen = sk => (!sk.secret && !sk.paid) || (sk.secret && PROG.secretSkins) || SHOP.owned.has(sk.pre) || !!PROG.gemSkins[sk.pre] || !!PROG.giftSkins[sk.pre];   // secret: finale unlocks; any: bought, unlocked for diamonds or a boss gift
-function skinPre(hero) { const sk = (SKINS[hero] || []).find(k => k.id === (PROG.skins[hero] || 'base')); return sk && skinOpen(sk) ? sk.pre : hero; }
-function setSkin(hero, id) { PROG.skins[hero] = id; PROG.skinsT = Date.now(); saveProg(); }
+const skinOpen = (sk: { pre: string; paid?: boolean; secret?: boolean }) => (!sk.secret && !sk.paid) || (sk.secret && PROG.secretSkins) || SHOP.owned.has(sk.pre) || !!PROG.gemSkins[sk.pre] || !!PROG.giftSkins[sk.pre];   // secret: finale unlocks; any: bought, unlocked for diamonds or a boss gift
+function skinPre(hero: string) { const sk = (SKINS[hero] || []).find(k => k.id === (PROG.skins[hero] || 'base')); return sk && skinOpen(sk) ? sk.pre : hero; }
+function setSkin(hero: string, id: string) { PROG.skins[hero] = id; PROG.skinsT = Date.now(); saveProg(); }
 // beating the boss of `world` gives the hero the skin of the next world, once; the skin is put on at once (equip)
-function worldGift(hero, world, equip, after = Promise.resolve()) {
+function worldGift(hero: string, world: number, equip: boolean, after = Promise.resolve()) {
   const sk = (SKINS[hero] || []).find(k => k.world === world + 1);
   if (!sk || skinOpen(sk)) return null;
   PROG.giftSkins[sk.pre] = 1;
@@ -191,25 +191,25 @@ function worldGift(hero, world, equip, after = Promise.resolve()) {
   return sk;
 }
 const HERO_ANIMS = ['idle', 'run', 'jump', 'attack', 'hurt', 'super', 'slide', 'crawl'];
-function makeHeroAnims(scene, pre) {
-  const an = scene.anims, A = (key, tex, rate, rep = -1, frames?) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
+function makeHeroAnims(scene: Phaser.Scene, pre: string) {
+  const an = scene.anims, A = (key: string, tex: string, rate: number, rep = -1, frames?: number[]) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
   A(pre + '_idle', pre + '_idle', 5); A(pre + '_run', pre + '_run', 14);
   A(pre + '_up', pre + '_jump', 1, 0, [0]); A(pre + '_down', pre + '_jump', 1, 0, [1]);
   A(pre + '_attack', pre + '_attack', 18, 0); A(pre + '_hurt', pre + '_hurt', 1, 0);
   A(pre + '_super', pre + '_super', 5, 0);
   A(pre + '_slide', pre + '_slide', 10, 0); A(pre + '_crawl', pre + '_crawl', 7);
 }
-const skinReady = (scene, pre) => HERO_ANIMS.every(a => scene.textures.exists(pre + '_' + a));
+const skinReady = (scene: Phaser.Scene, pre: string) => HERO_ANIMS.every(a => scene.textures.exists(pre + '_' + a));
 // lazily stream a skin's sheets after start (first load stays small); cb runs once the textures + anims exist
-const SKIN_WAIT = {};
-function ensureSkin(scene, pre, cb?) {
+const SKIN_WAIT: { [pre: string]: any } = {};
+function ensureSkin(scene: Phaser.Scene, pre: string, cb?: (pre: string) => void) {
   if (skinReady(scene, pre)) { makeHeroAnims(scene, pre); cb && cb(pre); return true; }
   (SKIN_WAIT[pre] = SKIN_WAIT[pre] || []).push(cb || (() => {}));
   if (SKIN_WAIT[pre].loading) return false;
   SKIN_WAIT[pre].loading = true;
   const man = scene.cache.json.get('man') || {}, ld = scene.load;
   for (const a of HERO_ANIMS) { const k = pre + '_' + a, m = man[k]; if (m && !scene.textures.exists(k)) ld.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: m.fw, frameHeight: m.fh }); }
-  const done = () => { if (!skinReady(scene, pre)) return; ld.off('filecomplete', onFile); makeHeroAnims(scene, pre); const cbs = SKIN_WAIT[pre] || []; delete SKIN_WAIT[pre]; cbs.forEach(f => { try { f(pre); } catch (e) {} }); };
+  const done = () => { if (!skinReady(scene, pre)) return; ld.off('filecomplete', onFile); makeHeroAnims(scene, pre); const cbs = SKIN_WAIT[pre] || []; delete SKIN_WAIT[pre]; cbs.forEach((f: (pre: string) => void) => { try { f(pre); } catch (e) {} }); };
   const onFile = () => done();
   ld.on('filecomplete', onFile);
   ld.once('complete', () => { if (SKIN_WAIT[pre]) { SKIN_WAIT[pre].loading = false; done(); } });
@@ -217,44 +217,44 @@ function ensureSkin(scene, pre, cb?) {
   return false;
 }
 // a hero sprite that shows the base skin immediately and swaps to the wanted skin as soon as it is loaded
-function heroSprite(scene, x, y, hero, pre, scale, anim = '_idle') {
-  const s = scene.add.sprite(x, y, hero + '_idle').setOrigin(0.5, 335 / 350).setScale(scale).play(hero + anim);
+function heroSprite(scene: Phaser.Scene, x: number, y: number, hero: string, pre: string, scale: number, anim = '_idle') {
+  const s: Phaser.GameObjects.Sprite & { heroPre?: string } = scene.add.sprite(x, y, hero + '_idle').setOrigin(0.5, 335 / 350).setScale(scale).play(hero + anim);
   s.heroPre = hero;
   if (pre !== hero) ensureSkin(scene, pre, () => { if (s.active) { s.heroPre = pre; s.setTexture(pre + '_idle'); s.play(pre + anim); } });
   return s;
 }
-function makeHangerTexture(scene) {
+function makeHangerTexture(scene: Phaser.Scene) {
   if (scene.textures.exists('hanger')) return;
   // round badge with a soft hanger (approved variant 3), drawn at 2x for crisp phones
-  const S = 112, c = S / 2, g = scene.make.graphics({ x: 0, y: 0, add: false }), INK = 0x1c1420;
+  const S = 112, c = S / 2, g = scene.make.graphics({ x: 0, y: 0, add: false } as Phaser.Types.GameObjects.Graphics.Options), INK = 0x1c1420;
   g.fillStyle(INK, 1); g.fillCircle(c, c, 54);
   g.fillStyle(0xffefaa, 1); g.fillCircle(c, c, 47);
   g.fillStyle(0xffd65a, 1); g.fillCircle(c, c + 2, 42);
-  const bez = (p0, p1, p2, n = 16) => { const o: Phaser.Math.Vector2[] = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push(new Phaser.Math.Vector2((1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])); } return o; };
+  const bez = (p0: number[], p1: number[], p2: number[], n = 16) => { const o: Phaser.Math.Vector2[] = []; for (let i = 0; i <= n; i++) { const t = i / n; o.push(new Phaser.Math.Vector2((1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])); } return o; };
   const top = [c, c - 14];
   const L = bez(top, [c - 18, c - 6], [c - 38, c + 12]), R = bez(top, [c + 18, c - 6], [c + 38, c + 12]), B = bez([c - 40, c + 15], [c, c + 22], [c + 40, c + 15]);
   // hook: stem up into a curl that goes over the top to the right and down, opening facing left
   const hookPts = [new Phaser.Math.Vector2(c, c - 14)]; for (let i = 0; i <= 20; i++) { const a = Math.PI / 2 - i * Math.PI * 1.55 / 20; hookPts.push(new Phaser.Math.Vector2(c + 9 * Math.cos(a), c - 31 + 9 * Math.sin(a))); }
-  const stroke = (pts, w, col) => { g.lineStyle(w, col, 1); g.strokePoints(pts, false); g.fillStyle(col, 1); g.fillCircle(pts[0].x, pts[0].y, w / 2); g.fillCircle(pts[pts.length - 1].x, pts[pts.length - 1].y, w / 2); for (const p of pts) g.fillCircle(p.x, p.y, w / 2 - 0.5); };
+  const stroke = (pts: Phaser.Math.Vector2[], w: number, col: number) => { g.lineStyle(w, col, 1); g.strokePoints(pts, false); g.fillStyle(col, 1); g.fillCircle(pts[0].x, pts[0].y, w / 2); g.fillCircle(pts[pts.length - 1].x, pts[pts.length - 1].y, w / 2); for (const p of pts) g.fillCircle(p.x, p.y, w / 2 - 0.5); };
   stroke(hookPts, 9, INK); stroke(hookPts, 4.5, 0xff8cd2);
   for (const [w, col] of [[13, INK], [7, 0xffffff]]) { stroke(L, w, col); stroke(R, w, col); stroke(B, w, col); }
   g.fillStyle(INK, 1); g.fillCircle(c, c - 14, 6); g.fillStyle(0xff8cd2, 1); g.fillCircle(c, c - 14, 4);
   g.generateTexture('hanger', S, S); g.destroy();
 }
-function makeLockTexture(scene) {
+function makeLockTexture(scene: Phaser.Scene) {
   if (scene.textures.exists('lock')) return;
-  const g = scene.make.graphics({ x: 0, y: 0, add: false });
+  const g = scene.make.graphics({ x: 0, y: 0, add: false } as Phaser.Types.GameObjects.Graphics.Options);
   g.fillStyle(0x1c1420, 1); g.fillRect(10, 2, 28, 26); g.fillStyle(0xc9c9d6, 1); g.fillRect(15, 7, 18, 18); g.fillStyle(0x1c1420, 1); g.fillRect(19, 11, 10, 16);
   g.fillStyle(0x1c1420, 1); g.fillRect(4, 22, 40, 30); g.fillStyle(0xffd23f, 1); g.fillRect(8, 26, 32, 22); g.fillStyle(0x1c1420, 1); g.fillRect(21, 31, 6, 11);
   g.generateTexture('lock', 48, 54); g.destroy();
 }
-function loadProg(cb) {
+function loadProg(cb: () => void) {
   try { mergeProg(JSON.parse(store.get('progress') || 'null')); } catch (e) {}
   let done = false; const fin = () => { if (!done) { done = true; cb(); } };
   setTimeout(fin, 1500);
   try {
     if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
-      tg.CloudStorage.getItem('progress', (err, val) => { try { if (!err && val) mergeProg(JSON.parse(val)); } catch (e) {} API.hello(!err); fin(); });
+      tg.CloudStorage.getItem('progress', (err: unknown, val: string) => { try { if (!err && val) mergeProg(JSON.parse(val)); } catch (e) {} API.hello(!err); fin(); });
     } else { API.hello(true); fin(); }
   } catch (e) { API.hello(false); fin(); }
 }
@@ -267,7 +267,7 @@ const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.u
 const playerName = () => ((ME && (ME.first_name || ME.username)) || tr('Гравець')).trim() || tr('Гравець');
 const API = {
   on: () => !!API_URL,
-  async call(path, opts: RequestInit = {}) {
+  async call(path: string, opts: RequestInit = {}) {
     const r = await fetch(API_URL + path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Init-Data': (tg && tg.initData) || '', ...(opts.headers || {}) } });
     if (!r.ok) throw new Error('api ' + r.status);
     return r.json();
@@ -275,28 +275,28 @@ const API = {
   // the server keeps the diamond wallet (server/wallet.go): the first hello brings the device balance, later answers replace it
   // withWallet=false: the progress did not load, so its balance must not open the server wallet
   hello(withWallet = true) { if (this.on()) this.call('/api/hello', { method: 'POST', body: withWallet ? JSON.stringify({ wallet: PROG.wallet, gems: Object.keys(PROG.gemSkins) }) : '{}' }).then(r => setWallet(r.wallet)).catch(() => {}); },
-  submit(level, timeMS, diamonds, stars) {
+  submit(level: number | string, timeMS: number, diamonds: number, stars: number) {
     if (!this.on()) return Promise.resolve(null);
     return this.call('/api/score', { method: 'POST', body: JSON.stringify({ level, time_ms: Math.round(timeMS), diamonds, stars }) }).then(r => { setWallet(r && r.wallet); return r; }).catch(() => null);
   },
-  board(level, scope) { return this.call(`/api/leaderboard?level=${level}&scope=${scope}`); },
-  abs(u) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
+  board(level: number | string, scope: string) { return this.call(`/api/leaderboard?level=${level}&scope=${scope}`); },
+  abs(u: string) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
 };
-function setWallet(w) { if (typeof w === 'number' && w !== PROG.wallet) { PROG.wallet = w; saveProg(); } }
+function setWallet(w: unknown) { if (typeof w === 'number' && w !== PROG.wallet) { PROG.wallet = w; saveProg(); } }
 // ---------------- skin shop for Telegram Stars (server/shop.go: catalog, prices, purchases) ----------------
 // The server is the source of truth: `owned` is replaced on every sync (refunds revoke), the local copy is only a cache.
 const SHOP = {
-  items: {},
+  items: {} as { [id: string]: any },
   owned: new Set((() => { try { return JSON.parse(store.get('bought') || '[]'); } catch (e) { return []; } })()),
   on() { try { return API.on() && !!ME && !!tg.openInvoice && tg.isVersionAtLeast('6.1'); } catch (e) { return false; } },
-  price(id) { const it = this.items[id]; return (it && it.price) || 0; },
-  canBuy(id) { return this.on() && this.price(id) > 0 && !this.owned.has(id); },
-  gemPrice(sk) { const it = this.items[sk.pre]; return it ? (it.gems || 0) : (sk.gems || 0); },
+  price(id: string) { const it = this.items[id]; return (it && it.price) || 0; },
+  canBuy(id: string) { return this.on() && this.price(id) > 0 && !this.owned.has(id); },
+  gemPrice(sk: { pre: string; gems?: number }) { const it = this.items[sk.pre]; return it ? (it.gems || 0) : (sk.gems || 0); },
   // diamond unlocks: the server takes the diamonds from its wallet and records the unlock (survives reinstall, syncs devices)
-  gemUnlock(id) { return this.unlock('/api/shop/gems', id); },
+  gemUnlock(id: string) { return this.unlock('/api/shop/gems', id); },
   // boss gifts: recorded on the server so a reinstall or another device keeps them
-  gift(id) { return this.unlock('/api/shop/gift', id); },
-  unlock(path, id) {
+  gift(id: string) { return this.unlock('/api/shop/gift', id); },
+  unlock(path: string, id: string) {
     if (!API.on() || !ME) return Promise.resolve(false);
     return API.call(path, { method: 'POST', body: JSON.stringify({ item: id }) })
       .then(r => { if (r && r.owned) { this.owned = new Set(r.owned); store.set('bought', JSON.stringify([...this.owned])); } return true; })
@@ -314,10 +314,10 @@ const SHOP = {
     } catch (e) { return false; }
   },
   // done(result): 'paid' | 'slow' (paid, server not confirmed yet) | 'cancelled' | 'failed' | 'error'
-  buy(id, done) {
+  buy(id: string, done: (result: string) => void) {
     const confirm = () => { let n = 0; const poll = () => this.sync().then(() => { if (this.owned.has(id)) done('paid'); else if (++n < 15) setTimeout(poll, 1000); else done('slow'); }); poll(); };
     API.call('/api/shop/invoice', { method: 'POST', body: JSON.stringify({ item: id }) }).then(r => {
-      tg.openInvoice(r.link, st => st === 'paid' || st === 'pending' ? confirm() : done(st === 'cancelled' ? 'cancelled' : 'failed'));
+      tg.openInvoice(r.link, (st: string) => st === 'paid' || st === 'pending' ? confirm() : done(st === 'cancelled' ? 'cancelled' : 'failed'));
     }).catch(e => /409/.test(e.message) ? confirm() : done('error'));
   },
 };
@@ -332,20 +332,20 @@ const STATS = {
   sid: (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24), aid: 0, cur: null as any, q: [] as any[],
   active: 0, mark: Date.now(), visible: true,
   sms() { return Math.round(this.active + (this.visible ? Date.now() - this.mark : 0)); },
-  push(e, beacon?) { if (!API.on()) return; e.sid = this.sid; e.sms = this.sms(); this.q.push(e); this.flush(beacon); },
-  flush(beacon?) {
+  push(e: any, beacon?: boolean) { if (!API.on()) return; e.sid = this.sid; e.sms = this.sms(); this.q.push(e); this.flush(beacon); },
+  flush(beacon?: boolean) {
     if (!this.q.length) return;
     const body = JSON.stringify({ init: (tg && tg.initData) || '', events: this.q.splice(0, 30) }), url = API_URL + '/api/event';
     try { if (beacon && navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
     try { fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'text/plain' }, keepalive: true }).catch(() => {}); } catch (e) {}
   },
-  snapOf(sc) { const prog = sc.endX > 0 ? Math.round(Math.min(1, (sc.maxX || 0) / sc.endX) * 100) : 0; return { ms: Math.round(sc.elapsed || 0), progress: Math.max(0, Math.min(100, prog)), deaths: sc.deaths || 0 }; },
-  levelStart(sc) { this.cur = sc; sc.statAid = ++this.aid; this.push({ type: 'level_start', aid: sc.statAid, level: sc.levelId, hero: sc.heroId, ...(sc.coop ? { mode: 'coop' } : {}) }); },
-  levelEnd(sc, result) {
+  snapOf(sc: LvScene) { const prog = sc.endX > 0 ? Math.round(Math.min(1, (sc.maxX || 0) / sc.endX) * 100) : 0; return { ms: Math.round(sc.elapsed || 0), progress: Math.max(0, Math.min(100, prog)), deaths: sc.deaths || 0 }; },
+  levelStart(sc: LvScene) { this.cur = sc; sc.statAid = ++this.aid; this.push({ type: 'level_start', aid: sc.statAid, level: sc.levelId, hero: sc.heroId, ...(sc.coop ? { mode: 'coop' } : {}) }); },
+  levelEnd(sc: LvScene, result: string) {
     if (this.cur !== sc || !sc.statAid) return; this.cur = null;
     this.push({ type: 'level_end', aid: sc.statAid, level: sc.levelId, hero: sc.heroId, result, ...(sc.coop ? { mode: 'coop' } : {}), ...this.snapOf(sc) }); sc.statAid = 0;
   },
-  snap(beacon) { const sc = this.cur, e = { type: 'snap' }; if (sc && sc.statAid) Object.assign(e, { aid: sc.statAid, level: sc.levelId }, this.snapOf(sc)); this.push(e, beacon); },
+  snap(beacon: boolean) { const sc = this.cur, e = { type: 'snap' }; if (sc && sc.statAid) Object.assign(e, { aid: sc.statAid, level: sc.levelId }, this.snapOf(sc)); this.push(e, beacon); },
 };
 STATS.push({ type: 'session_start', plat: String((tg && tg.platform) || '').toLowerCase().replace(/[^a-z_]/g, '').slice(0, 16), lang: (window.LANG && LANG.code) || '' });
 document.addEventListener('visibilitychange', () => {
@@ -359,18 +359,18 @@ setInterval(() => { if (STATS.visible && STATS.cur) STATS.snap(false); }, 60000)
 const SFX = {
   ctx: null as AudioContext | null, on: store.get('sound') !== '0', music: null as Phaser.Sound.BaseSound | null,
   unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
-  tone(f0, f1, dur, type: OscillatorType = 'square', vol = 0.12, delay = 0) {
+  tone(f0: number, f1: number, dur: number, type: OscillatorType = 'square', vol = 0.12, delay = 0) {
     if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
   },
-  noise(dur, vol = 0.2, f = 1200, delay = 0) {
+  noise(dur: number, vol = 0.2, f = 1200, delay = 0) {
     if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; fl.type = 'lowpass'; fl.frequency.value = f; g.gain.value = vol;
     s.connect(fl).connect(g).connect(c.destination); s.start(t);
   },
-  play(k) {
+  play(k: string) {
     switch (k) {
       case 'jump': this.tone(300, 720, 0.16, 'square', 0.08); break;
       case 'swing': this.noise(0.09, 0.12, 3000); break;
@@ -398,8 +398,8 @@ const SFX = {
     }
   },
   // music is streamed lazily after the game has started, so it never slows down the first load
-  failed: {}, loading: {}, wanted: null, cur: null,
-  playMusic(scene, key) {
+  failed: {} as { [k: string]: boolean }, loading: {} as { [k: string]: any }, wanted: null as string | null, cur: null as string | null,
+  playMusic(scene: Phaser.Scene, key: string) {
     this.wanted = key; if (!this.on) return;
     if (this.cur === key && this.music && this.music.isPlaying) return;
     const start = () => {
@@ -415,7 +415,7 @@ const SFX = {
     const ld = scene.load, file = key.replace('music_', '');
     ld.audio(key, assetUrls(`music/${file}.mp3`));
     ld.once('filecomplete-audio-' + key, () => { this.loading[key] = null; start(); });
-    ld.once('loaderror', f => { if (f && f.key === key) { this.failed[key] = true; this.loading[key] = null; } });
+    ld.once('loaderror', (f: Phaser.Loader.File) => { if (f && f.key === key) { this.failed[key] = true; this.loading[key] = null; } });
     if (!ld.isLoading()) ld.start();
   },
   stopMusic() { try { this.music && this.music.stop(); } catch (e) {} this.music = null; this.cur = null; },

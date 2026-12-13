@@ -14,12 +14,12 @@ const ARENAS = [
 for (const [lvl, hz] of [[10, 'bolt'], [15, 'icicle'], [20, 'dfire'], [25, 'swave'], [30, 'brick'], [35, 'boulder'], [40, 'laser'], [45, 'meteor']] as [number, string][]) {
   ARENAS.push({ lvl, hz, get name() { return (WORLDS[lvl / 5 - 1] || {}).name || ''; }, get boss() { return (LEVELS.find(l => l.id === lvl) || {}).name || ''; } });
 }
-const AR_ROLL = { barrel: 1, wave: 1, swave: 1, boulder: 1 }, HOT_HZ = { fire: 1, dfire: 1, meteor: 1, bolt: 1, laser: 1 };
+const AR_ROLL: { [kind: string]: number } = { barrel: 1, wave: 1, swave: 1, boulder: 1 }, HOT_HZ: { [kind: string]: number } = { fire: 1, dfire: 1, meteor: 1, bolt: 1, laser: 1 };
 const AR_INK = 0x1c1420, AR_GOLD = 0xffd23f, AR_PANEL = 0x2c2238, AR_CARD = 0x3a2e4a;
 const AR_PAL = [0x4aa8f0, 0xff8a2a, 0x3fd27a, 0xb06aff, 0xff7fd0, 0xff5a5a];
 const ANIM_CODES = ['idle', 'run', 'up', 'down', 'attack', 'hurt', 'super', 'slide'];
-const arenaOf = lvl => ARENAS.find(a => a.lvl === lvl) || ARENAS[0];
-const heroOf = id => HEROES.find(h => h.id === id) || HEROES[0];
+const arenaOf = (lvl: number) => ARENAS.find(a => a.lvl === lvl) || ARENAS[0];
+const heroOf = (id: string) => HEROES.find(h => h.id === id) || HEROES[0];
 interface ArenaGeo { L: any; c0: number; c1: number; X0: number; X1: number; M: number }
 const AR_GEO: { [lvl: number]: ArenaGeo } = {};
 function arenaGeo(lvl: number): ArenaGeo {
@@ -30,14 +30,14 @@ function arenaGeo(lvl: number): ArenaGeo {
   return (AR_GEO[lvl] = { L, c0: A.x0, c1: A.x1, X0: A.x0 * TILE, X1: A.x1 * TILE, M: (A.x0 + A.x1) * TILE });
 }
 const myName = () => (ME && (ME.first_name || ME.username)) || tr('Ти');
-const palOf = id => AR_PAL[Math.abs(+id || 0) % AR_PAL.length];
+const palOf = (id: number | string) => AR_PAL[Math.abs(+id || 0) % AR_PAL.length];
 
 // ---------------- small UI kit in the game's style ----------------
 // Make a text fit maxW. It first shrinks the font (down to minSize), then, only with ellipsis (player names), cuts the
 // end with «…». Without ellipsis the text is never cut: as a last resort it is scaled down. fmt wraps the (possibly
 // shortened) part into the full line, e.g. name => name + ' перемагає'. Call it again after setText (or pass full).
 interface FitOpts { full?: string; fmt?: (s: string) => string; minSize?: number; ellipsis?: boolean }
-function fitText(t, maxW: number, o: FitOpts = {}) {
+function fitText(t: any, maxW: number, o: FitOpts = {}) {
   if (!t || !t.style) return t;
   if (o.full != null) t.fullText = o.full; else if (t.fullText == null || t.fitShown !== t.text) t.fullText = t.text;
   const full = String(t.fullText), fmt = o.fmt || (s => s), base = t.baseSize || (t.baseSize = parseFloat(t.style.fontSize) || 20);
@@ -53,9 +53,9 @@ function fitText(t, maxW: number, o: FitOpts = {}) {
   return t;
 }
 interface ArBtnOpts { w?: number; h?: number; fill?: number; size?: number; col?: string; icon?: (scene: any, x: number, y: number) => any }
-function arBtn(scene, x: number, y: number, label: string, cb: () => void, o: ArBtnOpts = {}) {
-  const w = o.w || 240, h = o.h || 60, c = scene.add.container(x, y), g = scene.add.graphics();
-  const draw = (fill) => {
+function arBtn(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, o: ArBtnOpts = {}) {
+  const w = o.w || 240, h = o.h || 60, c: any = scene.add.container(x, y), g = scene.add.graphics();
+  const draw = (fill: number) => {
     g.clear(); g.fillStyle(AR_INK, 1); g.fillRoundedRect(-w / 2 + 4, -h / 2 + 6, w, h, 18); g.fillStyle(fill, 1); g.fillRoundedRect(-w / 2, -h / 2, w, h, 18);
     g.fillStyle(0xffffff, 0.22); g.fillRoundedRect(-w / 2 + 8, -h / 2 + 5, w - 16, 10, 5); g.lineStyle(5, AR_INK, 1); g.strokeRoundedRect(-w / 2, -h / 2, w, h, 18);
   };
@@ -66,29 +66,29 @@ function arBtn(scene, x: number, y: number, label: string, cb: () => void, o: Ar
   let ic: any = null, icX = 0;
   if (o.icon) { icX = -t.width * t.scaleX / 2 - 6; ic = o.icon(scene, icX, 0); c.add(ic); }
   // change the label later (e.g. «Чекаємо…»): fits again and keeps the icon next to it
-  c.setLabel = s => { fitText(t, maxW, { full: s, minSize: 12 }); if (ic) { const nx = -t.width * t.scaleX / 2 - 6; ic.x += nx - icX; icX = nx; } return c; };
+  c.setLabel = (s: string) => { fitText(t, maxW, { full: s, minSize: 12 }); if (ic) { const nx = -t.width * t.scaleX / 2 - 6; ic.x += nx - icX; icX = nx; } return c; };
   c.add(z); c.g = g; c.t = t; c.z = z; c.draw = draw;
-  z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); if (c.disabled) return; SFX.unlock(); SFX.play('click'); c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
-  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (a, b) => { sf(a, b); c.list.forEach(o2 => o2.setScrollFactor && o2.setScrollFactor(a, b)); return c; };
+  z.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); if (c.disabled) return; SFX.unlock(); SFX.play('click'); c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
+  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (a: number, b?: number) => { sf(a, b); c.list.forEach((o2: any) => o2.setScrollFactor && o2.setScrollFactor(a, b)); return c; };
   // c.disabled, not c.off: off() is the container's EventEmitter method, so c.off was always truthy and every button ignored taps
-  c.setEnabled = on => { c.disabled = !on; c.setAlpha(on ? 1 : 0.55); return c; };
+  c.setEnabled = (on: boolean) => { c.disabled = !on; c.setAlpha(on ? 1 : 0.55); return c; };
   return c;
 }
-function arPanel(scene, x, y, w, h, border = AR_GOLD, fill = AR_PANEL, alpha = 0.95, r = 20, bw = 5) {
+function arPanel(scene: Phaser.Scene, x: number, y: number, w: number, h: number, border = AR_GOLD, fill = AR_PANEL, alpha = 0.95, r = 20, bw = 5) {
   const g = scene.add.graphics();
   g.fillStyle(AR_INK, 0.55); g.fillRoundedRect(x + 4, y + 6, w, h, r);
   g.fillStyle(fill, alpha); g.fillRoundedRect(x, y, w, h, r); g.lineStyle(bw, border, 1); g.strokeRoundedRect(x, y, w, h, r); return g;
 }
 // round Telegram avatar: initials first, the real photo (via /api/avatar/{id}) replaces it once loaded
-const AV_PENDING = {};
-function avatarTex(scene, id, cb) {
+const AV_PENDING: { [id: string]: ((key: string) => void)[] } = {};
+function avatarTex(scene: Phaser.Scene, id: number, cb: (key: string) => void) {
   if (!id || id < 0 || !API.on()) return;
   const key = 'avc_' + id, raw = 'avr_' + id;
   if (scene.textures.exists(key)) return cb(key);
   const make = () => {
     if (!scene.textures.exists(raw) || scene.textures.exists(key)) { if (scene.textures.exists(key)) (AV_PENDING[id] || []).forEach(f => f(key)); delete AV_PENDING[id]; return; }
     try {
-      const src = scene.textures.get(raw).getSourceImage(), S = 96, ct = scene.textures.createCanvas(key, S, S), c = ct.getContext();
+      const src = scene.textures.get(raw).getSourceImage() as HTMLImageElement, S = 96, ct = scene.textures.createCanvas(key, S, S)!, c = ct.getContext();
       const k = S / Math.max(1, Math.min(src.width, src.height));
       c.save(); c.beginPath(); c.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); c.clip(); c.drawImage(src, (S - src.width * k) / 2, (S - src.height * k) / 2, src.width * k, src.height * k); c.restore(); ct.refresh();
     } catch (e) { delete AV_PENDING[id]; return; }
@@ -99,10 +99,10 @@ function avatarTex(scene, id, cb) {
   if (scene.textures.exists(raw)) return make();
   scene.load.setCORS('anonymous'); scene.load.image(raw, API_URL + '/api/avatar/' + id);
   scene.load.once('filecomplete-image-' + raw, make);
-  scene.load.once('loaderror', f => { if (f && f.key === raw) delete AV_PENDING[id]; });
+  scene.load.once('loaderror', (f: Phaser.Loader.File) => { if (f && f.key === raw) delete AV_PENDING[id]; });
   if (!scene.load.isLoading()) scene.load.start();
 }
-function arAvatar(scene, x: number, y: number, r: number, pl, into?) {
+function arAvatar(scene: Phaser.Scene, x: number, y: number, r: number, pl: any, into?: Phaser.GameObjects.Container) {
   const g = scene.add.graphics(), col = pl.bot ? 0x8a90a0 : palOf(pl.id || pl.name.length);
   g.fillStyle(AR_INK, 1); g.fillCircle(x, y, r + 4); g.fillStyle(col, 1); g.fillCircle(x, y, r);
   g.fillStyle(0xffffff, 0.18); g.fillCircle(x - r * 0.25, y - r * 0.3, r * 0.55);
@@ -113,17 +113,17 @@ function arAvatar(scene, x: number, y: number, r: number, pl, into?) {
     g.fillStyle(0x3fd2ff, 1); g.fillCircle(x - 7 * k, y - 3 * k, 4 * k); g.fillCircle(x + 7 * k, y - 3 * k, 4 * k); g.fillStyle(AR_INK, 1); g.fillRect(x - 6 * k, y + 5 * k, 12 * k, 2.5 * k);
   }
   const objs = [g, t]; if (into) into.add(objs);
-  if (pl.id && !pl.bot) avatarTex(scene, pl.id, key => {
+  if (pl.id && !pl.bot) avatarTex(scene, pl.id, (key: string) => {
     if (!g.active) return;
     const im = scene.add.image(x, y, key).setDisplaySize(r * 2, r * 2); t.setVisible(false);
     if (into) into.add(im); else im.setDepth((g.depth || 0) + 1).setScrollFactor(g.scrollFactorX, g.scrollFactorY);
   });
   return objs;
 }
-function arStar(scene, x, y, on, s = 1) { return scene.add.star(x, y, 5, 6 * s, 14 * s, on ? AR_GOLD : 0x3a3048).setStrokeStyle(3, AR_INK); }
-function makeTrophy(scene) {
+function arStar(scene: Phaser.Scene, x: number, y: number, on: boolean, s = 1) { return scene.add.star(x, y, 5, 6 * s, 14 * s, on ? AR_GOLD : 0x3a3048).setStrokeStyle(3, AR_INK); }
+function makeTrophy(scene: Phaser.Scene) {
   if (scene.textures.exists('trophy')) return;
-  const g = scene.make.graphics({ add: false }), S = 96;
+  const g = scene.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options), S = 96;
   g.fillStyle(AR_INK, 1); g.fillRoundedRect(14, 10, 68, 50, 18); g.fillRect(36, 54, 24, 22); g.fillRoundedRect(22, 72, 52, 18, 5);
   g.lineStyle(10, AR_INK, 1); g.strokeCircle(16, 30, 12); g.strokeCircle(80, 30, 12);
   g.lineStyle(5, 0xd8960e, 1); g.strokeCircle(16, 30, 12); g.strokeCircle(80, 30, 12);
@@ -135,14 +135,14 @@ function makeTrophy(scene) {
 // Top of a hero's head (on top of a hat or a hood) in a sprite's current frame. Read from the frame's pixels: the
 // highest solid row in a narrow column band over the head, so a thin feather, antenna or ponytail tie does not count.
 // All heroes face right in the textures with the head around x = 208 of the 410 px frame.
-const HEAD_CACHE = {}, HEAD_FB = { sava: 108, ilya: 101, alisa: 87, sasha: 76, marik: 106, sonya: 73, ira: 64, kira: 73, matvii: 72 }, HEAD_X = 208;
-function headTexY(scene, key, fname) {
+const HEAD_CACHE: { [k: string]: number | null } = {}, HEAD_FB: { [hero: string]: number } = { sava: 108, ilya: 101, alisa: 87, sasha: 76, marik: 106, sonya: 73, ira: 64, kira: 73, matvii: 72 }, HEAD_X = 208;
+function headTexY(scene: Phaser.Scene, key: string, fname: string | number) {
   const ck = key + '#' + fname; if (ck in HEAD_CACHE) return HEAD_CACHE[ck];
   let y: number | null = null;
   try {
     const fr = scene.textures.getFrame(key, fname), cw = fr.cutWidth, chh = fr.cutHeight, ax = Math.round(cw * HEAD_X / 410), bw = 14, L = 8, W = bw * 2 + 1;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = chh;
-    const c = cv.getContext('2d', { willReadFrequently: true })!; c.drawImage(fr.source.image, fr.cutX + ax - bw, fr.cutY, W, chh, 0, 0, W, chh);
+    const c = cv.getContext('2d', { willReadFrequently: true })!; c.drawImage(fr.source.image as HTMLImageElement, fr.cutX + ax - bw, fr.cutY, W, chh, 0, 0, W, chh);
     const d = c.getImageData(0, 0, W, chh).data, ys: number[] = [];
     for (let i = 0; i < W; i++) { let run = 0; for (let yy = 0; yy < chh; yy++) { if (d[(yy * W + i) * 4 + 3] > 160) { if (++run >= L) { ys.push(yy - L + 1); break; } } else run = 0; } }
     if (ys.length > W / 2) { ys.sort((a, b) => a - b); y = ys[Math.floor(ys.length * 0.65)]; }
@@ -150,22 +150,22 @@ function headTexY(scene, key, fname) {
   return (HEAD_CACHE[ck] = y);
 }
 // world position of the head top of a hero sprite (made by heroSprite / Fighter)
-function heroHead(scene, s) {
+function heroHead(scene: Phaser.Scene, s: Phaser.GameObjects.Sprite) {
   const key = s.texture.key, fr = s.frame, fw = fr.realWidth || 410, fh = fr.realHeight || 350;
   let ty = headTexY(scene, key, fr.name); if (ty == null) ty = HEAD_FB[key.split('_')[0]] || 100;
   const dx = (HEAD_X / 410 * fw - s.originX * fw) * s.scaleX * (s.flipX ? -1 : 1);
   return { x: s.x + dx, y: s.y + (ty - s.originY * fh) * s.scaleY };
 }
-function makeSparkle(scene) {
+function makeSparkle(scene: Phaser.Scene) {
   if (scene.textures.exists('ar_sparkle')) return;
-  const g = scene.make.graphics({ add: false }), S = 48, c = S / 2;
-  const star = (r, k, col) => { g.fillStyle(col, 1); g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * k : r; const px = c + Math.cos(a) * rr, py = c + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fillPath(); };
+  const g = scene.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options), S = 48, c = S / 2;
+  const star = (r: number, k: number, col: number) => { g.fillStyle(col, 1); g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * k : r; const px = c + Math.cos(a) * rr, py = c + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fillPath(); };
   star(23, 0.3, AR_INK); star(18, 0.26, AR_GOLD); star(11, 0.3, 0xffffff);
   g.generateTexture('ar_sparkle', S, S); g.destroy();
 }
 // the winner's crown: drops onto the head with a bounce, then sits there, bobbing and tilting a little, with sparkles.
 // It follows the head every frame (idle breathing, skin swap), so it is never left floating.
-function winnerCrown(scene, s, o: { scale?: number; delay?: number } = {}) {
+function winnerCrown(scene: Phaser.Scene, s: Phaser.GameObjects.Sprite, o: { scale?: number; delay?: number } = {}) {
   makeSparkle(scene);
   const sc = o.scale || 0.56, cr = scene.add.image(0, 0, 'zcrown').setOrigin(0.5, 50 / 60).setScale(sc).setAlpha(0).setDepth((s.depth || 0) + 1);
   const st = { drop: -170, bob: 0, ang: -24, sink: 7 * sc / 0.56, ready: false, hx: null as number | null, hy: null as number | null };
@@ -199,18 +199,18 @@ function winnerCrown(scene, s, o: { scale?: number; delay?: number } = {}) {
 }
 // crossed swords ⚔ drawn in the game's ink style
 // two kids side by side (the «Друзі» button)
-function friendsIcon(scene, x, y, s = 1) {
-  const g = scene.add.graphics(), kid = (dx, dy, k, body) => {
+function friendsIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
+  const g = scene.add.graphics(), kid = (dx: number, dy: number, k: number, body: number) => {
     g.fillStyle(AR_INK, 1); g.fillCircle(x + dx * s, y + (dy - 12) * s * k, 11 * s * k); g.fillRoundedRect(x + (dx - 14 * k) * s, y + (dy + 1) * s, 28 * k * s, 22 * k * s, 9 * k * s);
     g.fillStyle(0xffe0c4, 1); g.fillCircle(x + dx * s, y + (dy - 12) * s * k, 8 * s * k);
     g.fillStyle(body, 1); g.fillRoundedRect(x + (dx - 11 * k) * s, y + (dy + 4) * s, 22 * k * s, 17 * k * s, 7 * k * s);
   };
   kid(10, -4, 0.85, 0xff7fd0); kid(-8, 0, 1, 0xffd23f); return g;
 }
-function swordsIcon(scene, x, y, s = 1) {
+function swordsIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
   const g = scene.add.graphics();
-  const blade = (ang) => {
-    const c = Math.cos(ang), sn = Math.sin(ang), P = (u, v) => [x + (u * c - v * sn) * s, y + (u * sn + v * c) * s];
+  const blade = (ang: number) => {
+    const c = Math.cos(ang), sn = Math.sin(ang), P = (u: number, v: number) => [x + (u * c - v * sn) * s, y + (u * sn + v * c) * s];
     const poly = (pts: [number, number][], col: number) => { g.fillStyle(col, 1); g.beginPath(); const p0 = P(...pts[0]); g.moveTo(p0[0], p0[1]); for (const q of pts.slice(1)) { const p = P(...q); g.lineTo(p[0], p[1]); } g.closePath(); g.fillPath(); };
     poly([[-6, -40], [6, -40], [6, 14], [-6, 14]], AR_INK); poly([[0, -52], [9, -40], [-9, -40]], AR_INK);
     poly([[-3, -40], [3, -40], [3, 12], [-3, 12]], 0xe6ecf5); poly([[0, -47], [4, -40], [-4, -40]], 0xe6ecf5);
@@ -219,24 +219,24 @@ function swordsIcon(scene, x, y, s = 1) {
   };
   blade(-0.6); blade(0.6); return g;
 }
-function arToast(scene, s, color = '#ffffff', y = H / 2) {
+function arToast(scene: Phaser.Scene, s: string, color = '#ffffff', y = H / 2) {
   const t = fitText(txt(scene, scene.scale.width / 2, y, s, 26, color, 8), scene.scale.width - 40).setDepth(300).setScrollFactor(0).setAlpha(0);
   scene.tweens.add({ targets: t, alpha: 1, y: y - 20, duration: 220, hold: 1700, yoyo: true, onComplete: () => t.destroy() });
   return t;
 }
-function arGround(scene, lvl, rows = 1) {
+function arGround(scene: Phaser.Scene, lvl: number, rows = 1) {
   const w = scene.scale.width, T = LVL[lvl].tiles['#'];
   for (let x = 0; x < w + TILE; x += TILE) for (let r = 0; r < rows; r++) scene.add.image(x, H - TILE * (rows - r), r === 0 ? T[0] : T[1]).setOrigin(0).setDisplaySize(TILE, TILE);
 }
-function loadArenaThumbs(scene) { for (const a of ARENAS) if (!scene.textures.exists('arena_' + a.lvl)) scene.load.image('arena_' + a.lvl, assetUrl(`assets/arena_${a.lvl}.jpg`)); }
-function thumbImg(scene, lvl, x, y, w, h, r = 10) {
+function loadArenaThumbs(scene: Phaser.Scene) { for (const a of ARENAS) if (!scene.textures.exists('arena_' + a.lvl)) scene.load.image('arena_' + a.lvl, assetUrl(`assets/arena_${a.lvl}.jpg`)); }
+function thumbImg(scene: Phaser.Scene, lvl: number, x: number, y: number, w: number, h: number, r = 10) {
   if (!scene.textures.exists('arena_' + lvl)) return scene.add.rectangle(x, y, w, h, 0x3a3048);
   const im = scene.add.image(x, y, 'arena_' + lvl).setDisplaySize(w, h);
-  const m = scene.make.graphics({ add: false }); m.fillStyle(0xffffff); m.fillRoundedRect(x - w / 2, y - h / 2, w, h, r); im.setMask(m.createGeometryMask());
+  const m = scene.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options); m.fillStyle(0xffffff); m.fillRoundedRect(x - w / 2, y - h / 2, w, h, r); im.setMask(m.createGeometryMask());
   return im;
 }
 // local daily cap for bot-match diamonds (online rewards are capped on the server)
-function botReward(win) {
+function botReward(win: boolean) {
   const day = new Date().toISOString().slice(0, 10); let st: { day?: string; got?: number } = {};
   try { st = JSON.parse(store.get('arenaBot') || '{}'); } catch (e) {}
   if (st.day !== day) st = { day, got: 0 };
@@ -262,13 +262,13 @@ class ArenaRef {
     this.gold = false; this.hz = []; this.sups = []; this.hzNext = AR.HZ_FROM; this.tmT = 0;
     this.emit({ t: 'round', n: this.round, wins: this.wins.slice(), hp: this.hp.slice(), sup: this.sup.slice() });
   }
-  input(s, m) {
+  input(s: number, m: any) {
     if (m.t === 's') { this.st[s] = m; return; }
     if (this.phase !== 'fight') return;
     if (m.t === 'hit' && (m.k === 'atk' || m.k === 'slide')) this.damage(1 - s, m.k === 'atk' ? AR.HIT : AR.SLIDE, m.k, s);
     else if (m.t === 'sup') this.castSuper(s, m);
   }
-  castSuper(s, m) {
+  castSuper(s: number, m: any) {
     if (this.sup[s] < SUPER_MAX) return;
     this.sup[s] = 0; this.inv[s] = Math.max(this.inv[s], this.clock + 1000); const h = this.heroes[s], tgt = this.st[1 - s], f = m.f < 0 ? -1 : 1;
     const sp: ArenaSuper = { s, h, x: m.x, y: m.y, f, at: this.clock, done: false };
@@ -294,7 +294,7 @@ class ArenaRef {
     if (sp.h === 'ira') { if (el < 350) return null; return Math.abs(tg.x - sp.x) < 240 && dy < 180; }   // «Тисяча сердець»: a burst of hearts all around her, 240 px: keep away
     if (el < 240) return null; return dx > -30 && dx < 310 && dy < 100;   // sasha: dash-slash
   }
-  damage(tgt, n, k, src) {
+  damage(tgt: number, n: number, k: string, src: number | null) {
     if (this.phase !== 'fight' || this.clock < this.inv[tgt]) return false;
     this.hp[tgt] = Math.max(0, this.hp[tgt] - n); this.inv[tgt] = this.clock + AR.INV;
     if (src != null) { if (k !== 'sup') this.sup[src] = Math.min(SUPER_MAX, this.sup[src] + 1); this.sup[tgt] = Math.min(SUPER_MAX, this.sup[tgt] + 1); }
@@ -304,7 +304,7 @@ class ArenaRef {
     if (this.gold) this.endRound(1 - tgt, 'gold'); else if (this.hp[tgt] <= 0) this.endRound(1 - tgt, 'ko');
     return true;
   }
-  endRound(w, why) {
+  endRound(w: number, why: string) {
     this.wins[w]++; this.phase = 'rend'; this.phaseT = AR.REND_MS; this.hz = []; this.sups = [];
     const over = this.wins[w] >= AR.WINS;
     this.emit({ t: 'rend', w, why, wins: this.wins.slice(), n: this.round, over });
@@ -321,7 +321,7 @@ class ArenaRef {
       this.emit({ t: 'hz', id, k: 'pt', x, web: web ? 1 : 0, d: 1000 });
     }
   }
-  tick(dt) {
+  tick(dt: number) {
     this.clock += dt;
     if (this.phase === 'go') { this.phaseT -= dt; if (this.phaseT <= 0) { this.phase = 'fight'; this.emit({ t: 'go', left: this.left }); } return; }
     if (this.phase === 'rend') {
@@ -371,7 +371,7 @@ interface ArenaInput { left: boolean; right: boolean; jump: boolean; attack: boo
 class Fighter {
   declare sc: Phaser.Scene; declare hero: string; declare ak: string; declare facing: number; declare held: Partial<ArenaInput>; declare s: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   declare attacking: number; declare atkDur: number; declare hurtT: number; declare superT: number; declare dashT: number; declare low: boolean; declare slideT: number; declare slideCd: number; declare slowT: number; declare swings: number; declare kd: boolean;
-  declare hitDone: boolean; declare slideDone: boolean; declare web: Phaser.GameObjects.Image;
+  declare hitDone: boolean; declare slideDone: boolean; declare web: Phaser.GameObjects.Image; declare lastA: number;
   constructor(sc: Phaser.Scene, x: number, hero: string, pre: string, facing: number) {
     this.sc = sc; this.hero = hero; this.ak = hero; this.facing = facing; this.held = {};
     const p = this.s = sc.physics.add.sprite(x, AR.G - 4, hero + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(10);
@@ -380,11 +380,11 @@ class Fighter {
     this.attacking = 0; this.atkDur = 260; this.hurtT = 0; this.superT = 0; this.dashT = 0; this.low = false; this.slideT = 0; this.slideCd = 0; this.slowT = 0; this.swings = 0; this.kd = false;
   }
   get x() { return this.s.x; } get y() { return this.s.y; }
-  reset(x, facing) {
+  reset(x: number, facing: number) {
     const p = this.s; this.setLow(false); p.body.reset(x, AR.G - 4); p.setVelocity(0, 0); p.clearTint(); p.setAngle(0);
     this.facing = facing; p.setFlipX(facing < 0); this.attacking = this.hurtT = this.superT = this.dashT = this.slideT = this.slowT = 0; this.kd = false; p.play(this.ak + '_idle');
   }
-  setLow(on) {
+  setLow(on: boolean) {
     const p = this.s;
     if (on) { p.body.setSize(60, LOW_H).setOffset(175, 335 - LOW_H); this.low = true; }
     else { if (this.low) { if (!this.room()) return false; p.body.setSize(60, 195).setOffset(175, 140); } this.low = false; }
@@ -399,7 +399,7 @@ class Fighter {
   // inp: {left,right,jump,attack,down,super, face}; returns 'swing' | 'slide' | 'super' | 'jump' | null
   update(inp: ArenaInput, dt: number, locked: boolean, canSuper: boolean) {
     const p = this.s, onG = this.onGround(); let ev: string | null = null;
-    const edge = k => inp[k] && !this.held[k];
+    const edge = (k: keyof ArenaInput) => inp[k] && !this.held[k];
     this.slideCd = Math.max(0, this.slideCd - dt); this.slowT = Math.max(0, this.slowT - dt);
     const slow = this.slowT > 0 ? 0.5 : 1;
     if (this.hurtT > 0) { this.hurtT -= dt; if (onG && this.hurtT < 200) p.setVelocityX(p.body.velocity.x * 0.8); if (this.hurtT <= 0) this.kd = false; }
@@ -441,7 +441,7 @@ class Fighter {
     if (this.hero === 'sava' && !this.onGround()) p.setVelocityY(900);
     if (this.hero === 'sasha') this.dashT = 220;
   }
-  hurt(dir, kd) {
+  hurt(dir: number, kd: boolean) {
     const p = this.s; this.hurtT = kd ? 650 : 280; this.kd = !!kd; this.attacking = 0; this.dashT = 0; this.superT = 0;
     if (this.low) this.setLow(false);
     p.setVelocity(dir * (kd ? 320 : 230), kd ? -300 : -220); p.play(this.ak + '_hurt', true);
@@ -452,9 +452,9 @@ class Fighter {
 }
 // body rectangles: standing / low (slide) and the attack and slide hit boxes (Game.hitScan / slideHit, tuned for PvP:
 // the sword sweeps above the waist, so a slide passes under it)
-const bodyRect = (x, y, low) => new Phaser.Geom.Rectangle(x - 17, y - (low ? 59 : 109), 34, low ? 59 : 109);
-const atkRect = (x, y, f) => new Phaser.Geom.Rectangle(f > 0 ? x - 10 : x - 100, y - 130, 110, 68);
-const slideRect = (x, y, f) => new Phaser.Geom.Rectangle(f > 0 ? x - 20 : x - 95, y - 75, 115, 75);
+const bodyRect = (x: number, y: number, low: boolean | number) => new Phaser.Geom.Rectangle(x - 17, y - (low ? 59 : 109), 34, low ? 59 : 109);
+const atkRect = (x: number, y: number, f: number) => new Phaser.Geom.Rectangle(f > 0 ? x - 10 : x - 100, y - 130, 110, 68);
+const slideRect = (x: number, y: number, f: number) => new Phaser.Geom.Rectangle(f > 0 ? x - 20 : x - 95, y - 75, 115, 75);
 
 // the other player's hero online: no physics, positions interpolated 100 ms behind
 class RemoteFighter {
@@ -468,9 +468,9 @@ class RemoteFighter {
     this.slowT = 0;
   }
   get x() { return this.s.x; } get y() { return this.s.y; }
-  reset(x, facing) { this.buf = []; this.s.setPosition(x, AR.G - 4); this.facing = facing; this.s.setFlipX(facing < 0); this.low = false; }
-  push(m, now) { this.buf.push({ t: now, x: m.x, y: m.y, a: m.a, f: m.f, l: m.l, n: m.n }); if (this.buf.length > 30) this.buf.shift(); }
-  update(now, dt) {
+  reset(x: number, facing: number) { this.buf = []; this.s.setPosition(x, AR.G - 4); this.facing = facing; this.s.setFlipX(facing < 0); this.low = false; }
+  push(m: any, now: number) { this.buf.push({ t: now, x: m.x, y: m.y, a: m.a, f: m.f, l: m.l, n: m.n }); if (this.buf.length > 30) this.buf.shift(); }
+  update(now: number, dt: number) {
     this.slowT = Math.max(0, this.slowT - dt);
     const b = this.buf; if (!b.length) return;
     const rt = now - 100; let i = b.length - 1; while (i > 0 && b[i - 1].t > rt) i--;
@@ -501,14 +501,14 @@ class ArenaMatch extends Phaser.Scene {
   declare netMsg: (m: any) => void; declare showWait: (s: string, secs: number) => void; declare hideWait: () => void;
   constructor() { super('arenaMatch'); }
   preload() { const LV = LVL[this.lvl]; if (LV && LV.preload) LV.preload(this); }
-  init(d) {
+  init(d: any) {
     this.d = d; this.mode = d.mode || 'bot'; this.lvl = d.lvl || 1; this.slot = d.slot || 0; this.op = 1 - this.slot; this.mir = !!d.mir;
     this.phase = 'go'; this.hp = [AR.HP, AR.HP]; this.sup = [0, 0]; this.wins = [0, 0]; this.round = 0; this.left = AR.ROUND_MS; this.gold = false;
     this.fx = []; this.ov = null; this.ref = null; this.ended = false; this.sendT = 0; this.trail = [1, 1]; this.invUntil = [0, 0]; this.bannerN = 0;
     this.botAI = { t: 0, plan: 'approach', atkCd: 600, planT: 0, supT: 1500 + Math.random() * 2500 }; this.waitOv = null; this.pingMs = 0; this.startedAt = Date.now();
   }
-  toC(m) { if (!this.mir) return m; const o = { ...m }; if (o.x != null) o.x = this.geo.M - o.x; if (o.vx != null) o.vx = -o.vx; if (o.f != null) o.f = -o.f; return o; }
-  fromC(m) {
+  toC(m: any) { if (!this.mir) return m; const o = { ...m }; if (o.x != null) o.x = this.geo.M - o.x; if (o.vx != null) o.vx = -o.vx; if (o.f != null) o.f = -o.f; return o; }
+  fromC(m: any) {
     if (!this.mir) return m; const o = { ...m }, M = this.geo.M;
     if (o.x != null) o.x = M - o.x; if (o.tx != null) o.tx = M - o.tx; if (o.vx != null) o.vx = -o.vx; if (o.f != null) o.f = -o.f; if (o.dir != null) o.dir = -o.dir;
     return o;
@@ -562,8 +562,8 @@ class ArenaMatch extends Phaser.Scene {
     this.dispSolid = (dc, r) => { const sc = Phaser.Math.Clamp(this.mir ? M - dc : dc, 0, L.W - 1), c = L.grid[r] && L.grid[r][sc]; return isSolid(c); };
     solidEdges(this, this.lvl, (dc, r) => dc >= geo.c0 - 15 && dc <= geo.c1 + 15 && this.dispSolid(dc, r) && L.grid[r][Phaser.Math.Clamp(this.mir ? M - dc : dc, 0, L.W - 1)], geo.c0 - 15, geo.c1 + 15);
     // spawn points: on the floor, away from low platforms (a hero standing under one would be stuck in it)
-    const free = x => { for (let dc = Math.floor((x - 22) / TILE); dc <= Math.floor((x + 22) / TILE); dc++) for (let r = 5; r <= 8; r++) if (this.dispSolid(dc, r)) return false; return true; };
-    const find = (x, dir) => { for (let i = 0; i < 40; i++) { const xx = x + dir * i * 12; if (free(xx)) return xx; const yy = x - dir * i * 12; if (free(yy)) return yy; } return x; };
+    const free = (x: number) => { for (let dc = Math.floor((x - 22) / TILE); dc <= Math.floor((x + 22) / TILE); dc++) for (let r = 5; r <= 8; r++) if (this.dispSolid(dc, r)) return false; return true; };
+    const find = (x: number, dir: number) => { for (let i = 0; i < 40; i++) { const xx = x + dir * i * 12; if (free(xx)) return xx; const yy = x - dir * i * 12; if (free(yy)) return yy; } return x; };
     this.spawnL = find(geo.X0 + AR.SPAWN, 1); this.spawnR = find(geo.X1 - AR.SPAWN, -1);
     this.walls = this.physics.add.staticGroup();
     for (const wx of [geo.X0 - 10, geo.X1 + 10]) { const z = this.add.zone(wx, WORLD_H / 2, 20, WORLD_H * 2); this.physics.add.existing(z, true); this.walls.add(z); }
@@ -594,7 +594,7 @@ class ArenaMatch extends Phaser.Scene {
     this.superRing = this.add.graphics(); ui.add(this.superRing);
     this.menuB = this.add.container(0, 0); const mc = this.add.circle(0, 0, 22, AR_INK, 0.45).setStrokeStyle(3, 0xffffff, 0.6); this.menuB.add([mc, txt(this, 0, 1, '☰', 22, '#ffffff', 4)]); ui.add(this.menuB);
     this.menuZ = this.add.zone(0, 0, 110, 96).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
-    this.menuZ.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); this.openMenu(); });
+    this.menuZ.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); this.openMenu(); });
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.openMenu());
     this.layoutUI();
   }
@@ -613,7 +613,7 @@ class ArenaMatch extends Phaser.Scene {
       fitText(o.nm, this.bw, { full: o.pl.name, ellipsis: true, minSize: 15 });
       o.nm.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx : bx + this.bw, by - 14);
       o.supT.setOrigin(o.left ? 0 : 1, 0.5).setPosition(o.left ? bx + 6 * 26 + 10 : bx + this.bw - 6 * 26 - 10, by + 37);
-      o.stars.forEach((s, i) => s.setPosition(ax - 13 + i * 26, ay + 44));
+      o.stars.forEach((s: Phaser.GameObjects.Star, i: number) => s.setPosition(ax - 13 + i * 26, ay + 44));
     });
     const g = this.timerG, tw = 96, ty = 14 + top; g.clear();
     g.fillStyle(AR_INK, 1); g.fillRoundedRect(w / 2 - tw / 2 - 4, ty - 2, tw + 8, 66, 16);
@@ -645,7 +645,7 @@ class ArenaMatch extends Phaser.Scene {
         g.fillStyle(AR_INK, 1); g.fillRoundedRect(px - 2, py - 2, 26, 14, 5); g.fillStyle(on ? (full ? 0xffb02a : AR_GOLD) : 0x3a3048, 1); g.fillRoundedRect(px, py, 22, 10, 4);
       }
       o.supT.setVisible(sup >= SUPER_MAX);
-      o.stars.forEach((st, k) => st.setFillStyle(k < this.wins[s] ? AR_GOLD : 0x3a3048));
+      o.stars.forEach((st: Phaser.GameObjects.Star, k: number) => st.setFillStyle(k < this.wins[s] ? AR_GOLD : 0x3a3048));
     });
     const sb = this.btn.super, r = this.superRing, k = this.sup[this.slot] / SUPER_MAX; r.clear();
     r.lineStyle(8, AR_GOLD, 1); r.beginPath(); r.arc(sb.x, sb.y, sb.r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); r.strokePath();
@@ -663,15 +663,15 @@ class ArenaMatch extends Phaser.Scene {
     for (const ptr of this.input.manager.pointers) {
       if (!ptr.isDown || ptr === sp) continue; let best: string | null = null, bd = 1e9;
       for (const id in this.btn) { if (!this.btn[id].visible) continue; const b = this.btn[id], d = Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y); if (d < b.r + 22 && d - b.r < bd) { bd = d - b.r; best = id; } }
-      if (best) st[best] = true;
+      if (best) st[best as keyof typeof st] = true;
     }
-    for (const id in this.btn) this.btn[id].setScale(st[id] ? 0.9 : 1);
-    const K = this.keys, kd = k => K && K[k] && K[k].isDown;
+    for (const id in this.btn) this.btn[id].setScale(st[id as keyof typeof st] ? 0.9 : 1);
+    const K = this.keys, kd = (k: string) => K && K[k] && K[k].isDown;
     return { left: st.left || kd('LEFT') || kd('A'), right: st.right || kd('RIGHT') || kd('D'), jump: st.jump || kd('UP') || kd('W') || kd('SPACE'),
       attack: st.attack || kd('J') || kd('X') || kd('Z'), super: st.super || kd('K') || kd('C'), down: st.down || kd('DOWN') || kd('S') || kd('L') };
   }
   // ---------- loop ----------
-  update(time, delta) {
+  update(time: number, delta: number) {
     const dt = Math.min(delta, 100), now = this.time.now, locked = this.phase !== 'fight' || !!this.waitOv;
     const inp = this.readTouch();
     const ev = this.me.update(inp, dt, locked, this.sup[this.slot] >= SUPER_MAX);
@@ -698,8 +698,8 @@ class ArenaMatch extends Phaser.Scene {
     for (const F of [this.me, this.opp]) if (F.slowT > 0) { if (!F.web) F.web = this.add.image(0, 0, 'c3_web').setScale(1.4).setAlpha(0.8).setDepth(11); F.web.setVisible(true).setPosition(F.x, F.y - 55).setAngle(time / 20); } else if (F.web) F.web.setVisible(false);
   }
   // narrow screens (iPad 4:3) can't show the whole arena: the camera always keeps my own hero in view
-  keepMe(x) { const w = this.scale.width, m = Math.min(170, w * 0.22), mx = this.me ? this.me.x : x + w / 2; return Phaser.Math.Clamp(x, mx - w + m, mx - m); }
-  checkHits(A, D, aSlot) {
+  keepMe(x: number) { const w = this.scale.width, m = Math.min(170, w * 0.22), mx = this.me ? this.me.x : x + w / 2; return Phaser.Math.Clamp(x, mx - w + m, mx - m); }
+  checkHits(A: Fighter, D: Fighter | RemoteFighter, aSlot: number) {
     const dSlot = 1 - aSlot; if (this.time.now < this.invUntil[dSlot] - 120) return;
     const db = bodyRect(D.x, D.y, D.low);
     if (A.attacking > 0 && !A.hitDone) {
@@ -708,18 +708,18 @@ class ArenaMatch extends Phaser.Scene {
     }
     if (A.low && !A.slideDone && Phaser.Geom.Intersects.RectangleToRectangle(slideRect(A.x, A.y, A.facing), db)) { A.slideDone = true; this.spark(D.x, D.y - 40); this.send(aSlot, { t: 'hit', k: 'slide' }); }
   }
-  castSuper(F, slot) {
+  castSuper(F: Fighter, slot: number) {
     this.sup[slot] = 0; this.hud();
     this.send(slot, { t: 'sup', x: Math.round(F.x), y: Math.round(F.y), f: F.facing });
   }
-  spark(x, y) { const s = this.add.image(x, y, 'burst').setScale(0.3).setDepth(20); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); SFX.play('hit'); }
-  pop(F, s, col = '#ffd23f') { const t = txt(this, F.x, F.y - 150, s, 20, col, 6).setDepth(21); this.tweens.add({ targets: t, y: t.y - 40, alpha: 0, delay: 350, duration: 600, onComplete: () => t.destroy() }); }
-  banner(s, size = 40, col = '#ffd23f', hold = 900) {
+  spark(x: number, y: number) { const s = this.add.image(x, y, 'burst').setScale(0.3).setDepth(20); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); SFX.play('hit'); }
+  pop(F: { x: number; y: number }, s: string, col = '#ffd23f') { const t = txt(this, F.x, F.y - 150, s, 20, col, 6).setDepth(21); this.tweens.add({ targets: t, y: t.y - 40, alpha: 0, delay: 350, duration: 600, onComplete: () => t.destroy() }); }
+  banner(s: string, size = 40, col = '#ffd23f', hold = 900) {
     const t = txt(this, this.scale.width / 2, H / 2 - 60, s, size, col, 12).setScrollFactor(0).setDepth(110).setScale(0.4).setAlpha(0);
     this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 220, ease: 'Back.out', onComplete: () => this.tweens.add({ targets: t, alpha: 0, delay: hold, duration: 250, onComplete: () => t.destroy() }) });
   }
   // ---------- messages from the referee (local or server), already in the local frame ----------
-  onMsg(m) {
+  onMsg(m: any) {
     if (!this.me || !this.me.s.active) return;
     switch (m.t) {
       case 'round': {
@@ -743,7 +743,7 @@ class ArenaMatch extends Phaser.Scene {
       default: if (this.netMsg) this.netMsg(m);
     }
   }
-  onHp(m) {
+  onHp(m: any) {
     const prevSup = this.sup.slice(); this.hp = m.hp; this.sup = m.sup; this.invUntil[m.tgt] = this.time.now + AR.INV;
     const T = this.F[m.tgt], dir = m.dir || 1;
     if (m.k === 'hz') { SFX.play('hurt'); this.cameras.main.shake(120, 0.005); }
@@ -756,9 +756,9 @@ class ArenaMatch extends Phaser.Scene {
   }
   clearFx() { this.fx.forEach(f => f.kill && f.kill()); this.fx = []; }
   // ---------- hazards (mockup: «!» and a ring 1 s ahead, then the strike) ----------
-  hazardFx(m) {
+  hazardFx(m: any) {
     const kind = arenaOf(this.lvl).hz, geo = this.geo, gy = AR.G, objs: Phaser.GameObjects.GameObject[] = [], kill = () => objs.forEach(o => o.active && o.destroy());
-    const warn = (x, y) => {
+    const warn = (x: number, y: number) => {
       const mk = this.add.graphics().setDepth(6); mk.fillStyle(0xff5a1e, 0.3); mk.fillEllipse(x, gy + 2, 120, 22); mk.lineStyle(4, AR_GOLD, 0.95); mk.strokeEllipse(x, gy + 2, 120, 22);
       const ex = txt(this, x, y, '!', 30, '#ffd23f', 7).setDepth(19); objs.push(mk, ex);
       this.tweens.add({ targets: [mk, ex], alpha: 0.35, yoyo: true, repeat: -1, duration: 160 });
@@ -769,7 +769,7 @@ class ArenaMatch extends Phaser.Scene {
       const x0 = m.dir > 0 ? geo.X0 : geo.X1, wx = x0 + m.dir * 40;
       const ex = txt(this, wx, gy - 70, '!', 34, '#ffd23f', 8).setDepth(19), ar = txt(this, wx + m.dir * 34, gy - 70, m.dir > 0 ? '▶︎' : '◀︎', 24, '#ffd23f', 6).setDepth(19); objs.push(ex, ar);
       this.tweens.add({ targets: [ex, ar], alpha: 0.3, yoyo: true, repeat: -1, duration: 150 });
-      const f: any = { ground: true, dir: m.dir, x: x0, t: -(m.d || 1000), kill, upd: dt => {
+      const f: any = { ground: true, dir: m.dir, x: x0, t: -(m.d || 1000), kill, upd: (dt: number) => {
         f.t += dt; if (f.t < 0) return true;
         if (!f.o) { ex.destroy(); ar.destroy(); f.o = kind === 'wave' || kind === 'swave' ? this.add.sprite(x0, gy + 2, 'k5_wave').setOrigin(0.5, 145 / 150).setScale(0.75, 0.9).setDepth(9).play('k5wave').setFlipX(m.dir < 0) : kind === 'boulder' ? this.add.image(x0, gy - 34, 'n4_rock').setScale(1.1).setDepth(12).setTint(0x9a9080) : this.add.image(x0, gy - 30, 'i2_barrel').setScale(0.8).setDepth(12); if (kind === 'swave') f.o.setTint(0xb48cff); objs.push(f.o); }
         f.x = x0 + m.dir * f.t * 0.33; f.o.x = f.x; if (kind !== 'wave' && kind !== 'swave') f.o.angle += m.dir * dt * 0.5;
@@ -779,7 +779,7 @@ class ArenaMatch extends Phaser.Scene {
       this.fx.push(f); return;
     }
     const x = m.x, [mk, ex] = warn(x, gy - 30), d = m.d || 1000;
-    const f: any = { zone: true, x, r: 48, t: -d, kill, upd: dt => {
+    const f: any = { zone: true, x, r: 48, t: -d, kill, upd: (dt: number) => {
       f.t += dt;
       if (kind !== 'hands') {   // falling from the sky, lands exactly at the strike
         if (f.t > -320 && !f.o) {
@@ -807,14 +807,14 @@ class ArenaMatch extends Phaser.Scene {
     this.fx.push(f);
   }
   // ---------- supers (every one is announced and can be dodged) ----------
-  superFx(m) {
+  superFx(m: any) {
     const F = this.F[m.s], h = m.h, gy = AR.G, objs: Phaser.GameObjects.GameObject[] = [], kill = () => objs.forEach(o => o.active && o.destroy());
     if (m.s !== this.slot && F instanceof Fighter && F.superT <= 0) F.startSuper();   // bot
     this.time.delayedCall(h === 'alisa' || h === 'sasha' || h === 'marik' || h === 'sonya' || h === 'ira' || h === 'kira' || h === 'matvii' ? 120 : 250, () => SFX.play(h));
     if (h === 'sava') {
-      const f: any = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: dt => {
+      const f: any = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: (dt: number) => {
         f.t += dt; if (f.t < 0) return true;
-        if (!f.w) { this.cameras.main.shake(420, 0.012); f.w = [-1, 1].map(d => { const s = this.add.sprite(m.x, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.75).setDepth(9).play('shockwave').setFlipX(d < 0); objs.push(s); return s; }); const b = this.add.image(m.x, gy - 10, 'burst').setScale(0.3).setDepth(20); objs.push(b); this.tweens.add({ targets: b, scale: 0.8, alpha: 0, duration: 380 }); }
+        if (!f.w) { this.cameras.main.shake(420, 0.012); f.w = [-1, 1].map((d: number) => { const s = this.add.sprite(m.x, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.75).setDepth(9).play('shockwave').setFlipX(d < 0); objs.push(s); return s; }); const b = this.add.image(m.x, gy - 10, 'burst').setScale(0.3).setDepth(20); objs.push(b); this.tweens.add({ targets: b, scale: 0.8, alpha: 0, duration: 380 }); }
         const d = f.t * 0.42; f.w[0].x = m.x - d; f.w[1].x = m.x + d; f.xs = [m.x - d, m.x + d];
         f.x = (this.me.x < m.x ? f.w[0] : f.w[1]).x; f.dir = this.me.x < m.x ? -1 : 1;
         if (this.mode === 'bot') { f.x = (this.opp.x < m.x ? f.w[0] : f.w[1]).x; f.dir = this.opp.x < m.x ? -1 : 1; }
@@ -828,7 +828,7 @@ class ArenaMatch extends Phaser.Scene {
       this.tweens.add({ targets: [mk, ex], alpha: 0.35, yoyo: true, repeat: -1, duration: 120 });
       const dark = this.add.rectangle(0, 0, this.scale.width, H, 0x0a0a2a, 0).setOrigin(0).setScrollFactor(0).setDepth(15); objs.push(dark);
       this.tweens.add({ targets: dark, fillAlpha: 0.4, duration: 200 });
-      const f: any = { zone: true, x, r: 55, t: 0, kill, upd: dt => {
+      const f: any = { zone: true, x, r: 55, t: 0, kill, upd: (dt: number) => {
         f.t += dt;
         if (f.t >= 450 && !f.hit) {
           f.hit = true; mk.destroy(); ex.destroy(); const top = this.cameras.main.scrollY - 20, bolt = this.add.sprite(x, gy, 'bolt').setOrigin(0.5, 1).setDepth(21).play('bolt'); bolt.setScale(0.6, (gy - top) / 550); objs.push(bolt);
@@ -844,10 +844,10 @@ class ArenaMatch extends Phaser.Scene {
         const wv = this.add.sprite(m.x + m.f * 30, m.y - 100, 'waves').play('waves').setScale(0.15).setDepth(21).setBlendMode('ADD'); objs.push(wv);
         this.tweens.add({ targets: wv, x: m.x + m.f * 260, scale: 1.4, alpha: 0, delay: 120 + k * 120, duration: 600, onComplete: () => wv.destroy() });
       }
-      this.fx.push({ zone: true, x: m.x + m.f * 170, r: 190, t: 0, kill, upd(dt) { this.t += dt; return this.t < 600; } });
+      this.fx.push({ zone: true, x: m.x + m.f * 170, r: 190, t: 0, kill, upd(dt: number) { this.t += dt; return this.t < 600; } });
     } else if (h === 'marik') {   // «Гол!»: a blazing ball kicked forward, bouncing low along the ground (jump over it)
       const ball = this.add.sprite(m.x + m.f * 40, gy - 24, 'football_fire').play('fball').setOrigin(400 / 520, 0.5).setScale(0.42 * m.f, 0.42).setDepth(21).setVisible(false); objs.push(ball);
-      const f: any = { ground: true, t: -250, x: m.x, dir: m.f, kill, upd: dt => {
+      const f: any = { ground: true, t: -250, x: m.x, dir: m.f, kill, upd: (dt: number) => {
         f.t += dt; if (f.t < 0) return true;
         const d = f.t * 0.6; f.x = m.x + m.f * d;
         if (!ball.visible) { ball.setVisible(true); this.cameras.main.shake(120, 0.005); }
@@ -861,14 +861,14 @@ class ArenaMatch extends Phaser.Scene {
       this.tweens.add({ targets: bb, scale: 0.45, duration: 160, ease: 'Back.out' });
       const g = this.add.graphics().setDepth(20).setBlendMode('ADD'); objs.push(g);
       const cols = [0x1fe6d6, 0xb6ff3a];
-      const f: any = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: dt => {
+      const f: any = { ground: true, t: -250, x: m.x, dir: 0, kill, upd: (dt: number) => {
         f.t += dt; g.clear(); if (f.t < 0) return true;
         const xs: number[] = []; let live = false;
         for (const k of [0, 1]) { const e = f.t - k * 300; if (e < 0) { live = true; continue; } const d = e * 0.5; if (d > 560) continue; live = true; xs.push(m.x - d, m.x + d);
           if (e < 40 && !f['b' + k]) { f['b' + k] = 1; this.cameras.main.shake(90, 0.005); this.tweens.add({ targets: bb, scaleX: 0.52, scaleY: 0.38, yoyo: true, duration: 80 }); }
           const a = 1 - d / 560; g.lineStyle(14 * a + 5, cols[k], 0.85 * a + 0.15); g.strokeEllipse(m.x, gy - 6, d * 2 + 30, 46); g.lineStyle(3, 0xffffff, 0.9 * a + 0.1); g.strokeEllipse(m.x, gy - 6, d * 2 + 30, 46);
           for (const sd of [-1, 1]) { g.fillStyle(cols[k], 0.9); g.fillRect(m.x + sd * d - 6, gy - 34, 12, 30); } }
-        f.xs = xs.length ? xs : null; if (xs.length) { const me = this.mode === 'bot' ? this.opp : this.me; f.x = xs.reduce((a, x) => Math.abs(x - me.x) < Math.abs(a - me.x) ? x : a); }
+        f.xs = xs.length ? xs : null; if (xs.length) { const me = this.mode === 'bot' ? this.opp : this.me; f.x = xs.reduce((a: number, x: number) => Math.abs(x - me.x) < Math.abs(a - me.x) ? x : a); }
         if (!live) { this.tweens.add({ targets: bb, alpha: 0, scale: 0.2, duration: 200, onComplete: kill }); return false; }
         return true;
       } };
@@ -877,7 +877,7 @@ class ArenaMatch extends Phaser.Scene {
       ribbonTex(this);
       const mk = this.add.graphics().setDepth(6); mk.fillStyle(0xe0389a, 0.2); mk.fillEllipse(m.x, gy + 2, 600, 44); mk.lineStyle(4, 0xff8ad0, 1); mk.strokeEllipse(m.x, gy + 2, 600, 44); objs.push(mk);
       this.tweens.add({ targets: mk, alpha: 0.4, yoyo: true, repeat: -1, duration: 110 });
-      const f: any = { zone: true, x: m.x, r: 300, t: 0, kill, upd: dt => {
+      const f: any = { zone: true, x: m.x, r: 300, t: 0, kill, upd: (dt: number) => {
         f.t += dt;
         if (f.t >= 500 && !f.hit) {
           f.hit = true; mk.destroy(); this.cameras.main.shake(140, 0.005);
@@ -891,7 +891,7 @@ class ArenaMatch extends Phaser.Scene {
       const key = ((F && F.ak) || h) + '_super', ghost = this.add.sprite(m.x, gy - 4, key).setOrigin(0.5, 335 / 350).setScale(CS).setFlipX(m.f < 0).setDepth(21).setVisible(false); objs.push(ghost);
       if (this.anims.exists(key)) ghost.play(key);
       const trail = this.add.graphics().setDepth(20).setBlendMode('ADD'); objs.push(trail);
-      const f: any = { ground: true, t: -120, x: m.x, dir: m.f, kill, upd: dt => {
+      const f: any = { ground: true, t: -120, x: m.x, dir: m.f, kill, upd: (dt: number) => {
         f.t += dt; if (f.t < 0) return true;
         const d = f.t * 1.2; f.x = m.x + m.f * d;
         if (!ghost.visible) { ghost.setVisible(true); this.cameras.main.shake(120, 0.005); }
@@ -904,7 +904,7 @@ class ArenaMatch extends Phaser.Scene {
     } else if (h === 'ira') {   // «Тисяча сердець»: the coat flies open, a pink ring marks the burst, then hearts burst out all around her (keep away)
       const mk = this.add.graphics().setDepth(6); mk.fillStyle(0xff7fae, 0.22); mk.fillEllipse(m.x, gy + 2, 480, 40); mk.lineStyle(4, 0xffd0e0, 1); mk.strokeEllipse(m.x, gy + 2, 480, 40); objs.push(mk);
       this.tweens.add({ targets: mk, alpha: 0.4, yoyo: true, repeat: -1, duration: 110 });
-      const f: any = { zone: true, x: m.x, r: 240, t: 0, kill, upd: dt => {
+      const f: any = { zone: true, x: m.x, r: 240, t: 0, kill, upd: (dt: number) => {
         f.t += dt;
         if (f.t >= 350 && !f.hit) {
           f.hit = true; mk.destroy(); this.cameras.main.shake(140, 0.005);
@@ -917,7 +917,7 @@ class ArenaMatch extends Phaser.Scene {
       this.fx.push(f);
     } else {   // sasha: dash-slash, a shining crescent along the dash
       const wave = this.add.graphics().setDepth(21).setBlendMode('ADD'); objs.push(wave);
-      const arc = (r, w, col, a) => { wave.lineStyle(w, col, a); wave.beginPath(); wave.arc(0, 0, r, -1.15, 1.15, false); wave.strokePath(); };
+      const arc = (r: number, w: number, col: number, a: number) => { wave.lineStyle(w, col, a); wave.beginPath(); wave.arc(0, 0, r, -1.15, 1.15, false); wave.strokePath(); };
       arc(118, 46, 0xffc23a, 0.25); arc(118, 26, 0xffb020, 0.6); arc(116, 14, 0xffe27a, 1); arc(114, 5, 0xffffff, 1);
       wave.setPosition(m.x + m.f * 30, m.y - 70).setScale(0.4 * m.f, 0.4);
       this.tweens.add({ targets: wave, x: m.x + m.f * 330, scaleX: 0.9 * m.f, scaleY: 0.9, duration: 260, ease: 'Sine.out', onComplete: () => this.tweens.add({ targets: wave, alpha: 0, duration: 200, onComplete: () => wave.destroy() }) });
@@ -926,14 +926,14 @@ class ArenaMatch extends Phaser.Scene {
   }
   // ---------- round end (mockup 04) ----------
   closeOverlay() { if (this.ov) { this.ov.forEach(o => o.destroy()); this.ov = null; } }
-  roundEnd(m) {
+  roundEnd(m: any) {
     this.phase = 'rend'; this.wins = m.wins; this.hud(); this.closeOverlay(); this.menuB.setVisible(false);
     const w = this.scale.width, ov = this.ov = [] as any[], meWon = m.w === this.slot, winName = meWon ? (this.d.me.name) : this.d.opp.name;
     const W = this.F[m.w], Lf = this.F[1 - m.w];
     if (W instanceof Fighter && W.hurtT <= 0) { W.s.play(W.ak + '_super'); }
     if (Lf) for (let i = 0; i < 4; i++) { const st = arStar(this, Lf.x, Lf.y - 128, true, 0.6).setDepth(21); ov.push(st); const a0 = i / 4 * Math.PI * 2; this.tweens.addCounter({ from: 0, to: 1, duration: 900, repeat: -1, onUpdate: tw => { const a = a0 + tw.getValue() * Math.PI * 2; st.setPosition(Lf.x + Math.cos(a) * 40, Lf.y - 128 + Math.sin(a) * 8); } }); }
     SFX.play(meWon ? 'win' : 'kill');
-    const add = o => { o.setScrollFactor(0).setDepth(120); ov.push(o); return o; };
+    const add = (o: any) => { o.setScrollFactor(0).setDepth(120); ov.push(o); return o; };
     add(this.add.rectangle(0, 90, w, H - 90, AR_INK, 0.35).setOrigin(0));
     add(this.add.image(w / 2, 128, 'burst').setScale(1.05).setAlpha(0.9));
     const title = add(fitText(txt(this, w / 2, 126, m.why === 'time' ? tr('ЧАС ВИЙШОВ!') : m.why === 'gold' ? tr('ЗОЛОТИЙ УДАР!') : m.why === 'left' ? tr('СУПЕРНИК ВИЙШОВ') : tr('НОКАУТ!'), m.why === 'ko' ? 76 : 56, '#ffd23f', 16), w - 60).setAngle(-4));
@@ -941,7 +941,7 @@ class ArenaMatch extends Phaser.Scene {
     const g = add(this.add.graphics()), pw = Math.min(460, w - 40), py = 176; g.fillStyle(AR_INK, 0.85); g.fillRoundedRect(w / 2 - pw / 2, py, pw, 82, 18); g.lineStyle(4, AR_GOLD, 1); g.strokeRoundedRect(w / 2 - pw / 2, py, pw, 82, 18);
     const rt = add(txt(this, w / 2, py + 22, '', 22, '#ffffff', 6));
     if (meWon) fitText(rt, pw - 28, { full: tr('Ти перемагаєш у раунді ') + m.n });
-    else fitText(rt, pw - 28, { full: winName, ellipsis: true, minSize: 18, fmt: s => s + tr(' перемагає в раунді ') + m.n });
+    else fitText(rt, pw - 28, { full: winName, ellipsis: true, minSize: 18, fmt: (s: string) => s + tr(' перемагає в раунді ') + m.n });
     const a = m.wins[this.slot], b = m.wins[this.op];
     add(arStar(this, w / 2 - 92, py + 56, a >= 1, 1)); add(arStar(this, w / 2 - 56, py + 56, a >= 2, 1));
     add(txt(this, w / 2, py + 57, a + ' : ' + b, 28, '#ffd23f', 6));
@@ -950,7 +950,7 @@ class ArenaMatch extends Phaser.Scene {
     if (m.over) cd.setText(tr('Кінець бою!'));
     else { let n = 3; const tick = () => { if (!cd.active) return; cd.setText(tr('Раунд ') + (m.n + 1) + tr(' через ') + n + '…'); if (--n > 0) this.time.delayedCall(1000, tick); }; tick(); }
   }
-  matchEnd(m) {
+  matchEnd(m: any) {
     if (this.ended) return; this.ended = true; this.phase = 'end';
     const win = m.w === this.slot;
     let reward = m.reward || null;
@@ -977,14 +977,14 @@ class ArenaMatch extends Phaser.Scene {
     SFX.stopMusic(); this.scene.stop('arenaPause'); this.scene.start('arenaMenu');
   }
   // ---------- the bot: simple, readable, beatable ----------
-  botThink(dt) {
+  botThink(dt: number) {
     const b = this.opp, me = this.me, B = this.botAI, inp = { left: false, right: false, jump: false, attack: false, down: false, super: false, face: 0 };
     if (this.phase !== 'fight') return inp;
     B.t -= dt; B.atkCd -= dt; B.planT -= dt; B.supT -= dt;
-    const dx = me.x - b.x, adx = Math.abs(dx), dir = Math.sign(dx) || 1, onG = b.onGround(), go = d => { if (d > 0) inp.right = true; else inp.left = true; };
+    const dx = me.x - b.x, adx = Math.abs(dx), dir = Math.sign(dx) || 1, onG = b.onGround(), go = (d: number) => { if (d > 0) inp.right = true; else inp.left = true; };
     // dodge: jump over rolling hazards and ground waves, step out of marked zones
     for (const f of this.fx) {
-      if (f.ground && f.t >= -150 && onG) { const fx = f.xs ? f.xs.reduce((a, x) => Math.abs(x - b.x) < Math.abs(a - b.x) ? x : a) : f.x; const toward = f.xs ? true : Math.sign(b.x - fx) === f.dir; if (toward && Math.abs(fx - b.x) < 120 && Math.abs(fx - b.x) > 40 && Math.random() < 0.8) inp.jump = true; }
+      if (f.ground && f.t >= -150 && onG) { const fx = f.xs ? f.xs.reduce((a: number, x: number) => Math.abs(x - b.x) < Math.abs(a - b.x) ? x : a) : f.x; const toward = f.xs ? true : Math.sign(b.x - fx) === f.dir; if (toward && Math.abs(fx - b.x) < 120 && Math.abs(fx - b.x) > 40 && Math.random() < 0.8) inp.jump = true; }
       if (f.zone && Math.abs(f.x - b.x) < f.r + 25 && f.t < 450) { go(b.x < f.x ? -1 : 1); return inp; }
     }
     if (B.planT <= 0) {
@@ -1009,7 +1009,7 @@ class ArenaMatch extends Phaser.Scene {
 class ArenaPause extends Phaser.Scene {
   declare net: boolean; declare host: string; declare confirm: boolean;
   constructor() { super('arenaPause'); }
-  init(d) { this.net = !!(d && d.net); this.host = (d && d.host) || 'arenaMatch'; }
+  init(d: any) { this.net = !!(d && d.net); this.host = (d && d.host) || 'arenaMatch'; }
   create() {
     const w = this.scale.width, m = () => this.scene.get(this.host) as Phaser.Scene & { quit(): void };
     this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive();
@@ -1022,8 +1022,8 @@ class ArenaPause extends Phaser.Scene {
     // «are you sure?» before leaving the fight
     const cg = arPanel(this, w / 2 - 230, 200, 460, 200), ct = txt(this, w / 2, 250, tr('Вийти з бою?'), 34, '#ffd23f', 9);
     const conf = [cg, ct, arBtn(this, w / 2 - 105, 340, tr('Так'), () => m().quit(), { w: 180, fill: 0xc9c0dc }), arBtn(this, w / 2 + 105, 340, tr('Ні'), () => show(false), { w: 180 })];
-    const vis = (o, on) => { o.setVisible(on); if (o.z) o.z.input.enabled = on; };
-    const show = on => { main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };
+    const vis = (o: any, on: boolean) => { o.setVisible(on); if (o.z) o.z.input.enabled = on; };
+    const show = (on: boolean) => { main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };
     show(false);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.confirm ? show(false) : resume());
   }
@@ -1034,7 +1034,7 @@ class ArenaResult extends Phaser.Scene {
   declare d: any; declare oppRematch: boolean; declare meRematch: boolean; declare bg: any[]; declare winner: Phaser.GameObjects.Sprite; declare loser: Phaser.GameObjects.Sprite;
   declare bubbleSpr: Phaser.GameObjects.Sprite; declare bubbleUp: number; declare rem: any; declare badgeY: number; declare bx: number;
   constructor() { super('arenaResult'); }
-  init(d) { this.d = d; this.oppRematch = false; this.meRematch = false; }
+  init(d: any) { this.d = d; this.oppRematch = false; this.meRematch = false; }
   create() {
     const w = this.scale.width, d = this.d, win = d.win, lvl = d.lvl, top = Math.max(0, topInset() - 20);
     makeTrophy(this);
@@ -1092,13 +1092,13 @@ class ArenaResult extends Phaser.Scene {
     if (this.meRematch) return; this.meRematch = true; NET.send({ t: 'rematch' });
     this.rem.setLabel(tr('Чекаємо…')); this.rem.setEnabled(false); this.rem.setAlpha(1);
   }
-  netMsg(m) {
+  netMsg(m: any) {
     if (m.t === 'rematch' && m.s !== this.d.slot && !this.oppRematch) {   // the other player wants a rematch: canned bubble, no free text
       this.oppRematch = true; const hd = heroHead(this, this.bubbleSpr), x = Phaser.Math.Clamp(hd.x, 90, this.scale.width - 80), y = Math.max(60, hd.y - this.bubbleUp);
       const bub = this.add.graphics(); bub.fillStyle(0xffffff, 1); bub.lineStyle(4, AR_INK, 1); bub.fillRoundedRect(x - 80, y - 20, 150, 40, 14); bub.strokeRoundedRect(x - 80, y - 20, 150, 40, 14); bub.fillTriangle(x - 10, y + 18, x + 10, y + 18, x - 2, y + 34);
       bub.setDepth(5); fitText(txt(this, x - 5, y, tr('Ще раз?'), 20, '#1c1420', 0), 136).setDepth(5);
       const bd = this.add.graphics(), bx = this.bx; bd.fillStyle(0x3fd27a, 1); bd.fillRoundedRect(bx + 4, this.badgeY - 12, 114, 24, 10); bd.lineStyle(3, AR_INK, 1); bd.strokeRoundedRect(bx + 4, this.badgeY - 12, 114, 24, 10);
-      fitText(txt(this, bx + 61, this.badgeY, '', 13, '#1c1420', 0), 104, { full: this.d.opp.name, ellipsis: true, minSize: 11, fmt: s => s + ' ✓' });
+      fitText(txt(this, bx + 61, this.badgeY, '', 13, '#1c1420', 0), 104, { full: this.d.opp.name, ellipsis: true, minSize: 11, fmt: (s: string) => s + ' ✓' });
       SFX.play('ready');
     } else if (m.t === 'gone') {
       this.rem.setLabel(tr('Реванш')); this.rem.setEnabled(false); arToast(this, tr('Суперник вийшов'), '#ffe9a0', 470);
@@ -1106,9 +1106,9 @@ class ArenaResult extends Phaser.Scene {
       NET.handler = null; this.scene.start('arenaLobby', { room: m.id, lvl: this.d.lvl, hero: this.d.me.hero, connected: true, first: m });
     }
   }
-  update(t) { this.bg.forEach((b, i) => b.tilePositionX = t * 0.01 * (i + 1)); }
+  update(t: number) { this.bg.forEach((b, i) => b.tilePositionX = t * 0.01 * (i + 1)); }
 }
-function botHero(not) { const o = HEROES.filter(h => h.id !== not); return o[Math.floor(Math.random() * o.length)].id; }
+function botHero(not: string) { const o = HEROES.filter(h => h.id !== not); return o[Math.floor(Math.random() * o.length)].id; }
 
 // ---------------- arena menu (mockup 01) ----------------
 class ArenaMenu extends Phaser.Scene {
@@ -1139,7 +1139,7 @@ class ArenaMenu extends Phaser.Scene {
       const z = this.add.zone(x + cw / 2, cy + (chh + 38) / 2, cw, chh + 38).setInteractive({ useHandCursor: true });
       const card = { a, x, g, b, nm, ck, ct, th, z, ts: [th, nm, bs, ck, ct, z] };
       // on release, so a sideways drag through the row doesn't pick an arena; the world's art loads before the backdrop changes
-      z.on('pointerup', p => {
+      z.on('pointerup', (p: Phaser.Input.Pointer) => {
         if (p.getDistance() > 12) return; SFX.play('click'); this.sel = a.lvl; store.set('arenaLvl', a.lvl); this.drawCards();
         loadWorldArt(this, [a.lvl], () => { if (this.sys.isActive() && this.sel === a.lvl) this.bd.set(a.lvl); });
       });
@@ -1150,7 +1150,7 @@ class ArenaMenu extends Phaser.Scene {
     if (cMax) {
       const chev = this.add.graphics().setDepth(5), ccy = cy + chh / 2;
       let sc = Phaser.Math.Clamp(ARENAS.findIndex(a => a.lvl === this.sel) * (cw + gap) + cw / 2 - (w / 2 - x0), 0, cMax), d = null as ArDrag | null;
-      const set = v => {
+      const set = (v: number) => {
         sc = Phaser.Math.Clamp(v, 0, cMax);
         for (const c of this.cardG) {
           const cx = c.x + cw / 2 - sc, al = Phaser.Math.Clamp(Math.min(cx - 10, w - 10 - cx) / 60, 0, 1);
@@ -1163,12 +1163,12 @@ class ArenaMenu extends Phaser.Scene {
         }
       };
       set(sc);
-      this.input.on('pointermove', p => {
+      this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
         if (!p.isDown) { d = null; return; }
         if (!d || d.t !== p.downTime) d = p.downY > cTop && p.downY < cBot ? { t: p.downTime, x: p.downX, s: sc } : { t: p.downTime, off: true };
         if (!d.off && Math.abs(p.x - d.x) > 10) set(d.s - (p.x - d.x));
       });
-      this.input.on('wheel', (p, o, dx, dy) => { if (p.y > cTop && p.y < cBot) set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy)); });
+      this.input.on('wheel', (p: Phaser.Input.Pointer, o: Phaser.GameObjects.GameObject[], dx: number, dy: number) => { if (p.y > cTop && p.y < cBot) set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy)); });
     }
     // heroes (all of them, with their chosen skins)
     // too many heroes to fit: they keep a readable size and the row scrolls sideways (drag / wheel, ◀ ▶ chevrons)
@@ -1181,14 +1181,14 @@ class ArenaMenu extends Phaser.Scene {
       const nm = fitText(txt(this, x, 328 + top * 0.5, h.name, 21, h.col, 6), (sp - 6) / 1.12), su = fitText(txt(this, x, 349 + top * 0.5, h.superName, 12, '#ffffff', 4), sp - 6, { minSize: 9 });
       const z = this.add.zone(x, gy - 90, sp, 210).setInteractive({ useHandCursor: true });
       // on release, so a sideways drag through the row doesn't pick a hero
-      z.on('pointerup', p => { if (p.getDistance() > 12) return; SFX.play('click'); this.hero = h.id; store.set('hero', h.id); this.drawHeroes(); });
+      z.on('pointerup', (p: Phaser.Input.Pointer) => { if (p.getDistance() > 12) return; SFX.play('click'); this.hero = h.id; store.set('hero', h.id); this.drawHeroes(); });
       return { h, x, ring, s, nm, su, z, hk };
     });
     this.drawHeroes();
     if (maxS) {
       const chev = this.add.graphics().setDepth(5), cy = gy - 90;
       let sc = Phaser.Math.Clamp(hx0 + HEROES.findIndex(h => h.id === this.hero) * sp - (rowL + rowR) / 2, 0, maxS), d = null as ArDrag | null;
-      const set = v => {
+      const set = (v: number) => {
         sc = Phaser.Math.Clamp(v, 0, maxS);
         for (const c of this.heroCards) {
           const x = c.x - sc, a = Phaser.Math.Clamp(Math.min(x - rowL, rowR - x) / 50, 0, 1);
@@ -1201,12 +1201,12 @@ class ArenaMenu extends Phaser.Scene {
       };
       set(sc);
       // the hero zones swallow pointerdown, so the drag is read from pointermove alone (downX = where the finger landed)
-      this.input.on('pointermove', p => {
+      this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
         if (!p.isDown) { d = null; return; }
         if (!d || d.t !== p.downTime) d = p.downX > rowL && p.downX < rowR && p.downY > rowTop ? { t: p.downTime, x: p.downX, s: sc } : { t: p.downTime, off: true };
         if (!d.off && Math.abs(p.x - d.x) > 10) set(d.s - (p.x - d.x));
       });
-      this.input.on('wheel', (p, o, dx, dy) => { if (p.y > rowTop && p.x < rowR) set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy)); });
+      this.input.on('wheel', (p: Phaser.Input.Pointer, o: Phaser.GameObjects.GameObject[], dx: number, dy: number) => { if (p.y > rowTop && p.x < rowR) set(sc + (Math.abs(dx) > Math.abs(dy) ? dx : dy)); });
     }
     // actions
     // the panel starts below the arena cards (so the 5th card's name and boss stay visible) and fills down to the
@@ -1214,7 +1214,7 @@ class ArenaMenu extends Phaser.Scene {
     const bx = w - panelW / 2 - 15, bw = panelW - 36, pTop = cy + chh + 38 + 12, pH = H - 6 - pTop;
     const bh = Phaser.Math.Clamp(Math.floor((pH - 20 - 16 - 14 - 6) / 3), 46, 64), py = pTop + 10;
     arPanel(this, bx - panelW / 2, pTop, panelW, pH, AR_GOLD, AR_PANEL, 0.92, 22);
-    const plane = (sc, x, y) => { const g = sc.add.graphics(); g.fillStyle(AR_INK, 1); g.fillTriangle(x - 14, y + 2, x + 16, y - 12, x + 4, y + 14); g.fillStyle(0x4aa8f0, 1); g.fillTriangle(x - 9, y + 1, x + 12, y - 9, x + 3, y + 9); return g; };
+    const plane = (sc: Phaser.Scene, x: number, y: number) => { const g = sc.add.graphics(); g.fillStyle(AR_INK, 1); g.fillTriangle(x - 14, y + 2, x + 16, y - 12, x + 4, y + 14); g.fillStyle(0x4aa8f0, 1); g.fillTriangle(x - 9, y + 1, x + 12, y - 9, x + 3, y + 9); return g; };
     const online = API.on() && !!ME;
     this.invB = arBtn(this, bx, py + bh / 2, tr('Запросити друга'), () => this.invite(), { w: bw, h: bh, size: bw < 260 ? 21 : 25, icon: plane });
     fitText(txt(this, bx, py + bh + 12, tr('Поклич друга, який зараз у грі'), 13, '#ffe9a0', 4), panelW - 20);
@@ -1255,12 +1255,12 @@ class ArenaMenu extends Phaser.Scene {
     }).catch(() => { this.busy = false; if (this.sys.isActive()) { this.invB.setLabel(tr('Запросити друга')); arToast(this, tr('Немає звʼязку з сервером'), '#ff9a8a'); } });
   }
   quick() { this.scene.start('arenaLobby', { quick: true, lvl: this.sel, hero: this.hero }); }
-  update(t) { this.bd.update(t); }
+  update(t: number) { this.bd.update(t); }
 }
 
 // analytics hooks (server/events.go: match_start / match_end)
-(STATS as any).arenaStart = function (sc) { sc.statAid = ++this.aid; sc.statT0 = Date.now(); this.push({ type: 'match_start', aid: sc.statAid, level: sc.lvl, hero: sc.d.me.hero, mode: sc.mode === 'bot' ? 'bot' : sc.d.quick ? 'quick' : 'friend' }); };
-(STATS as any).arenaEnd = function (sc, result, wins) {
+(STATS as any).arenaStart = function (sc: any) { sc.statAid = ++this.aid; sc.statT0 = Date.now(); this.push({ type: 'match_start', aid: sc.statAid, level: sc.lvl, hero: sc.d.me.hero, mode: sc.mode === 'bot' ? 'bot' : sc.d.quick ? 'quick' : 'friend' }); };
+(STATS as any).arenaEnd = function (sc: any, result: string, wins: number[]) {
   if (!sc.statAid) return;
   const rounds = (wins ? wins[0] + wins[1] : 0) || sc.round || 0;
   this.push({ type: 'match_end', aid: sc.statAid, level: sc.lvl, hero: sc.d.me.hero, mode: sc.mode === 'bot' ? 'bot' : sc.d.quick ? 'quick' : 'friend', result, rounds, ms: Date.now() - sc.statT0 }); sc.statAid = 0;
@@ -1343,7 +1343,7 @@ class ArenaLobby extends Phaser.Scene {
   declare d: any; declare info: any; declare cards: any[]; declare cdObjs: any[] | null; declare searchT: number; declare offer: any[] | null; declare leaving: boolean; declare started: boolean;
   declare lvl: number; declare hero: string; declare bg: any[]; declare vs: Phaser.GameObjects.Text; declare status: Phaser.GameObjects.Text; declare codeT: Phaser.GameObjects.Text; declare slot: number;
   constructor() { super('arenaLobby'); }
-  init(d) { this.d = d || {}; this.info = null; this.cards = []; this.cdObjs = null; this.searchT = 0; this.offer = null; this.leaving = false; this.started = false; }
+  init(d: any) { this.d = d || {}; this.info = null; this.cards = []; this.cdObjs = null; this.searchT = 0; this.offer = null; this.leaving = false; this.started = false; }
   preload() { loadArenaThumbs(this); const d = this.d; loadWorldArt(this, [(d.first && d.first.arena) || d.lvl || +(store.get('arenaLvl') || 1)]); }
   create() {
     const w = this.scale.width, d = this.d, mini = d.mode && MINI[d.mode];
@@ -1395,10 +1395,10 @@ class ArenaLobby extends Phaser.Scene {
     o.push(arBtn(this, w / 2 - 115, 320, tr('З ботом'), () => { NET.close(); if (this.d.mode) return MINI[this.d.mode].bot(this, this.lvl, this.hero); const oh = botHero(this.hero); this.scene.start('arenaMatch', { mode: 'bot', lvl: this.lvl, slot: 0, mir: false, me: { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id }, opp: { name: tr('Бот'), hero: oh, pre: oh, bot: true } }); }, { w: 200, h: 56, size: 24 }).setDepth(52));
     o.push(arBtn(this, w / 2 + 115, 320, tr('Чекати ще'), () => { this.offer!.forEach(x => x.destroy()); this.offer = null; this.searchT = Date.now(); }, { w: 200, h: 56, size: 22, fill: 0x7fd0ff }).setDepth(52));
   }
-  fail(s) { this.status.setText(s).setColor('#ff9a8a'); NET.close(); }
+  fail(s: string) { this.status.setText(s).setColor('#ff9a8a'); NET.close(); }
   leave() { if (this.leaving) return; this.leaving = true; SFX.play('click'); NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); this.scene.start(this.menuScene(), { hero: this.hero }); }
   menuScene() { return this.d.coop ? 'map' : this.d.mode ? 'miniMenu' : 'arenaMenu'; }
-  onNet(m) {
+  onNet(m: any) {
     if (!this.sys || !this.sys.settings || this.started) return;
     switch (m.t) {
       case 'room':
@@ -1426,8 +1426,8 @@ class ArenaLobby extends Phaser.Scene {
     this.card(w / 2 - (cw / 2 + 105), cw, ch, cy, meP, true, q);
     this.card(w / 2 + (cw / 2 + 105), cw, ch, cy, op, false, q);
   }
-  card(cx, cw, ch, cy, pl, mine, quick) {
-    const add = o => { this.cards.push(o); return o; }, ready = pl && pl.ready;
+  card(cx: number, cw: number, ch: number, cy: number, pl: any, mine: boolean, quick: boolean) {
+    const add = (o: any) => { this.cards.push(o); return o; }, ready = pl && pl.ready;
     add(arPanel(this, cx - cw / 2, cy, cw, ch, ready ? 0x3fd27a : AR_GOLD, AR_PANEL, 0.95, 22));
     if (!pl) {   // the empty seat: waiting for the friend / searching
       add(fitText(txt(this, cx, cy + ch / 2 - 30, quick || this.d.quick ? tr('Шукаємо…') : tr('Чекаємо друга…'), 22, '#c9c0dc', 5), cw - 30));
@@ -1472,7 +1472,7 @@ class ArenaLobby extends Phaser.Scene {
     sg.fillStyle(ready ? 0x3fd27a : 0x6a6280, 1); sg.fillRoundedRect(cx - sw / 2 + 3, sy - 15, sw - 6, 32, 11);
     add(fitText(txt(this, cx, sy + 1, ready ? tr('✓ Готовий!') : pl.on === false ? tr('Не в мережі') : tr('Обирає героя…'), 19, ready ? '#1c1420' : '#ffffff', ready ? 0 : 4), sw - 20));
   }
-  showCount(n) {
+  showCount(n: number) {
     const w = this.scale.width; this.hideCount(); const o = this.cdObjs = [] as any[];
     const ring = this.add.graphics(); ring.fillStyle(AR_INK, 1); ring.fillCircle(w / 2, 338, 62); ring.fillStyle(AR_GOLD, 1); ring.fillCircle(w / 2, 338, 55);
     ring.lineStyle(10, 0xffffff, 0.9); ring.beginPath(); ring.arc(w / 2, 338, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * n / 3); ring.strokePath();
@@ -1480,11 +1480,11 @@ class ArenaLobby extends Phaser.Scene {
     o.push(ring, t, txt(this, w / 2, 418, this.d.mode ? tr('Гра почнеться…') : tr('Бій почнеться…'), 18, '#ffffff', 5)); this.status.setText(''); SFX.play('check');
   }
   hideCount() { if (this.cdObjs) { this.cdObjs.forEach(x => x.destroy()); this.cdObjs = null; } }
-  go(m) {
+  go(m: any) {
     if (this.started) return; this.started = true; const info = this.info; if (!info) return;
     const slot = m.you, P = info.players, me = P[slot], op = P[1 - slot];
     NET.handler = null;   // the match scene picks up the queued messages
-    const pl = (p, mine) => ({ name: p.name, hero: p.hero, pre: p.pre || p.hero, id: p.id });
+    const pl = (p: any, mine: boolean) => ({ name: p.name, hero: p.hero, pre: p.pre || p.hero, id: p.id });
     this.cameras.main.fadeOut(200);
     if (info.coop) { store.set('hero', me.hero); this.time.delayedCall(210, () => this.scene.start('game', { hero: me.hero, level: info.arena, coop: { slot, room: info.id, partner: pl(op, false) } })); return; }
     const key = MINI[info.mode] ? MINI[info.mode].scene : 'arenaMatch';
@@ -1501,7 +1501,7 @@ for (const [k, C] of [['arenaMenu', ArenaMenu], ['arenaLobby', ArenaLobby], ['ar
 const ARINV = {
   modal: null as (HTMLDivElement & { keep?: boolean }) | null, busy: false,
   // outside: true → a tap on the dark backdrop around the box closes the window (lists only, never invites)
-  el(html, outside?) {
+  el(html: string, outside?: boolean) {
     this.close();
     const host = document.getElementById('game') || document.body, d = document.createElement('div');
     d.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,12,28,.55);z-index:50;font:900 18px Rubik,Arial,sans-serif;color:#fff';
@@ -1513,15 +1513,15 @@ const ARINV = {
     host.appendChild(d); this.modal = d; return d;
   },
   close() { if (this.modal) { this.modal.remove(); this.modal = null; } try { game.input.enabled = true; if (typeof releasePointers === 'function') releasePointers(); } catch (e) {} },
-  btn(label, bg, id) { return `<button data-b="${id}" style="font:900 18px Rubik,Arial,sans-serif;border:4px solid #1c1420;border-radius:14px;padding:10px 18px;margin:6px;background:${bg};color:#1c1420;cursor:pointer">${label}</button>`; },
-  esc(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as { [k: string]: string })[c]); },
+  btn(label: string, bg: string, id: string) { return `<button data-b="${id}" style="font:900 18px Rubik,Arial,sans-serif;border:4px solid #1c1420;border-radius:14px;padding:10px 18px;margin:6px;background:${bg};color:#1c1420;cursor:pointer">${label}</button>`; },
+  esc(s: unknown) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as { [k: string]: string })[c]); },
   topScene() { const s = game.scene.getScenes(true); return s.length ? s[s.length - 1] : null; },
   // invites reach a player anywhere in the menus (map, arena menu, an arena waiting room…); only a running fight
   // (a level or an arena match) blocks them: there a friend asks to join instead
   inFight() { const k = (this.topScene() || { scene: {} }).scene.key; return k === 'game' || k === 'pause' || k === 'arenaMatch' || k === 'arenaPause' || Object.values(MINI).some(g => g.scene === k); },
   // leaving my own waiting room before going to a friend's one
   leaveRoom() { if (NET.ws && NET.room) { try { NET.send({ t: 'leave' }); } catch (e) {} } },
-  show(iv) {
+  show(iv: any) {
     if (iv.type) return JOIN.onInvite(iv);
     if (this.inFight()) return false;
     if (this.modal && this.modal.keep) return false;   // a join already in progress
@@ -1550,7 +1550,7 @@ const ARINV = {
     try { const r = await API.call('/api/presence', { method: 'POST', body: JSON.stringify(st) }); for (const iv of (r && r.invites) || []) if (this.show(iv)) break; } catch (e) {}
     this.busy = false;
   },
-  async friends(room) {
+  async friends(room: string) {
     const d = this.el(tr('<div style="font-size:22px;color:#ffd23f;margin-bottom:8px">Друзі</div><div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">') + this.btn(tr('Закрити'), '#c9c0dc', 'x') + '</div>');
     d.querySelector<HTMLElement>('[data-b=x]')!.onclick = () => this.close();
     const list = d.querySelector<HTMLElement>('[data-l]')!;

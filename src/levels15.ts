@@ -14,15 +14,15 @@ const DREAM = { '#': ['w17_cloudtop', 'w17_cloud'], '=': 'w17_ledge', S: 'w17_qu
 const BEDROOM = { '#': ['w17_floortop', 'w17_floor'], '=': 'w17_shelf', S: 'w17_drawer', D: 'w17_floortop', H: 'w17_drawer', C: 'w17_drawer' };
 const DREAM_LOOK = { tint: [0xffffff], haze: [0x1a1440, 0.22], lip: [0xd8c8ff, 0.9] };
 const ROOM_LOOK = { tint: [0xffffff], haze: [0x1a1030, 0.2], lip: [0xffd8a0, 0.85] };
-const frameT = (time, ms, n, from = 0) => from + Math.floor(time / ms) % n;
-const solidAt = (sc, x, y) => { const r = sc.L.grid[Math.floor(y / TILE)]; return !!r && isSolid(r[Math.floor(x / TILE)]); };
+const frameT = (time: number, ms: number, n: number, from = 0) => from + Math.floor(time / ms) % n;
+const solidAt = (sc: LvScene, x: number, y: number) => { const r = sc.L.grid[Math.floor(y / TILE)]; return !!r && isSolid(r[Math.floor(x / TILE)]); };
 // a mob turns back at walls and at the edge of a pit
-function walkTurn(sc, m) {
+function walkTurn(sc: LvScene, m: any) {
   if (m.body.blocked.left) m.dir = 1; else if (m.body.blocked.right) m.dir = -1;
   else if (m.body.blocked.down && !solidAt(sc, m.x + m.dir * (m.body.width / 2 + 8), m.body.bottom + 8)) m.dir = -m.dir;
 }
 // a flying projectile with its own sprite (the alarm's sound wave): the shared shot list moves it and checks the hit
-function shotSprite(sc, key, x, y, vx, vy, o: { scale?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
+function shotSprite(sc: LvScene, key: any, x: number, y: number, vx: number, vy: number, o: { scale?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
   const img = sc.add.sprite(x, y, key, 0).setScale(o.scale || CS).setDepth(15).setFlipX(vx < 0);
   if (o.anim) img.play(o.anim);
   (sc.shots = sc.shots || []).push({ img, vx, vy, g: o.g || 0, life: o.life || 3000, r: o.hit || 26 });
@@ -33,7 +33,7 @@ function shotSprite(sc, key, x, y, vx, vy, o: { scale?: number; anim?: string; g
 // sleepwalking sheep: walks blind with closed eyes and turns at edges; one hit wakes it, then it runs at Sava and butts
 MOBS.sleepw = { tex: 'w17_walker', body: [110, 120, 190, 150], hp: 2, speed: 0, rate: 6,
   init(sc, m) { m.anims.stop(); m.awake = false; },
-  onHit(sc, m) { if (!m.awake) { m.awake = true; SFX.tone(500, 900, 0.12, 'square', 0.04); } },
+  onHit(sc: LvScene, m: any) { if (!m.awake) { m.awake = true; SFX.tone(500, 900, 0.12, 'square', 0.04); } },
   upd(sc, m) {
     const p = sc.player;
     if (m.awake && Math.abs(p.x - m.x) < 460 && Math.abs(p.y - m.y) < 140) m.dir = Math.sign(p.x - m.x) || m.dir;
@@ -86,27 +86,27 @@ MOBS.dblot = { tex: 'w17_blot', body: [70, 230, 220, 100], hp: 2, speed: 0, rate
 // pillow (boss arena): can't be broken; a hit squashes it and sends the feathers at the Nightmare
 MOBS.dpillow = { tex: 'w17_pillow', body: [30, 90, 220, 70], hp: 999, speed: 0,
   init(sc, m) { m.anims.stop(); m.harmless = true; m.body.setAllowGravity(false); m.body.moves = false; m.squashT = 0; },
-  onHit(sc, m) { m.hp = 999; m.squashT = 220; nmPillow(sc, m); },
+  onHit(sc: LvScene, m: any) { m.hp = 999; m.squashT = 220; nmPillow(sc, m); },
   upd(sc, m, dt) { m.squashT = Math.max(0, m.squashT - dt); m.setFrame(m.squashT > 0 ? 1 : 0); } };
 
 // ---------- 81: sleepy sheep carry Sava over pits too wide to jump ----------
 // e.to = the column where the sheep stops; e.pits = [[a, b], ...] pit columns it hops over (a fence stands before each)
 EXT_ENTS.sheep = (sc, x, y, e) => {
   if (!sc.sheepG) sc.sheepG = sc.physics.add.group({ allowGravity: false, immovable: true });
-  const s = sc.physics.add.sprite(x, y, 'w17_sheep', 0).setScale(CS).setOrigin(140 / 320, 220 / 230).setDepth(6);
+  const s: any = sc.physics.add.sprite(x, y, 'w17_sheep', 0).setScale(CS).setOrigin(140 / 320, 220 / 230).setDepth(6);
   sc.sheepG.add(s); s.body.setAllowGravity(false); s.body.setImmovable(true); s.body.pushable = false;
   s.body.setSize(170, 30).setOffset(50, 76); s.body.checkCollision.down = s.body.checkCollision.left = s.body.checkCollision.right = false;
   s.homeX = x; s.gy = y; s.x1 = e.to * TILE + TILE / 2; s.st = 'wait'; s.idle = 0;
-  s.hops = (e.pits || []).map(([a, b]) => [a * TILE - 130, (b + 1) * TILE + 90]);
+  s.hops = (e.pits || []).map(([a, b]: number[]) => [a * TILE - 130, (b + 1) * TILE + 90]);
   for (const [a] of e.pits || []) sc.add.image((a - 1) * TILE + TILE / 2, y, 'w17_fence').setOrigin(0.5, 135 / 140).setScale(CS).setDepth(2);
   (sc.sheeps = sc.sheeps || []).push(s);
 };
-function sheepReset(s) { s.st = 'wait'; s.idle = 0; s.carry = false; s.px = s.homeX; s.setPosition(s.homeX, s.gy); s.body.reset(s.homeX, s.gy); s.setVelocity(0, 0); s.setFlipX(false); }
-function sheepUpdate(sc, dt, time) {
+function sheepReset(s: any) { s.st = 'wait'; s.idle = 0; s.carry = false; s.px = s.homeX; s.setPosition(s.homeX, s.gy); s.body.reset(s.homeX, s.gy); s.setVelocity(0, 0); s.setFlipX(false); }
+function sheepUpdate(sc: LvScene, dt: number, time: number) {
   const p = sc.player;
   for (const s of sc.sheeps || []) {
     const b = s.body, rider = (p.body.touching.down || p.body.blocked.down) && Math.abs(p.body.bottom - b.top) < 8 && p.x > b.left - 10 && p.x < b.right + 10;
-    const hop = s.hops.find(([a, c]) => s.x > a && s.x < c);
+    const hop = s.hops.find(([a, c]: number[]) => s.x > a && s.x < c);
     // Arcade does not carry a rider on a moving body: move Sava by the sheep's last step; in the air arc he sticks to the back
     const dx = s.x - (s.px ?? s.x); s.px = s.x;
     s.carry = rider || (s.carry && !!hop && Math.abs(p.body.bottom - b.top) < 40 && p.body.velocity.y > -300);
@@ -132,7 +132,7 @@ function sheepUpdate(sc, dt, time) {
 MODES.sheep = {
   create(sc) { if (sc.sheepG) sc.physics.add.collider(sc.player, sc.sheepG); },
   update(sc, dt, time) { updateShots(sc, dt); sheepUpdate(sc, dt, time); },
-  anim(sc, want) { if ((sc.sheeps || []).some(s => s.carry) && /_(up|down)$/.test(want)) return sc.ak + '_idle'; },
+  anim(sc, want) { if ((sc.sheeps || []).some((s: any) => s.carry) && /_(up|down)$/.test(want)) return sc.ak + '_idle'; },
   respawn(sc) { clearShots(sc); for (const s of sc.sheeps || []) if (s.st !== 'done' || sc.spawn.x < s.x1 - TILE) sheepReset(s); },
 };
 
@@ -143,14 +143,14 @@ MODES.dfall = {
   create(sc) {
     const p = sc.player, L = sc.L; p.body.setAllowGravity(false);
     sc.fallD = 0; sc.fallV = FALL_V; sc.fallCk = 0; sc.fallDone = false;
-    sc.fallObjs = L.fall.map(o => {
+    sc.fallObjs = L.fall.map((o: any) => {
       const x = o.x * TILE + TILE / 2;
       const im = o.k === 'th' ? sc.add.sprite(x, -400, 'w17_thunder', 0).setScale(CS * 0.9).setDepth(6)
         : o.k === 'pl' ? sc.add.sprite(x, -400, 'w17_pillow', 0).setScale(CS).setOrigin(0.5, 120 / 230).setDepth(6)
         : sc.add.image(x, -400, 'diamond').setScale(0.42).setDepth(6);
       return { ...o, x, im, ph: (o.d * 7) % 2600, hit: 0 };
     });
-    sc.totalGems = sc.fallObjs.filter(o => o.k === 'gem').length;
+    sc.totalGems = sc.fallObjs.filter((o: any) => o.k === 'gem').length;
     sc.fallBed = sc.add.image(L.W * TILE / 2, -600, 'w17_bed').setOrigin(0.5, 500 / 520).setScale(CS * 1.3).setDepth(6);
     sc.streaks = []; for (let i = 0; i < 16; i++) sc.streaks.push(sc.add.rectangle(Phaser.Math.Between(0, 1400), Phaser.Math.Between(0, H), 5, 60 + (i % 4) * 26, 0xd8d0ff, 0.22).setScrollFactor(0).setDepth(1));
   },
@@ -202,7 +202,7 @@ EXT_ENTS.swp = (sc, x, y, e) => {
   if (!sc.swG) { sc.swG = sc.physics.add.staticGroup(); sc.swParts = []; }
   for (let i = 0; i < (e.w || 1); i++) {
     const cx = x + i * TILE, img = sc.add.sprite(cx, e.row * TILE + TILE / 2, e.set === 'r' ? 'w17_rplat' : 'w17_dplat', 0).setDisplaySize(TILE, TILE).setDepth(3);
-    const z = sc.add.zone(cx, e.row * TILE + 11, TILE, 20); sc.physics.add.existing(z, true); sc.swG.add(z);
+    const z: any = sc.add.zone(cx, e.row * TILE + 11, TILE, 20); sc.physics.add.existing(z, true); sc.swG.add(z);
     z.body.checkCollision.down = z.body.checkCollision.left = z.body.checkCollision.right = false;
     sc.swParts.push({ img, z, set: e.set || 'd' });
   }
@@ -212,7 +212,7 @@ EXT_ENTS.moonb = (sc, x, y, e) => {
   sc.tweens.add({ targets: im, y: im.y - 6, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
   (sc.swBtns = sc.swBtns || []).push({ im, armed: true });
 };
-function setSwap(sc, st, quiet?) {
+function setSwap(sc: LvScene, st: any, quiet?: any) {
   sc.swState = st;
   for (const q of sc.swParts || []) { const on = q.set === st; q.z.body.enable = on; q.img.setFrame(on ? 0 : 1).setAlpha(on ? 1 : 0.85); }
   if (sc.LV.swapBg && sc.bg[0]) sc.bg[0].setTexture(st === 'd' ? 'w17_dream' : 'w17_room');
@@ -220,7 +220,7 @@ function setSwap(sc, st, quiet?) {
   sc.cameras.main.flash(180, st === 'd' ? 200 : 255, st === 'd' ? 160 : 220, st === 'd' ? 255 : 140);
   if (st === 'd') SFX.tone(700, 300, 0.35, 'sine', 0.06); else SFX.tone(300, 900, 0.25, 'triangle', 0.06);
 }
-function swapUpdate(sc, time) {
+function swapUpdate(sc: LvScene, time: number) {
   const p = sc.player;
   for (const q of sc.swParts || []) if (q.set !== sc.swState) q.img.setFrame(frameT(time, 300, 2, 1));
   for (const b of sc.swBtns || []) {
@@ -244,39 +244,39 @@ EXT_ENTS.troom = (sc, x, y, e) => {
   if (!sc.roomG) sc.roomG = sc.physics.add.staticGroup();
   const n = e.n, x0 = (e.x + 1) * TILE, y0 = e.row * TILE, cx = x0 + n * TILE / 2, cy = y0 + n * TILE / 2;
   const cont = sc.add.container(cx, cy).setDepth(3), arrow = sc.add.sprite(cx, cy, 'w17_turn', 0).setScale(CS * 1.2).setDepth(16).setVisible(false);
-  const room = { n, x0, y0, cx, cy, cont, arrow, cells: e.cells.map(c => [...c]), start: e.cells.map(c => [...c]), t: 0, bodies: [] };
+  const room = { n, x0, y0, cx, cy, cont, arrow, cells: e.cells.map((c: any) => [...c]), start: e.cells.map((c: any) => [...c]), t: 0, bodies: [] };
   roomBuild(sc, room); (sc.rooms = sc.rooms || []).push(room);
 };
-function roomBuild(sc, room) {
-  room.cont.removeAll(true); room.bodies.forEach(z => z.destroy()); room.bodies = [];
+function roomBuild(sc: LvScene, room: any) {
+  room.cont.removeAll(true); room.bodies.forEach((z: any) => z.destroy()); room.bodies = [];
   const h = room.n * TILE / 2;
   for (const [c, r] of room.cells) {
     room.cont.add(sc.add.image(c * TILE + TILE / 2 - h, r * TILE + TILE / 2 - h, 'w17_drawer').setDisplaySize(TILE, TILE));
     const z = sc.add.zone(room.x0 + c * TILE + TILE / 2, room.y0 + r * TILE + TILE / 2, TILE, TILE); sc.physics.add.existing(z, true); sc.roomG.add(z); room.bodies.push(z);
   }
 }
-function roomTurn(sc, room) {
+function roomTurn(sc: LvScene, room: any) {
   const p = sc.player, inside = p.x > room.x0 && p.x < room.x0 + room.n * TILE && p.y > room.y0 && p.y < room.y0 + room.n * TILE + 4;
   const bh = p.body.height, sx = p.x - room.cx, sy = p.y - bh / 2 - room.cy;
   sc.roomBusy = room; room.arrow.setVisible(false); SFX.tone(220, 140, 0.5, 'sawtooth', 0.04); sc.cameras.main.shake(ROOM_TURN, 0.004);
   if (inside) { p.body.enable = false; p.setVelocity(0, 0); }
   sc.tweens.addCounter({ from: 0, to: 1, duration: ROOM_TURN, ease: 'Sine.inOut',
-    onUpdate: tw => {
+    onUpdate: (tw: any) => {
       const k = tw.getValue(), a = k * Math.PI / 2; room.cont.setRotation(a);
       if (inside) { p.setPosition(room.cx + sx * Math.cos(a) - sy * Math.sin(a), room.cy + sx * Math.sin(a) + sy * Math.cos(a) + bh / 2); p.setAngle(k * 90); }
     },
     onComplete: () => {
-      room.cells = room.cells.map(([c, r]) => [room.n - 1 - r, c]); room.cont.setRotation(0); roomBuild(sc, room);
+      room.cells = room.cells.map(([c, r]: number[]) => [room.n - 1 - r, c]); room.cont.setRotation(0); roomBuild(sc, room);
       if (inside) { p.setAngle(0); roomFree(room, p); p.body.enable = true; p.body.reset(p.x, p.y); p.setVelocity(0, 0); }
       sc.roomBusy = null; SFX.noise(0.18, 0.08, 500);
     } });
 }
 // after the turn Sava may stand inside a block: lift him onto it, keep him inside the walls
-function roomFree(room, p) {
+function roomFree(room: any, p: any) {
   const hw = 17, bh = 109, L = room.x0, R = room.x0 + room.n * TILE, T = room.y0;
   p.x = Phaser.Math.Clamp(p.x, L + hw + 1, R - hw - 1);
   for (let k = 0; k < 8; k++) {
-    const hit = room.cells.find(([c, r]) => { const x = L + c * TILE, y = T + r * TILE; return p.x + hw > x && p.x - hw < x + TILE && p.y > y && p.y - bh < y + TILE; });
+    const hit = room.cells.find(([c, r]: number[]) => { const x = L + c * TILE, y = T + r * TILE; return p.x + hw > x && p.x - hw < x + TILE && p.y > y && p.y - bh < y + TILE; });
     if (!hit) break; p.y = T + hit[1] * TILE - 1;
   }
   if (p.y - bh < T) p.y = T + bh + 1;
@@ -304,10 +304,10 @@ MODES.droom = {
 // ---------- 81-84 layouts ----------
 function buildLevel81() {
   const b = mk(200), G = b.G;
-  const pit = (a, e) => { for (let x = a; x <= e; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.'); };
-  const tier = (a, e, top) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
+  const pit = (a: any, e: any) => { for (let x = a; x <= e; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.'); };
+  const tier = (a: any, e: any, top: any) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
   // gems over a pit sit on the rider's path: the same arc as the sheep hop (140 px up), centred on Sava riding it
-  const arcGems = (a, e) => { const h0 = a * TILE - 130, h1 = (e + 1) * TILE + 90; for (let c = a + 1; c < e; c++) b.gems(c, c, Math.round((296 - 140 * Math.sin(Math.PI * (c * TILE + TILE / 2 - h0) / (h1 - h0)) - TILE / 2) / TILE)); };
+  const arcGems = (a: any, e: any) => { const h0 = a * TILE - 130, h1 = (e + 1) * TILE + 90; for (let c = a + 1; c < e; c++) b.gems(c, c, Math.round((296 - 140 * Math.sin(Math.PI * (c * TILE + TILE / 2 - h0) / (h1 - h0)) - TILE / 2) / TILE)); };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('sleepw', 15); tier(18, 23, 5); b.gems(18, 23, 4); b.ent('chest', 22, 5);
   b.ent('sheep', 29, G, { to: 50, pits: [[37, 44]] }); pit(37, 44); arcGems(37, 44);
@@ -332,8 +332,8 @@ function buildLevel82() {
 }
 function buildLevel83() {
   const b = mk(200), G = b.G;
-  const pit = (a, e) => { for (let x = a; x <= e; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.'); };
-  const dp = (x, row, w) => b.ent('swp', x, row, { set: 'd', w }), rp = (x, row, w) => b.ent('swp', x, row, { set: 'r', w });
+  const pit = (a: any, e: any) => { for (let x = a; x <= e; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.'); };
+  const dp = (x: number, row: any, w: number) => b.ent('swp', x, row, { set: 'd', w }), rp = (x: number, row: any, w: number) => b.ent('swp', x, row, { set: 'r', w });
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   // a pit with a dream bridge
   pit(16, 23); dp(16, 8, 8); b.gems(17, 22, 7); rp(18, 5, 3); b.gems(18, 20, 4);
@@ -356,13 +356,13 @@ function buildLevel83() {
 function buildLevel84() {
   const b = mk(190);
   // the shell: walls of drawers, a low door on the left, a high door on the right (it needs the turned shelf)
-  const room = (xl, cells) => {
+  const room = (xl: number, cells: any) => {
     const n = 7, xr = xl + n + 1;
     for (let x = xl; x <= xr; x++) b.set(x, 1, 'S');
     b.col(xl, 1, 5, 'S'); b.col(xr, 1, 2, 'S'); b.col(xr, 6, 8, 'S');
     b.ent('troom', xl, 2, { n, cells });
   };
-  const col = (c, r0 = 0, r1 = 6) => { const out: number[][] = []; for (let r = r0; r <= r1; r++) out.push([c, r]); return out; };
+  const col = (c: any, r0 = 0, r1 = 6) => { const out: number[][] = []; for (let r = r0; r <= r1; r++) out.push([c, r]); return out; };
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 9, 7); b.ent('sleepw', 14);
   room(20, col(4)); b.gems(30, 32, 7);
   b.ent('check', 34); b.ent('alarmc', 40); b.plat(44, 48, 5, '='); b.gems(44, 48, 4); b.ent('nbat', 52, 4); b.ent('chest', 55);
@@ -396,17 +396,17 @@ EXT_ENTS.nmare = (sc, x, y) => {
   const k = sc.mobs.create(x, y - 10, 'w17_boss', 0).setScale(NM_SCALE).setOrigin(300 / 620, 540 / 560).setDepth(8);
   k.body.setAllowGravity(false); k.body.setSize(200, 230).setOffset(200, 290); k.anims.stop(); k.harmless = true; k.noCollide = true; k.setFlipX(true);
   bossBase(sc, k, { kind: 'nmare', name: tr('НІЧНИЙ КОШМАР'), intro: tr('Нічний Кошмар!'), hp: 9, noPillars: true, anim: null });
-  k.bossUpdate = (dt, time) => nmUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => nmUpdate(sc, k, dt, time);
   k.bossKill = () => { nmClear(sc); bossDown(sc, k, tr('Кошмар розвіявся!')); };
   k.bossReset = () => { nmClear(sc); k.state = 'sleep'; k.cyc = 0; k.setAlpha(1).setVisible(true); k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); };
 };
-function nmFx(sc, o) { (sc.nmFx = sc.nmFx || []).push(o); return o; }
-function nmClear(sc) {
+function nmFx(sc: LvScene, o: any) { (sc.nmFx = sc.nmFx || []).push(o); return o; }
+function nmClear(sc: LvScene) {
   for (const o of sc.nmFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.nmFx = []; clearShots(sc);
   const cam = sc.cameras.main; sc.tweens.killTweensOf(cam); cam.setRotation(0); sc.nmSlide = 0;
   if (sc.swParts) setSwap(sc, 'd', true);
 }
-function nmThrow(sc, k, n, gap) {
+function nmThrow(sc: LvScene, k: any, n: number, gap: number) {
   for (let i = 0; i < n; i++) sc.time.delayedCall(i * gap, () => {
     if (!k.alive || !sc.bossOn) return;
     const p = sc.player, T = 1.05, g = 900, x0 = k.x - 60 * (k.flipX ? 1 : -1), y0 = k.y - 230, tx = p.x + Phaser.Math.Between(-40, 40);
@@ -414,7 +414,7 @@ function nmThrow(sc, k, n, gap) {
     SFX.tone(1600, 1200, 0.08, 'square', 0.03);
   });
 }
-function nmPillow(sc, m) {
+function nmPillow(sc: LvScene, m: any) {
   const k = sc.king; SFX.tone(400, 700, 0.12, 'sine', 0.05);
   for (let i = 0; i < 6; i++) {
     const f = nmFx(sc, sc.add.image(m.x + Phaser.Math.Between(-40, 40), m.y - 40, 'w17_feather').setScale(CS * 0.6).setDepth(14).setAngle(Phaser.Math.Between(0, 360)));
@@ -423,8 +423,8 @@ function nmPillow(sc, m) {
       onComplete: () => { f.destroy(); if (i === 5 && aim && k.alive && k.state !== 'hide' && k.state !== 'sneeze') nmSneeze(sc, k); } });
   }
 }
-function nmSneeze(sc, k) { k.state = 'sneeze'; k.t = 2600; k.hpMark = k.hp; k.setVelocity(0, 0); SFX.noise(0.3, 0.12, 2500); sc.cameras.main.shake(200, 0.004); }
-function nmUpdate(sc, k, dt, time) {
+function nmSneeze(sc: LvScene, k: any) { k.state = 'sneeze'; k.t = 2600; k.hpMark = k.hp; k.setVelocity(0, 0); SFX.noise(0.3, 0.12, 2500); sc.cameras.main.shake(200, 0.004); }
+function nmUpdate(sc: LvScene, k: any, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 90, x1 = A.x1 * TILE - 90, bob = Math.sin(time / 420) * 12, cam = sc.cameras.main;
   k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'float'; k.t = 1500; k.cyc = 0; }
@@ -490,7 +490,7 @@ MODES.dboss = {
 };
 
 // ================= registry: world 17 =================
-const dreamLevel = (o) => ({ medal: [120, 170, 230], lazy: W17, tiles: DREAM, bg: [['w17_dream', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DREAM_LOOK, ...o });
+const dreamLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W17, tiles: DREAM, bg: [['w17_dream', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DREAM_LOOK, ...o });
 defLevel(81, dreamLevel({ name: tr('Рахуємо овечок'), build: buildLevel81, mode: 'sheep', music: 'music_level1', winText: tr('Усіх овечок пораховано!') }));
 defLevel(82, dreamLevel({ name: tr('Падіння крізь сон'), build: buildLevel82, mode: 'dfall', medal: [45, 55, 75], bg: [['w17_fall', 0, 0]], music: 'music_level2', winText: tr('М’яке приземлення!') }));
 defLevel(83, dreamLevel({ name: tr('Сон і ява'), build: buildLevel83, mode: 'dswap', swapBg: true, music: 'music_level3', winText: tr('Прокинувся!') }));

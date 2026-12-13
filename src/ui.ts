@@ -9,7 +9,7 @@ class Boot extends Phaser.Scene {
     const bar = this.add.rectangle(w / 2 - 150, H / 2, 0, 16, 0xffd23f).setOrigin(0, 0.5);
     this.add.rectangle(w / 2, H / 2, 304, 20).setStrokeStyle(3, 0xffd23f);
     this.add.text(w / 2, H / 2 - 50, tr('Кубічні історії'), { fontFamily: FONT, fontSize: 36, color: '#ffd23f', fontStyle: '900' }).setOrigin(0.5);
-    this.load.on('progress', p => bar.width = 300 * p);
+    this.load.on('progress', (p: number) => bar.width = 300 * p);
     this.load.json('man', assetUrl('assets/manifest.json'));
     this.load.on('loaderror', () => {});
     this.load.once('filecomplete-json-man', () => {
@@ -44,10 +44,10 @@ class Boot extends Phaser.Scene {
   }
 }
 
-function makeChestTextures(scene) {
+function makeChestTextures(scene: Phaser.Scene) {
   for (const open of [0, 1]) {
-    const g = scene.make.graphics({ x: 0, y: 0, add: false }), W = 72, Hh = 72, ink = 0x1c1420;
-    const box = (x, y, w, h, c) => { g.fillStyle(c, 1); g.fillRect(x, y, w, h); g.lineStyle(4, ink, 1); g.strokeRect(x, y, w, h); };
+    const g = scene.make.graphics({ x: 0, y: 0, add: false } as Phaser.Types.GameObjects.Graphics.Options), W = 72, Hh = 72, ink = 0x1c1420;
+    const box = (x: number, y: number, w: number, h: number, c: number) => { g.fillStyle(c, 1); g.fillRect(x, y, w, h); g.lineStyle(4, ink, 1); g.strokeRect(x, y, w, h); };
     if (open) { g.fillStyle(0xfff1a0, 0.9); g.fillTriangle(16, 34, 56, 34, 36, 0); g.fillStyle(0xffd23f, 1); g.fillRect(14, 30, 44, 8); }
     box(6, 34, 60, 34, 0xa5683c);                     // body
     g.fillStyle(0x8a522c, 1); g.fillRect(8, 50, 56, 3);
@@ -57,8 +57,8 @@ function makeChestTextures(scene) {
     g.generateTexture('chest' + open, W, Hh); g.destroy();
   }
 }
-function txt(scene, x, y, s, size, color = '#ffffff', stroke = 8) {
-  return scene.add.text(x, y, s, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
+function txt(scene: Phaser.Scene, x: number, y: number, s: string | undefined, size: number | string, color = '#ffffff', stroke = 8) {   // s may be undefined: Phaser shows it as empty text
+  return scene.add.text(x, y, s as string, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
 }
 // left/right safe area (the camera notch of a phone held sideways), in game units; phones get a small margin even if Telegram reports none
 function sideInset() {
@@ -80,12 +80,13 @@ function camUp() { return 120 + topInset(); }
 // Sideways = walk, up = jump / swim up / fly up, down = slide / dive.
 const CTL = { stick: () => store.get('ctl') !== 'buttons' };
 interface Game { stickG: Phaser.GameObjects.Graphics | null; stickPtr: Phaser.Input.Pointer | null }
-function stickSetup(scene, ui, btn) {
+type StickScene = Phaser.Scene & { stickG?: Phaser.GameObjects.Graphics | null; stickPtr?: Phaser.Input.Pointer | null };
+function stickSetup(scene: StickScene, ui: Phaser.GameObjects.Container, btn: { [id: string]: any }) {
   const on = CTL.stick(); scene.stickG = on ? scene.add.graphics() : null; scene.stickPtr = null;
-  if (on) ui.add(scene.stickG);
+  if (on) ui.add(scene.stickG!);
   for (const id of ['left', 'right']) if (btn[id]) btn[id].setVisible(!on);   // ▲ and ▼ stay on the right as buttons too
 }
-function stickRead(scene, st) {
+function stickRead(scene: StickScene, st: { left?: boolean; right?: boolean; jump?: boolean; down?: boolean }) {
   const g = scene.stickG; if (!g) return null;
   const w = scene.scale.width, R = 62;
   let sp = scene.stickPtr; if (sp && !sp.isDown) sp = scene.stickPtr = null;
@@ -102,30 +103,30 @@ function stickRead(scene, st) {
   g.fillStyle(0xffffff, sp ? 0.8 : 0.5); g.fillCircle(kx, ky, 28); g.lineStyle(3, 0x1c1420, 0.5); g.strokeCircle(kx, ky, 28);
   return sp;
 }
-function button(scene, x, y, label, cb, w = 240) {
+function button(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, w = 240) {
   const c = scene.add.container(x, y), g = scene.add.graphics();
   g.fillStyle(0x1c1420, 1); g.fillRoundedRect(-w / 2 + 4, -28 + 6, w, 60, 18); g.fillStyle(0xffd23f, 1); g.fillRoundedRect(-w / 2, -30, w, 60, 18); g.lineStyle(5, 0x1c1420, 1); g.strokeRoundedRect(-w / 2, -30, w, 60, 18);
   const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: 28, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5);
   const z = scene.add.zone(0, 0, w, 64).setInteractive({ useHandCursor: true }); c.add([g, t, z]);
   z.on('pointerdown', () => { c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
   // input hit-testing uses each child's own scrollFactor, so keep the zone in sync with the container
-  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (x, y) => { sf(x, y); z.setScrollFactor(x, y); g.setScrollFactor(x, y); t.setScrollFactor(x, y); return c; };
+  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (x: number, y?: number) => { sf(x, y); z.setScrollFactor(x, y); g.setScrollFactor(x, y); t.setScrollFactor(x, y); return c; };
   return c;
 }
-function bgLayers(scene, lvl = 1) {
+function bgLayers(scene: Phaser.Scene, lvl = 1) {
   const w = scene.scale.width;
   const lk = LOOK[lvl] || LOOK[0];
-  const ls = (LVL[lvl] || LVL[1]).bg.map(([k, y, par], i) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0).setScrollFactor(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); return t; });
+  const ls = (LVL[lvl] || LVL[1]).bg.map(([k, y, par], i) => { const t: Phaser.GameObjects.TileSprite & { par?: number } = scene.add.tileSprite(0, y, w, H, k).setOrigin(0).setScrollFactor(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); return t; });
   // flat haze in the level's atmosphere colour between the backdrop and the play layer (wide enough for any resize)
   scene.add.rectangle(-200, 0, 6000, H, lk.haze[0], lk.haze[1]).setOrigin(0).setScrollFactor(0);
   return ls;
 }
 // One level's own backdrop (its parallax layers from LVL[].bg + optional rows of its ground tiles) in a container,
 // so menus can show and crossfade it. opts: { ground: rows of ground tiles at the bottom (0 = none), depth }.
-function drawLevelBackdrop(scene, lvl = 1, opts: BackdropOpts = {}) {
-  const w = scene.scale.width, L = LVL[lvl] || LVL[1], c = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100);
+function drawLevelBackdrop(scene: Phaser.Scene, lvl = 1, opts: BackdropOpts = {}) {
+  const w = scene.scale.width, L = LVL[lvl] || LVL[1], c: Phaser.GameObjects.Container & { layers?: any[]; lvl?: number } = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100);
   const lk = LOOK[lvl] || LOOK[0];
-  c.layers = L.bg.map((b, i) => [...b, i]).filter(([k]) => scene.textures.exists(k)).map(([k, y, par, i]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); c.add(t); return t; });
+  c.layers = L.bg.map((b, i) => [...b, i] as [string, number, number, number]).filter(([k]) => scene.textures.exists(k)).map(([k, y, par, i]) => { const t: Phaser.GameObjects.TileSprite & { par?: number } = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); c.add(t); return t; });
   c.add(scene.add.rectangle(-200, 0, w + 400, H, lk.haze[0], lk.haze[1]).setOrigin(0));   // same recess as in play
   const rows = opts.ground || 0, T = L.tiles['#'];
   for (let r = 0; r < rows; r++) for (let x = 0; x < w + TILE; x += TILE) c.add(scene.add.image(x, H - TILE * (rows - r), r === 0 ? T[0] : T[1]).setOrigin(0).setDisplaySize(TILE, TILE));
@@ -136,7 +137,7 @@ interface BackdropOpts { ground?: number; depth?: number; shade?: number }
 interface LevelBackdrop { cur: any; old: any; tw: Phaser.Tweens.Tween | null; lvl(): number; set(l: number): void; update(t: number): void }
 // A menu backdrop that follows the selected level: set(lvl) crossfades to that level's backdrop (~350 ms) and destroys
 // the old one after the fade, so at most two backdrops ever exist. update(t) gives the layers a slow parallax drift.
-function levelBackdrop(scene, lvl: number, opts: BackdropOpts = {}): LevelBackdrop {
+function levelBackdrop(scene: Phaser.Scene, lvl: number, opts: BackdropOpts = {}): LevelBackdrop {
   const bd = { cur: drawLevelBackdrop(scene, lvl, opts), old: null, tw: null } as LevelBackdrop;
   const shade = opts.shade == null ? 0.22 : opts.shade, d = (opts.depth != null ? opts.depth : -100) + 1, w = scene.scale.width;
   if (shade > 0) { // readability: soft dark bands at the top (title) and bottom (cards/buttons) plus an overall tint
@@ -158,7 +159,7 @@ function levelBackdrop(scene, lvl: number, opts: BackdropOpts = {}): LevelBackdr
 }
 
 // wallet-side round buttons of the main screens: sound on/off and language
-function cornerButtons(scene, top) {
+function cornerButtons(scene: Phaser.Scene, top: number) {
   const w = scene.scale.width;
     // sound on/off: a round speaker button under the wallet
     {
@@ -172,7 +173,7 @@ function cornerButtons(scene, top) {
       };
       draw();
       const z = scene.add.zone(sx, sy, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
-      z.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.toggle(); draw(); if (SFX.on) { SFX.play('click'); SFX.playMusic(scene, 'music_menu'); } });
+      z.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); SFX.unlock(); SFX.toggle(); draw(); if (SFX.on) { SFX.play('click'); SFX.playMusic(scene, 'music_menu'); } });
     }
     // language: round button under the sound one, cycles UA → EN → IT and reloads
     {
@@ -180,6 +181,6 @@ function cornerButtons(scene, top) {
       g.fillStyle(0x1c1420, 1); g.fillCircle(lx + 2, ly + 4, 30); g.fillStyle(0x7fd0ff, 1); g.fillCircle(lx, ly, 30); g.lineStyle(4, 0x1c1420, 1); g.strokeCircle(lx, ly, 30);
       scene.add.text(lx, ly + 1, LANG.label, { fontFamily: FONT, fontSize: 22, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5).setDepth(21);
       const z = scene.add.zone(lx, ly, 76, 76).setInteractive({ useHandCursor: true }).setDepth(21);
-      z.on('pointerdown', (p, a, b, ev) => { ev && ev.stopPropagation(); SFX.play('click'); LANG.next(); });
+      z.on('pointerdown', (p: Phaser.Input.Pointer, a: number, b: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); SFX.play('click'); LANG.next(); });
     }
 }

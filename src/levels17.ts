@@ -64,7 +64,7 @@ MOBS.hspid = { tex: 'w19_spider', body: [110, 60, 80, 80], hp: 1, speed: 0, rate
 // dancing skeleton: dances toward the hero; the first hit drops it into a pile of bones, it gets up again
 MOBS.skel = { tex: 'w19_skel', body: [125, 150, 50, 170], hp: 2, speed: 0, rate: 8,
   init(sc, m) { m.anims.stop(); m.pileT = 0; },
-  onHit(sc, m) { if (m.hp > 0) { m.pileT = 1600; m.harmless = true; } },
+  onHit(sc: LvScene, m: any) { if (m.hp > 0) { m.pileT = 1600; m.harmless = true; } },
   upd(sc, m, dt) {
     if (m.pileT > 0) { m.pileT -= dt; m.setVelocityX(0); m.setFrame(4); if (m.pileT <= 0) { m.harmless = false; sc.puff(m.x, m.y); } return; }
     const p = sc.player, near = !sc.ghostOn && Math.abs(p.x - m.x) < 380 && Math.abs(p.y - m.y) < 140;
@@ -79,7 +79,7 @@ MOBS.hdoor = { tex: 'w19_door', body: [108, 250, 124, 200], hp: 99, speed: 0,
     const e = sc.spawnEnt || {}; m.v = e.v || 0; m.trick = !!e.trick; m.open = false; m.knockT = 0;
     m.body.setAllowGravity(false); m.noCollide = true; m.harmless = true; m.anims.stop(); m.setScale(HWS).setOrigin(0.5, 450 / 460).setDepth(3); m.homeY = m.y + 4; m.setFrame(m.v * 4);
   },
-  onHit(sc, m) {
+  onHit(sc: LvScene, m: any) {
     m.hp = 99; if (m.open || m.knockT > 0) return;
     m.knockT = 500; SFX.tone(220, 160, 0.08, 'square', 0.06); sc.time.delayedCall(170, () => SFX.tone(220, 160, 0.08, 'square', 0.06));
   },
@@ -102,7 +102,7 @@ MOBS.hdoor = { tex: 'w19_door', body: [108, 250, 124, 200], hp: 99, speed: 0,
 
 // ---------- the lantern and its beam ----------
 // a finger that is not on the stick or a game button, or a mouse that moved lately, aims the lantern by hand
-function aimPointer(sc) {
+function aimPointer(sc: LvScene) {
   for (const ptr of sc.input.manager.pointers) {
     if (ptr === sc.stickPtr) continue;
     const mouse = !ptr.wasTouch && performance.now() - ptr.moveTime < 1500;
@@ -114,7 +114,7 @@ function aimPointer(sc) {
   return null;
 }
 // without a hand aim the lantern turns by itself: to a bat that swoops, else to the next sleeping ghost ahead, else to any bat near
-function autoAim(sc, ox, oy, d) {
+function autoAim(sc: LvScene, ox: number, oy: number, d: any) {
   let step: number[] | null = null, bat: number[] | null = null, sd = 1e9, bd = 1e9;
   for (const m of sc.mobs.getChildren()) if (m.type === 'hbat' && m.alive && m.st !== 'sleep') {
     const dx = m.x - ox, k = Math.hypot(dx, m.y - 30 - oy);
@@ -124,13 +124,13 @@ function autoAim(sc, ox, oy, d) {
   for (const s of sc.gsteps || []) { const cx = s.x0 + TILE, dx = cx - ox; if (dx * d > 20 && Math.hypot(dx, s.y0 - oy) < BEAM_LEN - 40 && Math.abs(dx) < sd) { sd = Math.abs(dx); step = [cx, s.y0 + 8]; } }
   return step || bat;
 }
-function inBeam(sc, x, y) {
+function inBeam(sc: LvScene, x: number, y: number) {
   if (!sc.beamO) return false;
   const dx = x - sc.beamO.x, dy = y - sc.beamO.y, d = Math.hypot(dx, dy);
   if (d > BEAM_LEN || d < 4) return false;
   return Math.abs(Phaser.Math.Angle.Wrap(Math.atan2(dy, dx) - sc.beamA)) < BEAM_SPREAD;
 }
-function lanternUpdate(sc, time) {
+function lanternUpdate(sc: LvScene, time: number) {
   const p = sc.player, at = sc.ghostOn && sc.ghostBody ? sc.ghostBody : p, d = at.flipX ? -1 : 1;
   if (!sc.lanImg) sc.lanImg = sc.add.sprite(0, 0, 'w19_lantern', 0).setOrigin(0.5, 30 / 110).setScale(CS * 0.9).setDepth(11);
   if (!sc.beamG) sc.beamG = sc.add.graphics().setDepth(12).setBlendMode(Phaser.BlendModes.ADD);
@@ -138,7 +138,7 @@ function lanternUpdate(sc, time) {
   sc.lanImg.setPosition(lx, ly).setFrame(Math.floor(time / 130) % 2).setVisible(at.visible);
   const ox = lx, oy = ly + 24, ptr = aimPointer(sc);
   let want;
-  if (ptr) { const w = ptr.positionToCamera(sc.cameras.main); want = Math.atan2(w.y - oy, w.x - ox); }
+  if (ptr) { const w = ptr.positionToCamera(sc.cameras.main) as Phaser.Math.Vector2; want = Math.atan2(w.y - oy, w.x - ox); }
   else { const t = autoAim(sc, ox, oy, d); want = t ? Math.atan2(t[1] - oy, t[0] - ox) : d > 0 ? -0.35 : Math.PI + 0.35; }
   if (sc.beamA == null) sc.beamA = want;
   sc.beamA += Phaser.Math.Angle.Wrap(want - sc.beamA) * Math.min(1, (ptr ? 0.5 : 0.18));
@@ -158,8 +158,8 @@ EXT_ENTS.gstep = (sc, x, y, e) => {
   const z = sc.add.zone(x0 + TILE, y0 + 10, TILE * 2, 20); sc.physics.add.existing(z, true);
   (sc.gsteps = sc.gsteps || []).push({ x0, y0, im, z, litT: 0 });
 };
-const onStep = (sc, s) => { const b = sc.player.body; return b.touching.down && Math.abs(b.bottom - s.y0) < 6 && b.right > s.x0 && b.x < s.x0 + TILE * 2; };
-function stepsUpdate(sc, dt, time) {
+const onStep = (sc: LvScene, s: any) => { const b = sc.player.body; return b.touching.down && Math.abs(b.bottom - s.y0) < 6 && b.right > s.x0 && b.x < s.x0 + TILE * 2; };
+function stepsUpdate(sc: LvScene, dt: number, time: number) {
   for (const s of sc.gsteps || []) {
     if (inBeam(sc, s.x0 + TILE * 0.2, s.y0 + 12) || inBeam(sc, s.x0 + TILE, s.y0 + 12) || inBeam(sc, s.x0 + TILE * 1.8, s.y0 + 12)) {
       if (s.litT <= 0) { SFX.tone(500, 900, 0.12, 'sine', 0.03); sc.sparkle(s.x0 + TILE, s.y0); }
@@ -182,10 +182,10 @@ EXT_ENTS.hgate = (sc, x, y, e) => {
   const x0 = e.x * TILE, im = sc.add.image(x0, y, 'w19_gate').setOrigin(0, 330 / 340).setScale(HWS).setDepth(4);
   const z = sc.add.zone(x0 + TILE / 2, y - TILE * 1.5, TILE, TILE * 3); sc.physics.add.existing(z, true);
   const gt = { im, z, id: e.id || 1, open: false };
-  sc.physics.add.collider(sc.mobs, z, null, m => !m.noCollide && !gt.open);
+  sc.physics.add.collider(sc.mobs, z, null!, (m: any) => !m.noCollide && !gt.open);
   (sc.hgates = sc.hgates || []).push(gt);
 };
-function ghostOut(sc) {
+function ghostOut(sc: LvScene) {
   const p = sc.player;
   sc.ghostOn = true; sc.ghostT = GHOST_MS; sc.ghostBack = false;
   sc.ghostBody = sc.add.sprite(p.x, p.y, sc.ak + '_crawl', 0).setOrigin(0.5, 335 / 350).setScale(CS).setFlipX(p.flipX).setDepth(9);
@@ -196,12 +196,12 @@ function ghostOut(sc) {
   p.body.setAllowGravity(false); p.body.checkCollision.none = true; p.setVelocity(0, -160);
   p.setTint(0x9fd0ff); SFX.tone(300, 900, 0.35, 'sine', 0.06); sc.cameras.main.flash(120, 140, 200, 255);
 }
-function ghostIn(sc) {
+function ghostIn(sc: LvScene) {
   const p = sc.player, b = sc.ghostBody; if (!sc.ghostOn || sc.ghostBack) return;
   sc.ghostBack = true; p.setVelocity(0, 0); SFX.tone(900, 300, 0.3, 'sine', 0.05);
   sc.tweens.add({ targets: p, x: b.x, y: b.y, duration: 350, ease: 'Sine.inOut', onComplete: () => ghostDone(sc) });
 }
-function ghostDone(sc) {
+function ghostDone(sc: LvScene) {
   const p = sc.player;
   if (sc.ghostBody) p.setPosition(sc.ghostBody.x, sc.ghostBody.y);
   sc.ghostOn = false; sc.ghostBack = false;
@@ -210,12 +210,12 @@ function ghostDone(sc) {
   if (sc.ghostTail) sc.ghostTail.clear(); if (sc.ghostG) sc.ghostG.clear();
 }
 // the ghost may not sink below the ground of its column (stone and gates it passes, the earth it doesn't)
-function groundTop(sc, x) {
+function groundTop(sc: LvScene, x: number) {
   const c = Phaser.Math.Clamp(Math.floor(x / TILE), 0, sc.L.W - 1);
   for (let r = 1; r < ROWS; r++) if (sc.L.grid[r][c] === '#') return r * TILE;
   return WORLD_H - TILE;
 }
-function ghostMove(sc, c, dt) {
+function ghostMove(sc: LvScene, c: any, dt: number) {
   const p = sc.player; if (sc.ghostBack) return;
   const vx = (c.right ? 1 : 0) - (c.left ? 1 : 0);
   p.setVelocityX(vx * RUN * 0.95); if (vx) { p.facing = vx; p.setFlipX(vx < 0); }
@@ -226,7 +226,7 @@ function ghostMove(sc, c, dt) {
   p.x = Phaser.Math.Clamp(p.x, 30, sc.L.W * TILE - 30);
   if (sc.bossOn && sc.L.arena) p.x = Phaser.Math.Clamp(p.x, sc.L.arena.x0 * TILE + 20, sc.L.arena.x1 * TILE - 20);
 }
-function ghostUpdate(sc, dt, time) {
+function ghostUpdate(sc: LvScene, dt: number, time: number) {
   const p = sc.player;
   for (const b of sc.gbtns || []) {
     b.im.setFrame(b.on ? 1 : 0);
@@ -262,9 +262,9 @@ MODES.hallow = {
   create(sc) {
     sc.ghostOn = false; sc.beamA = null;
     // the player is made after the entities, so its colliders with steps and gates are added here
-    for (const st of sc.gsteps || []) sc.physics.add.collider(sc.player, st.z, null, () => st.litT > 0 && !sc.ghostOn && sc.player.body.velocity.y >= -10 && sc.player.body.bottom <= st.y0 + 16);
-    for (const gt of sc.hgates || []) sc.physics.add.collider(sc.player, gt.z, null, () => !sc.ghostOn && !gt.open);
-    if (sc.LV.dark) { lightTexture(sc); const w = sc.scale.width; sc.dark = sc.add.renderTexture(0, 0, w + 4, H).setOrigin(0).setScrollFactor(0).setDepth(50); sc.lightImg = sc.make.image({ key: W_LIGHT, add: false }).setOrigin(0.5); sc.coneG = sc.make.graphics({ add: false }); }
+    for (const st of sc.gsteps || []) sc.physics.add.collider(sc.player, st.z, null!, () => st.litT > 0 && !sc.ghostOn && sc.player.body.velocity.y >= -10 && sc.player.body.bottom <= st.y0 + 16);
+    for (const gt of sc.hgates || []) sc.physics.add.collider(sc.player, gt.z, null!, () => !sc.ghostOn && !gt.open);
+    if (sc.LV.dark) { lightTexture(sc); const w = sc.scale.width; sc.dark = sc.add.renderTexture(0, 0, w + 4, H).setOrigin(0).setScrollFactor(0).setDepth(50); sc.lightImg = sc.make.image({ key: W_LIGHT, add: false }).setOrigin(0.5); sc.coneG = sc.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options); }
   },
   move(sc, c, dt, time, onGround) {
     const edge = c.down && !sc.gDownHeld; sc.gDownHeld = c.down;
@@ -281,7 +281,7 @@ MODES.hallow = {
     if (sc.LV.lantern) { lanternUpdate(sc, time); stepsUpdate(sc, dt, time); }
     if (sc.LV.ghost) ghostUpdate(sc, dt, time);
     if (sc.dark) {
-      const cam = sc.cameras.main, rt = sc.dark, p = sc.player, put = (x, y, r) => { sc.lightImg.setScale(r * 2 / 256); rt.erase(sc.lightImg, x - cam.scrollX, y - cam.scrollY); };
+      const cam = sc.cameras.main, rt = sc.dark, p = sc.player, put = (x: number, y: number, r: any) => { sc.lightImg.setScale(r * 2 / 256); rt.erase(sc.lightImg, x - cam.scrollX, y - cam.scrollY); };
       rt.clear(); rt.fill(0x080616, sc.won ? 0 : 0.8);
       put(p.x, p.y - 60, 120); if (sc.ghostBody) put(sc.ghostBody.x, sc.ghostBody.y - 60, 90);
       if (sc.beamO) {
@@ -301,7 +301,7 @@ MODES.hallow = {
 // ---------- 91: Цукерка чи капость (a street of little houses: hit the doors to knock) ----------
 function buildLevel91() {
   const b = mk(190), G = b.G;
-  const door = (x, v, trick?) => b.ent('hdoor', x, G, { v, trick });
+  const door = (x: number, v: any, trick?: any) => b.ent('hdoor', x, G, { v, trick });
   b.ground(0, 40); b.ent('start', 3); b.gems(6, 9, 7); door(12, 0);
   b.ent('scare', 20); b.plat(22, 25, 5); b.gems(22, 25, 4); door(30, 1, 1); b.ent('check', 35); b.ent('hbat', 38, 4);
   b.ground(44, 96); door(48, 2); b.plat(52, 53, 8, 'H'); b.plat(53, 53, 7, 'H'); b.ent('chest', 56); door(62, 0, 1); b.ent('scare', 68); b.ent('check', 72);
@@ -315,7 +315,7 @@ function buildLevel91() {
 // ---------- 92: Ліхтар-гарбуз (wide pits and tall walls: only lit ghosts make a way) ----------
 function buildLevel92() {
   const b = mk(200), G = b.G;
-  const step = (x, row) => b.ent('gstep', x, row);
+  const step = (x: number, row: any) => b.ent('gstep', x, row);
   b.ground(0, 18); b.ent('start', 3); b.gems(6, 9, 7);
   // pit 1: two steps at the same height, just aim ahead
   step(21, 8); step(25, 8); b.gems(21, 26, 7);
@@ -340,7 +340,7 @@ function buildLevel92() {
 
 // ---------- 93: Вийди з тіла (gates of bars: the ghost flies past and presses the blue button) ----------
 // a gate: bars on rows G-3..G-1 with stone above them up to the top, so the body can't jump over
-function gateAt(b, x, id) { b.col(x, 0, b.G - 4, 'S'); b.ent('hgate', x, b.G, { id }); }
+function gateAt(b: any, x: number, id: any) { b.col(x, 0, b.G - 4, 'S'); b.ent('hgate', x, b.G, { id }); }
 function buildLevel93() {
   const b = mk(200), G = b.G;
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
@@ -368,7 +368,7 @@ function buildLevel93() {
 function buildLevel94() {
   const b = mk(200), G = b.G, A = 4;
   // the attic floor (rows 4-5) is right above the cellar gates, so they need no stone over them
-  const attic = (a, e) => { b.plat(a, e, A, 'D'); b.plat(a, e, A + 1, 'C'); };
+  const attic = (a: any, e: any) => { b.plat(a, e, A, 'D'); b.plat(a, e, A + 1, 'C'); };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   attic(10, 40); b.plat(6, 8, 7); b.ent('skel', 20); b.ent('hspid', 30, G, { topY: (A + 2) * TILE }); b.gems(22, 26, 7);
   b.ent('scare', 24, A); b.gems(14, 18, A - 1); b.ent('chest', 36, A);
@@ -404,13 +404,13 @@ EXT_ENTS.pking = (sc, x, y) => {
   const k = sc.mobs.create(x, y - 4, 'w19_king', 0).setScale(PK_S).setOrigin(0.5, 710 / 730).setDepth(8);
   k.body.setSize(300, 300).setOffset(200, 405); k.anims.stop(); k.harmless = true;
   bossBase(sc, k, { kind: 'pking', name: tr('ГАРБУЗОВИЙ КОРОЛЬ'), intro: tr('Гарбузовий Король!'), hp: 9, noPillars: true, anim: null });
-  k.bossUpdate = (dt, time) => pkingUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => pkingUpdate(sc, k, dt, time);
   k.bossKill = () => { pkingClear(sc); bossDown(sc, k, tr('Короля переможено!')); };
   k.bossReset = () => { pkingClear(sc); clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.cyc = 0; k.dizzy = 0; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); };
 };
-function pkingClear(sc) { for (const o of sc.hwFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.hwFx = []; }
-function hwFx(sc, o) { (sc.hwFx = sc.hwFx || []).push(o); return o; }
-function pkingUpdate(sc, k, dt, time) {
+function pkingClear(sc: LvScene) { for (const o of sc.hwFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.hwFx = []; }
+function hwFx(sc: LvScene, o: any) { (sc.hwFx = sc.hwFx || []).push(o); return o; }
+function pkingUpdate(sc: LvScene, k: any, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, gy = 9 * TILE;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt;
@@ -436,7 +436,7 @@ function pkingUpdate(sc, k, dt, time) {
       k.setVelocityX(0); const a = k.cyc++ % 3;
       if (a === 0 || a === 2) { k.state = 'throw'; k.t = 900; k.thrown = false; }
       else { k.state = 'vine'; k.t = k.ph2 ? 1700 : 1500; pkingVine(sc, k, p.x); if (k.ph2) pkingVine(sc, k, Phaser.Math.Clamp(p.x + face * 160, A.x0 * TILE + 40, A.x1 * TILE - 40), 300); }
-      if (k.ph2 && a === 2 && sc.summoned.filter(m => m.active && m.alive).length < 2) for (const d of [-1, 1]) { const m = sc.spawnMob('hbat', k.x + d * 120, gy - 5 * TILE); sc.summoned.push(m); }
+      if (k.ph2 && a === 2 && sc.summoned.filter((m: any) => m.active && m.alive).length < 2) for (const d of [-1, 1]) { const m = sc.spawnMob('hbat', k.x + d * 120, gy - 5 * TILE); sc.summoned.push(m); }
     }
   } else if (k.state === 'throw') {
     k.setFrame(2); k.setVelocityX(0);
@@ -454,7 +454,7 @@ function pkingUpdate(sc, k, dt, time) {
   for (const s of sc.shots || []) if (s.img.x < A.x0 * TILE + 10 || s.img.x > A.x1 * TILE - 10) s.life = 0;
 }
 // a sprout warns, then a vine whips up out of the floor
-function pkingVine(sc, k, x, delay = 0) {
+function pkingVine(sc: LvScene, k: any, x: number, delay = 0) {
   const gy = 9 * TILE;
   sc.time.delayedCall(delay, () => {
     if (!k.alive) return;
@@ -473,7 +473,7 @@ function pkingVine(sc, k, x, delay = 0) {
 }
 
 // ================= registry: world 19 =================
-const hwLevel = (o) => ({ medal: [120, 170, 230], lazy: W19, tiles: PUMPKIN, bg: [['w19_sky', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: HW_LOOK, mode: 'hallow', ...o });
+const hwLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W19, tiles: PUMPKIN, bg: [['w19_sky', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: HW_LOOK, mode: 'hallow', ...o });
 defLevel(91, hwLevel({ name: tr('Цукерка чи капость'), build: buildLevel91, music: 'music_level1', winText: tr('Цукерок повне відерце!') }));
 defLevel(92, hwLevel({ name: tr('Ліхтар-гарбуз'), build: buildLevel92, lantern: true, music: 'music_level2', winText: tr('Привиди допомогли!') }));
 defLevel(93, hwLevel({ name: tr('Вийди з тіла'), build: buildLevel93, ghost: true, music: 'music_level3', winText: tr('Усі грати відкрито!') }));
