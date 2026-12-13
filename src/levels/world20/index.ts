@@ -5,6 +5,13 @@
 //  - the wave pool: in a ring you stay on the water, the waves lift you 2 rows and drop you again;
 //  - foam: the jet eats foam blocks, near a foam cannon they grow back.
 // No word hints: only colours, arrows and animation. Art is baked in the studio (2d-video engine/aqualevel.js → assets/w20_*).
+import { CS, JUMP, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Аквапарк') });
 const W20 = ['w20_sky', 'w20_pooltop', 'w20_pool', 'w20_decktop', 'w20_deck', 'w20_ledge', 'w20_ladder', 'w20_water', 'w20_pistol', 'w20_ring',

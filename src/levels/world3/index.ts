@@ -1,5 +1,12 @@
 // World 3 «Зима» (levels 11-15). Art: assets/w3_*.
-'use strict';
+import { CS, H, JUMP, MOBS, ROWS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
+import { EXT_ENTS, MODES } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { W_LIGHT, clearShots, heroSpin, lightTexture, shoot, stompCheck, updateShots } from '../shared/combat';
+import { txt } from '../../ui/ui';
+import { makeTreasure } from '../world2/index';
 
 // ================= world 3: Зима =================
 WORLDS.push({ name: tr('Зима') });

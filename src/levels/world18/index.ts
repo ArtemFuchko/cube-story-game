@@ -3,6 +3,13 @@
 // the testudo squad (hold ▼ to raise the shields against arrows, keep them forward against rams), a two-lane chariot race,
 // roofs and tunnels with Roman foes, and the boss Bronze Colossus who gets stuck in the arena hatches.
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/romelevel.js → assets/w18_*).
+import { CS, JUMP, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, stompCheck } from '../shared/combat';
+import { makeTreasure } from '../world2/index';
+import { updatePlats } from '../world4/index';
 
 WORLDS.push({ name: tr('Римляни') });
 const W18 = ['w18_sky', 'w18_mid', 'w18_circus', 'w18_arena', 'w18_stonetop', 'w18_stone', 'w18_brick', 'w18_road', 'w18_rooftop',

@@ -1,16 +1,19 @@
 // Shared level bits: light, floating checkpoint, stomp, projectiles, lightning, boss helpers.
-'use strict';
+import { SFX, SUPER_MAX, TILE, WORLD_H } from '../../engine/core';
+import { EXT_ENTS } from './types';
+import type { LvScene } from './types';
+import type { GameMob } from '../../engine/game';
 
 // one turn of the hero when a guard catches him: the sprite origin is at the feet, so the turn goes around the body centre
-function heroSpin(sc: LvScene) {
+export function heroSpin(sc: LvScene) {
   const p = sc.player, oy = p.originY, dy = (oy - 0.6) * p.height * p.scaleY;
   p.setOrigin(p.originX, 0.6).setY(p.y - dy);
   sc.tweens.add({ targets: p, angle: 360, duration: 420, onComplete: () => { p.setAngle(0).setOrigin(p.originX, oy).setY(p.y + dy); } });
 }
 
 // ---------------- shared bits ----------------
-const W_LIGHT = 'w_light';
-function lightTexture(scene: Phaser.Scene) {
+export const W_LIGHT = 'w_light';
+export function lightTexture(scene: Phaser.Scene) {
   if (scene.textures.exists(W_LIGHT)) return;
   const c = scene.textures.createCanvas(W_LIGHT, 256, 256)!, x = c.getContext(), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -24,7 +27,7 @@ EXT_ENTS.airck = (sc, x, y, e) => {
   sc.checks.push({ x, y: yy, f, on: false });
 };
 // stomp: landing on a mob from above defeats it (chase levels)
-function stompCheck(sc: LvScene, dt: number) {
+export function stompCheck(sc: LvScene, dt: number) {
   const p = sc.player, vy = p.body.velocity.y; if (vy < 80 || p.inv > 0) return;
   const nb = p.body.bottom + vy * dt / 1000 + 4;
   for (const m of sc.mobs.getChildren()) {
@@ -34,12 +37,12 @@ function stompCheck(sc: LvScene, dt: number) {
   }
 }
 // projectiles shared by the new bosses and mobs: { img, vx, vy, g (gravity), life }
-function shoot(sc: LvScene, x: number, y: number, vx: number, vy: number, opts: { key?: string; scale?: number; r?: number; col?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
+export function shoot(sc: LvScene, x: number, y: number, vx: number, vy: number, opts: { key?: string; scale?: number; r?: number; col?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
   const img = opts.key ? sc.add.sprite(x, y, opts.key).setScale(opts.scale || 0.5) : sc.add.circle(x, y, opts.r || 14, opts.col || 0xfff07a).setStrokeStyle(4, 0x1c1420);
   if (opts.anim) (img as Phaser.GameObjects.Sprite).play(opts.anim);
   img.setDepth(15); (sc.shots = sc.shots || []).push({ img, vx, vy, g: opts.g || 0, life: opts.life || 4000, r: opts.hit || 26 });
 }
-function updateShots(sc: LvScene, dt: number) {
+export function updateShots(sc: LvScene, dt: number) {
   const p = sc.player; if (!sc.shots) return;
   for (const s of sc.shots) {
     s.life -= dt; s.vy += s.g * dt / 1000; s.img.x += s.vx * dt / 1000; s.img.y += s.vy * dt / 1000;
@@ -48,9 +51,9 @@ function updateShots(sc: LvScene, dt: number) {
   }
   sc.shots = sc.shots.filter((s: any) => s.life > 0 && s.img.active);
 }
-function clearShots(sc: LvScene) { (sc.shots || []).forEach((s: any) => s.img.destroy()); sc.shots = []; }
+export function clearShots(sc: LvScene) { (sc.shots || []).forEach((s: any) => s.img.destroy()); sc.shots = []; }
 // lightning bolt from the sky at world x: warning column, then the strike
-function lightning(sc: LvScene, x: number, warn = 900) {
+export function lightning(sc: LvScene, x: number, warn = 900) {
   const top = 0, col = sc.add.rectangle(x, WORLD_H / 2, 60, WORLD_H, 0xfff6a0, 0.0).setDepth(14);
   sc.tweens.add({ targets: col, fillAlpha: 0.28, yoyo: true, repeat: 2, duration: warn / 6 });
   sc.time.delayedCall(warn, () => {
@@ -72,12 +75,12 @@ function lightning(sc: LvScene, x: number, warn = 900) {
   });
 }
 // boss helpers
-function bossBase(sc: LvScene, k: GameMob, o: any) {
+export function bossBase(sc: LvScene, k: GameMob, o: any) {
   sc.king = k; k.isBoss = true; k.alive = true; k.kind = o.kind; k.type = o.kind; k.bossName = o.name; k.introName = o.intro;
   k.maxHp = k.hp = o.hp; k.stun = 0; k.state = 'sleep'; k.t = 0; k.dir = -1; k.noPillars = !!o.noPillars; k.walkAnim = o.anim; k.homeX = k.x; k.homeY = k.y;
   sc.shocks = sc.shocks || []; sc.summoned = sc.summoned || [];
 }
-function bossDown(sc: LvScene, k: GameMob, text: string) {
+export function bossDown(sc: LvScene, k: GameMob, text: string) {
   k.alive = false; k.body.enable = false; clearShots(sc); sc.tweens.killTweensOf(k);
   SFX.play('kill'); sc.cameras.main.shake(400, 0.01); sc.banner(text, 32);
   sc.tweens.add({ targets: k, alpha: 0, y: k.y + 120, angle: 20, duration: 1200, onComplete: () => k.destroy() });
@@ -85,9 +88,9 @@ function bossDown(sc: LvScene, k: GameMob, text: string) {
   sc.bossUI && sc.bossUI.setVisible(false); sc.endArena();
 }
 // a splash of drops
-function splash(sc: LvScene, x: number, y: number) { for (let i = 0; i < 6; i++) { const c = sc.add.circle(x + Phaser.Math.Between(-14, 14), y, Phaser.Math.Between(4, 8), 0xd8f4ff).setDepth(9); sc.tweens.add({ targets: c, y: y - Phaser.Math.Between(20, 50), x: c.x + Phaser.Math.Between(-20, 20), alpha: 0, duration: 450, onComplete: () => c.destroy() }); } SFX.noise(0.18, 0.06, 1500); }
+export function splash(sc: LvScene, x: number, y: number) { for (let i = 0; i < 6; i++) { const c = sc.add.circle(x + Phaser.Math.Between(-14, 14), y, Phaser.Math.Between(4, 8), 0xd8f4ff).setDepth(9); sc.tweens.add({ targets: c, y: y - Phaser.Math.Between(20, 50), x: c.x + Phaser.Math.Between(-20, 20), alpha: 0, duration: 450, onComplete: () => c.destroy() }); } SFX.noise(0.18, 0.06, 1500); }
 // the hero mounts the flying ride (MODES.fly; co-op restarts it)
-function mountUp(sc: LvScene, quiet?: boolean) {
+export function mountUp(sc: LvScene, quiet?: boolean) {
   const p = sc.player; sc.flying = true; p.body.setAllowGravity(false); sc.tweens.killTweensOf(sc.mount);
   // take off: lift clear of the ground blocks first, so the Phantom never gets stuck in them
   if (!sc.gliding) { p.y = Math.min(p.y, 330); p.setVelocity(0, 0); sc.mount.setScale(0.78); }

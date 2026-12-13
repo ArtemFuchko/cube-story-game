@@ -1,8 +1,8 @@
 // World 1 «Пригода» (levels 1-5): level layouts.
-'use strict';
+import { ROWS } from '../../engine/core';
 
 // ---------------- level 1: Зомбі-село ----------------
-function buildLevel1() {
+export function buildLevel1() {
   const W = 150, G = 9; // ground surface row
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];
@@ -25,7 +25,7 @@ function buildLevel1() {
 }
 
 // ---------------- level 3: Печера ----------------
-function buildLevel3() {
+export function buildLevel3() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];
@@ -51,7 +51,7 @@ function buildLevel3() {
 }
 
 // ---------------- level 2: Острів ----------------
-function buildLevel2() {
+export function buildLevel2() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];
@@ -74,7 +74,7 @@ function buildLevel2() {
   return { W, grid, ents, name: tr('Острів'), arena: { x0: 122, x1: 142, trigger: 124 } };
 }
 // ---------------- level 4: Незер ----------------
-function buildLevel4() {
+export function buildLevel4() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];
@@ -99,7 +99,7 @@ function buildLevel4() {
 }
 
 // ---------------- level 5: Замок ----------------
-function buildLevel5() {
+export function buildLevel5() {
   const W = 155, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
   const ents: any[] = [];

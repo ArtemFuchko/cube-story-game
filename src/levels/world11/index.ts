@@ -3,6 +3,15 @@
 // where he swims from bubble to bubble to the rope ladder), a cannon range against pirate ships, and a cannon that fires
 // the hero to the next ship. Also crab fencers, fish sailors with a hook, gulls that drop crabs, and the boss Captain Octopus.
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/piratelevel.js → assets/w11_*).
+import { CS, H, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, splash, stompCheck } from '../shared/combat';
+import { camUp, topInset } from '../../ui/ui';
+import type { GameMob } from '../../engine/game';
+import { bubbleAt } from '../world2/index';
 
 WORLDS.push({ name: tr('Піратське море') });
 const W11 = ['w11_deck', 'w11_sea', 'w11_bsea', 'w11_isle', 'w11_hold', 'w11_decktop', 'w11_planks', 'w11_hull', 'w11_crate', 'w11_rail', 'w11_beam', 'w11_hatch',

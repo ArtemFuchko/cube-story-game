@@ -1,5 +1,11 @@
 // Main screen (Home), hero choice (Menu), world map (WorldMap).
-'use strict';
+import { API, CS, FONT, H, HEROES, LEVELS, MEDALS, PROG, SECRET_PRE, SFX, SHOP, SKINS, TILE, WORLDS, assetUrl, ensureSkin, fitW, fmtTime, heroSprite, makeHangerTexture, makeLockTexture, makeMedalTexture, saveProg, setSkin, skinOpen, skinPre, skinReady, store } from '../engine/core';
+import { loadWorldArt } from '../levels/shared/art';
+import { bgLayers, button, cornerButtons, drawLevelBackdrop, levelBackdrop, sideInset, topInset, txt } from '../ui/ui';
+import type { LevelBackdrop } from '../ui/ui';
+import { MINI, arBtn, fitText, friendsIcon, miniOrder, padIcon, swordsIcon } from '../online/kit';
+import type { ArDrag } from '../online/net';
+import { COOP, FRIENDS } from '../online/coop';
 
 // ---------------- main screen: your hero + «Продовжити» where you stopped ----------------
 // the furthest open level (the one to continue), or the last level when everything is beaten
@@ -9,7 +15,7 @@ function continueLevel() {
   if (PROG.stars[L.id]) { const lid = +store.get('lastLv')!, last = LEVELS.find(x => x.id === lid && x.ready && x.id <= PROG.unlocked); if (last) return last; }
   return L;
 }
-class Home extends Phaser.Scene {
+export class Home extends Phaser.Scene {
   declare going: boolean; declare bd: LevelBackdrop; declare walletTxt: any;
   constructor() { super('home'); }
   create() {
@@ -57,7 +63,7 @@ class Home extends Phaser.Scene {
 
 // ---------------- menu: choose a hero ----------------
 interface HeroCard { h: (typeof HEROES)[number]; ring: Phaser.GameObjects.Ellipse; spr: any; nm: any; sup: any; hg?: Phaser.GameObjects.Image; hz?: Phaser.GameObjects.Zone; picking?: boolean }
-class Menu extends Phaser.Scene {
+export class Menu extends Phaser.Scene {
   declare keepIdx: number | null; declare wardrobe: Phaser.GameObjects.GameObject[] | null; declare snapTw: Phaser.Tweens.Tween | null; declare picked: boolean; declare buying: boolean;
   declare drag: { x0: number; y0: number; s0: number; t0: number; moved: boolean; lx: number; lt: number; v: number } | null;
   declare bg: Phaser.GameObjects.TileSprite[]; declare sp: number; declare idx: number; declare scrollX: number; declare heroSprites: { [id: string]: any }; declare cards: HeroCard[];
@@ -395,7 +401,7 @@ function gemAmount(scene: Phaser.Scene, x: number, y: number, n: number, size: n
 }
 
 // ---------------- world map ----------------
-class WorldMap extends Phaser.Scene {
+export class WorldMap extends Phaser.Scene {
   declare heroId: string; declare pageReq: number | null; declare selI: number; declare page: number; declare bd: LevelBackdrop; declare sw: { x: number; y: number } | null;
   declare pts: { x: number; y: number }[]; declare selRing: Phaser.GameObjects.Arc; declare locked: boolean; declare playB: any; declare hero: any; declare heroTw: Phaser.Tweens.Tween; declare going: boolean;
   constructor() { super('map'); }

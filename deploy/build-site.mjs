@@ -14,12 +14,12 @@ import { execFile, execFileSync } from 'node:child_process'; import { promisify 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, '_site'));
 const CACHE = path.resolve(process.env.WEBP_CACHE || path.join(ROOT, '.webp-cache'));
-const SKIP = new Set(['.git', '.github', '.gitignore', '.webp-cache', 'server', 'tools', 'deploy', 'node_modules', '_site', 'README.md', 'tsconfig.json']);
+const SKIP = new Set(['src', '.git', '.github', '.gitignore', '.webp-cache', 'server', 'tools', 'deploy', 'node_modules', '_site', 'README.md', 'tsconfig.json']);
 const HASHED = ['assets', 'music'];
 const run = promisify(execFile);
 
-// src/**/*.ts -> src/**/*.js (a type error stops the deploy)
-execFileSync(path.join(ROOT, 'node_modules/.bin/tsc'), ['-p', ROOT], { stdio: 'inherit' });
+// type check (an error stops the deploy), then src/index.ts -> dist/game.js
+execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit' });
 fs.rmSync(OUT, { recursive: true, force: true });
 for (const e of fs.readdirSync(ROOT)) if (!SKIP.has(e) && !e.startsWith('.')) fs.cpSync(path.join(ROOT, e), path.join(OUT, e), { recursive: true, filter: f => !f.endsWith('.ts') });
 
@@ -67,11 +67,11 @@ if (aac) {
 } else console.log('music: no ffmpeg or afconvert, MP3 only');
 
 const idx = path.join(OUT, 'index.html');
-// the service worker keeps every ?v= file forever, and lang.js passes its v on to src/**/*.js and lang/*.json:
+// the service worker keeps every ?v= file forever, and lang.js passes its v on to dist/game.js and lang/*.json:
 // a hand-written v that a change forgets to raise would leave players on old code, so the build puts content hashes there
 const hashOf = files => { const h = crypto.createHash('md5'); for (const f of files) h.update(f).update(fs.readFileSync(path.join(OUT, f))); return h.digest('hex').slice(0, 10); };
 const inDir = (dir, ext) => fs.readdirSync(path.join(OUT, dir), { recursive: true }).filter(f => f.endsWith(ext)).sort().map(f => `${dir}/${f}`);
-const scriptV = { 'lang.js': hashOf(['lang.js', ...inDir('src', '.js'), ...inDir('lang', '.json')]), 'lib/phaser.min.js': hashOf(['lib/phaser.min.js']) };
+const scriptV = { 'lang.js': hashOf(['lang.js', 'dist/game.js', ...inDir('lang', '.json')]), 'lib/phaser.min.js': hashOf(['lib/phaser.min.js']) };
 let html = fs.readFileSync(idx, 'utf8');
 for (const [file, v] of Object.entries(scriptV)) {
   const re = new RegExp(`<script src="${file.replace(/\./g, '\\.')}\\?v=[^"]*"`);

@@ -1,10 +1,20 @@
 // «Кубічні історії»: Арена (PvP). Arena menu, online lobby, match (vs bot or a real player), result.
 // The rules here (ArenaRef) mirror server/arena.go: the server is the judge online, ArenaRef judges bot matches locally.
-'use strict';
+import { API, CS, GRAV, H, HEROES, JUMP, LEVELS, LOW_H, ME, PROG, ROWS, RUN, SFX, SKINS, SLIDE_MS, SLIDE_V, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, flyRibbon, game, heroSprite, makeHangerTexture, makeLockTexture, ribbonTex, saveProg, setSkin, skinOpen, skinPre, store, tg } from '../engine/core';
+import { LVL } from '../levels/shared/types';
+import { isSolid, solidEdges } from '../levels/shared/tiles';
+import { loadWorldArt } from '../levels/shared/art';
+import { bgLayers, levelBackdrop, stickRead, stickSetup, topInset, txt } from '../ui/ui';
+import type { LevelBackdrop } from '../ui/ui';
+import { ANIM_CODES, AR, ARENAS, AR_CARD, AR_GOLD, AR_INK, AR_PANEL, AR_ROLL, HOT_HZ, MINI, arAvatar, arBtn, arGround, arPanel, arStar, arToast, arenaGeo, arenaOf, botReward, fitText, heroHead, heroOf, loadArenaThumbs, makeTrophy, myName, swordsIcon, thumbImg, winnerCrown } from './kit';
+import type { ArenaGeo } from './kit';
+import { NET } from './net';
+import type { ArDrag } from './net';
+import { ARINV } from './coop';
 // ---------------- referee: rules of a match (bot matches; the same rules run on the server) ----------------
 // Canonical coordinates: slot 0 spawns on the left. Messages it emits are the same as the server sends.
 interface ArenaSuper { s: number; h: string; x: number; y: number; f: number; at: number; done: boolean; tx?: number }
-class ArenaRef {
+export class ArenaRef {
   declare lvl: number; declare geo: ArenaGeo; declare heroes: string[]; declare emit: (m: ArenaServerMsg) => void; declare hzKind: string;
   declare clock: number; declare wins: number[]; declare round: number; declare sup: number[]; declare st: (StateOut | null)[]; declare phase: string; declare hzId: number;
   declare hp: number[]; declare inv: number[]; declare phaseT: number; declare t: number; declare left: number; declare gold: boolean; declare hz: any[]; declare sups: ArenaSuper[]; declare hzNext: number; declare tmT: number;
@@ -124,7 +134,7 @@ class ArenaRef {
 
 // ---------------- a fighter: the same moves as the campaign hero (run, jump, swing, slide, super) ----------------
 interface ArenaInput { left: boolean; right: boolean; jump: boolean; attack: boolean; down: boolean; super: boolean; face?: number }
-class Fighter {
+export class Fighter {
   declare sc: Phaser.Scene; declare hero: string; declare ak: string; declare facing: number; declare held: Partial<ArenaInput>; declare s: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   declare attacking: number; declare atkDur: number; declare hurtT: number; declare superT: number; declare dashT: number; declare low: boolean; declare slideT: number; declare slideCd: number; declare slowT: number; declare swings: number; declare kd: boolean;
   declare hitDone: boolean; declare slideDone: boolean; declare web: Phaser.GameObjects.Image; declare lastA: number;
@@ -213,7 +223,7 @@ const atkRect = (x: number, y: number, f: number) => new Phaser.Geom.Rectangle(f
 const slideRect = (x: number, y: number, f: number) => new Phaser.Geom.Rectangle(f > 0 ? x - 20 : x - 95, y - 75, 115, 75);
 
 // the other player's hero online: no physics, positions interpolated 100 ms behind
-class RemoteFighter {
+export class RemoteFighter {
   declare sc: Phaser.Scene; declare hero: string; declare ak: string; declare buf: (Omit<OppStateMsg, 't' | 'vx'> & { t: number })[]; declare facing: number; declare low: boolean; declare lastN: number; declare lastA: number;
   declare s: Phaser.GameObjects.Sprite; declare slowT: number; declare web: Phaser.GameObjects.Image;
   constructor(sc: Phaser.Scene, x: number, hero: string, pre: string, facing: number) {
@@ -244,7 +254,7 @@ class RemoteFighter {
 // Everything on screen is in the LOCAL frame: the local player always starts on the left. Online, slot 1 sees the
 // arena mirrored (x -> M - x); toC/fromC convert to/from the server's canonical frame.
 interface ArenaTouchBtn extends Phaser.GameObjects.Container { r: number; bg: Phaser.GameObjects.Arc }
-class ArenaMatch extends Phaser.Scene {
+export class ArenaMatch extends Phaser.Scene {
   declare d: MatchData; declare mode: string; declare lvl: number; declare slot: number; declare op: number; declare mir: boolean;
   declare phase: string; declare hp: number[]; declare sup: number[]; declare wins: number[]; declare round: number; declare left: number; declare gold: boolean;
   declare fx: any[]; declare ov: any[] | null; declare ref: ArenaRef | null; declare ended: boolean; declare sendT: number; declare trail: number[]; declare invUntil: number[]; declare bannerN: number;
@@ -864,7 +874,7 @@ class ArenaResult extends Phaser.Scene {
   }
   update(t: number) { this.bg.forEach((b, i) => b.tilePositionX = t * 0.01 * (i + 1)); }
 }
-function botHero(not: string) { const o = HEROES.filter(h => h.id !== not); return o[Math.floor(Math.random() * o.length)].id; }
+export function botHero(not: string) { const o = HEROES.filter(h => h.id !== not); return o[Math.floor(Math.random() * o.length)].id; }
 
 // ---------------- arena menu (mockup 01) ----------------
 class ArenaMenu extends Phaser.Scene {

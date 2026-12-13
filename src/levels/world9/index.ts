@@ -3,6 +3,13 @@
 // icon empties, green orbs refill it) and gravity pads on the station (step on the arrow and you walk on the ceiling).
 // Also baby saucers, little meteors, moon crabs, star rays, Sava's rocket and the boss Star Kraken.
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/spacelevel.js → assets/w9_*).
+import { CS, GRAV, JUMP, MOBS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, mountUp, shoot, updateShots } from '../shared/combat';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Космос') });
 const W9 = ['w9_moon', 'w9_space', 'w9_station', 'w9_moontop', 'w9_moonrock', 'w9_basetop', 'w9_base', 'w9_ledge', 'w9_crate', 'w9_floor', 'w9_hull', 'w9_beam', 'w9_ceil',

@@ -3,6 +3,16 @@
 // a two-tier bridge, oncoming traffic, manholes that drop into a flooded tunnel (swim zone with air pipes),
 // crane hooks over the pits and the boss Rat King in his throne hall. No word hints: icons and animation only.
 // Art is baked in the studio (2d-video engine/citylevel.js → assets/w6_*).
+import { CS, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { defLevel, mk } from '../shared/builder';
+import type { LevelBuilder } from '../shared/builder';
+import { bossBase, bossDown, clearShots, shoot, splash, stompCheck, updateShots } from '../shared/combat';
+import { topInset, txt } from '../../ui/ui';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
+import { updatePads } from '../world4/index';
 
 WORLDS.push({ name: tr('Мегаполіс') });
 const W6 = ['w6_street', 'w6_bridge', 'w6_sewerbg', 'w6_flood', 'w6_site', 'w6_throne', 'w6_kerb', 'w6_asphalt', 'w6_road', 'w6_concrete', 'w6_brick',

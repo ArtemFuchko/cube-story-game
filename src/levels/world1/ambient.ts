@@ -1,9 +1,11 @@
 // World 1: ambient things on the background layers.
-'use strict';
+import { ROWS, TILE } from '../../engine/core';
+import type { LvScene } from '../shared/types';
+import { heroSx, layerProps } from '../shared/layers';
 
 // ---------------- ambient things of levels 1-5: cosmetic and local, a coop partner does not need them ----------------
 // level 1: chickens run to and fro along the village behind the fence, with short stops
-function w1Chickens(sc: LvScene) {
+export function w1Chickens(sc: LvScene) {
   const list = [60, 210, 470, 700, 860].map((x, i) => ({ x, y: 393, sp: 34 + i * 7, dir: i % 2 ? -1 : 1, t: i * 0.4 }));
   return layerProps(sc, 2, list, 'l1_chicken', (p, sx, dt) => {
     p.t += dt / 1000;
@@ -14,7 +16,7 @@ function w1Chickens(sc: LvScene) {
   });
 }
 // level 2: small beach crabs on the sand run away from the hero, dig in, and come back once the hero is far away
-function w1Crabs(sc: LvScene) {
+export function w1Crabs(sc: LvScene) {
   const L = sc.L, G = 9, solidAt = (c: number) => L.grid[G] && L.grid[G][c] === '#' && L.grid[G - 1][c] === '.';
   const crabs: { home: number; x: number; st: string; t: number; dir?: number; s: Phaser.GameObjects.Sprite }[] = [];
   for (let c = 12; c < L.W - 6; c += 17) if (solidAt(c) && solidAt(c - 1) && solidAt(c + 1)) {
@@ -42,7 +44,7 @@ function w1Crabs(sc: LvScene) {
 }
 // level 3: bats hang under the stalactites of the crystal layer; when the hero runs under one it flies up and away,
 // and hangs back a few seconds later
-function w1Bats(sc: LvScene) {
+export function w1Bats(sc: LvScene) {
   const list = [60, 230, 395, 560, 800].map((x, i) => ({ x, y: 112 + (i % 3) * 6, st: 'hang', t: 0, side: i % 2 ? 1 : -1 }));
   return layerProps(sc, 1, list, 'l3_bat', (p, sx, dt) => {
     const k = dt / 1000;
@@ -57,7 +59,7 @@ function w1Bats(sc: LvScene) {
   });
 }
 // level 4: over the visible lava, bubbles swell and pop and sparks fly up and fade
-function w1LavaFx(sc: LvScene) {
+export function w1LavaFx(sc: LvScene) {
   const L = sc.L, tops: number[][] = [];
   for (let y = 1; y < ROWS; y++) for (let x = 0; x < L.W; x++) if (L.grid[y][x] === 'L' && L.grid[y - 1][x] !== 'L') tops.push([x * TILE, y * TILE]);
   if (!tops.length) return null;
@@ -77,7 +79,7 @@ function w1LavaFx(sc: LvScene) {
   };
 }
 // level 5: torch flames on the arcade columns flicker; the holders are in the l5_near layer art
-function w1Torches(sc: LvScene) {
+export function w1Torches(sc: LvScene) {
   const list = [0, 240, 480, 720].map(x => ({ x, y: 212, f: 0, next: 0 }));
   return layerProps(sc, 2, list, 'l5_torch', (p, sx, dt) => {
     p.next -= dt;

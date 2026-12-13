@@ -1,5 +1,10 @@
 // Game scene: bosses of world 1 (king, queen, captain, golem, dark knight) and the boss arena.
-'use strict';
+import { CS, GRAV, SFX, TILE, WORLD_H, mixin } from './core';
+import { isSolid } from '../levels/shared/tiles';
+import { camUp, topInset, txt } from '../ui/ui';
+import { Game } from './game';
+import type { GameFx, GameMob } from './game';
+declare module './game' {
 interface Game {
   spawnKing(x: number, y: number): any;
   startBoss(): any;
@@ -38,6 +43,7 @@ interface Game {
   dkWave(k: GameMob, dirs: number[]): any;
   updateDK(k: GameMob, dt: number, time: number): any;
   killDK(k: GameMob): any;
+}
 }
 
 mixin(Game, class {

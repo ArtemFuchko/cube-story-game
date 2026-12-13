@@ -1,5 +1,7 @@
 // World 1: level registry (background layers [texture, y offset, parallax], tiles per grid char, music, goal).
-'use strict';
+import { LVL } from '../shared/types';
+import { buildLevel1, buildLevel2, buildLevel3, buildLevel4, buildLevel5 } from './maps';
+import { w1Bats, w1Chickens, w1Crabs, w1LavaFx, w1Torches } from './ambient';
 
 Object.assign(LVL, {
   1: { build: buildLevel1, bg: [['l1_sky', 0, 0.05], ['l1_far', 0, 0.2], ['l1_near', -38, 0.45]], ambient: w1Chickens, tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },

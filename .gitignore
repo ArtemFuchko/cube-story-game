@@ -5,3 +5,4 @@ _site/
 deploy/phaser/node_modules/
 node_modules/
 src/**/*.js
+dist/

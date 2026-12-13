@@ -3,6 +3,14 @@
 // steps on stone send out waves, moss and rugs are silent, holding ▼ sneaks without a sound, a landing is loud.
 // Listeners hear a wave (ear sign), a second wave in time sends the hero back; a shrieker sends him back at once.
 // Art is baked in the studio (2d-video engine/quietcity.js → assets/w5_*).
+import { CS, MOBS, ROWS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvInput, LvScene } from '../shared/types';
+import { defLevel, mk } from '../shared/builder';
+import type { LevelBuilder } from '../shared/builder';
+import { bossBase, bossDown, clearShots, heroSpin } from '../shared/combat';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Тихе місто') });
 const W5 = ['w5_sky', 'w5_city', 'w5_lake', 'w5_kelp', 'w5_slatetop', 'w5_slate', 'w5_mosstop', 'w5_rugtop', 'w5_ledge', 'w5_brick', 'w5_shelf',
@@ -61,7 +69,7 @@ function shriekFx(sc: LvScene, m: GameMob) {
   for (let i = 0; i < 3; i++) { const r = sc.add.rectangle(m.x, m.y - 110, 60, 30).setStrokeStyle(8, 0xe8e2d0).setDepth(14);
     sc.tweens.add({ targets: r, scaleX: 6, scaleY: 5, y: m.y - 200, alpha: 0, delay: i * 160, duration: 700, onComplete: () => r.destroy() }); }
 }
-function quietWaves(sc: LvScene, dt: number, onGround: boolean) {   // not updateWaves: levels/world10 has a global function with that name, and the later script wins
+function quietWaves(sc: LvScene, dt: number, onGround: boolean) {   // not updateWaves: levels/world10 has a function with that name
   const p = sc.player, g = sc.waveG; if (!g) return;
   const row = sc.L.grid[Math.floor((p.body.bottom + 4) / TILE)] || [], under = row[Math.floor(p.x / TILE)];
   const silent = SILENT[under] || p.low === 'crawl' || sc.respawning;

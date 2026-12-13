@@ -4,6 +4,13 @@
 // a room that turns 90° every few seconds (84, new) and the boss Night Nightmare (85): hit a pillow, the feathers
 // make him sneeze, and only then can he be hit. No word hints: only colours, icons and animation.
 // Art is baked in the studio (2d-video engine/dreamlevel.js → assets/w17_*).
+import { CS, H, MOBS, ROWS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, updateShots } from '../shared/combat';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Країна снів') });
 const W17 = ['w17_dream', 'w17_fall', 'w17_room', 'w17_cloudtop', 'w17_cloud', 'w17_quilttop', 'w17_quilt', 'w17_ledge', 'w17_star', 'w17_floortop', 'w17_floor', 'w17_drawer', 'w17_shelf',

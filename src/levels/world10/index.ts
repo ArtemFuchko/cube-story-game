@@ -3,6 +3,14 @@
 // (the hero raises and lowers its neck), a T-Rex chase where every step sends a wave along the ground,
 // carrying an egg to its nest (no sword while carrying), and the boss T-Rex King who is beaten with geysers.
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/dinolevel.js → assets/w10_*).
+import { CS, JUMP, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, stompCheck, updateShots } from '../shared/combat';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Динозаври') });
 const W10 = ['w10_sky', 'w10_mid', 'w10_lair', 'w10_sandtop', 'w10_sand', 'w10_fossil', 'w10_springtop', 'w10_spring', 'w10_vent', 'w10_ledge', 'w10_bone',

@@ -2,6 +2,15 @@
 // stompCheck, bossBase, bossDown, makeTreasure, darts/levers/gates) and adds: swinging lianas over the swamp (31),
 // the raft on the river (32, the ride mode), the two-tier temple (33), lava rising under a climb with falling rocks (34)
 // and the boss Stone Totem (35). Art is baked in the studio (2d-video engine/junglelevel.js → assets/w7_*).
+import { GRAV, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
+import { updateDarts, updateLevers } from '../world4/index';
 
 WORLDS.push({ name: tr('Джунглі й вулкан') });
 const W7 = ['w7_jungle', 'w7_volcano', 'w7_grasstop', 'w7_dirt', 'w7_templetop', 'w7_temple', 'w7_branch', 'w7_plank', 'w7_water', 'w7_river', 'w7_riverdeep', 'w7_mud',

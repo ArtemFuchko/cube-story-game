@@ -1,5 +1,11 @@
 // World 2 «Ніч» (levels 6-10). Art: 2d-video engine/worlds2.js → assets/w2_*.
-'use strict';
+import { CS, GRAV, H, JUMP, MOBS, RUN, SFX, SUPER_MAX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, MODES } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { defLevel, mk } from '../shared/builder';
+import { W_LIGHT, bossBase, bossDown, clearShots, lightTexture, lightning, mountUp, shoot, stompCheck, updateShots } from '../shared/combat';
+import { topInset, txt } from '../../ui/ui';
+import type { GameMob } from '../../engine/game';
 
 // ================= world 2: Ніч =================
 WORLDS.push({ name: tr('Ніч') });
@@ -124,11 +130,11 @@ MODES.swim = {
   },
   respawn(sc) { sc.air = 100; },
 };
-function bubbleAt(sc: LvScene, x: number, y: number, big?: number | boolean) {
+export function bubbleAt(sc: LvScene, x: number, y: number, big?: number | boolean) {
   const c = sc.add.circle(x, y, big ? Phaser.Math.Between(7, 12) : Phaser.Math.Between(4, 7)).setStrokeStyle(3, 0xd8ffff, 0.9).setDepth(9);
   sc.tweens.add({ targets: c, y: y - (big ? 420 : 160), x: x + Phaser.Math.Between(-20, 20), alpha: 0.2, duration: big ? 1800 : 1100, onComplete: () => c.destroy() });
 }
-function makeTreasure(sc: LvScene, x: number, y: number) {
+export function makeTreasure(sc: LvScene, x: number, y: number) {
   const c = sc.add.image(x, y - 34, 'chest1').setScale(1.8).setDepth(3);
   sc.tweens.add({ targets: c, y: c.y - 8, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
   txt(sc, x, y - 150, tr('Скарб!'), 18, '#ffd23f', 5).setDepth(3);

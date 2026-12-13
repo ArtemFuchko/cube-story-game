@@ -23,7 +23,7 @@ page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|
 // no online server in the test: the game must cope with it being away, as it does without Telegram
 await page.route(/sslip\.io|telegram\.org/, r => r.abort());
 await page.goto(BASE);
-// before scenes/main.js runs, game is not set yet
+// before scenes/main.ts runs, game is not set yet
 await page.waitForFunction(() => typeof game !== 'undefined' && game.scene && (game.scene.isActive('home') || game.scene.isActive('menu')), null, { timeout: 60_000 });
 
 const { levels, heroes } = await page.evaluate(() => ({ levels: LEVELS.map(l => l.id), heroes: HEROES.map(h => h.id) }));

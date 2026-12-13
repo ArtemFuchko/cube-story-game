@@ -3,6 +3,15 @@
 // the hero drives under a gate onto its floor button, a pogo spring that always bounces (jump at the landing = high bounce),
 // wind-up soldiers, beach balls, jacks-in-the-box, spinning tops and the boss Plush Bear on his toy chest.
 // No word hints: only icons and animation. Art is baked in the studio (2d-video engine/toylevel.js → assets/w12_*).
+import { CS, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
+import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
+import type { LvScene } from '../shared/types';
+import { isSolid } from '../shared/tiles';
+import { defLevel, mk } from '../shared/builder';
+import { bossBase, bossDown, stompCheck } from '../shared/combat';
+import { txt } from '../../ui/ui';
+import type { GameMob } from '../../engine/game';
+import { makeTreasure } from '../world2/index';
 
 WORLDS.push({ name: tr('Іграшкова кімната') });
 const W12 = ['w12_room', 'w12_lair', 'w12_floor', 'w12_floord', 'w12_book', 'w12_bookb', 'w12_bookg', 'w12_block', 'w12_box', 'w12_brickr', 'w12_brickb',
@@ -17,7 +26,7 @@ const GY12 = 9 * TILE;
 const tyOff = (d: any) => d * 0.5 * CS;
 
 // a solid cell added while the level runs (brick, open book, shut gate); tex null = invisible
-function toySolid(sc: LvScene, c: any, r: any, tex: any) {
+export function toySolid(sc: LvScene, c: any, r: any, tex: any) {
   if (c < 0 || c >= sc.L.W || r < 0 || r >= ROWS || isSolid(sc.L.grid[r][c])) return null;
   sc.L.grid[r][c] = 'R';
   const t = sc.solids.create(c * TILE + TILE / 2, r * TILE + TILE / 2, tex || null);
@@ -25,10 +34,10 @@ function toySolid(sc: LvScene, c: any, r: any, tex: any) {
   t.refreshBody(); t.cell = [c, r]; if (r + 1 < ROWS && isSolid(sc.L.grid[r + 1][c])) t.body.checkCollision.down = false; return t;
 }
 // the hero jumps up along walls and brick stacks: the bottom of a block that has a block under it must not stop his head
-function innerEdges(sc: LvScene) {
+export function innerEdges(sc: LvScene) {
   for (const t of sc.solids.getChildren()) { const c = Math.floor(t.x / TILE), r = Math.floor(t.y / TILE); if (t.body && r + 1 < ROWS && isSolid(sc.L.grid[r + 1][c])) t.body.checkCollision.down = false; }
 }
-function dropSolid(sc: LvScene, t: any) { if (!t || !t.active) return; sc.L.grid[t.cell[1]][t.cell[0]] = '.'; t.destroy(); }
+export function dropSolid(sc: LvScene, t: any) { if (!t || !t.active) return; sc.L.grid[t.cell[1]][t.cell[0]] = '.'; t.destroy(); }
 const heroNear = (sc: LvScene, x: number, dx: number) => Math.abs(sc.player.x - x) < dx;
 
 // ---------------- foes ----------------
@@ -118,7 +127,7 @@ function updateBooks(sc: LvScene) {
   }
 }
 MODES.books = { create: innerEdges, update(sc) { updateBooks(sc); } };
-const pit = (b: any, a: any, z: any) => { for (let x = a; x <= z; x++) for (let y = b.G; y < ROWS; y++) b.set(x, y, '.'); };
+export const pit = (b: any, a: any, z: any) => { for (let x = a; x <= z; x++) for (let y = b.G; y < ROWS; y++) b.set(x, y, '.'); };
 function buildLevel56() {
   const b = mk(190), G = b.G;
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 8, 7);
@@ -195,7 +204,7 @@ MODES.bricks = {
   },
   respawn(sc) { sc.brickN = Math.max(sc.brickN, 3); brickHud(sc); },
 };
-const wallUp = (b: any, x: number, h: number, w = 1) => { for (let c = x; c < x + w; c++) b.col(c, b.G - h, b.G - 1, 'S'); };
+export const wallUp = (b: any, x: number, h: number, w = 1) => { for (let c = x; c < x + w; c++) b.col(c, b.G - h, b.G - 1, 'S'); };
 function buildLevel57() {
   const b = mk(190);
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 8, 7); b.ent('tbag', 10);

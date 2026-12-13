@@ -1,8 +1,12 @@
 // «Кубічні історії»: mini-games for two (football, tennis). The menu of the games; each game registers itself in MINI
 // from its own file. Online play goes through the arena lobby and rooms (ArenaLobby with d.mode, server/minigame.go).
-'use strict';
+import { API, H, HEROES, ME, SFX, game, skinPre, store, tg } from '../engine/core';
+import { loadWorldArt } from '../levels/shared/art';
+import { levelBackdrop, topInset, txt } from '../ui/ui';
+import type { LevelBackdrop } from '../ui/ui';
+import { ARENAS, AR_CARD, AR_GOLD, AR_INK, MINI, arBtn, arToast, fitText, miniOrder, padIcon } from '../online/kit';
 
-function ballIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
+export function ballIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
   const g = scene.add.graphics();
   g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 19 * s); g.fillStyle(0xffffff, 1); g.fillCircle(x, y, 15 * s);
   g.fillStyle(AR_INK, 1); g.fillCircle(x, y, 5 * s);
