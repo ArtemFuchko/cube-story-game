@@ -3,26 +3,26 @@
 interface Game {
   swing(): any;
   hitScan(): any;
-  hitMob(m, dir, via?): any;
-  setLowBody(low): any;
+  hitMob(m: GameMob, dir: number, via?: string): any;
+  setLowBody(low: boolean): any;
   headroomFree(): any;
   startSlide(): any;
   endLow(): any;
-  updateLow(dt, time, left, right, onGround, sup): any;
+  updateLow(dt: number, time: number, left: boolean, right: boolean, onGround: boolean, sup: boolean): any;
   slideHit(): any;
-  damage(m, n, dir): any;
-  kill(m, dir): any;
-  graceMob(m, ms): any;
-  graced(m): any;
+  damage(m: GameMob, n: number, dir: number): any;
+  kill(m: GameMob, dir: number): any;
+  graceMob(m: GameMob, ms: number): any;
+  graced(m: GameMob): boolean;
   doSuper(): any;
-  zoroSlash(p): any;
-  turboDash(p): any;
+  zoroSlash(p: GameHero): any;
+  turboDash(p: GameHero): any;
   superSweep(): any;
-  saltoRibbon(p): any;
-  danceBattle(p): any;
-  heartStorm(p): any;
-  golKick(p): any;
-  openChest(c): any;
+  saltoRibbon(p: GameHero): any;
+  danceBattle(p: GameHero): any;
+  heartStorm(p: GameHero): any;
+  golKick(p: GameHero): any;
+  openChest(c: any): any;
 }
 
 mixin(Game, class {
@@ -39,7 +39,7 @@ mixin(Game, class {
       }
     }
   }
-  hitMob(this: Game, m, dir, via) {
+  hitMob(this: Game, m: GameMob, dir: number, via?: string) {
     const p = this.player;
     if (m.type === 'ghost' && m.faded) { SFX.tone(300, 600, 0.12, 'sine', 0.06); return; }
     if (m.type === 'guard' && via !== 'slide' && !m.recover) {
@@ -51,7 +51,7 @@ mixin(Game, class {
     if (this.charge === SUPER_MAX) SFX.play('ready'), this.tweens.add({ targets: this.btn.super, scale: 1.25, yoyo: true, duration: 160, repeat: 2 });
   }
   // ---------- slide (підкат) and crawl ----------
-  setLowBody(this: Game, low) {
+  setLowBody(this: Game, low: boolean) {
     const p = this.player;
     if (low) { p.body.setSize(60, LOW_H).setOffset(175, 335 - LOW_H); p.low = p.low || 'slide'; }
     else { p.body.setSize(60, 195).setOffset(175, 140); p.low = null; }
@@ -70,7 +70,7 @@ mixin(Game, class {
     p.play(this.ak + '_slide', true); SFX.play('swing'); this.puff(p.x, p.y);
   }
   endLow(this: Game) { const p = this.player, wasSlide = p.low === 'slide'; this.setLowBody(false); if (wasSlide) p.slideCd = 600; else p.slideCd = 250; }
-  updateLow(this: Game, dt, time, left, right, onGround, sup) {
+  updateLow(this: Game, dt: number, time: number, left: boolean, right: boolean, onGround: boolean, sup: boolean) {
     const p = this.player, f = p.facing;
     if (sup && !this.superHeld && this.charge >= SUPER_MAX && this.headroomFree()) { this.endLow(); this.doSuper(); return; }
     if (p.low === 'slide') {
@@ -100,7 +100,7 @@ mixin(Game, class {
       const b = m.body; if (b && b.enable !== false && Phaser.Geom.Intersects.RectangleToRectangle(r, new Phaser.Geom.Rectangle(b.x, b.y, b.width, b.height))) { p.hitSet.add(m); this.hitMob(m, f, 'slide'); }
     }
   }
-  damage(this: Game, m, n, dir) {
+  damage(this: Game, m: GameMob, n: number, dir: number) {
     if (m.tpping) return;   // Enderman mid-teleport can't be hit
     if (m.type === 'ghost' && m.faded) return;
     if (this.graced(m)) return;
@@ -113,7 +113,7 @@ mixin(Game, class {
     if (m.type === 'brute' && m.raising) m.stun = 0;
     if (m.hp <= 0) this.kill(m, dir);
   }
-  kill(this: Game, m, dir) {
+  kill(this: Game, m: GameMob, dir: number) {
     if (this.coop && m.cid != null && !this.remoteHit) COOP.send({ k: 'kill', i: m.cid, d: dir });
     SFX.play('kill'); this.tweens.killTweensOf(m); if (m.shadowG) m.shadowG.destroy(); m.swinging = false;
     if (m.cid != null && m.alive && MOBS[m.type] && MOBS[m.type].hp < 999) this.mobKills++;   // level foes only: no split slimes, no obstacles
@@ -125,8 +125,8 @@ mixin(Game, class {
     if (Math.random() < 0.5 || m.type === 'mutant') { const d = this.dias.create(m.x, m.y - 40, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
   }
   // short spawn grace (split slimes): untouchable and harmless, blinking while it lasts
-  graceMob(this: Game, m, ms) { m.graceUntil = this.time.now + ms; m.setAlpha(0.45); this.tweens.add({ targets: m, alpha: 1, duration: 100, yoyo: true, repeat: Math.floor(ms / 200) - 1, onComplete: () => m.active && m.setAlpha(1) }); }
-  graced(this: Game, m) { return m.graceUntil > this.time.now; }
+  graceMob(this: Game, m: GameMob, ms: number) { m.graceUntil = this.time.now + ms; m.setAlpha(0.45); this.tweens.add({ targets: m, alpha: 1, duration: 100, yoyo: true, repeat: Math.floor(ms / 200) - 1, onComplete: () => m.active && m.setAlpha(1) }); }
+  graced(this: Game, m: GameMob) { return m.graceUntil > this.time.now; }
   doSuper(this: Game) {
     const p = this.player, cam = this.cameras.main, id = this.heroId; this.charge = 0; this.hud(); this.time.delayedCall(id === 'alisa' || id === 'sasha' || id === 'marik' || id === 'sonya' || id === 'ira' || id === 'kira' || id === 'matvii' ? 120 : 250, () => SFX.play(id));
     p.superT = id === 'matvii' ? 900 : 650; p.setVelocity(0, id === 'sava' ? 900 : Math.min(0, p.body.velocity.y)); p.play(this.ak + '_super', true);
@@ -136,7 +136,7 @@ mixin(Game, class {
         cam.shake(450, 0.014);
         const gy = this.groundBelow(p.x, p.y - 20), gfx = this.add.graphics().setDepth(6);
         gfx.lineStyle(4, 0x1c1420, 1);
-        const solidAt = x => { const r = this.L.grid[Math.floor(gy / TILE)]; const c = r && r[Math.floor(x / TILE)]; return isSolid(c); };
+        const solidAt = (x: number) => { const r = this.L.grid[Math.floor(gy / TILE)]; const c = r && r[Math.floor(x / TILE)]; return isSolid(c); };
         for (const dir of [-1, 1]) for (const off of [6, 18]) { let x = p.x, y = gy + off; gfx.beginPath(); gfx.moveTo(x, y); for (let i = 0; i < 22; i++) { x += dir * Phaser.Math.Between(22, 40); y = gy + off + Phaser.Math.Between(-8, 8); if (solidAt(x)) gfx.lineTo(x, y); else gfx.moveTo(x, y); } gfx.strokePath(); }
         this.tweens.add({ targets: gfx, alpha: 0, delay: 700, duration: 500, onComplete: () => gfx.destroy() });
         const b = this.add.image(p.x + p.facing * 30, gy, 'burst').setScale(0.3).setDepth(20); this.tweens.add({ targets: b, scale: 0.8, alpha: 0, duration: 380, onComplete: () => b.destroy() });
@@ -184,16 +184,16 @@ mixin(Game, class {
     }
   }
   // «Знак Зоро»: a shining crescent wave flies forward across the screen; like the other supers it hits every enemy in view for 3 (bosses too)
-  zoroSlash(this: Game, p) {
+  zoroSlash(this: Game, p: GameHero) {
     const f = p.facing || 1, cam = this.cameras.main, vw = this.scale.width, y = p.y - 110, x0 = p.x + f * 40;
     const xEnd = f > 0 ? cam.scrollX + vw + 160 : cam.scrollX - 160, dur = Math.max(380, Math.abs(xEnd - x0) * 0.75);
     const wave = this.add.graphics().setDepth(21).setBlendMode('ADD');
-    const arc = (r, w, col, a) => { wave.lineStyle(w, col, a); wave.beginPath(); wave.arc(0, 0, r, -1.15, 1.15, false); wave.strokePath(); };
+    const arc = (r: number, w: number, col: number, a: number) => { wave.lineStyle(w, col, a); wave.beginPath(); wave.arc(0, 0, r, -1.15, 1.15, false); wave.strokePath(); };
     arc(118, 46, 0xffc23a, 0.25); arc(118, 26, 0xffb020, 0.6); arc(116, 14, 0xffe27a, 1); arc(114, 5, 0xffffff, 1);
     arc(84, 10, 0xffe27a, 0.55); arc(84, 3, 0xffffff, 0.8);
     wave.setPosition(x0, y).setScale(0.35 * f, 0.35);
     const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
-    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); };
+    const strike = (m: GameMob) => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); };
     targets.filter(m => (m.x - x0) * f < 0).forEach(m => this.time.delayedCall(120, () => strike(m))); // enemies behind get the shockwave
     let last = 0;
     this.tweens.add({ targets: wave, x: xEnd, scaleX: 1.15 * f, scaleY: 1.15, duration: dur, delay: 120, ease: 'Sine.in',
@@ -209,14 +209,14 @@ mixin(Game, class {
   // shared by the screen-wide supers: break the arrows and open the (non-secret) chests in view
   // Матвій «Турбо-ривок»: a lightning copy of him on the scooter races to the screen edge, comes back in from the other edge
   // to where he stands, and leaves a neon trail; every enemy in view it passes flies up (3 damage, like the other supers)
-  turboDash(this: Game, p) {
+  turboDash(this: Game, p: GameHero) {
     const f = p.facing || 1, cam = this.cameras.main, vw = this.scale.width, y = p.y, key = this.ak + '_super';
     const edgeA = f > 0 ? cam.scrollX + vw + 140 : cam.scrollX - 140, edgeB = f > 0 ? cam.scrollX - 140 : cam.scrollX + vw + 140;
     const ghost = this.add.sprite(p.x, y, key).setOrigin(p.originX, p.originY).setScale(p.scaleX, p.scaleY).setFlipX(p.flipX).setDepth(p.depth + 1).play(key);
     p.dash = true;
     const trail = this.add.graphics().setDepth(p.depth).setBlendMode('ADD'), legs = [[p.x, p.x]];
     const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
-    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); if (m.active && m.body && !m.isBoss && m.alive) m.setVelocityY(-520); };
+    const strike = (m: GameMob) => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); if (m.active && m.body && !m.isBoss && m.alive) m.setVelocityY(-520); };
     const draw = () => {
       trail.clear(); const leg = legs[legs.length - 1]; leg[1] = ghost.x;
       for (const [a, b] of legs) for (const [dy, w, col, al] of [[-62, 16, 0x3fe8ff, 0.8], [-44, 12, 0xff4fd8, 0.75], [-54, 4, 0xffffff, 1], [-28, 8, 0x3fe8ff, 0.7]]) {
@@ -242,11 +242,11 @@ mixin(Game, class {
   // like the other supers it hits every enemy in view for 3 (bosses too)
   // Кіра «Сальто»: she flips up in the air and painted ribbons burst out of her in every direction (like Іра's hearts);
   // a ribbon homes in on every enemy in view for 3, like the other supers
-  saltoRibbon(this: Game, p) {
+  saltoRibbon(this: Game, p: GameHero) {
     const cam = this.cameras.main, vw = this.scale.width, gy = p.y; ribbonTex(this);
     if (p.body.blocked.down) p.setVelocityY(-560);   // the hop for the somersault (the frames show the tucked spin and the landing)
     const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
-    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); };
+    const strike = (m: GameMob) => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); };
     // at the top of the flip the painted ribbons burst out of her in every direction and fill the screen
     this.time.delayedCall(260, () => {
       const x0 = p.x, y0 = p.y - 110;
@@ -265,7 +265,7 @@ mixin(Game, class {
     });
     this.time.delayedCall(1000, () => targets.forEach(strike));
   }
-  danceBattle(this: Game, p) {
+  danceBattle(this: Game, p: GameHero) {
     const cam = this.cameras.main, vw = this.scale.width, gy = p.y, f = p.facing || 1, beat = 180, R = vw * 1.15;
     const bb = this.add.image(p.x - f * 70, gy + 2, 'boombox').setOrigin(0.5, 0.95).setScale(0).setDepth(19);
     this.tweens.add({ targets: bb, scale: 0.5, duration: 160, ease: 'Back.out' });
@@ -293,12 +293,12 @@ mixin(Game, class {
   }
   // «Тисяча сердець»: Іра flings her coat open and a storm of hearts flies out over the whole screen;
   // like the other supers it hits every enemy in view for 3 (bosses too)
-  heartStorm(this: Game, p) {
+  heartStorm(this: Game, p: GameHero) {
     const cam = this.cameras.main, vw = this.scale.width, x0 = p.x, y0 = p.y - 120;
     const pink = this.add.rectangle(0, 0, vw, H, 0xff7fae, 0).setOrigin(0).setScrollFactor(0).setDepth(15);
     this.tweens.add({ targets: pink, fillAlpha: 0.28, duration: 180, yoyo: true, hold: 520, onComplete: () => pink.destroy() });
     const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
-    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); };
+    const strike = (m: GameMob) => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); };
     for (let i = 0; i < 90; i++) {
       const h = this.add.image(x0, y0, 'love_heart', i % 3).setScale(0.2).setDepth(21);
       const tx = cam.scrollX + Phaser.Math.Between(-40, vw + 40), ty = cam.scrollY + Phaser.Math.Between(20, H - 40);
@@ -315,10 +315,10 @@ mixin(Game, class {
     this.time.delayedCall(900, () => targets.forEach(strike));
   }
   // «Гол!»: a blazing football kicked forward bounces from head to head across the screen; like the other supers it hits every enemy in view for 3 (bosses too)
-  golKick(this: Game, p) {
+  golKick(this: Game, p: GameHero) {
     const f = p.facing || 1, cam = this.cameras.main, vw = this.scale.width, L = Phaser.Math.Linear;
     const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
-    const strike = m => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); };
+    const strike = (m: GameMob) => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, f); this.sparkle(m.x, m.y - 40); };
     const ahead = targets.filter(m => (m.x - p.x) * f >= -10).sort((a, b) => (a.x - b.x) * f);
     targets.filter(m => !ahead.includes(m)).forEach(m => this.time.delayedCall(200, () => strike(m)));   // enemies behind get the shockwave of the kick
     const ball = this.add.sprite(p.x + f * 46, p.y - 22, 'football_fire').play('fball').setOrigin(400 / 520, 0.5).setScale(0.5).setDepth(21).setVisible(false);
@@ -330,7 +330,7 @@ mixin(Game, class {
       for (const m of ahead) if (m.alive && Math.abs(m.x - ball.x) < 40 && m.body && ball.y > m.body.y - 30 && ball.y < m.body.bottom) strike(m);
       const now = this.time.now; if (now - last > 50) { last = now; const sp = this.add.star(ball.x - Math.cos(ball.rotation) * 30, ball.y - Math.sin(ball.rotation) * 30, 4, 3, 9, Phaser.Math.RND.pick([0xffe14a, 0xff9a1e, 0xffffff])).setDepth(20).setBlendMode('ADD'); this.tweens.add({ targets: sp, alpha: 0, scale: 0.2, angle: 180, duration: 380, onComplete: () => sp.destroy() }); }
     };
-    const hop = i => {
+    const hop = (i: number) => {
       if (!ball.active) return;
       const m = ahead[i]; if (m && (!m.alive || hit.has(m))) return hop(i + 1);
       const a = { x: ball.x, y: ball.y }, b = m ? { x: m.x, y: (m.body ? m.body.y : m.y - 80) + 14 } : { x: xEnd, y: a.y - 150 };
@@ -349,7 +349,8 @@ mixin(Game, class {
     this.time.delayedCall(200, () => { ball.setVisible(true).setPosition(p.x + f * 46, p.y - 22); this.cameras.main.shake(120, 0.005); hop(0); });
     this.time.delayedCall(6000, () => { if (ball.active) { targets.forEach(strike); ball.destroy(); } });
   }
-  openChest(this: Game, c) {
+  openChest(this: Game, c: any) {
+
     if (this.coop && !this.remoteHit && c.eid != null && !c.opened) COOP.send({ k: 'ch', i: c.eid });
     if (c.opened) return; if (c.secret) return this.openSecret(c); c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');
     this.sparkle(c.x, c.y - 20); this.tweens.add({ targets: c, scale: 0.9, yoyo: true, duration: 140 });

@@ -15,26 +15,26 @@ const ROME = { '#': ['w18_stonetop', 'w18_stone'], '=': 'w18_marble', D: 'w18_ca
 const ROME_LOOK = { tint: [0xffffff, 0xffffff], haze: [0xf0d8b0, 0.05], lip: [0xfff0c8, 0.9] };
 const RM_GY = 9 * TILE;
 // a baked sprite with the origin the studio gave it (feet or centre), at the character scale
-function rmSpr(sc, x, y, key, f = 0, k = 1) {
+function rmSpr(sc: LvScene, x: number, y: number, key: any, f = 0, k = 1) {
   const m = (sc.cache.json.get('man') || {})[key] || { ox: 0.5, oy: 0.5 };
   return sc.add.sprite(x, y, key, f).setOrigin(m.ox, m.oy).setScale(CS * k);
 }
 // one swing of the sword hits a thing at (x, y) once
-function rmHit(sc, obj, x, y, rx = 64, ry = 90) {
+function rmHit(sc: LvScene, obj: any, x: number, y: number, rx = 64, ry = 90) {
   const p = sc.player; if (p.attacking <= 0 || !p.hitSet || p.hitSet.has(obj)) return false;
   if (Math.abs(p.x + (p.facing || 1) * 50 - x) < rx && Math.abs(p.y - 65 - y) < ry) { p.hitSet.add(obj); return true; }
   return false;
 }
 // the ordinary walk and jump, for the modes that read ▼ themselves (so it does not start a slide)
-function rmWalk(sc, c, onGround, k = 1) {
+function rmWalk(sc: LvScene, c: any, onGround: any, k = 1) {
   const p = sc.player, vx = (c.right ? 1 : 0) - (c.left ? 1 : 0);
   p.setVelocityX(vx * RUN * k * (p.attacking > 0 && onGround ? 0.35 : 1));
   if (vx) { p.facing = vx; p.setFlipX(vx < 0); }
   if (c.jump && onGround && !sc.jumpHeld) { p.setVelocityY(-JUMP); sc.jumpHeld = true; SFX.play('jump'); sc.puff(p.x, p.y); }
   if (!c.jump && p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85);
 }
-const rmGem = (sc, x, y) => { const d = sc.dias.create(x, y, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); };
-function rmShards(sc, x, y, col) {
+const rmGem = (sc: LvScene, x: number, y: number) => { const d = sc.dias.create(x, y, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); };
+function rmShards(sc: LvScene, x: number, y: number, col: any) {
   for (let i = 0; i < 5; i++) {
     const r = sc.add.rectangle(x + Phaser.Math.Between(-14, 14), y + Phaser.Math.Between(-14, 14), 12, 9, i % 2 ? col : 0x8a5e32).setStrokeStyle(3, 0x1c1420).setDepth(12);
     sc.tweens.add({ targets: r, x: r.x + Phaser.Math.Between(-80, 80), y: r.y - Phaser.Math.Between(20, 70), angle: Phaser.Math.Between(-200, 200), alpha: 0, duration: 520, ease: 'Quad.out', onComplete: () => r.destroy() });
@@ -77,7 +77,7 @@ MOBS.catapult = { tex: 'w18_catapult', body: [90, 150, 140, 120], hp: 2, speed: 
     else if (m.st === 'wind') { m.setFrame(1); if (m.t <= 0) { m.st = 'shot'; m.t = 500; rmMelon(sc, m.x + (dx > 0 ? 40 : -40), m.y - 90, p.x); } }
     else { m.setFrame(2); if (m.t <= 0) { m.st = 'load'; m.t = 3200; } }
   } };
-function rmMelon(sc, x, y, tx) {
+function rmMelon(sc: LvScene, x: number, y: number, tx: number) {
   const gy = sc.groundBelow(tx, sc.player.y - 40), T = 1.05, G = 1200, vx = (tx - x) / T, vy = (gy - 20 - y) / T - 0.5 * G * T;
   const im = rmSpr(sc, x, y, 'w18_melon').setDepth(13), sh = sc.add.rectangle(tx, gy - 4, 30, 10, 0x3a2a20, 0.3).setDepth(7);
   sc.tweens.add({ targets: sh, scaleX: 2.2, alpha: 0.7, duration: T * 1000 });
@@ -101,7 +101,7 @@ MOBS.lion = { tex: 'w18_lion', body: [20, 120, 250, 160], hp: 2, speed: 0, rate:
 // amphora: a sword hit breaks it, two gems roll out
 EXT_ENTS.amph = (sc, x, y) => { const im = rmSpr(sc, x, y, 'w18_amphora', 0).setDepth(4); (sc.rmAmph = sc.rmAmph || []).push({ im, x, y, hit: false }); };
 // the shared moving bits of levels 89-90: melons, splats, discs, sand waves; amphoras and grates the sword breaks
-function rmUpdate(sc, dt, time) {
+function rmUpdate(sc: LvScene, dt: number, time: number) {
   const p = sc.player;
   for (const a of sc.rmAmph || []) if (!a.hit && rmHit(sc, a, a.x, a.y - 50, 60, 80)) {
     a.hit = true; a.im.setFrame(1); SFX.noise(0.15, 0.1, 1800); rmShards(sc, a.x, a.y - 40, 0xb8703e);
@@ -129,9 +129,9 @@ function rmUpdate(sc, dt, time) {
       if (f.im.x < f.x0 || f.im.x > f.x1 || f.life <= 0) { sc.puff(f.im.x, RM_GY); f.im.destroy(); f.dead = true; }
     }
   }
-  sc.rmFx = (sc.rmFx || []).filter(f => !f.dead);
+  sc.rmFx = (sc.rmFx || []).filter((f: any) => !f.dead);
 }
-function rmClearFx(sc) { for (const f of sc.rmFx || []) { f.im.destroy(); if (f.sh) f.sh.destroy(); } sc.rmFx = []; }
+function rmClearFx(sc: LvScene) { for (const f of sc.rmFx || []) { f.im.destroy(); if (f.sh) f.sh.destroy(); } sc.rmFx = []; }
 MODES.rome = { update(sc, dt, time) { rmUpdate(sc, dt, time); }, respawn(sc) { rmClearFx(sc); } };
 
 // ---------- 86: the aqueduct (new mechanic) ----------
@@ -139,7 +139,7 @@ MODES.rome = { update(sc, dt, time) { rmUpdate(sc, dt, time); }, respawn(sc) { r
 // pulls a lift up; a waterfall pushes the hero back until its sluice is closed again. Water takes AQ_FLOW ms to run
 // down and spin the wheel up, so the hero has time to step onto the lift before it rises.
 const AQ_FLOW = 1500, AQ_LIFT_V = 80;
-const aqState = sc => sc.aq || (sc.aq = { open: {}, sl: [], wheels: [], lifts: [], falls: [], chans: [] });
+const aqState = (sc: LvScene) => sc.aq || (sc.aq = { open: {}, sl: [], wheels: [], lifts: [], falls: [], chans: [] });
 EXT_ENTS.sluice = (sc, x, y, e) => {
   const A = aqState(sc), im = rmSpr(sc, x - 27, y, 'w18_sluice', e.open ? 2 : 0).setDepth(4);
   A.sl.push({ id: e.id, x, y, im }); A.open[e.id] = !!e.open;
@@ -151,7 +151,7 @@ EXT_ENTS.wheel = (sc, x, y, e) => {
 };
 EXT_ENTS.alift = (sc, x, y, e) => {
   if (!sc.mplatG) { sc.mplatG = sc.physics.add.group({ allowGravity: false, immovable: true }); sc.physics.add.collider(sc.mobs, sc.mplatG); }
-  const c = sc.add.rectangle(x, y + 8, 104, 16, 0x000000, 0);
+  const c: any = sc.add.rectangle(x, y + 8, 104, 16, 0x000000, 0);
   sc.physics.add.existing(c); sc.mplatG.add(c); c.body.setAllowGravity(false); c.body.setImmovable(true); c.body.pushable = false;
   c.yLow = y + 8; c.yTop = y + 8 - (e.h || 5) * TILE; c.im = rmSpr(sc, x, y, 'w18_lift').setDepth(3.5); c.rope = sc.add.graphics().setDepth(3.4);
   (sc.mplats = sc.mplats || []).push(c); aqState(sc).lifts.push({ id: e.id, c });
@@ -160,7 +160,7 @@ EXT_ENTS.afall = (sc, x, y, e) => {
   const top = (e.top || 0) * TILE, bot = y - (e.cut || 0), im = sc.add.sprite(x, top, 'w18_pour', 0).setOrigin(0.5, 0).setScale(CS, (bot - top) / 480).setDepth(e.push ? 12 : 3);
   aqState(sc).falls.push({ id: e.id, inv: !!e.inv, push: e.push || 0, x, top, bot, im });
 };
-function aqSync(sc) {
+function aqSync(sc: LvScene) {
   const A = sc.aq; if (!A) return;
   for (const ch of A.chans) for (let x = ch.a; x <= ch.b; x++) { const t = sc.tileAt && sc.tileAt[x + ',' + ch.r]; if (t) t.setTexture(A.open[ch.id] ? 'w18_chantop' : 'w18_chandry').setDisplaySize(TILE, TILE); }
 }
@@ -233,7 +233,7 @@ MODES.testudo = {
     // the squad walks in the hero's footsteps
     const last = T.hist[T.hist.length - 1]; let moved = false;
     if (Math.abs(last.x - p.x) > 2 || Math.abs(last.y - p.y) > 2) { T.hist.push({ x: p.x, y: p.y, f: p.facing || 1 }); if (T.hist.length > 80) T.hist.shift(); moved = true; }
-    T.legs.forEach((l, i) => {
+    T.legs.forEach((l: any, i: number) => {
       const h = T.hist[Math.max(0, T.hist.length - 1 - (i + 1) * 12)];
       l.setPosition(h.x, h.y).setFlipX(h.f < 0).setFrame((T.up ? 4 : 0) + (moved ? (Math.floor(time / 120) + i) % 4 : 0));
     });
@@ -261,7 +261,7 @@ MODES.testudo = {
       else { a.vx = a.vy = 0; a.im.alpha = Math.max(0, a.life / 500); }
       if (a.life <= 0 || a.im.alpha <= 0 || a.im.y > WORLD_H) { a.im.destroy(); a.dead = true; }
     }
-    T.arrows = T.arrows.filter(a => !a.dead);
+    T.arrows = T.arrows.filter((a: any) => !a.dead);
     // rams roll in from the right; shields forward and facing them stops them
     for (const r of T.rams) {
       if (r.dead) continue;
@@ -289,7 +289,7 @@ MODES.testudo = {
 // the chariot drives by itself on three wide lanes. Jump = one lane farther, ▼ = one lane nearer, attack = the whip (a short burst of speed, then
 // it needs time). A rival ahead in your lane slows you down. Whip at the turning cones and you skid. Finish first.
 const RC_LANE = [RM_GY + 90, RM_GY, RM_GY - 90], RC_LW = 90, RC_V = 320, RC_FAST = 500;
-const rcDepth = y => 9 + (y - RC_LANE[2]) / 100;
+const rcDepth = (y: number) => 9 + (y - RC_LANE[2]) / 100;
 EXT_ENTS.rival = (sc, x, y, e) => {
   const im = rmSpr(sc, x, RC_LANE[e.lane || 0], e.team === 'g' ? 'w18_rivalg' : 'w18_rivalb', 0).setDepth(rcDepth(RC_LANE[e.lane || 0]));
   (sc.rcRiv = sc.rcRiv || []).push({ im, x0: x, lane0: e.lane || 0, v0: e.v || 310, ph: Math.random() * 6 });
@@ -300,7 +300,7 @@ EXT_ENTS.cones = (sc, x, y, e) => {
   for (const cx of [x, x + w]) rmSpr(sc, cx, RM_GY - 34, 'w18_cones').setDepth(2);
   (sc.rcCones = sc.rcCones || []).push([x, x + w]);
 };
-function rcReset(sc) {
+function rcReset(sc: LvScene) {
   const R = sc.rc, p = sc.player;
   Object.assign(R, { x: R.x0, v: 0, lane: 0, y: RC_LANE[0], boostT: 0, cd: 0, skidT: 0, slowT: 0, waitT: 1600, done: false });
   for (const r of R.riv) Object.assign(r, { x: r.x0, lane: r.lane0, y: RC_LANE[r.lane0], v: 0, cd: 2500, shakeT: 0, slowT: 0 });
@@ -321,7 +321,7 @@ MODES.race = {
     R.whip = sc.add.graphics().setDepth(12);
     rcReset(sc); MODES.race.pin(sc);
   },
-  pin(sc) {
+  pin(sc: LvScene) {
     const R = sc.rc, p = sc.player, d = rcDepth(R.y), cam = sc.cameras.main;
     R.car.setPosition(R.x, R.y).setDepth(d);
     p.setPosition(R.x - 6, R.y - 26).setVelocity(0, 0).setDepth(d - 0.05);
@@ -347,7 +347,7 @@ MODES.race = {
   anim(sc) { return sc.ak + '_idle'; },
   update(sc, dt, time) {
     const R = sc.rc, p = sc.player; if (!R) return;
-    const s = dt / 1000, inCones = x => R.cones.some(([a, b]) => x > a && x < b);
+    const s = dt / 1000, inCones = (x: number) => R.cones.some(([a, b]: number[]) => x > a && x < b);
     if (R.waitT > 0) { R.waitT -= dt; if (R.waitT <= 0) { sc.banner(tr('Руш!'), 40); SFX.play('ready'); } MODES.race.pin(sc); return; }
     R.boostT -= dt; R.cd -= dt; R.skidT -= dt; R.slowT -= dt;
     if (R.boostT > 0 && inCones(R.x) && R.skidT <= 0) { R.skidT = 1000; R.boostT = 0; SFX.noise(0.4, 0.1, 1200); sc.cameras.main.shake(200, 0.006); }
@@ -373,14 +373,14 @@ MODES.race = {
     }
     MODES.race.pin(sc);
     if (!R.done && R.x >= R.end) {
-      R.done = true; const place = 1 + R.riv.filter(r => r.x > R.x).length;
+      R.done = true; const place = 1 + R.riv.filter((r: any) => r.x > R.x).length;
       if (place === 1) { R.wreath = rmSpr(sc, p.x, p.y - 150, 'w18_laurel').setDepth(14); sc.tweens.add({ targets: R.wreath, y: p.y - 130, scale: CS * 1.2, duration: 500, ease: 'Back.out' }); SFX.play('check'); sc.time.delayedCall(700, () => { sc.endX = p.x; }); }
       else { sc.banner(tr('Спробуй ще раз!'), 30); SFX.play('hurt'); sc.time.delayedCall(1500, () => { if (sc.rc) rcReset(sc); }); }
     }
   },
   respawn(sc) { sc.player.body.moves = false; },
 };
-const makeFinish = (sc, x, y) => {
+const makeFinish = (sc: LvScene, x: number, y: number) => {
   for (let r = 9; r < ROWS; r++) sc.add.image(x, r * TILE + TILE / 2, 'w18_finish').setDisplaySize(TILE, TILE).setDepth(2);
   sc.add.rectangle(x, y - 120, 10, 240, 0xd8c8a8).setStrokeStyle(4, 0x1c1420).setDepth(2);
   return rmSpr(sc, x, y - 250, 'w18_laurel', 0, 1.4).setDepth(2);
@@ -396,18 +396,18 @@ EXT_ENTS.colossus = (sc, x, y) => {
   const k = sc.mobs.create(x, y - 4, 'w18_boss', 0).setScale(CS_K).setDepth(8);
   k.setOrigin(0.5, 900 / 920); k.body.setSize(260, 620).setOffset(170, 280); k.anims.stop(); k.body.setAllowGravity(false); k.body.moves = false;
   bossBase(sc, k, { kind: 'colossus', name: tr('БРОНЗОВИЙ КОЛОС'), intro: tr('Бронзовий Колос!'), hp: 3, noPillars: true, anim: null });
-  k.bossUpdate = (dt, time) => csUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => csUpdate(sc, k, dt, time);
   k.bossKill = () => { csShut(sc); rmClearFx(sc); bossDown(sc, k, tr('Колоса переможено!')); };
   k.bossReset = () => { csShut(sc); rmClearFx(sc); k.state = 'sleep'; k.cyc = 0; k.harmless = false; k.setPosition(k.homeX, k.homeY); k.setFrame(0).setFlipX(false); k.hatchT = 2000; };
 };
-function csShut(sc) { for (const h of sc.csHatch || []) { h.st = 'shut'; h.t = 0; h.im.setTexture('w18_hatch').setDisplaySize(TILE, TILE).setY(RM_GY + TILE / 2); } }
-function csHatches(sc, k, dt, time) {
+function csShut(sc: LvScene) { for (const h of sc.csHatch || []) { h.st = 'shut'; h.t = 0; h.im.setTexture('w18_hatch').setDisplaySize(TILE, TILE).setY(RM_GY + TILE / 2); } }
+function csHatches(sc: LvScene, k: any, dt: number, time: number) {
   const H = sc.csHatch || [], p = sc.player;
   k.hatchT = (k.hatchT == null ? 2000 : k.hatchT) - dt;
-  if (k.hatchT <= 0 && !H.some(h => h.st !== 'shut')) {
+  if (k.hatchT <= 0 && !H.some((h: any) => h.st !== 'shut')) {
     // pick the hatch where the Colossus will be in about two seconds: he walks at the hero
-    const dir = Math.sign(p.x - k.x) || 1, aim = k.x + dir * 150, ahead = H.filter(h => (h.x - k.x) * dir > 60);
-    const h = (ahead.length ? ahead : H).slice().sort((a, b) => Math.abs(a.x - aim) - Math.abs(b.x - aim))[0];
+    const dir = Math.sign(p.x - k.x) || 1, aim = k.x + dir * 150, ahead = H.filter((h: any) => (h.x - k.x) * dir > 60);
+    const h = (ahead.length ? ahead : H).slice().sort((a: any, b: any) => Math.abs(a.x - aim) - Math.abs(b.x - aim))[0];
     if (h) { h.st = 'warn'; h.t = 1100; }
   }
   for (const h of H) {
@@ -420,7 +420,7 @@ function csHatches(sc, k, dt, time) {
     }
   }
 }
-function csUpdate(sc, k, dt, time) {
+function csUpdate(sc: LvScene, k: any, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 70, x1 = A.x1 * TILE - 70;
   k.t -= dt; csHatches(sc, k, dt, time);
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'walk'; k.t = 1800; k.cyc = 0; }
@@ -446,7 +446,7 @@ function csUpdate(sc, k, dt, time) {
     k.setFrame(Math.floor(time / 300) % 2);
     if (time - (k.stepT || 0) > 600) { k.stepT = time; sc.cameras.main.shake(80, 0.003); }
     // he keeps walking while a hatch in front of him is about to open or is open
-    const lure = sc.csHatch.some(h => h.st !== 'shut' && (h.x - k.x) * face > 0 && Math.abs(h.x - k.x) < 300);
+    const lure = sc.csHatch.some((h: any) => h.st !== 'shut' && (h.x - k.x) * face > 0 && Math.abs(h.x - k.x) < 300);
     if (k.t <= 0 && !lure) { k.state = k.cyc++ % 2 ? 'stomp' : 'throw'; k.t = 650; }
   } else if (k.state === 'throw') {
     k.setFrame(2);
@@ -497,8 +497,8 @@ function buildLevel86() {
 function buildLevel87() {
   const b = mk(210);
   b.ground(0, 209); b.ent('start', 4); b.gems(8, 12, 7);
-  const tower = (x, top = 4) => b.ent('tower', x, top);
-  const roof = (a, e) => b.ceil(a, e, 5, 'C');
+  const tower = (x: number, top = 4) => b.ent('tower', x, top);
+  const roof = (a: any, e: any) => b.ceil(a, e, 5, 'C');
   b.ent('dummy', 18); tower(30); b.gems(24, 34, 8); b.ent('check', 38);
   roof(44, 60); b.ent('ram', 62); b.gems(46, 58, 8); b.ent('check', 64);
   tower(78); tower(88, 3); b.gems(76, 90, 8); b.ent('dummy', 94); b.ent('check', 98);
@@ -515,7 +515,7 @@ function buildLevel88() {
   b.ground(0, 279); b.ent('start', 4);
   b.ent('rival', 16, 9, { team: 'b', lane: 0, v: 300 }); b.ent('rival', 28, 9, { team: 'g', lane: 1, v: 306 });
   // gems hang at the hero's chest in one lane (0 near, 1 middle, 2 far): the hero is taller than a lane, so higher or lower they are caught from the next lane too
-  const lg = (a, e, l) => b.gems(a, e, (RC_LANE[l] - 70) / TILE - 0.5);
+  const lg = (a: any, e: any, l: any) => b.gems(a, e, (RC_LANE[l] - 70) / TILE - 0.5);
   lg(30, 40, 1); lg(50, 60, 2); b.ent('cones', 70, 9, { w: 10 }); lg(90, 100, 0); lg(110, 118, 2);
   b.ent('cones', 135, 9, { w: 10 }); lg(150, 160, 1); lg(165, 175, 0); b.ent('cones', 195, 9, { w: 12 }); lg(215, 225, 2); lg(232, 242, 1);
   b.ent('end', 262);
@@ -527,9 +527,9 @@ function buildLevel88() {
 function buildLevel89() {
   const b = mk(210), G = b.G;
   b.ground(0, 209);
-  const house = (a, e, top) => { for (let x = a; x <= e; x++) { b.set(x, top, 'D'); for (let r = top + 1; r < G; r++) b.set(x, r, 'H'); } };
-  const tunnel = (a, e) => b.ceil(a, e, 5, 'C');
-  const grate = x => { for (let r = 6; r < G; r++) b.set(x, r, 'G'); };
+  const house = (a: any, e: any, top: any) => { for (let x = a; x <= e; x++) { b.set(x, top, 'D'); for (let r = top + 1; r < G; r++) b.set(x, r, 'H'); } };
+  const tunnel = (a: any, e: any) => b.ceil(a, e, 5, 'C');
+  const grate = (x: number) => { for (let r = 6; r < G; r++) b.set(x, r, 'G'); };
   b.ent('start', 3); b.ent('amph', 8); b.gems(10, 13, 7); b.ent('goose', 16);
   house(20, 32, 5); b.ent('dummy', 27, 5); b.gems(22, 25, 4); b.ent('catapult', 31, 5);
   b.ent('goose', 36); b.plat(38, 39, 6, '='); house(41, 58, 3); b.gems(43, 47, 2); b.ent('dummy', 50, 3); b.ent('catapult', 56, 3); b.ent('check', 44, 3);
@@ -556,7 +556,7 @@ function buildLevel90() {
 
 // ================= registry: world 18 =================
 const ROOF_T = { ...ROME, '#': ['w18_road', 'w18_stone'], D: 'w18_rooftop', C: 'w18_tufa', G: 'w18_grate' };
-const romeLevel = (o) => ({ medal: [120, 170, 230], lazy: W18, tiles: ROME, bg: [['w18_sky', 0, 0.05], ['w18_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: ROME_LOOK, mode: 'rome', ...o });
+const romeLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W18, tiles: ROME, bg: [['w18_sky', 0, 0.05], ['w18_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: ROME_LOOK, mode: 'rome', ...o });
 defLevel(86, romeLevel({ name: tr('Акведук'), build: buildLevel86, mode: 'aqueduct', music: 'music_level1', winText: tr('Вода тече!') }));
 defLevel(87, romeLevel({ name: tr('Стрій «Черепаха»'), build: buildLevel87, mode: 'testudo', tiles: { ...ROME, '#': ['w18_road', 'w18_stone'] }, music: 'music_level2', winText: tr('Стрій пройшов!') }));
 defLevel(88, romeLevel({ name: tr('Перегони колісниць'), build: buildLevel88, mode: 'race', medal: [45, 60, 90], tiles: { ...ROME, '#': ['w18_track', 'w18_stone'] }, bg: [['w18_circus', 0, 0.3]], makeGoal: makeFinish, music: 'music_level3', winText: tr('Перше місце!') }));

@@ -19,14 +19,14 @@ const WS_LOOK = { tint: [0xffffff], haze: [0xe8a070, 0.05], lip: [0xffe6a8, 0.9]
 const WS_G = 9 * TILE;   // ground line of every level of the world
 
 // a cork from a pop-gun: the foes' shot (hurts) and the hero's in the mini-games (only flies)
-const wsCorkShot = (sc, m, dir, dy) => shoot(sc, m.x + dir * 64, m.y + dy, dir * 340, 0, { key: 'w14_cork', scale: CS, hit: 20 });
-function wsFlyCork(sc, x0, y0, x1, y1, done) {
+const wsCorkShot = (sc: LvScene, m: GameMob, dir: number, dy: number) => shoot(sc, m.x + dir * 64, m.y + dy, dir * 340, 0, { key: 'w14_cork', scale: CS, hit: 20 });
+function wsFlyCork(sc: LvScene, x0: number, y0: number, x1: number, y1: number, done: any) {
   const c = sc.add.image(x0, y0, 'w14_cork').setScale(CS).setDepth(15);
   SFX.tone(1200, 400, 0.08, 'square', 0.06);
   sc.tweens.add({ targets: c, x: x1, y: y1, angle: 360, duration: 180, onComplete: () => { c.destroy(); if (done) done(); } });
 }
 // red cross over the hero: a miss in a mini-game (no heart is lost)
-function wsMiss(sc) {
+function wsMiss(sc: LvScene) {
   const p = sc.player, g = sc.add.graphics().setDepth(30);
   g.lineStyle(14, 0x1c1420, 1); g.lineBetween(-26, -26, 26, 26); g.lineBetween(26, -26, -26, 26);
   g.lineStyle(8, 0xff4a4a, 1); g.lineBetween(-26, -26, 26, 26); g.lineBetween(26, -26, -26, 26);
@@ -34,7 +34,7 @@ function wsMiss(sc) {
   sc.tweens.add({ targets: g, alpha: 0, y: g.y - 30, delay: 500, duration: 300, onComplete: () => g.destroy() });
 }
 // gems burst out of a point (a finished mini-game, a beaten foe)
-function wsGems(sc, x, y, n) {
+function wsGems(sc: LvScene, x: number, y: number, n: any) {
   for (let i = 0; i < n; i++) {
     const d = sc.dias.create(x, y, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14);
     sc.tweens.add({ targets: d, x: x + (i - (n - 1) / 2) * 34, y: y - 50 - (i % 2) * 30, duration: 450, ease: 'Quad.out', onUpdate: () => d.body && d.refreshBody() });
@@ -109,8 +109,8 @@ MOBS.wsVulture = { tex: 'w14_vulture', body: [140, 100, 140, 110], hp: 2, speed:
 // duel (shoot after the bell, not before), bottles (hit 5 bottles, never the chicken), lasso (throw when the ring is small).
 // A miss shows a red cross and starts the game again, no heart is lost. A win throws the crates away and gives gems.
 EXT_ENTS.wsBooth = (sc, x, y, e) => { (sc.booths = sc.booths || []).push({ kind: e.kind, x, gate: e.x + e.gate, done: false }); };
-const wsMgAdd = (sc, o) => { sc.mg.objs.push(o); return o; };
-function wsMgStart(sc, B) {
+const wsMgAdd = (sc: LvScene, o: any) => { sc.mg.objs.push(o); return o; };
+function wsMgStart(sc: LvScene, B: any) {
   const p = sc.player, gx = B.x, gy = WS_G;
   sc.mg = { B, kind: B.kind, st: 'wait', t: 1000, n: 0, objs: [] };
   p.setVelocityX(0); p.facing = 1; p.setFlipX(false);
@@ -137,12 +137,12 @@ function wsMgStart(sc, B) {
     sc.mg.icons = [0, 1, 2].map(i => wsMgAdd(sc, sc.add.circle(w / 2 + (i - 1) * 40, 92, 13, 0xe0c080, 0.35).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(106)));
   }
 }
-function wsMgEnd(sc, keepCam?) {
+function wsMgEnd(sc: LvScene, keepCam?: any) {
   if (!sc.mg) return; for (const o of sc.mg.objs) { sc.tweens.killTweensOf(o); o.destroy(); } sc.mg = null;
   if (!keepCam) { const cam = sc.cameras.main; sc.tweens.killTweensOf(cam); cam.startFollow(sc.player, true, 0.12, 0.1, 0, 60); }
 }
-function wsMgFail(sc) { wsMiss(sc); const B = sc.mg.B; wsMgEnd(sc, true); sc.mg = { B, kind: B.kind, st: 'pause', t: 800, objs: [] }; }
-function wsMgWin(sc) {
+function wsMgFail(sc: LvScene) { wsMiss(sc); const B = sc.mg.B; wsMgEnd(sc, true); sc.mg = { B, kind: B.kind, st: 'pause', t: 800, objs: [] }; }
+function wsMgWin(sc: LvScene) {
   const B = sc.mg.B; B.done = true; SFX.play('check');
   sc.time.delayedCall(600, () => {
     wsMgEnd(sc);
@@ -152,7 +152,7 @@ function wsMgWin(sc) {
     sc.cameras.main.shake(250, 0.005); SFX.play('win'); wsGems(sc, B.gate * TILE, WS_G - 120, 5);
   });
 }
-function wsMgPress(sc) {
+function wsMgPress(sc: LvScene) {
   const M = sc.mg, p = sc.player; if (!M || M.st === 'pause' || M.st === 'done') return;
   const hand = [p.x + 70, p.y - 70];
   if (M.kind === 'duel') {
@@ -176,7 +176,7 @@ function wsMgPress(sc) {
     SFX.noise(0.12, 0.06, 1500);
   }
 }
-function wsMgUpdate(sc, dt, time) {
+function wsMgUpdate(sc: LvScene, dt: number, time: number) {
   const M = sc.mg, p = sc.player; if (!M) return;
   M.t -= dt;
   if (M.st === 'pause') { if (M.t <= 0) { const B = M.B; sc.mg = null; wsMgStart(sc, B); } return; }
@@ -289,25 +289,25 @@ EXT_ENTS.wsCrate = (sc, x, y) => {
   const c = sc.crateG.create(x, y - TILE / 2, 'w14_crate').setDisplaySize(TILE, TILE).setDepth(4);
   c.body.pushable = false; c.body.setDragX(900); c.homeX = c.x; c.homeY = c.y; c.pullT = 0;
 };
-function wsLassoTarget(sc) {
+function wsLassoTarget(sc: LvScene) {
   const p = sc.player, f = p.facing || 1, hy = p.y - 60; let best: { t: any; x: number; y: number; kind: string } | null = null, bd = 1e9;
-  const look = (t, x, y, kind, minDx) => { const dx = (x - p.x) * f, d = Math.hypot(x - p.x, y - hy); if (dx > minDx && d < (kind === 'hook' ? WS_HOOK_R : WS_LASSO_R) && d < bd) { bd = d; best = { t, x, y, kind }; } };
+  const look = (t: any, x: number, y: number, kind: any, minDx: number) => { const dx = (x - p.x) * f, d = Math.hypot(x - p.x, y - hy); if (dx > minDx && d < (kind === 'hook' ? WS_HOOK_R : WS_LASSO_R) && d < bd) { bd = d; best = { t, x, y, kind }; } };
   for (const H of sc.hooks || []) look(H, H.x, H.y, 'hook', -10);
   for (const c of sc.crateG ? sc.crateG.getChildren() : []) look(c, c.x, c.y, 'crate', 60);
   for (const m of sc.mobs.getChildren()) if (m.alive && !m.isBoss && m.body) look(m, m.x, m.body.center.y, 'mob', 90);
   return best;
 }
-function wsRopeDraw(sc, k) {
+function wsRopeDraw(sc: LvScene, k: number) {
   const R = sc.rope, p = sc.player, g = R.g, hx = p.x + (p.facing || 1) * 24, hy = p.y - 76, tx = R.tgt.x, ty = R.tgt.y;
   const ex = hx + (tx - hx) * k, ey = hy + (ty - hy) * k; g.clear();
   g.lineStyle(9, 0x1c1420, 1); g.lineBetween(hx, hy, ex, ey); g.lineStyle(5, 0xe0c080, 1); g.lineBetween(hx, hy, ex, ey);
   g.lineStyle(5, 0xe0c080, 1); g.strokeEllipse(ex, ey, k >= 1 ? 36 : 56, 16);
 }
-function wsThrowLasso(sc, tgt) {
+function wsThrowLasso(sc: LvScene, tgt: any) {
   sc.rope = { tgt, t: 0, g: sc.add.graphics().setDepth(12), hold: 0 }; sc.lassoCd = 600;
   SFX.noise(0.12, 0.06, 1500);
 }
-function wsRopeUpdate(sc, dt) {
+function wsRopeUpdate(sc: LvScene, dt: number) {
   const R = sc.rope; if (!R) return; const p = sc.player;
   const T = R.tgt.t;
   if (R.tgt.kind === 'mob' && T.active && T.body) { R.tgt.x = T.x; R.tgt.y = T.body.center.y; } else if (R.tgt.kind === 'crate' && T.active) { R.tgt.x = T.x; R.tgt.y = T.y; }
@@ -318,14 +318,14 @@ function wsRopeUpdate(sc, dt) {
       if (T.kind === 'hook') {
         sc.zipping = true; p.body.moves = false; p.setVelocity(0, 0); R.hold = 700;
         const sx = p.x, sy = p.y;
-        sc.tweens.addCounter({ from: 0, to: 1, duration: 650, ease: 'Sine.inOut', onUpdate: tw => { const k = tw.getValue(); p.setPosition(sx + (T.t.tx - sx) * k, sy + (T.t.ty - sy) * k - Math.sin(k * Math.PI) * 90); },
+        sc.tweens.addCounter({ from: 0, to: 1, duration: 650, ease: 'Sine.inOut', onUpdate: (tw: Phaser.Tweens.Tween) => { const k = tw.getValue(); p.setPosition(sx + (T.t.tx - sx) * k, sy + (T.t.ty - sy) * k - Math.sin(k * Math.PI) * 90); },
           onComplete: () => { p.body.moves = true; p.body.reset(p.x, p.y); p.setVelocity(0, 0); sc.zipping = false; } });
       } else if (T.kind === 'crate') { T.t.pullT = 900; T.t.pullDir = d; }
       else if (T.kind === 'mob') { const m = T.t; m.stun = 1500; m.harmless = true; m.setVelocity(d * Math.min(300, Math.max(0, Math.abs(p.x - m.x) - 90) * 2.4), -160); if (m.noCollide) m.setVelocity(d * 200, 120); }
     }
   } else { R.hold -= dt; wsRopeDraw(sc, 1); if (R.hold <= 0) { R.g.destroy(); sc.rope = null; } }
 }
-function wsCrates(sc, dt) {
+function wsCrates(sc: LvScene, dt: number) {
   const p = sc.player;
   for (const c of sc.crateG ? sc.crateG.getChildren() : []) {
     if (c.pullT > 0) { c.pullT -= dt; c.setVelocityX(Math.abs(c.x - p.x) > 96 ? c.pullDir * 260 : 0); if (Math.abs(c.x - p.x) <= 96) c.pullT = 0; }
@@ -336,7 +336,7 @@ MODES.wsLasso = {
   create(sc) { if (sc.crateG) sc.physics.add.collider(sc.player, sc.crateG); sc.lassoCd = 0; },
   // the game swings the sword on ⚔ unless move() takes the frame: so the lasso is thrown here, and attack() then says «no swing»
   move(sc, c) { return sc.zipping || (c.attack && !sc.attackHeld && sc.player.attacking <= 0 && MODES.wsLasso.tryLasso(sc)); },
-  tryLasso(sc) {
+  tryLasso(sc: LvScene) {
     if (sc.rope || sc.lassoCd > 0) return false;
     const t = wsLassoTarget(sc); if (!t) return false;
     wsThrowLasso(sc, t); return true;
@@ -353,7 +353,7 @@ MODES.wsLasso = {
 // The roofs and the wagons below. The scenery rushes by; tunnels come low over the roof, so the hero drops inside
 // through a hatch and climbs back up on crates. A gust on the roof pushes him back a little.
 const WS_ROOF = 5;
-function wsTrainUpdate(sc, dt, time) {
+function wsTrainUpdate(sc: LvScene, dt: number, time: number) {
   sc.trainOff = (sc.trainOff || 0) + dt * 0.9;
   for (const b of sc.bg) b.tilePositionX += sc.trainOff;
   const p = sc.player;
@@ -367,19 +367,19 @@ function wsTrainUpdate(sc, dt, time) {
 MODES.wsTrain = {
   create(sc) {
     for (const [a, e] of sc.L.insides || []) for (let x = a; x <= e; x++) for (let r = WS_ROOF + 1; r < 9; r++) sc.add.image(x * TILE + TILE / 2, r * TILE + TILE / 2, 'w14_wall').setDisplaySize(TILE, TILE).setTint(0x8a6a60);
-    MODES.wsLasso.create(sc);
+    MODES.wsLasso.create!(sc);
   },
-  move: (sc, c) => MODES.wsLasso.move(sc, c),
-  attack: sc => MODES.wsLasso.attack(sc),
-  update(sc, dt, time) { wsTrainUpdate(sc, dt, time); MODES.wsLasso.update(sc, dt); },
-  respawn(sc) { MODES.wsLasso.respawn(sc); },
+  move: (sc, c) => (MODES.wsLasso.move as (sc: LvScene, c: LvInput) => any)(sc, c),
+  attack: sc => MODES.wsLasso.attack!(sc),
+  update(sc, dt, time) { wsTrainUpdate(sc, dt, time); (MODES.wsLasso.update as (sc: LvScene, dt: number) => void)(sc, dt); },
+  respawn(sc) { MODES.wsLasso.respawn!(sc); },
 };
 
 // ---------- level layouts ----------
 function buildLevel66() {
   const b = mk(184), G = b.G;
-  const house = (a, e, top) => { b.ground(a, e, 'H', top); b.plat(a, e, top, 'D'); };
-  const booth = (x, kind) => { b.ent('wsBooth', x, G, { kind, gate: 9 }); b.col(x + 9, 1, G - 1, 'G'); };
+  const house = (a: any, e: any, top: number) => { b.ground(a, e, 'H', top); b.plat(a, e, top, 'D'); };
+  const booth = (x: number, kind: any) => { b.ent('wsBooth', x, G, { kind, gate: 9 }); b.col(x + 9, 1, G - 1, 'G'); };
   b.ground(0, 183); b.ent('start', 3); b.gems(6, 9, 7); b.ent('wsBandit', 15);
   house(19, 22, 6); b.gems(19, 22, 5); b.ent('check', 26);
   booth(30, 'duel');
@@ -392,7 +392,7 @@ function buildLevel66() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Курне містечко') };
 }
 function buildLevel67() {
-  const b = mk(240), run = (a, e) => b.ground(a, e);
+  const b = mk(240), run = (a: any, e: any) => b.ground(a, e);
   // gaps grow 3, 4, 6, 7, 7 tiles: from 6 on only a pumped-up car clears them. A full-speed jump is ~11 tiles long,
   // so each cactus stands 12+ tiles before the next gap or beam; beams sit one row over a ducked hero
   run(0, 34); b.ent('start', 3); b.gems(8, 13, 7); b.ent('wsCact', 14); b.gems(35, 37, 6);
@@ -420,13 +420,13 @@ function buildLevel68() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Ласо в каньйоні') };
 }
 // a wsWagon: roof row 5, floor row 9; the open space between is the inside. hatches: roof holes (absolute cols)
-function wsWagon(b, a, e, hatches: number[] = []) {
+function wsWagon(b: any, a: any, e: any, hatches: number[] = []) {
   b.plat(a, e, WS_ROOF, 'D'); b.ground(a, e, '#');
   // a one-row step in the hatch: from the floor alone a jump barely clears the roof
   for (const h of hatches) { b.set(h, WS_ROOF, '.'); b.set(h + 1, WS_ROOF, '.'); b.col(h + 1, 8, 8, 'S'); }
   (b.insides = b.insides || []).push([a, e]);
 }
-const wsCoupler = (b, a) => b.plat(a, a + 1, 9, '=');
+const wsCoupler = (b: any, a: any) => b.plat(a, a + 1, 9, '=');
 function buildLevel69() {
   const b = mk(236);
   wsWagon(b, 0, 22, [17]); b.ent('start', 3, WS_ROOF); b.gems(6, 10, 3); b.ent('wsBandit', 12, WS_ROOF); b.ent('wsCrate', 8);
@@ -466,17 +466,17 @@ EXT_ENTS.wsBoss = (sc, x, y) => {
   k.setOrigin(210 / 450, 430 / 460); k.body.setSize(100, 200).setOffset(160, 230); k.anims.stop(); k.setFlipX(true);
   bossBase(sc, k, { kind: 'blackhat', name: tr('ЧОРНИЙ КАПЕЛЮХ'), intro: tr('Чорний Капелюх!'), hp: 12, noPillars: true, anim: null });
   k.perchX = x; k.perchY = y - 2;
-  k.bossUpdate = (dt, time) => wsBhUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => wsBhUpdate(sc, k, dt, time);
   k.bossKill = () => { wsBhClear(sc); bossDown(sc, k, tr('Чорного Капелюха переможено!')); sc.time.delayedCall(1800, () => { if (!sc.won) sc.endX = sc.player.x; }); };
   k.bossReset = () => { wsBhClear(sc); clearShots(sc); sc.tweens.killTweensOf(k); k.state = 'sleep'; k.ph2 = false; k.harmless = false; k.body.setAllowGravity(true); k.setPosition(k.perchX, k.perchY); k.setVelocity(0, 0); k.setFrame(0); k.setFlipX(true); k.setAngle(0); };
 };
-function wsBhClear(sc) { for (const o of sc.kegs || []) o.im.destroy(); sc.kegs = []; for (const o of sc.bhFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.bhFx = []; }
+function wsBhClear(sc: LvScene) { for (const o of sc.kegs || []) o.im.destroy(); sc.kegs = []; for (const o of sc.bhFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.bhFx = []; }
 // a barrel: flies out of his hand in an arc, lands on the roof and rolls toward the end of the wsWagon
-function wsKeg(sc, k) {
+function wsKeg(sc: LvScene, k: GameMob) {
   const im = sc.add.image(k.x - 30, k.y - 200, 'w14_keg').setScale(CS * 0.9).setDepth(9);
   (sc.kegs = sc.kegs || []).push({ im, vx: -(k.ph2 ? 330 : 260), vy: -300, roll: false });
 }
-function wsKegs(sc, dt) {
+function wsKegs(sc: LvScene, dt: number) {
   const p = sc.player, s = dt / 1000, top = WS_ROOF * TILE - 24, x0 = sc.L.arena.x0 * TILE;
   for (const K of sc.kegs || []) {
     K.vy += 1400 * s; K.im.x += K.vx * s; K.im.y += K.vy * s; K.im.angle += K.vx * s * 2;
@@ -484,9 +484,9 @@ function wsKegs(sc, dt) {
     if (Math.abs(p.x - K.im.x) < 36 && p.body.bottom > K.im.y - 26 && p.body.y < K.im.y + 24) sc.hurt(K.vx > 0 ? 1 : -1);
     if (K.im.x < x0 - 40) { sc.puff(K.im.x, top + 24); K.im.destroy(); K.dead = true; }
   }
-  sc.kegs = (sc.kegs || []).filter(K => !K.dead);
+  sc.kegs = (sc.kegs || []).filter((K: any) => !K.dead);
 }
-function wsBhUpdate(sc, k, dt, time) {
+function wsBhUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   k.t -= dt;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'perch'; k.t = 1200; }
@@ -512,7 +512,7 @@ function wsBhUpdate(sc, k, dt, time) {
   wsKegs(sc, dt); updateShots(sc, dt);
 }
 // the lasso pulls him off the cab: he lands on the roof in front of it, dizzy
-function wsBhYank(sc, k) {
+function wsBhYank(sc: LvScene, k: GameMob) {
   k.state = 'yank'; k.harmless = true; k.graceUntil = 0; k.body.setAllowGravity(false); k.setVelocity(0, 0); sc.tweens.killTweensOf(k);
   const tx = Math.min((WS_CAB - 1) * TILE, Math.max(sc.player.x + 90, k.x - 200)), ty = WS_ROOF * TILE - 2;
   sc.tweens.add({ targets: k, x: tx, duration: 420, ease: 'Quad.in' });
@@ -522,18 +522,18 @@ function wsBhYank(sc, k) {
   } }) });
 }
 MODES.wsBossTrain = {
-  create(sc) { MODES.wsTrain.create(sc); },
+  create(sc) { MODES.wsTrain.create!(sc); },
   attack(sc) { return !!sc.rope; },
   move(sc, c) {
     const k = sc.king, p = sc.player;
     if (c.attack && !sc.attackHeld && p.attacking <= 0 && !sc.rope && sc.lassoCd <= 0 && k && k.alive && sc.bossOn && (k.state === 'perch' || k.state === 'throw') && Math.abs(k.x - p.x) < 900 && p.facing > 0) {
       wsThrowLasso(sc, { t: null, x: k.x, y: k.y - 120, kind: 'boss' }); sc.rope.boss = k; return true;
     }
-    return MODES.wsLasso.move(sc, c);
+    return (MODES.wsLasso.move as (sc: LvScene, c: LvInput) => any)(sc, c);
   },
   update(sc, dt, time) {
     wsTrainUpdate(sc, dt, time); sc.lassoCd = Math.max(0, (sc.lassoCd || 0) - dt);
-    const R = sc.rope, k = sc.king;
+    const R = sc.rope, k = sc.king!;
     if (R && R.boss) { R.tgt.x = k.x; R.tgt.y = k.y - 120; if (R.t < 180) { R.t += dt; wsRopeDraw(sc, Math.min(1, R.t / 180)); if (R.t >= 180) { R.hold = 300; SFX.play('check'); if (k.alive && (k.state === 'perch' || k.state === 'throw')) wsBhYank(sc, k); } } else { R.hold -= dt; wsRopeDraw(sc, 1); if (R.hold <= 0) { R.g.destroy(); sc.rope = null; sc.lassoCd = 1200; } } }
     else wsRopeUpdate(sc, dt);
     wsCrates(sc, dt);
@@ -544,7 +544,7 @@ MODES.wsBossTrain = {
 };
 
 // ================= registry: world 14 =================
-const wsLevel = (o) => ({ medal: [130, 180, 240], lazy: W14, tiles: WS_TOWN, bg: [['w14_town', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: WS_LOOK, ...o });
+const wsLevel = (o: any) => ({ medal: [130, 180, 240], lazy: W14, tiles: WS_TOWN, bg: [['w14_town', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: WS_LOOK, ...o });
 defLevel(66, wsLevel({ name: tr('Курне містечко'), build: buildLevel66, mode: 'wsTown', music: 'music_level1', winText: tr('Містечко пройдено!') }));
 defLevel(67, wsLevel({ name: tr('Дрезина'), build: buildLevel67, mode: 'wsCart', tiles: WS_RAILS, bg: [['w14_dunes', 0, 0.3]], medal: [40, 55, 80], music: 'music_level2', winText: tr('Доїхали!') }));
 defLevel(68, wsLevel({ name: tr('Ласо в каньйоні'), build: buildLevel68, mode: 'wsLasso', tiles: WS_CANYON, bg: [['w14_canyon', 0, 0.3]], music: 'music_level3', winText: tr('Каньйон пройдено!') }));

@@ -4,7 +4,7 @@
 // (2d-video engine/worlds2.js → assets/w2_*, w3_*, w4_*) and streamed per level instead of at boot.
 
 // ---------------- lazy art ----------------
-function loadArt(scene, keys, done?) {
+function loadArt(scene: Phaser.Scene, keys: string[], done?: () => void) {
   const man = scene.cache.json.get('man') || {}; let n = 0;
   for (const k of keys) {
     if (scene.textures.exists(k) || !man[k]) continue;
@@ -14,14 +14,14 @@ function loadArt(scene, keys, done?) {
   }
   if (done) { if (!n) done(); else { scene.load.once('complete', done); if (!scene.load.isLoading()) scene.load.start(); } }
 }
-function worldAnims(scene) {
-  const A = (key, tex, rate, rep = -1, frames?) => { if (!scene.textures.exists(tex)) return; const ex = scene.anims.get(key); if (ex && ex.frames.length) return; if (ex) scene.anims.remove(key); scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
+function worldAnims(scene: Phaser.Scene) {
+  const A = (key: string, tex: string, rate: number, rep = -1, frames?: number[]) => { if (!scene.textures.exists(tex)) return; const ex = scene.anims.get(key); if (ex && ex.frames.length) return; if (ex) scene.anims.remove(key); scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
   for (const k in MOBS) A(k + '_walk', MOBS[k].tex, MOBS[k].rate || 8);
   A('w_phantom', 'w2_phantom', 8); A('w_stormking', 'w2_stormking', 7); A('w_jelly', 'w2_jelly', 6); A('w_cart', 'w3_cart', 8); A('w_bonfire', 'w2_bonfire', 8);
   A('w_dragon', 'w4_dragon', 7); A('w_ender', 'w4_ender', 6); A('w_ender_angry', 'w4_ender_angry', 10); A('w_wings', 'w4_wings', 8); A('w_wings_flap', 'w4_wings', 18, 0);
 }
 // the world map shows the selected level's backdrop: stream the page's backgrounds, then redraw
-function loadWorldArt(scene, ids, done?) {
+function loadWorldArt(scene: Phaser.Scene, ids: number[], done?: () => void) {
   const keys: string[] = []; for (const id of ids) { const L = LVL[id]; if (!L || !L.art) continue; for (const b of L.bg) keys.push(b[0]); for (const k in L.tiles) [].concat(L.tiles[k]).forEach(t => keys.push(t)); }
   loadArt(scene, keys, done);
 }
@@ -31,12 +31,12 @@ const MODE_KEYS = ['dark', 'catchK', 'coneG', 'stealthG', 'wasHidden', 'lightImg
   'lavaStart', 'shore', 'riding', 'boardOn', 'onBoard', 'surfY', 'surfV', 'surfVY', 'board', 'surfRock', 'pillars2', 'flying', 'flyV', 'flyX', 'mount', 'tclouds', 'stormT', 'bossSeen', 'shots', 'mode', 'tileAt',
   'iceT', 'cracks', 'duckT', 'orbs', 'orbCd', 'flourishT', 'flourishUntil', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
 // one turn of the hero when a guard catches him: the sprite origin is at the feet, so the turn goes around the body centre
-function heroSpin(sc) {
+function heroSpin(sc: LvScene) {
   const p = sc.player, oy = p.originY, dy = (oy - 0.6) * p.height * p.scaleY;
   p.setOrigin(p.originX, 0.6).setY(p.y - dy);
   sc.tweens.add({ targets: p, angle: 360, duration: 420, onComplete: () => { p.setAngle(0).setOrigin(p.originX, oy).setY(p.y + dy); } });
 }
-function resetModeState(sc) { for (const k of MODE_KEYS) sc[k] = undefined; }
+function resetModeState(sc: LvScene) { for (const k of MODE_KEYS) sc[k] = undefined; }
 
 // ---------------- builder ----------------
 interface LevelBuilder {
@@ -47,7 +47,7 @@ interface LevelBuilder {
 }
 function mk(W: number, G = 9): LevelBuilder {
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.')), ents: any[] = [];
-  const set = (x, y, ch) => { if (x >= 0 && x < W && y >= 0 && y < ROWS) grid[y][x] = ch; };
+  const set = (x: number, y: number, ch: string) => { if (x >= 0 && x < W && y >= 0 && y < ROWS) grid[y][x] = ch; };
   return {
     W, G, grid, ents, set,
     ground(a, b, ch = '#', top = G) { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) set(x, y, ch); },
@@ -62,9 +62,9 @@ function mk(W: number, G = 9): LevelBuilder {
 
 // ---------------- shared bits ----------------
 const W_LIGHT = 'w_light';
-function lightTexture(scene) {
+function lightTexture(scene: Phaser.Scene) {
   if (scene.textures.exists(W_LIGHT)) return;
-  const c = scene.textures.createCanvas(W_LIGHT, 256, 256), x = c.getContext(), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  const c = scene.textures.createCanvas(W_LIGHT, 256, 256)!, x = c.getContext(), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = gr; x.fillRect(0, 0, 256, 256); c.refresh();
 }
@@ -76,7 +76,7 @@ EXT_ENTS.airck = (sc, x, y, e) => {
   sc.checks.push({ x, y: yy, f, on: false });
 };
 // stomp: landing on a mob from above defeats it (chase levels)
-function stompCheck(sc, dt) {
+function stompCheck(sc: LvScene, dt: number) {
   const p = sc.player, vy = p.body.velocity.y; if (vy < 80 || p.inv > 0) return;
   const nb = p.body.bottom + vy * dt / 1000 + 4;
   for (const m of sc.mobs.getChildren()) {
@@ -86,23 +86,23 @@ function stompCheck(sc, dt) {
   }
 }
 // projectiles shared by the new bosses and mobs: { img, vx, vy, g (gravity), life }
-function shoot(sc, x, y, vx, vy, opts: { key?: string; scale?: number; r?: number; col?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
+function shoot(sc: LvScene, x: number, y: number, vx: number, vy: number, opts: { key?: string; scale?: number; r?: number; col?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
   const img = opts.key ? sc.add.sprite(x, y, opts.key).setScale(opts.scale || 0.5) : sc.add.circle(x, y, opts.r || 14, opts.col || 0xfff07a).setStrokeStyle(4, 0x1c1420);
-  if (opts.anim) img.play(opts.anim);
+  if (opts.anim) (img as Phaser.GameObjects.Sprite).play(opts.anim);
   img.setDepth(15); (sc.shots = sc.shots || []).push({ img, vx, vy, g: opts.g || 0, life: opts.life || 4000, r: opts.hit || 26 });
 }
-function updateShots(sc, dt) {
+function updateShots(sc: LvScene, dt: number) {
   const p = sc.player; if (!sc.shots) return;
   for (const s of sc.shots) {
     s.life -= dt; s.vy += s.g * dt / 1000; s.img.x += s.vx * dt / 1000; s.img.y += s.vy * dt / 1000;
     if (Math.abs(s.img.x - p.x) < s.r && Math.abs(s.img.y - (p.y - 50)) < s.r + 30) { s.life = 0; sc.hurt(s.vx > 0 ? 1 : -1); }
     if (s.life <= 0 || s.img.y > WORLD_H + 80) s.img.destroy();
   }
-  sc.shots = sc.shots.filter(s => s.life > 0 && s.img.active);
+  sc.shots = sc.shots.filter((s: any) => s.life > 0 && s.img.active);
 }
-function clearShots(sc) { (sc.shots || []).forEach(s => s.img.destroy()); sc.shots = []; }
+function clearShots(sc: LvScene) { (sc.shots || []).forEach((s: any) => s.img.destroy()); sc.shots = []; }
 // lightning bolt from the sky at world x: warning column, then the strike
-function lightning(sc, x, warn = 900) {
+function lightning(sc: LvScene, x: number, warn = 900) {
   const top = 0, col = sc.add.rectangle(x, WORLD_H / 2, 60, WORLD_H, 0xfff6a0, 0.0).setDepth(14);
   sc.tweens.add({ targets: col, fillAlpha: 0.28, yoyo: true, repeat: 2, duration: warn / 6 });
   sc.time.delayedCall(warn, () => {
@@ -114,7 +114,7 @@ function lightning(sc, x, warn = 900) {
     main.forEach((pt, i) => { if (i < 1 || i > main.length - 3 || Math.random() > 0.5) return; const dir = Math.random() < 0.5 ? -1 : 1, br = [pt]; let bx = pt[0], by = pt[1]; const n = Phaser.Math.Between(2, 4);
       for (let k = 0; k < n; k++) { bx += dir * Phaser.Math.Between(22, 46); by += Phaser.Math.Between(16, 40); br.push([bx, by]); if (k === 1 && Math.random() < 0.5) branches.push([[bx, by], [bx + dir * 30, by + 18], [bx + dir * 44, by + 44]]); }
       branches.push(br); });
-    const path = (pts, w, col, a) => { g.lineStyle(w, col, a); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.strokePath(); };
+    const path = (pts: number[][], w: number, col: number, a: number) => { g.lineStyle(w, col, a); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.strokePath(); };
     path(main, 26, 0xfff6a0, 0.25); for (const b of branches) path(b, 12, 0xfff6a0, 0.2);   // soft glow
     for (const b of branches) path(b, 6, 0xfff6a0, 1);
     path(main, 12, 0xfff6a0, 1); path(main, 5, 0xffffff, 1); for (const b of branches) path(b, 2, 0xffffff, 1);
@@ -124,12 +124,12 @@ function lightning(sc, x, warn = 900) {
   });
 }
 // boss helpers
-function bossBase(sc, k, o) {
+function bossBase(sc: LvScene, k: GameMob, o: any) {
   sc.king = k; k.isBoss = true; k.alive = true; k.kind = o.kind; k.type = o.kind; k.bossName = o.name; k.introName = o.intro;
   k.maxHp = k.hp = o.hp; k.stun = 0; k.state = 'sleep'; k.t = 0; k.dir = -1; k.noPillars = !!o.noPillars; k.walkAnim = o.anim; k.homeX = k.x; k.homeY = k.y;
   sc.shocks = sc.shocks || []; sc.summoned = sc.summoned || [];
 }
-function bossDown(sc, k, text) {
+function bossDown(sc: LvScene, k: GameMob, text: string) {
   k.alive = false; k.body.enable = false; clearShots(sc); sc.tweens.killTweensOf(k);
   SFX.play('kill'); sc.cameras.main.shake(400, 0.01); sc.banner(text, 32);
   sc.tweens.add({ targets: k, alpha: 0, y: k.y + 120, angle: 20, duration: 1200, onComplete: () => k.destroy() });
@@ -159,7 +159,7 @@ EXT_ENTS.torch = (sc, x, y) => {
   const g = sc.add.graphics().setDepth(2); g.fillStyle(0x1c1420, 1); g.fillRect(x - 7, y - 78, 14, 78); g.fillStyle(0x7a4a2a, 1); g.fillRect(x - 4, y - 76, 8, 74);
   const fl = sc.add.circle(x, y - 86, 12, 0xffb02a).setStrokeStyle(4, 0x1c1420).setDepth(3).setScale(0.5).setAlpha(0.5);
   const L = { x, y: y - 86, r: 60, lit: false }; (sc.lights2 = sc.lights2 || []).push(L);
-  const f = { setFrame(n) { if (!n || L.lit) return; L.lit = true; L.r = 230; fl.setScale(1).setAlpha(1).setFillStyle(0xffd23f); sc.tweens.add({ targets: fl, scaleY: 1.3, yoyo: true, repeat: -1, duration: 220 }); } };
+  const f = { setFrame(n: number) { if (!n || L.lit) return; L.lit = true; L.r = 230; fl.setScale(1).setAlpha(1).setFillStyle(0xffd23f); sc.tweens.add({ targets: fl, scaleY: 1.3, yoyo: true, repeat: -1, duration: 220 }); } };
   sc.checks.push({ x, y, f, on: false });
 };
 EXT_ENTS.lamp = (sc, x, y) => { const c = sc.add.rectangle(x, y - 20, 22, 28, 0xffe27a).setStrokeStyle(4, 0x1c1420).setDepth(2); (sc.lights2 = sc.lights2 || []).push({ x, y: y - 20, r: 140, lit: true }); sc.tweens.add({ targets: c, alpha: 0.75, yoyo: true, repeat: -1, duration: 700 }); };
@@ -173,7 +173,7 @@ EXT_ENTS.zdoor = (sc, x, y, e, ei) => {
   const d = sc.add.rectangle(x - 12, y - 46, 44, 92, 0x4a2a1a).setStrokeStyle(5, 0x1c1420).setDepth(2).setOrigin(0.5);
   (sc.doors = sc.doors || []).push({ x, y, d, done: false, ei });
 };
-function makeBonfire(sc, x, y) {
+function makeBonfire(sc: LvScene, x: number, y: number) {
   const f = sc.add.sprite(x, y + 6, 'w2_bonfire').setOrigin(0.5, 1).setScale(0.62).setDepth(3).play('w_bonfire');
   (sc.lights2 = sc.lights2 || []).push({ x, y: y - 60, r: 300, lit: true });
   txt(sc, x, y - 190, tr('Багаття!'), 18, '#ffd23f', 5).setDepth(3);
@@ -190,7 +190,7 @@ MODES.night = {
     const cam = sc.cameras.main, rt = sc.dark, p = sc.player, w = sc.scale.width; if (!rt) return;
     if (sc.won && !sc.dawn) { sc.dawn = true; sc.tweens.add({ targets: sc, nightAlpha: 0, duration: 1500 }); }
     rt.clear(); if (sc.nightAlpha <= 0.01) return; rt.fill(0x060a26, sc.nightAlpha);
-    const li = sc.lightImg, put = (x, y, r) => { const sx = x - cam.scrollX, sy = y - cam.scrollY; if (sx < -r || sx > w + r) return; li.setScale(r * 2 / 256); rt.erase(li, sx, sy); };
+    const li = sc.lightImg, put = (x: number, y: number, r: number) => { const sx = x - cam.scrollX, sy = y - cam.scrollY; if (sx < -r || sx > w + r) return; li.setScale(r * 2 / 256); rt.erase(li, sx, sy); };
     put(p.x, p.y - 60, 190 + Math.sin(time / 120) * 6);
     for (const L of sc.lights2 || []) put(L.x, L.y, L.r * (L.lit ? 1 + Math.sin(time / 90 + L.x) * 0.04 : 1));
     if (sc.partner && sc.partner.active) put(sc.partner.x, sc.partner.y - 60, 170);
@@ -260,11 +260,11 @@ MODES.swim = {
   },
   respawn(sc) { sc.air = 100; },
 };
-function bubbleAt(sc, x, y, big?) {
+function bubbleAt(sc: LvScene, x: number, y: number, big?: number | boolean) {
   const c = sc.add.circle(x, y, big ? Phaser.Math.Between(7, 12) : Phaser.Math.Between(4, 7)).setStrokeStyle(3, 0xd8ffff, 0.9).setDepth(9);
   sc.tweens.add({ targets: c, y: y - (big ? 420 : 160), x: x + Phaser.Math.Between(-20, 20), alpha: 0.2, duration: big ? 1800 : 1100, onComplete: () => c.destroy() });
 }
-function makeTreasure(sc, x, y) {
+function makeTreasure(sc: LvScene, x: number, y: number) {
   const c = sc.add.image(x, y - 34, 'chest1').setScale(1.8).setDepth(3);
   sc.tweens.add({ targets: c, y: c.y - 8, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
   txt(sc, x, y - 150, tr('Скарб!'), 18, '#ffd23f', 5).setDepth(3);
@@ -301,7 +301,7 @@ MODES.chase = {
   update(sc, dt, time) {
     const cam = sc.cameras.main, p = sc.player, w = sc.scale.width, maxX = sc.L.W * TILE - w;
     if (!sc.won) { if (sc.chaseWait > 0) sc.chaseWait -= dt; else sc.chaseX = Math.min(maxX, sc.chaseX + sc.chaseV * dt / 1000); }
-    cam.scrollX = sc.chaseX; sc.swarm.x = sc.chaseX; sc.swarm.list.forEach((s, i) => { if (s.y != null && i) s.y = 60 + (i - 1) * 78 + Math.sin(time / 200 + i) * 8; });
+    cam.scrollX = sc.chaseX; sc.swarm.x = sc.chaseX; sc.swarm.list.forEach((s: any, i: number) => { if (s.y != null && i) s.y = 60 + (i - 1) * 78 + Math.sin(time / 200 + i) * 8; });
     if (sc.won) return;
     if (p.x < sc.chaseX + 100 && !sc.respawning) { sc.hurt(1); p.x = sc.chaseX + 150; p.setVelocityX(320); }
     if (p.x > sc.chaseX + w - 50) p.x = sc.chaseX + w - 50;
@@ -386,21 +386,21 @@ MODES.surf = {
     if (sc.spawn.x <= sc.lavaStart && sc.surfRock && !sc.surfRock.alive) { if (sc.riding) endSurf(sc); newSurfRock(sc); }
     if (sc.spawn.x > sc.lavaStart && sc.spawn.x < sc.shore) { sc.player.setPosition(sc.spawn.x, sc.surfY); startSurf(sc); }
     else if (sc.riding) endSurf(sc);
-    (sc.pillars2 || []).forEach(pl => { if (pl.x > sc.player.x) pl.hit = false; });
+    (sc.pillars2 || []).forEach((pl: any) => { if (pl.x > sc.player.x) pl.hit = false; });
   },
 };
-function newSurfRock(sc) {
+function newSurfRock(sc: LvScene) {
   sc.boardOn = false; sc.board.setVisible(false); const h = sc.rockHome;
   const m = sc.spawnMob('surfrock', h.x, h.y); m.setAlpha(0); sc.tweens.add({ targets: m, alpha: 1, duration: 300 }); sc.puff(h.x, h.y);
 }
-function startSurf(sc) {
+function startSurf(sc: LvScene) {
   sc.riding = true; sc.onBoard = true; sc.surfVY = 0; sc.surfV = 250; sc.board.setVisible(true);
-  sc.player.body.setAllowGravity(false); sc.hazards.getChildren().forEach(h => h.body.enable = false);
+  sc.player.body.setAllowGravity(false); sc.hazards.getChildren().forEach((h: any) => h.body.enable = false);
   sc.banner(tr('Серфінг!'), 30);
 }
-function endSurf(sc) {
+function endSurf(sc: LvScene) {
   sc.riding = false; sc.surfV = 0; sc.player.body.setAllowGravity(true); sc.board.setVisible(false);
-  sc.hazards.getChildren().forEach(h => h.body.enable = true);
+  sc.hazards.getChildren().forEach((h: any) => h.body.enable = true);
 }
 
 // ---------- 10: Політ на Фантомі + Грозовий Король (mode fly) ----------
@@ -430,11 +430,11 @@ EXT_ENTS.stormking = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w2_stormking').setScale(0.62).setDepth(12).setOrigin(0.5, 0.65);
   k.body.setAllowGravity(false); k.noCollide = true; k.body.setSize(300, 140).setOffset(110, 150); k.play('w_stormking');
   bossBase(sc, k, { kind: 'storm', name: tr('ГРОЗОВИЙ КОРОЛЬ'), intro: tr('Грозовий Король!'), hp: 26, noPillars: true, anim: 'w_stormking' });
-  k.bossUpdate = (dt, time) => stormKingUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => stormKingUpdate(sc, k, dt, time);
   k.bossKill = () => { bossDown(sc, k, tr('Перемога над Грозовим Королем!')); };
   k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.clearTint(); k.setVisible(true).setAlpha(1); k.body.enable = true; };
 };
-function stormKingUpdate(sc, k, dt, time) {
+function stormKingUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, ph2 = k.hp <= k.maxHp / 2;
   if (ph2 && !k.ph2) { k.ph2 = true; sc.banner(tr('Король розлютився!'), 26); }
   k.t -= dt; updateShots(sc, dt);
@@ -491,7 +491,7 @@ MODES.fly = {
       }
       if (b.life <= 0) b.o.destroy();
     }
-    if (sc.orbs) sc.orbs = sc.orbs.filter(b => b.life > 0);
+    if (sc.orbs) sc.orbs = sc.orbs.filter((b: any) => b.life > 0);
     if (!sc.flying && sc.mount && Math.abs(p.x - sc.mount.x) < 70 && Math.abs(p.y - (sc.mount.y + 30)) < 90) mountUp(sc);
     if (sc.flying) {
       // the hero sits in the Phantom: legs cropped off, the Phantom's body drawn in front of the hips
@@ -520,7 +520,7 @@ MODES.fly = {
   },
   respawn(sc) { clearShots(sc); if (sc.mount && sc.spawn.x > 14 * TILE) { sc.player.setPosition(sc.spawn.x, 260); mountUp(sc, true); sc.flyX = Math.max(0, sc.spawn.x - 200); } },
 };
-function mountUp(sc, quiet?) {
+function mountUp(sc: LvScene, quiet?: boolean) {
   const p = sc.player; sc.flying = true; p.body.setAllowGravity(false); sc.tweens.killTweensOf(sc.mount);
   // take off: lift clear of the ground blocks first, so the Phantom never gets stuck in them
   if (!sc.gliding) { p.y = Math.min(p.y, 330); p.setVelocity(0, 0); sc.mount.setScale(0.78); }
@@ -530,9 +530,9 @@ function mountUp(sc, quiet?) {
 
 // ================= registry =================
 const W2 = ['w2_bonfire', 'w2_nsky', 'w2_sea', 'w2_kelp', 'w2_storm', 'w2_clouds', 'w2_jelly', 'w2_phantom', 'w2_stormking', 'w2_strider', 'w2_surf', 'w2_mgolem'];
-function defLevel(id, o) {
+function defLevel(id: number, o: any) {
   LEVELS.push({ id, name: o.name, ready: true, medalTimes: o.medal } as (typeof LEVELS)[number]);
-  LVL[id] = { ...o, art: true, preload(sc) { loadArt(sc, o.lazy || W2); }, prepare(sc) { worldAnims(sc); } };
+  LVL[id] = { ...o, art: true, preload(sc: Phaser.Scene) { loadArt(sc, o.lazy || W2); }, prepare(sc: Phaser.Scene) { worldAnims(sc); } };
   if (o.look) LOOK[id] = o.look;
 }
 defLevel(6, { name: tr('Нічне село'), build: buildLevel6, mode: 'night', medal: [110, 160, 220],
@@ -554,7 +554,7 @@ defLevel(9, { name: tr('Лавовий серфінг'), build: buildLevel9, mod
 defLevel(10, { name: tr('Політ на Фантомі'), build: buildLevel10, mode: 'fly', medal: [100, 140, 190],
   bg: [['w2_storm', 0, 0.03], ['w2_clouds', 0, 0.3]], tiles: { '#': ['k5_stonetop', 'k5_stone'], '=': 'k5_stone', S: 'k5_stone', D: 'k5_stone', H: 'k5_stone' },
   water: ['tile_water', 'water'], music: 'music_level5', goal: 'custom', winText: tr('Гроза минула!'), ckTile: 'k5_stone',
-  makeGoal(sc, x, y) { const g = sc.add.sprite(x, 300, 'n4_portal').setOrigin(0.5, 0.5).setScale(0.62).play('portal').setDepth(3).setTint(0xb8f0ff); txt(sc, x, 120, tr('Додому!'), 18, '#9ff6ff', 5).setDepth(3); return g; },
+  makeGoal(sc: LvScene, x: number, y: number) { const g = sc.add.sprite(x, 300, 'n4_portal').setOrigin(0.5, 0.5).setScale(0.62).play('portal').setDepth(3).setTint(0xb8f0ff); txt(sc, x, 120, tr('Додому!'), 18, '#9ff6ff', 5).setDepth(3); return g; },
   look: { tint: [0xffffff, 0xc8c8e0], haze: [0x1a1838, 0.12], lip: [0xe4ecff, 0.95] } });
 
 // ================= world 3: Зима =================
@@ -565,7 +565,7 @@ MOBS.iceslime = { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 3, speed: 60, s
   upd(sc, m, dt) { m.hopT -= dt; const on = m.body.blocked.down; if (on && m.hopT <= 0) { m.hopT = 700; m.dir = Math.sign(sc.player.x - m.x) || m.dir; m.setVelocity(m.dir * 150, -360); m.setFrame(1); } else if (on) { m.setVelocityX(0); m.setFrame(0); } m.setFlipX(m.dir < 0); } };
 // rolling snowballs: a spawner throws one down the slope when the hero comes near
 EXT_ENTS.snowroll = (sc, x, y) => { (sc.snowballs = sc.snowballs || []).push({ x, y, t: 0 }); };
-function updateSnowRolls(sc, dt) {
+function updateSnowRolls(sc: LvScene, dt: number) {
   const p = sc.player;
   for (const s of sc.snowballs || []) { s.t -= dt; if (s.t <= 0 && s.x - p.x < 900 && s.x > p.x + 200) { s.t = 2600; shoot(sc, s.x, s.y - 26, -230, 0, { r: 24, col: 0xffffff, hit: 30, life: 6000 }); } }
 }
@@ -622,7 +622,7 @@ MODES.ride = {
     for (const o of sc.obstacles || []) if (!o.hit && Math.abs(p.x - o.x) < o.w) { if (p.y > o.top) { o.hit = true; sc.hurt(-1); p.setVelocityY(-500); } else if (o.roof) o.hit = true; }
     updateSnowRolls(sc, dt); updateShots(sc, dt); stompCheck(sc, dt);
   },
-  respawn(sc) { sc.rideWait = 900; clearShots(sc); (sc.obstacles || []).forEach(o => { if (o.x > sc.player.x) o.hit = false; }); },
+  respawn(sc) { sc.rideWait = 900; clearShots(sc); (sc.obstacles || []).forEach((o: any) => { if (o.x > sc.player.x) o.hit = false; }); },
 };
 
 // ---------- 12: Крижане озеро (mode ice) ----------
@@ -703,7 +703,7 @@ MOBS.sguard = { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 2, speed: 4
     m.cone = sc.add.graphics().setDepth(7); m.waitT = 0; (sc.guards = sc.guards || []).push(m);
     // patrol only over free floor: stop the route before a wall, a step or a gap
     const g = sc.L.grid, c0 = Math.floor(m.x / TILE), fr = Math.floor((m.y + 6) / TILE), R = (sc.spawnEnt && sc.spawnEnt.range) || m.range || 4;
-    const free = c => g[fr] && isSolid(g[fr][c]) && !isSolid((g[fr - 1] || [])[c]) && !isSolid((g[fr - 2] || [])[c]);
+    const free = (c: number) => g[fr] && isSolid(g[fr][c]) && !isSolid((g[fr - 1] || [])[c]) && !isSolid((g[fr - 2] || [])[c]);
     let a = c0, b = c0; while (a > c0 - R && free(a - 1)) a--; while (b < c0 + R && free(b + 1)) b++;
     m.minX = a * TILE + 30; m.maxX = (b + 1) * TILE - 30;
     m.warnT = 0; if (sc.guards.length === 1) m.speed *= 0.6;   // the first guard is slow: a calm place to learn
@@ -724,7 +724,7 @@ EXT_ENTS.hide = (sc, x, y) => {
     g.fillStyle(0x1c1420, 1); g.fillRect(bx - 3, by - 3, C + 6, C + 6);
     g.fillStyle(0x2f7a32, 1); g.fillRect(bx, by, C, C);
     // leaf speckles: lighter and darker squares
-    const h = (k) => ((Math.sin((bx + k * 37) * 12.9898 + (by + k * 11) * 78.233) * 43758.5453) % 1 + 1) % 1;
+    const h = (k: number) => ((Math.sin((bx + k * 37) * 12.9898 + (by + k * 11) * 78.233) * 43758.5453) % 1 + 1) % 1;
     for (let k = 0; k < 7; k++) { g.fillStyle(k % 2 ? 0x4fa84a : 0x22602a, 1); g.fillRect(bx + 4 + Math.floor(h(k) * 4) * 9, by + 4 + Math.floor(h(k + 9) * 4) * 9, 9, 9); }
     g.fillStyle(0x6ac85a, 0.8); g.fillRect(bx, by, C, 5);
   }
@@ -739,12 +739,12 @@ MODES.stealth = {
     sc.seen = 0; lightTexture(sc); const w = sc.scale.width;
     sc.dark = sc.add.renderTexture(0, 0, w + 4, H).setOrigin(0).setScrollFactor(0).setDepth(50);
     sc.lightImg = sc.make.image({ key: W_LIGHT, add: false }).setOrigin(0.5);
-    sc.coneG = sc.make.graphics({ add: false });
+    sc.coneG = sc.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options);
     sc.stealthG = sc.add.graphics().setDepth(60);   // icons: arrow, closed eye, «?», «!»
   },
   update(sc, dt, time) {
     const p = sc.player, cam = sc.cameras.main, rt = sc.dark, w = sc.scale.width, G = sc.stealthG; sc.seen = Math.max(0, sc.seen - dt);
-    const hidden = (sc.hides || []).some(h => Math.abs(p.x - h.x) < h.w - 6) && (p.body.blocked.down || p.body.touching.down);
+    const hidden = (sc.hides || []).some((h: any) => Math.abs(p.x - h.x) < h.w - 6) && (p.body.blocked.down || p.body.touching.down);
     p.setAlpha(hidden ? 0.45 : p.alpha);
     if (hidden && !sc.wasHidden) SFX.tone(500, 800, 0.08, 'sine', 0.04);
     sc.wasHidden = hidden;
@@ -767,7 +767,7 @@ MODES.stealth = {
     // darkness with the lights cut out
     if (rt) {
       rt.clear(); rt.fill(0x081030, 0.62);
-      const li = sc.lightImg, put = (x, y, r) => { const sx = x - cam.scrollX, sy = y - cam.scrollY; if (sx < -r || sx > w + r) return; li.setScale(r * 2 / 256); rt.erase(li, sx, sy); };
+      const li = sc.lightImg, put = (x: number, y: number, r: number) => { const sx = x - cam.scrollX, sy = y - cam.scrollY; if (sx < -r || sx > w + r) return; li.setScale(r * 2 / 256); rt.erase(li, sx, sy); };
       put(p.x, p.y - 60, 170);
       for (const h of sc.hides || []) put(h.x, h.y - 40, 90);
       if (sc.partner && sc.partner.active) put(sc.partner.x, sc.partner.y - 60, 150);
@@ -795,7 +795,7 @@ MODES.stealth = {
         if (caught) { G.fillRect(ix - 5, iy - 16, 10, 20); G.fillCircle(ix, iy + 12, 5); }
         else { G.lineStyle(7, 0xffffff, 1); G.beginPath(); G.arc(ix, iy - 6, 9, Math.PI, Math.PI * 2.4, false); G.strokePath(); G.fillRect(ix - 3.5, iy + 4, 7, 6); G.fillCircle(ix, iy + 15, 4.5); } }
       if (m.warnT > 500) {
-        m.warnT = 0; sc.guards.forEach(o => o.caughtMe = false); m.caughtMe = true;
+        m.warnT = 0; sc.guards.forEach((o: any) => o.caughtMe = false); m.caughtMe = true;
         sc.seen = 2500; m.waitT = 900; SFX.play('ready'); sc.cameras.main.flash(200, 255, 80, 60);
         heroSpin(sc);
         sc.time.delayedCall(450, () => sc.player.active && sc.fallOut(false));
@@ -823,11 +823,11 @@ function buildLevel15() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Крижаний Голем'), arena: { x0: 119, x1: 143, trigger: 121 } };
 }
 EXT_ENTS.icegolem = (sc, x, y) => {
-  sc.spawnGolem(x, y); const k = sc.king, ICE = 0xa8e8ff;
+  sc.spawnGolem(x, y); const k = sc.king!, ICE = 0xa8e8ff;
   k.bossName = tr('КРИЖАНИЙ ГОЛЕМ'); k.introName = tr('Крижаний Голем!'); k.lavaText = tr('Лід! Стрибай на острівці!');
   // lava golem art turned to ice: hue shift (WebGL), plain tint as the fallback
   if (k.preFX) { const cm = k.preFX.addColorMatrix(); cm.hue(175); cm.brightness(1.7, true); k.preFX.addGlow(0xbff4ff, 3, 0, false, 0.1, 10); } else { k.baseTint = ICE; k.setTint(ICE); }
-  k.bossUpdate = (dt, time) => { sc.updateGolem(k, dt, time); if (k.alive && k.baseTint && !k.isTinted) k.setTint(ICE); (sc.lavaSprites || []).forEach(s => s.setTint(0x9fe8ff)); (sc.rocks || []).forEach(r => r.setTint(0xd8f8ff)); };
+  k.bossUpdate = (dt: number, time: number) => { sc.updateGolem(k, dt, time); if (k.alive && k.baseTint && !k.isTinted) k.setTint(ICE); (sc.lavaSprites || []).forEach((s: any) => s.setTint(0x9fe8ff)); (sc.rocks || []).forEach((r: any) => r.setTint(0xd8f8ff)); };
 };
 
 // ================= world 4: Небо і Енд =================
@@ -836,7 +836,7 @@ MOBS.ender = { tex: 'w4_ender', body: [40, 100, 70, 220], hp: 3, speed: 50, rate
   // a pale violet outline, so the black body stays visible on the dark End sky (outdoors on a bright phone screen too)
   init(sc, m) { m.tpT = 2500 + Math.random() * 1500; m.setScale(CS * 1.1); if (m.preFX) m.preFX.addGlow(0xe8c8ff, 3, 0, false, 0.1, 10); },
   // a hit makes him angry, vanish and reappear behind the hero (a bit farther away), then charge again
-  onHit(sc, m) { enderRage(m); if (m.hp > 0) enderTp(sc, m, -1); },
+  onHit(sc: LvScene, m: GameMob) { enderRage(m); if (m.hp > 0) enderTp(sc, m, -1); },
   upd(sc, m, dt) {
     if (m.tpping) { m.setVelocity(0, 0); return; }
     const p = sc.player, dx = p.x - m.x; m.tpT -= dt;
@@ -851,17 +851,17 @@ MOBS.ender = { tex: 'w4_ender', body: [40, 100, 70, 220], hp: 3, speed: 50, rate
     m.setVelocityX(solid ? m.dir * m.speed : 0); m.setFlipX(m.dir < 0);
   } };
 // angry Enderman: mouth open (glowing violet), stronger glow, runs at the hero
-function enderRage(m) {
+function enderRage(m: GameMob) {
   if (m.angry) return; m.angry = true; m.play('w_ender_angry');
   if (m.preFX) m.preFX.addGlow(0xc060ff, 5, 0, false, 0.1, 12); SFX.tone(200, 90, 0.25, 'sawtooth', 0.05);
 }
 // Enderman teleport: purple warning swirl where he will appear (~0.5 s), he fades out, then pops up there.
 // side -1 = behind the hero (opposite to where the hero looks); falls back to the other side if that spot is a wall or a gap.
-function enderSpot(sc, x, nearY) {
+function enderSpot(sc: LvScene, x: number, nearY: number) {
   const gy = sc.groundBelow(x, nearY - 40), g = sc.L.grid, c = Math.floor(x / TILE), r = Math.round(gy / TILE);
   return gy && gy < WORLD_H && Math.abs(gy - nearY) < TILE * 1.5 && [1, 2, 3, 4].every(k => !isSolid((g[r - k] || [])[c])) ? gy : 0;
 }
-function enderTp(sc, m, side) {
+function enderTp(sc: LvScene, m: GameMob, side: number) {
   if (m.tpping || !m.alive) return;
   const p = sc.player, f = p.facing || 1;
   const dist = m.angry ? 220 : 140;   // an angry one lands a bit farther and runs in
@@ -886,7 +886,7 @@ MOBS.scorp = { tex: 'i2_crab_walk', body: [45, 45, 120, 75], hp: 2, speed: 120, 
 EXT_ENTS.mplat = (sc, x, y, e) => {
   if (!sc.mplatG) { sc.mplatG = sc.physics.add.group({ allowGravity: false, immovable: true }); sc.physics.add.collider(sc.mobs, sc.mplatG); }   // the hero's collider is added by the mode (the hero does not exist yet)
   const w = e.w || 3, row = e.row, tex = sc.LV.platTex || 'w4_cloud';
-  const c = sc.add.tileSprite(x - TILE / 2 + w * TILE / 2, row * TILE + TILE / 2, w * TILE, TILE, tex).setTileScale(TILE / 96).setDepth(3);
+  const c = sc.add.tileSprite(x - TILE / 2 + w * TILE / 2, row * TILE + TILE / 2, w * TILE, TILE, tex).setTileScale(TILE / 96).setDepth(3) as Phaser.GameObjects.TileSprite & { body: Phaser.Physics.Arcade.Body; x0: number; x1: number; y0: number; y1: number; spd: number; deco: Phaser.GameObjects.Graphics };
   sc.mplatG.add(c); c.body.setAllowGravity(false); c.body.setImmovable(true); c.body.pushable = false;
   c.x0 = c.x - (e.dx || 0) * TILE * 0.5; c.x1 = c.x + (e.dx || 0) * TILE * 0.5; c.y0 = c.y - (e.dy || 0) * TILE * 0.5; c.y1 = c.y + (e.dy || 0) * TILE * 0.5; c.spd = e.spd || 80;
   c.body.setVelocity(e.dx ? c.spd : 0, e.dy ? c.spd : 0); (sc.mplats = sc.mplats || []).push(c);
@@ -899,12 +899,12 @@ EXT_ENTS.mplat = (sc, x, y, e) => {
   c.deco = d; d.setPosition(c.x, c.y);
   if (!sc.mplatSync) { sc.mplatSync = () => { for (const m of sc.mplats || []) if (m.deco) m.deco.setPosition(m.x, m.y); }; sc.events.on('postupdate', sc.mplatSync); sc.events.once('shutdown', () => { sc.events.off('postupdate', sc.mplatSync); sc.mplatSync = null; }); }
 };
-function updatePlats(sc, dt) {
+function updatePlats(sc: LvScene, dt: number) {
   const p = sc.player;
   for (const c of sc.mplats || []) {
     const v = c.body.velocity;
     // a platform also turns back when its front edge meets a solid tile, so it never slides into the ground
-    const wall = d => { const r = sc.L.grid[Math.floor(c.y / TILE)], x = d > 0 ? c.body.right + 1 : c.body.left - 1; return r && isSolid(r[Math.floor(x / TILE)]); };
+    const wall = (d: number) => { const r = sc.L.grid[Math.floor(c.y / TILE)], x = d > 0 ? c.body.right + 1 : c.body.left - 1; return r && isSolid(r[Math.floor(x / TILE)]); };
     if (v.x > 0 && (c.x > c.x1 || wall(1))) c.body.setVelocityX(-c.spd); else if (v.x < 0 && (c.x < c.x0 || wall(-1))) c.body.setVelocityX(c.spd);
     if (v.y > 0 && c.y > c.y1) c.body.setVelocityY(-c.spd); else if (v.y < 0 && c.y < c.y0) c.body.setVelocityY(c.spd);
     if (Math.abs(p.body.bottom - c.body.top) < 6 && p.body.right > c.body.left && p.body.left < c.body.right && p.body.velocity.y >= 0) { p.x += c.body.velocity.x * dt / 1000; if (c.body.velocity.y > 0) p.y += c.body.velocity.y * dt / 1000; }
@@ -951,7 +951,7 @@ EXT_ENTS.dart = (sc, x, y, e) => {
   const yy = e.row * TILE + TILE / 2; sc.add.rectangle(x, yy, 26, 26, 0x5a3a1a).setStrokeStyle(4, 0x1c1420).setDepth(3);
   (sc.darts = sc.darts || []).push({ x, y: yy, dir: e.dir || -1, t: e.delay || 0, at: (e.at || 0) * TILE });
 };
-function updateDarts(sc, dt) {
+function updateDarts(sc: LvScene, dt: number) {
   const p = sc.player;
   for (const d of sc.darts || []) {
     d.t -= dt; if (d.t > 0 || Math.abs(p.x - d.x) > 700) continue; d.t = 1900;
@@ -970,7 +970,7 @@ EXT_ENTS.lever = (sc, x, y, e) => {
   const put = () => { const a = Phaser.Math.DegToRad(L.h.angle - 90); k.setPosition(x + Math.cos(a) * 46, y - 20 + Math.sin(a) * 46); }; put(); L.put = put;
   txt(sc, x, y - 90, '⚔︎', 20, '#ffd23f', 5).setDepth(3).setName('lvhint' + L.id);
 };
-function updateLevers(sc) {
+function updateLevers(sc: LvScene) {
   const p = sc.player;
   for (const L of sc.levers || []) {
     if (L.on || p.attacking <= 0 || Math.abs(p.x - L.x) > 90 || Math.abs(p.y - L.y) > 80) continue;
@@ -997,7 +997,7 @@ function buildLevel18() {
 }
 EXT_ENTS.pad = (sc, x, y, e) => { const im = sc.add.image(x, y - 6, 'w4_pad').setDisplaySize(TILE * 1.4, 18).setDepth(3); (sc.pads = sc.pads || []).push({ x, y, to: e.to, im }); const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.25).setDepth(3); sc.tweens.add({ targets: r, alpha: 0.05, scaleX: 1.3, yoyo: true, repeat: -1, duration: 600 }); };
 EXT_ENTS.padx = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id] = { x, y }; const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.18).setDepth(3); };
-function updatePads(sc, dt) {
+function updatePads(sc: LvScene, dt: number) {
   const p = sc.player; sc.padCd = Math.max(0, (sc.padCd || 0) - dt);
   for (const d of sc.pads || []) {
     if (sc.padCd > 0 || Math.abs(p.x - d.x) > 34 || Math.abs(p.y - d.y) > 14) continue;
@@ -1025,14 +1025,14 @@ EXT_ENTS.tower = (sc, x, y, e) => {
   for (let yy = gapBot; yy < WORLD_H; yy += TILE) sc.add.image(cx, yy + TILE / 2, 'w4_obsidian').setDisplaySize(TILE * 1.5, TILE).setDepth(4);
   (sc.towers = sc.towers || []).push({ x: cx, top: gapTop, bot: gapBot, hit: false });
 };
-function updateTowers(sc) {
+function updateTowers(sc: LvScene) {
   const p = sc.player, py0 = p.y - 92, py1 = p.y - 22;   // a forgiving hitbox: only the hero's core counts
   for (const t of sc.towers || []) { if (Math.abs(p.x - t.x) > 40) continue; if ((py0 < t.top || py1 > t.bot) && p.inv <= 0) { sc.hurt(p.y - 60 < (t.top + t.bot) / 2 ? 1 : 1); p.setVelocityY(p.y - 60 < (t.top + t.bot) / 2 ? 200 : -200); } }
 }
 const WING = { dx: -6, dy: -102 };
-const c2glide = sc => (sc.player.body.velocity.y > 120 ? 2 : 1);   // falling = wings a bit wider
+const c2glide = (sc: LvScene) => (sc.player.body.velocity.y > 120 ? 2 : 1);   // falling = wings a bit wider
 MODES.glide = {
-  create(sc) { MODES.fly.create(sc); sc.gliding = true; sc.flyV = 170; },
+  create(sc) { MODES.fly.create!(sc); sc.gliding = true; sc.flyV = 170; },
   move(sc, c, dt, time) {
     if (!sc.flying) return false;
     const p = sc.player, vx = (c.right ? 1 : 0) - (c.left ? 1 : 0);
@@ -1044,13 +1044,13 @@ MODES.glide = {
   },
   anim: MODES.fly.anim,
   update(sc, dt, time) {
-    MODES.fly.update(sc, dt, time);
+    MODES.fly.update!(sc, dt, time);
     // glide pose between flaps: wings held half-open, down and back
     if (sc.flying && sc.mount && (!sc.mount.anims.isPlaying || sc.mount.anims.currentAnim.key !== 'w_wings_flap')) sc.mount.setFrame(c2glide(sc));
     if (sc.flying && sc.mount) { sc.mount.setPosition(sc.player.x + WING.dx, sc.player.y + WING.dy).setFlipX(false).setDepth(9); }   // pivot = the hero's shoulders, behind the back
     updateTowers(sc);
   },
-  respawn(sc) { MODES.fly.respawn(sc); },
+  respawn(sc) { MODES.fly.respawn!(sc); },
 };
 
 // ---------- 20: Тіньовий Дракон (boss) ----------
@@ -1069,11 +1069,11 @@ EXT_ENTS.dragon = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w4_dragon').setScale(0.62).setDepth(12).setOrigin(0.5, 0.6); if (k.preFX) k.preFX.addGlow(0xd080ff, 4, 0, false, 0.1, 12);
   k.body.setAllowGravity(false); k.noCollide = true; k.body.setSize(520, 200).setOffset(180, 200); k.play('w_dragon'); k.setFlipX(true);
   bossBase(sc, k, { kind: 'dragon', name: tr('ТІНЬОВИЙ ДРАКОН'), intro: tr('Тіньовий Дракон!'), hp: 34, noPillars: true, anim: 'w_dragon' });
-  k.bossUpdate = (dt, time) => dragonUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => dragonUpdate(sc, k, dt, time);
   k.bossKill = () => bossDown(sc, k, tr('Перемога над Тіньовим Драконом!'));
   k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.harmless = false; k.setTexture('w4_dragon'); k.play('w_dragon'); };
 };
-function dragonUpdate(sc, k, dt, time) {
+function dragonUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, ph2 = k.hp <= k.maxHp / 2, gy = 9 * TILE;
   if (ph2 && !k.ph2) { k.ph2 = true; sc.banner(tr('Дракон розлютився!'), 26); }
   k.t -= dt; updateShots(sc, dt);
@@ -1109,7 +1109,7 @@ defLevel(13, { name: tr('Вагонетка в шахті'), build: buildLevel13
 defLevel(14, { name: tr('Тиха фортеця'), build: buildLevel14, mode: 'stealth', medal: [120, 170, 240], lazy: W3,
   bg: [['k5_sky', 0, 0.03], ['k5_hall', 0, 0.25]], tiles: { '#': ['k5_stonetop', 'k5_stone'], '=': 'k5_balcony', S: 'k5_stone', D: 'k5_carpet', H: 'k5_stone', C: 'k5_stone', K: 'k5_spikes' },
   water: ['tile_water', 'water'], music: 'music_level5', goal: 'custom', winText: tr('Тебе ніхто не помітив!'),
-  makeGoal(sc, x, y) { const c = sc.add.image(x, y - 40, 'zcrown').setScale(1.1).setDepth(3); sc.tweens.add({ targets: c, y: c.y - 10, yoyo: true, repeat: -1, duration: 700 }); txt(sc, x, y - 140, tr('Корона!'), 18, '#ffd23f', 5).setDepth(3); return c; },
+  makeGoal(sc: LvScene, x: number, y: number) { const c = sc.add.image(x, y - 40, 'zcrown').setScale(1.1).setDepth(3); sc.tweens.add({ targets: c, y: c.y - 10, yoyo: true, repeat: -1, duration: 700 }); txt(sc, x, y - 140, tr('Корона!'), 18, '#ffd23f', 5).setDepth(3); return c; },
   look: { tint: [0x6a70a0, 0x4a5080], haze: [0x060a24, 0.42], lip: [0xc8d0ff, 0.9] } });
 defLevel(15, { name: tr('Крижаний Голем'), build: buildLevel15, mode: 'ice', medal: [150, 210, 290], lazy: W3,
   bg: [['w3_sky', 0, 0.03], ['w3_pines', 0, 0.3]], tiles: { ...SNOW, D: 'w3_ice', H: 'w3_snow' }, water: ['tile_water', 'water'], music: 'music_level4', goal: 'portal', winText: tr('Зима переможена!'), look: WINTER_LOOK });
@@ -1125,7 +1125,7 @@ defLevel(18, { name: tr('Вежа порталів'), build: buildLevel18, mode:
 defLevel(19, { name: tr('Політ на крилах'), build: buildLevel19, mode: 'glide', storm: false, medal: [90, 120, 160], lazy: W4, ckTile: 'w4_obsidian',
   bg: [['w4_sky', 0, 0.03], ['w4_isles', 0, 0.25]], tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'w4_cloud', S: 'w4_obsidian', D: 'tile_plank', H: 'tile_dirt' },
   water: ['tile_water', 'water'], music: 'music_level2', goal: 'custom', winText: tr('Ти долетів!'),
-  makeGoal(sc, x, y) { const g = sc.add.sprite(x, 300, 'n4_portal').setOrigin(0.5).setScale(0.62).play('portal').setDepth(3).setTint(0xe0b0ff); txt(sc, x, 120, tr('До Енду!'), 18, '#e0b8ff', 5).setDepth(3); return g; },
+  makeGoal(sc: LvScene, x: number, y: number) { const g = sc.add.sprite(x, 300, 'n4_portal').setOrigin(0.5).setScale(0.62).play('portal').setDepth(3).setTint(0xe0b0ff); txt(sc, x, 120, tr('До Енду!'), 18, '#e0b8ff', 5).setDepth(3); return g; },
   look: { tint: [0xffffff, 0xf0f8ff], haze: [0xffffff, 0.1], lip: [0xd8ff9a, 0.9] } });
 defLevel(20, { name: tr('Тіньовий Дракон'), build: buildLevel20, mode: 'lowgrav', grav: 0.85, modeText: tr('Енд! Тут живе Тіньовий Дракон'), medal: [150, 210, 290], lazy: W4, platTex: 'w4_end',
   bg: [['w4_void', 0, 0.05]], tiles: { '#': ['w4_endtop', 'w4_end'], '=': 'w4_end', S: 'w4_obsidian', D: 'w4_endtop', H: 'w4_end' },

@@ -15,18 +15,18 @@ const DECK = { '#': ['w11_decktop', 'w11_hull'], '=': 'w11_beam', S: 'w11_hull',
 const ISLE = { '#': ['w11_sandtop', 'w11_sand'], '=': 'w11_rocktop', S: 'w11_rock', C: 'w11_cave', D: 'w11_planks', H: 'w11_crate' };
 const SEA_LOOK = { tint: [0xffffff], haze: [0x204060, 0.1], lip: [0xfff0c0, 0.9] };
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
-const prOff = d => d * 0.5 * CS;
+const prOff = (d: any) => d * 0.5 * CS;
 const GY9 = 9 * TILE;
 
 // the deck tips: rotate the camera a little and zoom in, so the corners never show the empty space
-function tiltCam(sc, dir) {
+function tiltCam(sc: LvScene, dir: number) {
   const cam = sc.cameras.main; sc.tweens.killTweensOf(cam);
   sc.tweens.add({ targets: cam, rotation: dir * 0.045, zoom: dir ? 1.09 : 1, duration: dir ? 450 : 350, ease: 'Sine.inOut' });
 }
-function camReset(sc) { const cam = sc.cameras.main; if (!cam) return;   // on scene shutdown the camera is already gone
+function camReset(sc: LvScene) { const cam = sc.cameras.main; if (!cam) return;   // on scene shutdown the camera is already gone
   sc.tweens.killTweensOf(cam); cam.setRotation(0); cam.setZoom(1); }
 // a barrel that rolls along the deck: a mob, so a sword hit breaks it and touching it hurts
-function rollBarrel(sc, x, dir, v = 240) {
+function rollBarrel(sc: LvScene, x: number, dir: number, v = 240) {
   const m = sc.spawnMob('pbarrel', x, GY9 - 2); if (!m) return null;
   m.dir = dir; m.rollV = v; return m;
 }
@@ -106,7 +106,7 @@ MOBS.pbarrel = { tex: 'w11_barrel', body: [16, 12, 68, 83], hp: 1, speed: 0, rat
     if (m.y > WORLD_H + 40) m.destroy();
   } };
 // the end of a level: a closed treasure chest
-function pirateChest(sc, x, y) { return sc.add.image(x, y, 'w11_chest', 0).setOrigin(0.5, 440 / 460).setScale(CS).setDepth(3); }
+function pirateChest(sc: LvScene, x: number, y: number) { return sc.add.image(x, y, 'w11_chest', 0).setOrigin(0.5, 440 / 460).setScale(CS).setDepth(3); }
 
 // ---------- 51: the deck in the storm (new: the deck tips; holes drop you into the flooded hold) ----------
 EXT_ENTS.pbub = (sc, x, y, e) => {
@@ -118,7 +118,7 @@ EXT_ENTS.pladder = (sc, x, y, e) => {
   sc.add.image(x, e.row * TILE, 'w11_ladder').setOrigin(0.5, 0).setScale(CS * 0.85).setDepth(3);
   (sc.pladders = sc.pladders || []).push({ x, y0: e.row * TILE, room: e.room });
 };
-function enterHold(sc, room) {
+function enterHold(sc: LvScene, room: any) {
   const p = sc.player, R = sc.L.rooms[room], cam = sc.cameras.main;
   sc.inHold = room + 1; sc.air = 100; sc.airHurtT = 0; sc.strokeT = 0;
   p.body.setAllowGravity(false); p.setPosition((R.x0 + 3) * TILE, 3 * TILE); p.setVelocity(0, 120);
@@ -127,13 +127,13 @@ function enterHold(sc, room) {
   if (sc.tiltS !== 'calm') { sc.tiltS = 'calm'; sc.tiltT = 3000; tiltCam(sc, 0); sc.tiltIcon.setVisible(false); }
   SFX.noise(0.3, 0.12, 500); for (let i = 0; i < 6; i++) bubbleAt(sc, p.x + Phaser.Math.Between(-30, 30), p.y - 40, i % 2);
 }
-function leaveHold(sc, toDeck) {
+function leaveHold(sc: LvScene, toDeck: any) {
   const p = sc.player, R = sc.inHold && sc.L.rooms[sc.inHold - 1];
   sc.inHold = 0; p.body.setAllowGravity(true); deckBounds(sc);
   sc.bg[0].setTexture('w11_deck'); sc.holdTint.setVisible(false); sc.airIcon2.setVisible(false); sc.airG.clear();
   if (toDeck && R) { p.setPosition(R.exitX * TILE, 8 * TILE); p.setVelocity(0, -520); sc.cameras.main.setScroll(p.x - sc.scale.width / 2, 0); sc.puff(p.x, p.y); SFX.play('jump'); }
 }
-function deckBounds(sc) { const L = sc.L; sc.cameras.main.setBounds(L.deckX0 * TILE, -camUp(), (L.W - L.deckX0) * TILE, WORLD_H + camUp()); }
+function deckBounds(sc: LvScene) { const L = sc.L; sc.cameras.main.setBounds(L.deckX0 * TILE, -camUp(), (L.W - L.deckX0) * TILE, WORLD_H + camUp()); }
 MODES.storm = {
   create(sc) {
     sc.tiltS = 'calm'; sc.tiltT = 3500; sc.tiltDir = 0; sc.inHold = 0; sc.air = 100;
@@ -144,7 +144,7 @@ MODES.storm = {
     sc.tiltIcon = sc.add.image(sc.scale.width / 2, 70 + top, 'w11_tilt').setScale(0.7).setScrollFactor(0).setDepth(101).setVisible(false);
   },
   // in the hold the hero swims like in level 7
-  move(sc, c, dt, time, onGround) { return !!sc.inHold && MODES.swim.move(sc, c, dt, time, onGround); },
+  move(sc, c, dt, time, onGround) { return !!sc.inHold && MODES.swim.move!(sc, c, dt, time, onGround); },
   update(sc, dt, time) {
     const p = sc.player; if (sc.won) { if (sc.tiltS !== 'calm') { sc.tiltS = 'calm'; tiltCam(sc, 0); sc.tiltIcon.setVisible(false); } return; }
     if (sc.inHold) {
@@ -164,7 +164,7 @@ MODES.storm = {
       return;
     }
     // a hole in the deck: the hero drops into the hold below instead of the sea
-    if (p.y > WORLD_H - 20 && !sc.respawning) { const h = (sc.L.holes || []).find(h => p.x > h.a * TILE - 20 && p.x < (h.b + 1) * TILE + 20); if (h) { enterHold(sc, h.room); return; } }
+    if (p.y > WORLD_H - 20 && !sc.respawning) { const h = (sc.L.holes || []).find((h: any) => p.x > h.a * TILE - 20 && p.x < (h.b + 1) * TILE + 20); if (h) { enterHold(sc, h.room); return; } }
     // calm → the arrow blinks (which side goes down) → the deck tips, everything slides that way, barrels roll
     sc.tiltT -= dt;
     if (sc.tiltS === 'calm' && sc.tiltT <= 0) {
@@ -188,7 +188,7 @@ MODES.storm = {
 // The holds sit left of the deck, out of sight, so the finish line never touches them.
 function buildLevel51() {
   const O = 72, b = mk(O + 200), G = b.G, holes = [[40, 42], [96, 98], [152, 154]], rooms: { x0: number; exitX: number }[] = [];
-  const ent = (t, x, row?, ex?) => b.ent(t, x + O, row, ex), gems = (a, e, row) => b.gems(a + O, e + O, row), plat = (a, e, row, ch?) => b.plat(a + O, e + O, row, ch);
+  const ent = (t: string, x: number, row?: any, ex?: any) => b.ent(t, x + O, row, ex), gems = (a: any, e: any, row: number) => b.gems(a + O, e + O, row), plat = (a: any, e: any, row: number, ch?: any) => b.plat(a + O, e + O, row, ch);
   b.ground(0, O - 1, 'S', 0); b.ground(O, O + 199);
   holes.forEach(([a, e], i) => {
     for (let x = a + O; x <= e + O; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.');
@@ -212,28 +212,28 @@ function buildLevel51() {
 // with the white flag is a friend: a hit on it costs a heart. Enemy ships fire back; a shot can knock their ball down.
 const LANES = [{ y: 262, k: 0.3, v: 34 }, { y: 334, k: 0.42, v: 50 }, { y: 424, k: 0.56, v: 66 }];
 const BALL_G = 650, SINK_NEED = 6;
-const aimAng = i => 0.15 + i * 0.2;
-function muzzle(spr, i) { const a = aimAng(i); return [spr.x + prOff(Math.cos(a) * 322), spr.y + prOff(-154 - Math.sin(a) * 322), a]; }
-function shipBox(s) {
+const aimAng = (i: number) => 0.15 + i * 0.2;
+function muzzle(spr: any, i: number) { const a = aimAng(i); return [spr.x + prOff(Math.cos(a) * 322), spr.y + prOff(-154 - Math.sin(a) * 322), a]; }
+function shipBox(s: any) {
   if (s.raft) return { l: s.spr.x - 70 * s.k, r: s.spr.x + 70 * s.k, t: s.spr.y - 130 * s.k, b: s.spr.y };
   const W = 160 + s.size * 90; return { l: s.spr.x - (W + 40) * 0.45 * s.k, r: s.spr.x + (W + 40) * 0.45 * s.k, t: s.spr.y - (320 + s.size * 30) * 0.45 * s.k, b: s.spr.y };
 }
-function newShip(sc, li) {
-  const L = LANES[li], R = sc.cameras.main.scrollX + sc.scale.width, raft = li > 0 && Math.random() < 0.25 && !sc.ships.some(s => s.raft);
-  const size = raft ? 0 : li === 0 ? (sc.sunk >= 2 && !sc.ships.some(s => s.size === 3) ? 3 : 1) : li === 1 ? 2 : 1;
+function newShip(sc: LvScene, li: any) {
+  const L = LANES[li], R = sc.cameras.main.scrollX + sc.scale.width, raft = li > 0 && Math.random() < 0.25 && !sc.ships.some((s: any) => s.raft);
+  const size = raft ? 0 : li === 0 ? (sc.sunk >= 2 && !sc.ships.some((s: any) => s.size === 3) ? 3 : 1) : li === 1 ? 2 : 1;
   const spr = raft ? sc.add.sprite(R + 100, L.y, 'w11_raft', 0).setOrigin(0.5, 300 / 340).setScale(L.k * 1.4)
     : sc.add.sprite(R + 160, L.y, 'w11_ship', size - 1).setOrigin(520 / 1000, 620 / 660).setScale(L.k);
   spr.setDepth(4 + li);
   sc.ships.push({ spr, lane: li, size, raft, k: L.k, hp: size === 3 ? 3 : 1, dir: -1, v: L.v * (raft ? 0.7 : 1), life: Phaser.Math.Between(12000, 18000), ph: Math.random() * 6 });
 }
-function sinkShip(sc, s) {
+function sinkShip(sc: LvScene, s: any) {
   s.dead = true; s.spr.setFrame([5, 6, 7][s.size - 1]); SFX.play('kill'); sc.puff(s.spr.x, s.spr.y - 20);
   sc.tweens.add({ targets: s.spr, y: s.spr.y + 40 * s.k * 2, angle: s.dir * 12, alpha: 0, duration: 1300, onComplete: () => s.spr.destroy() });
   sc.sunk++; sc.gems += s.size; sc.hud();
   const ic = sc.sunkIcons[sc.sunk - 1]; if (ic) { ic.setAlpha(1).clearTint(); sc.tweens.add({ targets: ic, scale: ic.scale * 1.5, yoyo: true, duration: 200 }); }
   if (sc.sunk >= SINK_NEED) sc.time.delayedCall(900, () => !sc.won && sc.win());
 }
-function splash(sc, x, y) { for (let i = 0; i < 6; i++) { const c = sc.add.circle(x + Phaser.Math.Between(-14, 14), y, Phaser.Math.Between(4, 8), 0xd8f4ff).setDepth(9); sc.tweens.add({ targets: c, y: y - Phaser.Math.Between(20, 50), x: c.x + Phaser.Math.Between(-20, 20), alpha: 0, duration: 450, onComplete: () => c.destroy() }); } SFX.noise(0.18, 0.06, 1500); }
+function splash(sc: LvScene, x: number, y: number) { for (let i = 0; i < 6; i++) { const c = sc.add.circle(x + Phaser.Math.Between(-14, 14), y, Phaser.Math.Between(4, 8), 0xd8f4ff).setDepth(9); sc.tweens.add({ targets: c, y: y - Phaser.Math.Between(20, 50), x: c.x + Phaser.Math.Between(-20, 20), alpha: 0, duration: 450, onComplete: () => c.destroy() }); } SFX.noise(0.18, 0.06, 1500); }
 MODES.battle = {
   create(sc) {
     const cam = sc.cameras.main; cam.stopFollow(); cam.setScroll(0, 0);
@@ -268,7 +268,7 @@ MODES.battle = {
     sc.windT -= dt; if (sc.windT <= 0) { sc.windT = 9000; sc.wind = Phaser.Utils.Array.GetRandom([-110, -50, 0, 50, 110]); sc.flagSpr.setFrame(Math.abs(sc.wind) > 80 ? 2 : sc.wind ? 1 : 0).setFlipX(sc.wind < 0); if (sc.wind < 0) sc.flagSpr.setOrigin(1 - 30 / 300, 290 / 300); else sc.flagSpr.setOrigin(30 / 300, 290 / 300); }
     // ships: one per lane, sail in, turn at our side, after a while sail away
     sc.shipT -= dt;
-    if (sc.shipT <= 0) { sc.shipT = 1500; const free = [0, 1, 2].filter(li => !sc.ships.some(s => s.lane === li && !s.dead)); if (free.length) newShip(sc, Phaser.Utils.Array.GetRandom(free)); }
+    if (sc.shipT <= 0) { sc.shipT = 1500; const free = [0, 1, 2].filter(li => !sc.ships.some((s: any) => s.lane === li && !s.dead)); if (free.length) newShip(sc, Phaser.Utils.Array.GetRandom(free)); }
     for (const s of sc.ships) {
       if (s.dead) continue;
       s.life -= dt; if (s.life <= 0) s.dir = 1;
@@ -277,10 +277,10 @@ MODES.battle = {
       s.spr.setFlipX(s.dir > 0); if (s.raft) s.spr.setFrame(Math.floor(time / 400) % 2);
       if (s.spr.x > R + 260) { s.gone = true; s.spr.destroy(); }
     }
-    sc.ships = sc.ships.filter(s => !s.gone && !(s.dead && !s.spr.active));
+    sc.ships = sc.ships.filter((s: any) => !s.gone && !(s.dead && !s.spr.active));
     // enemy fire: a puff on the ship, then a glowing ball flies at our cannon
     sc.fireCd -= dt;
-    const shooters = sc.ships.filter(s => !s.dead && !s.raft && s.lane > 0 && s.spr.x < R - 60);
+    const shooters = sc.ships.filter((s: any) => !s.dead && !s.raft && s.lane > 0 && s.spr.x < R - 60);
     if (sc.fireCd <= 0 && shooters.length && sc.eballs.length < 1) {
       sc.fireCd = Phaser.Math.Between(6000, 9000); const s: any = Phaser.Utils.Array.GetRandom(shooters), T = 2.8, x0 = s.spr.x, y0 = s.spr.y - 60 * s.k, tx = sc.cannon.x, ty = GY9 - 40;
       sc.puff(x0, y0); SFX.noise(0.2, 0.08, 700);
@@ -308,11 +308,11 @@ MODES.battle = {
       if (!b.done && b.im.y > LANES[2].y + 30) { b.done = true; splash(sc, b.im.x, LANES[2].y + 20); }
       if (b.done) b.im.destroy();
     }
-    sc.pballs = sc.pballs.filter(b => !b.done); sc.eballs = sc.eballs.filter(e => !e.done);
+    sc.pballs = sc.pballs.filter((b: any) => !b.done); sc.eballs = sc.eballs.filter((e: any) => !e.done);
   },
   respawn(sc) { for (const e of sc.eballs || []) e.im.destroy(); sc.eballs = []; sc.player.setPosition(2.4 * TILE, GY9 - 10); },
 };
-function fireBall(sc) {
+function fireBall(sc: LvScene) {
   const [mx, my, a] = muzzle(sc.cannon, sc.aimI), v = 300 + sc.power * 460;
   sc.pballs.push({ im: sc.add.sprite(mx, my, 'w11_ball', 0).setScale(CS * 0.8).setDepth(15), vx: Math.cos(a) * v, vy: -Math.sin(a) * v });
   const f = sc.add.sprite(mx, my, 'w11_flash', 0).setOrigin(100 / 360, 170 / 300).setScale(CS * 0.8).setRotation(-a).setDepth(15);
@@ -330,7 +330,7 @@ EXT_ENTS.pdig = (sc, x, y, e) => {
   const im = sc.add.sprite(x, y + 2, 'w11_dig', 0).setOrigin(0.5, 200 / 220).setScale(CS).setDepth(3);
   (sc.digs = sc.digs || []).push({ x, y, im, loot: e.loot, done: false });
 };
-function digUp(sc, d) {
+function digUp(sc: LvScene, d: any) {
   d.done = true; d.im.setFrame(1); SFX.noise(0.2, 0.08, 1800); sc.puff(d.x - 20, d.y); sc.puff(d.x + 20, d.y);
   sc.time.delayedCall(350, () => {
     if (d.loot === 'crab') { const c = sc.spawnMob('pcrab', d.x, d.y - 10); if (c) { c.setVelocityY(-520); c.cd = 700; } SFX.tone(300, 700, 0.15, 'square', 0.05); return; }
@@ -350,8 +350,8 @@ MODES.isle = {
 };
 function buildLevel53() {
   const b = mk(210), G = b.G;
-  const cliff = (a, e, top) => { b.plat(a, e, top, '='); for (let y = top + 1; y < ROWS; y++) b.plat(a, e, y, 'S'); };
-  const cave = (a, e) => b.ceil(a, e, 4, 'C');
+  const cliff = (a: any, e: any, top: number) => { b.plat(a, e, top, '='); for (let y = top + 1; y < ROWS; y++) b.plat(a, e, y, 'S'); };
+  const cave = (a: any, e: any) => b.ceil(a, e, 4, 'C');
   b.ground(0, 209); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('pdig', 14, G, { loot: 'chest' }); b.ent('pcrab', 22); b.plat(26, 29, 5, '='); b.gems(26, 29, 4);
   b.pool(33, 36, 'W', G); b.gems(33, 36, 6); b.ent('check', 40);
@@ -370,7 +370,7 @@ const SHOT_V = 900;
 EXT_ENTS.pcannon = (sc, x, y) => { const spr = sc.add.sprite(x, y, 'w11_cannon', 0).setOrigin(240 / 700, 600 / 620).setScale(CS).setDepth(9); (sc.cannons = sc.cannons || []).push({ x, y, spr }); };
 EXT_ENTS.pring = (sc, x, y) => { const im = sc.add.sprite(x, y + 6, 'w11_ring', 0).setOrigin(0.5, 60 / 80).setScale(CS).setDepth(2); (sc.rings = sc.rings || []).push({ x, y, im }); };
 // in flight the hero spins round the middle of the body, not round the feet: the origin moves there, the body stays put
-function ballPivot(p, on) {
+function ballPivot(p: any, on: any) {
   if (!!p.ballPivot === on) return; p.ballPivot = on; const d = (335 - 237) * p.scaleY;
   p.setOrigin(0.5, (on ? 237 : 335) / 350).setPosition(p.x, p.y + (on ? -d : d)); if (!on) p.setAngle(0);
 }
@@ -400,7 +400,7 @@ MODES.launch = {
       sc.trailT -= dt; if (sc.trailT <= 0) { sc.trailT = 50; const c = sc.add.circle(p.x, p.y - 40, 9, 0xf0eee8, 0.8).setDepth(9); sc.tweens.add({ targets: c, alpha: 0, scale: 1.8, duration: 380, onComplete: () => c.destroy() }); }
       if (p.body.blocked.down) {
         sc.flyBall = false; ballPivot(p, false); p.setVelocityX(0); sc.puff(p.x, p.y); SFX.play('jump');
-        const r = (sc.rings || []).find(r => Math.abs(p.x - r.x) < 70 && Math.abs(p.y - r.y) < 30); if (r) { sc.sparkle(r.x, r.y - 30); SFX.play('check'); }
+        const r = (sc.rings || []).find((r: any) => Math.abs(p.x - r.x) < 70 && Math.abs(p.y - r.y) < 30); if (r) { sc.sparkle(r.x, r.y - 30); SFX.play('check'); }
       } else if (p.y > WORLD_H - 30 && !sc.respawning) {
         // a miss: a splash, then back into the last cannon, no heart lost
         splash(sc, p.x, WORLD_H - 40); sc.flyBall = false; ballPivot(p, false);
@@ -448,17 +448,17 @@ EXT_ENTS.octo = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w11_octo', 0).setScale(CS).setDepth(8).setOrigin(0.5, 1110 / 1150);
   k.body.setAllowGravity(false); k.body.setSize(180, 420).setOffset(235, 130); k.anims.stop(); k.harmless = true; k.noCollide = true;
   bossBase(sc, k, { kind: 'octo', name: tr('КАПІТАН ВОСЬМИНІГ'), intro: tr('Капітан Восьминіг!'), hp: 16, noPillars: true, anim: null });
-  k.bossUpdate = (dt, time) => octoUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => octoUpdate(sc, k, dt, time);
   k.bossKill = () => { octoClear(sc); bossDown(sc, k, tr('Капітана переможено!')); };
   k.bossReset = () => { octoClear(sc); k.state = 'sleep'; k.cyc = 0; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); };
   sc.events.once('shutdown', () => camReset(sc));
 };
-function octoClear(sc) {
+function octoClear(sc: LvScene) {
   if (sc.ocG) sc.ocG.clear(); for (const o of sc.ocFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.ocFx = []; camReset(sc);
-  sc.mobs.getChildren().filter(m => m.type === 'pbarrel').forEach(m => m.destroy());
+  sc.mobs.getChildren().filter((m: GameMob) => m.type === 'pbarrel').forEach((m: GameMob) => m.destroy());
 }
-const ocFx = (sc, o) => { (sc.ocFx = sc.ocFx || []).push(o); return o; };
-function octoUpdate(sc, k, dt, time) {
+const ocFx = (sc: LvScene, o: any) => { (sc.ocFx = sc.ocFx || []).push(o); return o; };
+function octoUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, gy = GY9, x0 = A.x0 * TILE, x1 = A.x1 * TILE;
   if (!sc.ocG) sc.ocG = sc.add.graphics().setDepth(7);
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; k.setTint(0xffb8b8); sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
@@ -491,9 +491,9 @@ function octoUpdate(sc, k, dt, time) {
   }
   if (k.state !== 'dizzy') k.graceUntil = time + 60;
 }
-function octoDizzy(sc, k) { k.state = 'dizzy'; k.t = k.ph2 ? 1700 : 2300; k.graceUntil = 0; SFX.play('check'); }
+function octoDizzy(sc: LvScene, k: GameMob) { k.state = 'dizzy'; k.t = k.ph2 ? 1700 : 2300; k.graceUntil = 0; SFX.play('check'); }
 // an ink cloud (or two) sits over the arena for a while: it hides the view, it does not hurt
-function octoInk(sc, k) {
+function octoInk(sc: LvScene, k: GameMob) {
   k.state = 'ink'; k.t = 1200; k.setFrame(OC_F.ink); SFX.tone(200, 110, 0.6, 'sine', 0.06);
   const cam = sc.cameras.main, w = sc.scale.width;
   for (let i = 0; i < (k.ph2 ? 2 : 1); i++) {
@@ -502,7 +502,7 @@ function octoInk(sc, k) {
   }
 }
 // tentacles from the sea grab the rail on the left: the deck tips that way and the hero slides
-function octoTilt(sc, k) {
+function octoTilt(sc: LvScene, k: GameMob) {
   k.state = 'tilt'; k.t = 2800; k.setFrame(OC_F.idle); SFX.noise(0.5, 0.1, 300);
   const x0 = sc.L.arena.x0 * TILE;
   for (const dx of [60, 160]) { const t = ocFx(sc, sc.add.sprite(x0 + dx, WORLD_H + 200, 'w11_tent', 0).setOrigin(380 / 560, 510 / 520).setScale(CS * 1.2).setDepth(12)); t.tent = true; sc.tweens.add({ targets: t, y: GY9 + 40, duration: 450, ease: 'Back.out' }); }
@@ -510,7 +510,7 @@ function octoTilt(sc, k) {
 }
 
 // ================= registry: world 11 =================
-const seaLevel = (o) => ({ medal: [120, 170, 230], lazy: W11, tiles: DECK, bg: [['w11_deck', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: pirateChest, look: SEA_LOOK, ckTile: 'w11_crate', ...o });
+const seaLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W11, tiles: DECK, bg: [['w11_deck', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: pirateChest, look: SEA_LOOK, ckTile: 'w11_crate', ...o });
 defLevel(51, seaLevel({ name: tr('Палуба в шторм'), build: buildLevel51, mode: 'storm', music: 'music_level1', winText: tr('Шторм минув!') }));
 defLevel(52, seaLevel({ name: tr('Морський бій'), build: buildLevel52, mode: 'battle', bg: [['w11_bsea', 0, 0]], medal: [70, 100, 140], music: 'music_level2', winText: tr('Флот потоплено!') }));
 defLevel(53, seaLevel({ name: tr('Острів скарбів'), build: buildLevel53, mode: 'isle', tiles: ISLE, bg: [['w11_isle', 0, 0.25]], music: 'music_level3', winText: tr('Скарб знайдено!') }));

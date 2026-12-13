@@ -77,7 +77,7 @@ const TREE_K = CS * 1.5, TREE_OY = (37 + 12 / TREE_K) / 260;
 EXT_ENTS.wtree = (sc, x, y, e) => {
   if (!sc.mplatG) { sc.mplatG = sc.physics.add.group({ allowGravity: false, immovable: true }); sc.physics.add.collider(sc.mobs, sc.mplatG); }
   const im = sc.add.sprite(x, y, 'w15_tree', 0).setScale(TREE_K).setOrigin(0.5, TREE_OY).setDepth(3);
-  const cy = y - (251 - 37) * TREE_K + 8, c = sc.add.rectangle(x, cy, 150, 16, 0x000000, 0);
+  const cy = y - (251 - 37) * TREE_K + 8, c = sc.add.rectangle(x, cy, 150, 16, 0x000000, 0) as any;
   sc.physics.add.existing(c); sc.mplatG.add(c); c.body.setAllowGravity(false); c.body.setImmovable(true); c.body.pushable = false;
   c.x0 = x - (e.dx || 8) * TILE * 0.5; c.x1 = x + (e.dx || 8) * TILE * 0.5; c.y0 = c.y1 = cy; c.spd = e.spd || 70;
   c.body.setVelocity(c.spd, 0); c.deco = im; (sc.mplats = sc.mplats || []).push(c); (sc.trees = sc.trees || []).push(c);
@@ -91,12 +91,12 @@ EXT_ENTS.potion = (sc, x, y, e) => {
   (sc.potions = sc.potions || []).push({ im, kind, back: 0 });
 };
 // is there room above the feet for the big hero (no solid tile in his way)?
-function frRoom(sc, x, feet, h) {
+function frRoom(sc: LvScene, x: number, feet: any, h: number) {
   const g = sc.L.grid, c0 = Math.floor((x - 28) / TILE), c1 = Math.floor((x + 28) / TILE), r0 = Math.max(0, Math.floor((feet - h) / TILE)), r1 = Math.floor((feet - 4) / TILE);
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (g[r] && isSolid(g[r][c])) return false;
   return true;
 }
-function frSetSize(sc, k) {
+function frSetSize(sc: LvScene, k: keyof typeof FR_SIZE) {
   const p = sc.player; if ((sc.heroSize || 'norm') === k) return true;
   if (k !== 'small' && !frRoom(sc, p.x, p.body.bottom, 190 * CS * FR_SIZE[k] * 0.98)) { SFX.tone(260, 200, 0.12, 'square', 0.04); return false; }
   sc.heroSize = k; const s = CS * FR_SIZE[k];
@@ -113,7 +113,7 @@ EXT_ENTS.fwall = (sc, x, y, e) => {
   for (let i = 0; i < n; i++) tiles.push(sc.solids.create(x, y - TILE / 2 - i * TILE, 'w15_crack').setDisplaySize(TILE, TILE).setDepth(2).refreshBody());
   (sc.fwalls = sc.fwalls || []).push({ x, bottom: y, top: y - n * TILE, tiles, broken: false });
 };
-function frSmash(sc, w) {
+function frSmash(sc: LvScene, w: any) {
   w.broken = true; sc.cameras.main.shake(220, 0.012); SFX.noise(0.3, 0.16, 500);
   for (const t of w.tiles) {
     for (let i = 0; i < 4; i++) { const r = sc.add.rectangle(t.x + Phaser.Math.Between(-16, 16), t.y + Phaser.Math.Between(-16, 16), 14, 14, i % 2 ? 0x7e8494 : 0x5a6072).setStrokeStyle(3, 0x1c1420).setDepth(9);
@@ -122,7 +122,7 @@ function frSmash(sc, w) {
   }
   if (w.onBreak) w.onBreak();
 }
-function frWalls(sc, dt) {
+function frWalls(sc: LvScene, dt: number) {
   const p = sc.player; sc.tinkT = Math.max(0, (sc.tinkT || 0) - dt);
   for (const w of sc.fwalls || []) {
     if (w.broken) continue;
@@ -135,31 +135,31 @@ function frWalls(sc, dt) {
 
 // ---------- swap magic: tap a rune stone or a foe, and you trade places with it ----------
 EXT_ENTS.sstone = (sc, x, y) => {
-  const b = sc.solids.create(x, y - TILE / 2, null).setVisible(false); b.body.setSize(TILE, TILE); b.refreshBody();
+  const b = sc.solids.create(x, y - TILE / 2, null!).setVisible(false); b.body.setSize(TILE, TILE); b.refreshBody();
   const im = sc.add.sprite(x, y, 'w15_stone', 0).setOrigin(0.5, 202 / 230).setScale(0.475).setDepth(4);
   (sc.sstones = sc.sstones || []).push({ x, y, hx: x, hy: y, b, im, awayT: 0 });
 };
 // what can be swapped: rune stones, live foes (not a hidden vine), the wizard when he lets you
 type FrTarget = { s?: any; m?: any; x: number; y: number };
-function frTargets(sc) {
-  const cam = sc.cameras.main, inView = x => x > cam.scrollX + 10 && x < cam.scrollX + sc.scale.width - 10, out: FrTarget[] = [];
+function frTargets(sc: LvScene) {
+  const cam = sc.cameras.main, inView = (x: number) => x > cam.scrollX + 10 && x < cam.scrollX + sc.scale.width - 10, out: FrTarget[] = [];
   for (const s of sc.sstones || []) if (inView(s.x)) out.push({ s, x: s.x, y: s.y - TILE / 2 });
   if (sc.LV.swapMobs) for (const m of sc.mobs.getChildren()) if (m.alive && m.body && m.visible && !(m.type === 'vine' && m.st === 'hid') && (!m.isBoss || m.swappable) && inView(m.x)) out.push({ m, x: m.body.center.x, y: m.body.center.y });
   return out;
 }
-function frStoneTo(s, x, y) { s.x = x; s.y = y; s.b.setPosition(x, y - TILE / 2); s.b.refreshBody(); s.im.setPosition(x, y); }
+function frStoneTo(s: any, x: number, y: number) { s.x = x; s.y = y; s.b.setPosition(x, y - TILE / 2); s.b.refreshBody(); s.im.setPosition(x, y); }
 // a swapped stone flies back home after a while when nobody needs it there: the hero can't lose his way up
-function frStonesHome(sc, dt, all?) {
+function frStonesHome(sc: LvScene, dt: number, all?: any) {
   const p = sc.player;
   for (const s of sc.sstones || []) {
     if (s.x === s.hx && s.y === s.hy) { s.awayT = 0; continue; }
     const heroAtHome = Math.abs(p.x - s.hx) < 70 && Math.abs(p.body.bottom - s.hy) < 120, heroOnIt = Math.abs(p.x - s.x) < 50 && Math.abs(p.body.bottom - (s.y - TILE)) < 10;
-    const taken = (sc.sstones || []).some(o => o !== s && Math.abs(o.x - s.hx) < 30 && Math.abs(o.y - s.hy) < 30);
+    const taken = (sc.sstones || []).some((o: any) => o !== s && Math.abs(o.x - s.hx) < 30 && Math.abs(o.y - s.hy) < 30);
     s.awayT = heroAtHome || heroOnIt || taken ? 0 : s.awayT + dt;
     if (all || s.awayT > 4000) { sc.sparkle(s.x, s.y - 24); frStoneTo(s, s.hx, s.hy); sc.sparkle(s.x, s.y - 24); s.awayT = 0; if (!all) SFX.tone(900, 1300, 0.12, 'sine', 0.04); }
   }
 }
-function frSwap(sc, tg) {
+function frSwap(sc: LvScene, tg: any) {
   const p = sc.player, px = p.x, py = p.body.bottom, tx = tg.s ? tg.s.x : tg.m.x, ty = tg.s ? tg.s.y : tg.m.body.bottom;
   sc.swapCd = 600; sc.swapDone = true; p.inv = Math.max(p.inv, 400);
   if (tg.s) frStoneTo(tg.s, px, py);
@@ -169,9 +169,9 @@ function frSwap(sc, tg) {
   sc.tweens.add({ targets: g, alpha: 0, duration: 350, onComplete: () => g.destroy() });
   sc.sparkle(px, py - 50); sc.sparkle(tx, ty - 50); sc.cameras.main.flash(120, 180, 140, 255); SFX.tone(500, 1500, 0.2, 'sine', 0.06);
 }
-function frTapSetup(sc) {
+function frTapSetup(sc: LvScene) {
   if (sc.frTap) return;
-  sc.frTap = ptr => {
+  sc.frTap = (ptr: any) => {
     if (sc.won || sc.respawning || (sc.swapCd || 0) > 0 || sc.frozenT > 0) return;
     // over a control button only a tap right on the object counts (the buttons sit low on the right, where stones often are)
     let onBtn = false; for (const id in sc.btn) { const b = sc.btn[id]; if (b.visible && Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y) < b.r + 26) onBtn = true; }
@@ -184,14 +184,14 @@ function frTapSetup(sc) {
   sc.events.once('shutdown', () => { sc.input.off('pointerdown', sc.frTap); if (sc.input.keyboard) sc.input.keyboard.off('keydown-E', key); sc.frTap = null; });
 }
 // the ring hint sits on the nearest target ahead of the hero (the keyboard E swaps with that one)
-function frHint(sc) {
+function frHint(sc: LvScene) {
   const p = sc.player, f = p.facing || 1; let best: FrTarget | null = null, bd = 1e9;
   for (const t of frTargets(sc)) { const ahead = (t.x - p.x) * f, d = Math.abs(t.x - p.x) + Math.abs(t.y - p.y) * 0.5 + (ahead < -20 ? 400 : 0); if (d < bd && Math.abs(t.x - p.x) > 30) { bd = d; best = t; } }
   return best;
 }
 
 // ---------- forest life over the backdrop: fireflies drift, leaves fall (behind the tiles) ----------
-function frForestFx(sc, time) {
+function frForestFx(sc: LvScene, time: number) {
   if (!sc.frFx) {
     sc.frFx = [];
     for (let i = 0; i < 14; i++) sc.frFx.push({ im: sc.add.image(0, 0, 'w15_speck').setScrollFactor(0).setDepth(0.5).setScale(0.6 + Math.random() * 0.4), k: 'fly', x0: Math.random(), y0: 0.15 + Math.random() * 0.6, ph: Math.random() * 6 });
@@ -253,7 +253,7 @@ MODES.forest = {
 // ---------- 71: Ходячі дерева (ride the crowns of walking trees over rivers and up the cliffs) ----------
 function buildLevel71() {
   const b = mk(210), G = b.G;
-  const river = (a, e) => b.pool(a, e, 'W', G);
+  const river = (a: any, e: any) => b.pool(a, e, 'W', G);
   b.ground(0, 14); b.ent('start', 3); b.gems(5, 8, 7); b.ent('stump', 11);
   river(15, 28); b.ent('wtree', 21, G, { dx: 10, spd: 70 }); b.gems(18, 25, 4);
   b.ground(29, 46); b.ent('check', 31); b.ent('shroom', 38); b.plat(40, 43, 6, '='); b.gems(40, 43, 5); b.ent('stump', 44);
@@ -272,10 +272,10 @@ function buildLevel71() {
 // ---------- 72: Зілля росту (grow to break cracked walls, shrink to run under the roots) ----------
 // big hero is ~4 rows tall: where he walks the 4 rows above the floor stay free. A root tunnel is an earth mound
 // too high to jump (its top is 5 rows up) with roots hanging under it and one free row below: only the small hero fits.
-const frTunnel = (b, a, e) => { for (let r = b.G - 5; r <= b.G - 3; r++) b.plat(a, e, r, '#'); b.plat(a, e, b.G - 2, 'C'); };
+const frTunnel = (b: any, a: any, e: any) => { for (let r = b.G - 5; r <= b.G - 3; r++) b.plat(a, e, r, '#'); b.plat(a, e, b.G - 2, 'C'); };
 function buildLevel72() {
   const b = mk(200), G = b.G;
-  const tunnel = (a, e) => frTunnel(b, a, e);
+  const tunnel = (a: any, e: any) => frTunnel(b, a, e);
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('potion', 12, G, { kind: 'grow' }); b.ent('fwall', 18, G, { h: 5 }); b.gems(19, 22, 7); b.ent('stump', 24); b.ent('stump', 28);
   b.ent('check', 31); b.ent('potion', 33, G, { kind: 'shrink' }); tunnel(37, 46); b.gems(37, 46, 8); b.ent('shroom', 50);
@@ -312,7 +312,7 @@ function buildLevel73() {
 // branches sit on row 3: higher ones hide under the top bar of the screen
 function buildLevel74() {
   const b = mk(220), G = b.G;
-  const tunnel = (a, e) => frTunnel(b, a, e), slab = (a, e) => b.plat(a, e, G - 2, 'C'), crown = (a, e, r = 3) => b.plat(a, e, r, '=');
+  const tunnel = (a: any, e: any) => frTunnel(b, a, e), slab = (a: any, e: any) => b.plat(a, e, G - 2, 'C'), crown = (a: any, e: any, r = 3) => b.plat(a, e, r, '=');
   b.ground(0, 219); b.ent('start', 3); b.gems(6, 9, 7);
   // low road under the roots (small, gems) or high road over them (a stone up to the branches, a chest)
   b.ent('potion', 12, G, { kind: 'shrink' }); slab(16, 28); b.gems(16, 28, 8); crown(20, 26); b.ent('chest', 24, 3); b.ent('ffly', 22, 5);
@@ -353,24 +353,24 @@ EXT_ENTS.wizard = (sc, x, y) => {
   bossBase(sc, k, { kind: 'wizard', name: tr('ДРАКОН-ЧАРІВНИК'), intro: tr('Дракон-Чарівник!'), hp: 12, noPillars: false, anim: null });
   k.swappable = true;
   k.onSwap = () => { k.homeY = y - 4; const tr0 = sc.frTrap; if (tr0 && tr0.on && Math.abs(k.x - tr0.x) < 50) wzOpen(sc, k, 'trapped'); };
-  k.bossUpdate = (dt, time) => wzUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => wzUpdate(sc, k, dt, time);
   k.bossKill = () => { wzClear(sc); bossDown(sc, k, tr('Чарівника переможено!')); };
   k.bossReset = () => { wzClear(sc); clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.cyc = 0; k.setAlpha(1).setAngle(0).clearTint(); k.setPosition(k.homeX, y - 4); k.setVelocity(0, 0); k.setFrame(0); };
 };
-function wzClear(sc) {
+function wzClear(sc: LvScene) {
   for (const o of sc.frOrbs || []) o.img.destroy(); sc.frOrbs = [];
-  for (const w of sc.fwalls || []) if (!w.broken && w.boss) { w.broken = true; w.tiles.forEach(t => t.destroy()); }
+  for (const w of sc.fwalls || []) if (!w.broken && w.boss) { w.broken = true; w.tiles.forEach((t: any) => t.destroy()); }
   if (sc.frTrap) { sc.frTrap.on = false; sc.frTrap.im.setAlpha(0.35); }
   for (const v of sc.wzVines || []) v.destroy(); sc.wzVines = [];
 }
-const wzFace = (sc, k) => k.setFlipX(sc.player.x < k.x);
-const wzIdleF = (k, time) => k.ph2 ? WZ_F.angry : (Math.floor(time / 450) % 2 ? WZ_F.idle2 : WZ_F.idle);
-function wzOpen(sc, k, why) {
+const wzFace = (sc: LvScene, k: any) => k.setFlipX(sc.player.x < k.x);
+const wzIdleF = (k: any, time: number) => k.ph2 ? WZ_F.angry : (Math.floor(time / 450) % 2 ? WZ_F.idle2 : WZ_F.idle);
+function wzOpen(sc: LvScene, k: any, why: any) {
   k.state = why; k.t = why === 'trapped' ? 3200 : 2800; SFX.play('check'); sc.cameras.main.shake(200, 0.008);
   if (why === 'trapped') { if (sc.frTrap) { sc.frTrap.on = false; sc.frTrap.im.setAlpha(0.35); }
     sc.wzVines = [-1, 1].map(d => sc.add.sprite(k.x + d * 40, k.y + 4, 'w15_vine', 2).setOrigin(110 / 380, 350 / 360).setScale(CS).setFlipX(d > 0).setDepth(9)); }
 }
-function wzUpdate(sc, k, dt, time) {
+function wzUpdate(sc: LvScene, k: any, dt: number, time: number) {
   const p = sc.player;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; k.setVelocityX(0);
@@ -406,15 +406,15 @@ function wzUpdate(sc, k, dt, time) {
   // the hint ring over the wizard shows only while the hero stands in the lit trap circle
   const tr0 = sc.frTrap; k.swappable = !!(tr0 && tr0.on && Math.abs(p.x - tr0.x) < 40) || k.state === 'idle' || k.state === 'orb';
 }
-function wzCast(sc, k, kind, lob?) {
+function wzCast(sc: LvScene, k: any, kind: string, lob?: any) {
   const p = sc.player, d = p.x < k.x ? -1 : 1, hx = k.x + d * 70, hy = k.y - 160;
-  k.setFrame(k.ph2 ? WZ_F.angryCast : WZ_F[kind]); SFX.tone(600, 1200, 0.15, 'sine', 0.05);
-  const key = { bounce: 'w15_orbb', shrink: 'w15_orbs', freeze: 'w15_orbf' }[kind], img = sc.add.sprite(hx, hy, key, 0).setOrigin(90 / 140, 0.5).setScale(CS * 0.8).setDepth(15).setFlipX(d < 0);
+  k.setFrame(k.ph2 ? WZ_F.angryCast : WZ_F[kind as keyof typeof WZ_F]); SFX.tone(600, 1200, 0.15, 'sine', 0.05);
+  const key = { bounce: 'w15_orbb', shrink: 'w15_orbs', freeze: 'w15_orbf' }[kind as 'bounce' | 'shrink' | 'freeze'], img = sc.add.sprite(hx, hy, key, 0).setOrigin(90 / 140, 0.5).setScale(CS * 0.8).setDepth(15).setFlipX(d < 0);
   const sp = k.ph2 ? 340 : 270, dx = p.x - hx, dy = (p.y - 50) - hy, dd = Math.hypot(dx, dy) || 1;
   const o = kind === 'bounce' ? { vx: d * (lob ? 220 : 260), vy: lob ? -620 : -200, g: 1300, hops: 3 } : { vx: dx / dd * sp, vy: dy / dd * sp, g: 0 };
   (sc.frOrbs = sc.frOrbs || []).push({ img, kind, life: 4500, ...o });
 }
-function wzOrbs(sc, dt) {
+function wzOrbs(sc: LvScene, dt: number) {
   const p = sc.player, gy = 9 * TILE;
   for (const o of sc.frOrbs || []) {
     o.life -= dt; o.vy += o.g * dt / 1000; o.img.x += o.vx * dt / 1000; o.img.y += o.vy * dt / 1000; o.img.setFrame(Math.floor(sc.time.now / 120) % 2);
@@ -430,10 +430,10 @@ function wzOrbs(sc, dt) {
     }
     if (o.life <= 0 || o.img.x < -100) o.img.destroy();
   }
-  sc.frOrbs = (sc.frOrbs || []).filter(o => o.life > 0 && o.img.active);
+  sc.frOrbs = (sc.frOrbs || []).filter((o: any) => o.life > 0 && o.img.active);
 }
 // teleport: he fades into a rune circle and comes out of another one on the far side of the hero
-function wzTele(sc, k) {
+function wzTele(sc: LvScene, k: any) {
   const p = sc.player, A = sc.L.arena, lo = A.x0 * TILE + 120, hi = A.x1 * TILE - 120;
   let nx = p.x < (lo + hi) / 2 ? Phaser.Math.Between(p.x + 300, hi) : Phaser.Math.Between(lo, p.x - 300);
   nx = Phaser.Math.Clamp(nx, lo, hi); if (sc.frTrap && Math.abs(nx - sc.frTrap.x) < 60) nx += nx < sc.frTrap.x ? -80 : 80;
@@ -444,17 +444,17 @@ function wzTele(sc, k) {
   sc.time.delayedCall(1000, () => { c0.destroy(); c1.destroy(); if (k.active && k.alive && k.state === 'tele') { k.state = 'idle'; k.t = k.ph2 ? 500 : 800; } });
 }
 // the wall: three cracked tiles rise between him and the hero; smashing it (big hero only) makes him dizzy
-function wzWall(sc, k) {
+function wzWall(sc: LvScene, k: any) {
   const p = sc.player, d = p.x < k.x ? -1 : 1, col = Math.floor((k.x + d * 110) / TILE), x = col * TILE + TILE / 2, gy = 9 * TILE;
   if (Math.abs(p.x - x) < 70) { k.state = 'orb'; k.n = 2; k.t = 300; return; }
   k.state = 'wall'; k.t = 7000; k.castT = 900; SFX.noise(0.3, 0.1, 300); sc.cameras.main.shake(200, 0.006);
   EXT_ENTS.fwall(sc, x, gy, { h: 3 }); const w = sc.fwalls[sc.fwalls.length - 1]; w.boss = true;
-  w.tiles.forEach((t, i) => { t.setAlpha(0); sc.tweens.add({ targets: t, alpha: 1, delay: i * 90, duration: 200 }); });
+  w.tiles.forEach((t: any, i: number) => { t.setAlpha(0); sc.tweens.add({ targets: t, alpha: 1, delay: i * 90, duration: 200 }); });
   w.onBreak = () => { if (k.alive && k.state === 'wall') wzOpen(sc, k, 'dizzy'); };
 }
 
 // ================= registry: world 15 =================
-const forestLevel = (o) => ({ medal: [120, 170, 230], lazy: W15, tiles: FOREST, bg: [['w15_far', 0, 0.05], ['w15_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: FOREST_LOOK, mode: 'forest', ...o });
+const forestLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W15, tiles: FOREST, bg: [['w15_far', 0, 0.05], ['w15_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: FOREST_LOOK, mode: 'forest', ...o });
 defLevel(71, forestLevel({ name: tr('Ходячі дерева'), build: buildLevel71, music: 'music_level1', winText: tr('Ліс пройдено!') }));
 defLevel(72, forestLevel({ name: tr('Зілля росту'), build: buildLevel72, music: 'music_level2', winText: tr('Ліс пройдено!') }));
 defLevel(73, forestLevel({ name: tr('Чари обміну'), build: buildLevel73, swapMobs: true, music: 'music_level3', winText: tr('Ліс пройдено!') }));

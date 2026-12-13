@@ -16,12 +16,12 @@ const CYBER_BG = [['w8_city', 0, 0.25]];
 const CYBER_LOOK = { tint: [0xffffff, 0xeef0ff], haze: [0x2a1e5a, 0.3], lip: [0x3ef0ff, 0.95] };
 const CY_RED = 0xff4a4a, CY_CYAN = 0x3ef0ff;
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
-const cyOff = d => d * 0.5 * CS;
+const cyOff = (d: any) => d * 0.5 * CS;
 
 // a rooftop: glass block column a..e from row top down, glass roof on top
-function cyRoof(b, a, e, top) { b.ground(a, e, 'S', top); b.plat(a, e, top, 'D'); }
+function cyRoof(b: any, a: any, e: any, top: number) { b.ground(a, e, 'S', top); b.plat(a, e, top, 'D'); }
 // an upper-tier roof slab over the street (the street stays open below it)
-function cyDeck(b, a, e, top) { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); }
+function cyDeck(b: any, a: any, e: any, top: number) { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); }
 
 // ---------- mobs ----------
 // robot dog: trots back and forth; sees the hero close on its level -> red eyes, barks and runs at him
@@ -64,10 +64,10 @@ MOBS.turret = { tex: 'w8_turret', body: [12, 20, 146, 175], hp: 3, speed: 0, rat
       if (p.x > x0 && p.x < x1 && p.body.bottom > ly - 6 && p.body.y < ly + 6) sc.hurt(d);
     } else if (m.beam) { m.beam.destroy(); m.beam = null; }
   },
-  onHit(sc, m) { if (m.hp <= 1 && m.beam) { m.beam.destroy(); m.beam = null; } } };
+  onHit(sc: LvScene, m: GameMob) { if (m.hp <= 1 && m.beam) { m.beam.destroy(); m.beam = null; } } };
 // traffic in the sky (level 37): a taxi or a pod flies left through the lane; touching it hurts
-const trafficUpd = (sc, m) => { const t = sc.time.now / 1000; m.setVelocity(-(m.v || 160), Math.sin(t * 2 + m.ph) * 18); m.setFrame(Math.floor(sc.time.now / 80) % 2); };
-const trafficInit = (sc, m) => { m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.setFlipX(true); m.ph = Math.random() * 6; m.hp = 999; };
+const trafficUpd = (sc: LvScene, m: GameMob) => { const t = sc.time.now / 1000; m.setVelocity(-(m.v || 160), Math.sin(t * 2 + m.ph) * 18); m.setFrame(Math.floor(sc.time.now / 80) % 2); };
+const trafficInit = (sc: LvScene, m: GameMob) => { m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.setFlipX(true); m.ph = Math.random() * 6; m.hp = 999; };
 MOBS.taxi = { tex: 'w8_car', body: [20, 45, 345, 130], hp: 999, speed: 0, init: trafficInit, upd: trafficUpd };
 MOBS.pod = { tex: 'w8_pod', body: [20, 45, 345, 130], hp: 999, speed: 0, init: trafficInit, upd: trafficUpd };
 
@@ -79,7 +79,7 @@ EXT_ENTS.holo = (sc, x, y, e) => {
   for (const c of [a - 0.5, z + 1.5]) sc.add.image(c * TILE, row * TILE + TILE * 0.62, 'w8_emit', 0).setOrigin(0.5, 1).setScale(CS * 0.9).setDepth(3);
   (sc.holos = sc.holos || []).push({ tiles, per: e.per || 3600, ph: e.ph || 0, st: -1 });
 };
-function updateHolos(sc, time) {
+function updateHolos(sc: LvScene, time: number) {
   for (const h of sc.holos || []) {
     const k = ((time + h.ph) % h.per) / h.per, st = k < 0.55 ? 0 : k < 0.78 ? 1 : 2;
     const flick = st === 1 ? (Math.floor(time / 90) % 2 ? 1 : 0.55) : 1;
@@ -102,7 +102,7 @@ EXT_ENTS.terminal = (sc, x, y, e) => {
   sc.tweens.add({ targets: hint, y: hint.y - 10, yoyo: true, repeat: -1, duration: 500, ease: 'Sine.inOut' });
   (sc.terms = sc.terms || []).push({ x, y, im, hint, id: e.id, st: 0 });
 };
-function updateTerminals(sc) {
+function updateTerminals(sc: LvScene) {
   const p = sc.player;
   for (const T of sc.terms || []) {
     if (T.st || p.attacking <= 0 || Math.abs(p.x - T.x) > 90 || Math.abs(p.y - T.y) > 90) continue;
@@ -122,7 +122,7 @@ EXT_ENTS.barrier = (sc, x, y, e) => {
   const beam = sc.add.image(x, top + 20, 'w8_beam').setOrigin(0, 0.5).setAngle(90).setDisplaySize(y - top - 40, 26).setDepth(9);
   (sc.barriers = sc.barriers || []).push({ x, y, top, lo, hi, beam, per: e.per || 3000, ph: e.ph || 0 });
 };
-function updateBarriers(sc, time) {
+function updateBarriers(sc: LvScene, time: number) {
   const p = sc.player;
   for (const B of sc.barriers || []) {
     const k = ((time + B.ph) % B.per) / B.per, on = k < 0.5, warn = !on && k > 0.85;
@@ -146,22 +146,22 @@ EXT_ENTS.mycar = (sc, x, y) => {
 };
 const CAR_SEAT = { c: 0.7, dx: 10, dy: -12 };
 MODES.carfly = {
-  create(sc) { MODES.fly.create(sc); },
-  move(sc, c, dt, time, onGround) { return MODES.fly.move(sc, c, dt, time, onGround); },
+  create(sc) { MODES.fly.create!(sc); },
+  move(sc, c, dt, time, onGround) { return MODES.fly.move!(sc, c, dt, time, onGround); },
   anim(sc, want) { if (sc.flying && /_(run|idle|up|down|crawl|slide|attack)$/.test(want)) return sc.ak + '_idle'; },
   attack(sc) { return !!sc.flying; },
   update(sc, dt, time) {
     const p = sc.player;
     if (!sc.flying && sc.mount && Math.abs(p.x - sc.mount.x) < 90 && Math.abs(p.y - sc.mount.y) < 110) mountUp(sc, true);
     sc.flourishT = 1e9;
-    MODES.fly.update(sc, dt, time);
+    MODES.fly.update!(sc, dt, time);
     if (sc.flying) {
       const fr = p.frame; p.setCrop(0, 0, fr.width, fr.height * CAR_SEAT.c);
       sc.mount.setScale(CS).setPosition(p.x + CAR_SEAT.dx * (p.flipX ? -1 : 1), p.y + CAR_SEAT.dy).setFlipX(p.flipX).setDepth(11).setFrame(Math.floor(time / 80) % 2);
     }
     updateHolos(sc, time);
   },
-  respawn(sc) { MODES.fly.respawn(sc); },
+  respawn(sc) { MODES.fly.respawn!(sc); },
 };
 
 // ---------- 36: Вулиці майбутнього (two tiers: street with robot dogs below, rooftops with diamonds and drones above) ----------
@@ -199,8 +199,8 @@ function buildLevel37() {
 // ---------- 38: Голо-мости (rooftops over the street far below, bridges of light that come and go) ----------
 function buildLevel38() {
   const b = mk(200), G = b.G, R = 6;
-  const roof = (a, e) => cyRoof(b, a, e, R);
-  const holo = (a, e, per, ph, row = R) => { b.plat(a, e, row, 'I'); b.ent('holo', a, row, { e, per, ph }); };
+  const roof = (a: any, e: any) => cyRoof(b, a, e, R);
+  const holo = (a: any, e: any, per: number, ph: any, row = R) => { b.plat(a, e, row, 'I'); b.ent('holo', a, row, { e, per, ph }); };
   roof(0, 10); b.ent('start', 3, R); b.gems(5, 8, R - 2);
   holo(12, 17, 3600, 0); roof(19, 26); b.ent('check', 22, R); b.gems(13, 16, R - 2);
   holo(28, 34, 3600, 1200); roof(36, 41); b.ent('chest', 39, R);
@@ -219,7 +219,7 @@ function buildLevel38() {
 function buildLevel39() {
   const b = mk(200), G = b.G;
   b.ceil(0, 199, 1, 'C'); b.ground(0, 199);
-  const door = (x, id) => { b.col(x, 2, G - 5, 'C'); b.col(x, G - 4, G - 1, 'G'); b.ent('labdoor', x, G, { id }); };
+  const door = (x: number, id: number) => { b.col(x, 2, G - 5, 'C'); b.col(x, G - 4, G - 1, 'G'); b.ent('labdoor', x, G, { id }); };
   b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('robodog', 16); b.ent('terminal', 22, G, { id: 1 }); door(28, 1); b.ent('check', 31);
   b.ent('barrier', 36, G, { per: 3000 }); b.gems(38, 41, 7); b.ent('barrier', 44, G, { per: 3000, ph: 1500 }); b.plat(47, 50, 5, 'H'); b.ent('chest', 48, 5);
@@ -252,13 +252,13 @@ EXT_ENTS.mega = (sc, x, y) => {
   const k = sc.mobs.create(x, y, 'w8_mega', 0).setScale(CS * MEGA_K).setDepth(8);
   k.setOrigin(195 / 350, 690 / 700); k.body.setSize(199, 655).setOffset(90, 35); k.anims.stop(); k.setFlipX(true);
   bossBase(sc, k, { kind: 'mega', name: tr('МЕГА-РОБОТ'), intro: tr('Мега-Робот!'), hp: 24, noPillars: true, anim: null });
-  k.bossUpdate = (dt, time) => megaUpdate(sc, k, dt, time);
+  k.bossUpdate = (dt: number, time: number) => megaUpdate(sc, k, dt, time);
   k.bossKill = () => { megaClear(sc, k); bossDown(sc, k, tr('Мега-Робот вимкнувся!')); };
   k.bossReset = () => { megaClear(sc, k); clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.cyc = 0; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); k.setFlipX(true); };
 };
-function megaClear(sc, k) { if (sc.megaG) sc.megaG.clear(); if (k.fist) { sc.tweens.killTweensOf(k.fist); k.fist.destroy(); k.fist = null; } }
-const megaFrame = (k, f) => k.setFrame(k.ph2 && f !== MEGA_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 })[f] : f);
-function megaUpdate(sc, k, dt, time) {
+function megaClear(sc: LvScene, k: GameMob) { if (sc.megaG) sc.megaG.clear(); if (k.fist) { sc.tweens.killTweensOf(k.fist); k.fist.destroy(); k.fist = null; } }
+const megaFrame = (k: GameMob, f: any) => k.setFrame(k.ph2 && f !== MEGA_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 } as Record<number, number>)[f] : f);
+function megaUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 140, x1 = A.x1 * TILE - 140, gy = 9 * TILE, face = k.flipX ? -1 : 1;
   if (!sc.megaG) sc.megaG = sc.add.graphics().setDepth(14);
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
@@ -298,21 +298,21 @@ function megaUpdate(sc, k, dt, time) {
   if (k.state !== 'open') k.graceUntil = time + 60;
 }
 // phase 2: laser and fist come in pairs (the second one right after the first, then the battery opens)
-function megaAfter(sc, k, what) {
+function megaAfter(sc: LvScene, k: GameMob, what: any) {
   if (k.ph2 && what !== 'call' && !k.pair) { k.pair = 1; if (what === 'laser') megaFistGo(sc, k); else { k.state = 'laser'; k.t = 2100; } return; }
   k.pair = 0; k.state = 'open'; k.t = k.ph2 ? 1700 : 2300; SFX.play('check');
 }
-function megaFistGo(sc, k) {
+function megaFistGo(sc: LvScene, k: GameMob) {
   const p = sc.player, face = p.x < k.x ? -1 : 1; k.setFlipX(face < 0); k.state = 'fist'; k.t = 2000; SFX.play('swing');
   const sx = k.x + face * cyOff(176 * 1.1 * MEGA_K), sy = k.y + cyOff(-830 * 1.1 * MEGA_K), tx = Phaser.Math.Clamp(p.x, sc.L.arena.x0 * TILE + 60, sc.L.arena.x1 * TILE - 60), ty = 9 * TILE - 50;
   const f = k.fist = sc.add.sprite(sx, sy, 'w8_fist', 0).setOrigin(150 / 230, 0.5).setScale(CS).setDepth(13).setFlipX(face < 0);
-  const o = { u: 0 }, arc = (u, ax, ay, bx, by) => [ax + (bx - ax) * u, ay + (by - ay) * u - Math.sin(u * Math.PI) * 170];
+  const o = { u: 0 }, arc = (u: any, ax: number, ay: number, bx: number, by: number) => [ax + (bx - ax) * u, ay + (by - ay) * u - Math.sin(u * Math.PI) * 170];
   sc.tweens.add({ targets: o, u: 1, duration: 900, ease: 'Sine.inOut', onUpdate: () => { const [x, y] = arc(o.u, sx, sy, tx, ty); f.setPosition(x, y).setFrame(Math.floor(sc.time.now / 60) % 2); },
     onComplete: () => { if (!f.active) return; f.setFlipX(face > 0); const o2 = { u: 0 }; sc.tweens.add({ targets: o2, u: 1, duration: 900, ease: 'Sine.inOut', onUpdate: () => { const [x, y] = arc(o2.u, tx, ty, k.x + face * cyOff(176 * 1.1 * MEGA_K), sy); f.setPosition(x, y); } }); } });
 }
 
 // ================= registry: world 8 =================
-const cyberLevel = (o) => ({ medal: [120, 170, 230], lazy: W8, bg: CYBER_BG, tiles: CYBER, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CYBER_LOOK, mode: 'cyber', ...o });
+const cyberLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W8, bg: CYBER_BG, tiles: CYBER, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CYBER_LOOK, mode: 'cyber', ...o });
 defLevel(36, cyberLevel({ name: tr('Вулиці майбутнього'), build: buildLevel36, music: 'music_level1', winText: tr('Вулиці пройдено!') }));
 defLevel(37, cyberLevel({ name: tr('Летюча машина'), build: buildLevel37, mode: 'carfly', storm: false, flySpeed: 200, medal: [100, 140, 190], ckTile: 'w8_crate', music: 'music_level2', winText: tr('Долетіли!') }));
 defLevel(38, cyberLevel({ name: tr('Голо-мости'), build: buildLevel38, music: 'music_level3', winText: tr('Голо-мости пройдено!') }));
