@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 5 «Тихе місто» (levels 21-25): a dark underground city that listens. Uses the helpers of levels2.js
 // (mk, defLevel, loadArt, clearShots, bossBase, bossDown) and adds one mechanic, sound:
 // steps on stone send out waves, moss and rugs are silent, holding ▼ sneaks without a sound, a landing is loud.

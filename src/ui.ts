@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Boot scene (loads the art) and UI helpers shared by all scenes: text, buttons, joystick, backdrops.
 'use strict';
 

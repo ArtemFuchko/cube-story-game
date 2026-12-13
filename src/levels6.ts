@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 8 «Кіберпанк» (levels 36-40): the city of tomorrow among glass towers. Uses the helpers of levels2.js
 // (mk, defLevel, loadArt, shoot, updateShots, clearShots, bossBase, bossDown, MODES.fly) and adds one new mechanic,
 // holo-bridges: glowing tiles that appear and vanish in rhythm (cyan = stand on it, yellow + flicker = about to go,

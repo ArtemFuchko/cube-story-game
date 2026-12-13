@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 6 «Мегаполіс» (levels 26-30): a concrete city above and the sewer below. Uses the helpers of levels2.js
 // (mk, defLevel, loadArt, shoot, updateShots, clearShots, stompCheck, bossBase, bossDown, bubbleAt) and adds:
 // a two-tier bridge, oncoming traffic, manholes that drop into a flooded tunnel (swim zone with air pipes),

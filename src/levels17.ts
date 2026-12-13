@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 19 «Хелоуін» (levels 91-95). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // bossBase, bossDown, lightTexture) and adds two mechanics:
 //  - the pumpkin lantern: touch the screen (or move the mouse) to aim its beam; sleeping ghosts in the beam wake up

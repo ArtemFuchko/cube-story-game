@@ -1,15 +1,22 @@
 {
   "private": true,
-  "description": "Checks for the game code: npm test (arena rules), npm run lint (ESLint on src/), npm run smoke (every scene and level in a headless browser)",
+  "description": "Build: npm run build (src/*.ts -> src/*.js), npm run dev (watch). Checks for the game code: npm test (arena rules), npm run lint (ESLint on src/), npm run smoke (every scene and level in a headless browser)",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "lint": "eslint src lang.js sw.js tests deploy/build-site.mjs eslint.config.mjs",
-    "smoke": "node tests/smoke.mjs"
+    "smoke": "node tests/smoke.mjs",
+    "build": "tsc -p .",
+    "dev": "tsc -p . -w",
+    "pretest": "tsc -p .",
+    "prelint": "tsc -p .",
+    "presmoke": "tsc -p ."
   },
   "devDependencies": {
     "@eslint/js": "9.17.0",
     "eslint": "9.17.0",
     "globals": "15.14.0",
-    "playwright": "^1.66.0"
+    "phaser": "3.80.1",
+    "playwright": "^1.66.0",
+    "typescript": "5.9.3"
   }
 }

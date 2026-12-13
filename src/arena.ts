@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // «Кубічні історії»: Арена (PvP). Arena menu, online lobby, match (vs bot or a real player), result.
 // The rules here (ArenaRef) mirror server/arena.go: the server is the judge online, ArenaRef judges bot matches locally.
 'use strict';

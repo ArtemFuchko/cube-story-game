@@ -4,3 +4,4 @@ _site/
 .webp-cache/
 deploy/phaser/node_modules/
 node_modules/
+src/*.js

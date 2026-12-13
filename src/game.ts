@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // The level scene: create, update loop, UI, death and win. Its other methods are in game-*.js (mixin).
 'use strict';
 

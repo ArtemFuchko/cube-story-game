@@ -1,0 +1,15 @@
+{
+  // src/*.ts are classic scripts (no import/export): they share one global scope, in the order lang.js loads them.
+  // tsc writes src/*.js next to them (git ignores those); a type error stops the build.
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "strict": false,
+    "noEmitOnError": true,
+    "skipLibCheck": true,
+    "types": [],
+    "newLine": "lf"
+  },
+  "files": ["node_modules/phaser/types/phaser.d.ts"],
+  "include": ["src/*.ts"]
+}
