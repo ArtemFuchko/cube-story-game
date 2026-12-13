@@ -35,7 +35,7 @@ MOBS.raptor = { tex: 'w10_raptor', body: [270, 240, 100, 110], hp: 2, speed: 0, 
   upd(sc, m, dt) {
     const p = sc.player, e = sc.egg, ground = m.body.blocked.down; m.leapCd -= dt;
     if (m.y > WORLD_H + 40) { if (m.hasEgg) eggBack(sc); m.alive = false; m.destroy(); return; }
-    let target = null, speed = 70;
+    let target: number | null = null, speed = 70;
     if (m.hasEgg) { m.dir = Math.sign(m.x - p.x) || 1; speed = 200; }
     else if (e && e.state === 'ground' && Math.abs(e.x - m.x) < 420 && Math.abs(e.y - m.y) < 120) { target = e.x; speed = 210; if (Math.abs(e.x - m.x) < 30) { e.state = 'raptor'; e.holder = m; m.hasEgg = true; SFX.tone(700, 300, 0.15, 'square', 0.05); } }
     else if (Math.abs(p.x - m.x) < 380 && Math.abs(p.y - m.y) < 150) { target = p.x; speed = 210; }
