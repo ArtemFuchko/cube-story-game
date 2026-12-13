@@ -14,12 +14,14 @@ import { execFile, execFileSync } from 'node:child_process'; import { promisify 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, '_site'));
 const CACHE = path.resolve(process.env.WEBP_CACHE || path.join(ROOT, '.webp-cache'));
-const SKIP = new Set(['.git', '.github', '.gitignore', '.webp-cache', 'server', 'tools', 'deploy', 'node_modules', '_site', 'README.md']);
+const SKIP = new Set(['.git', '.github', '.gitignore', '.webp-cache', 'server', 'tools', 'deploy', 'node_modules', '_site', 'README.md', 'tsconfig.json']);
 const HASHED = ['assets', 'music'];
 const run = promisify(execFile);
 
+// src/*.ts -> src/*.js (a type error stops the deploy)
+execFileSync(path.join(ROOT, 'node_modules/.bin/tsc'), ['-p', ROOT], { stdio: 'inherit' });
 fs.rmSync(OUT, { recursive: true, force: true });
-for (const e of fs.readdirSync(ROOT)) if (!SKIP.has(e) && !e.startsWith('.')) fs.cpSync(path.join(ROOT, e), path.join(OUT, e), { recursive: true });
+for (const e of fs.readdirSync(ROOT)) if (!SKIP.has(e) && !e.startsWith('.')) fs.cpSync(path.join(ROOT, e), path.join(OUT, e), { recursive: true, filter: f => !f.endsWith('.ts') });
 
 const hash = f => crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
 const V = {};
