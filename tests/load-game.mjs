@@ -1,11 +1,22 @@
-// Loads the game scripts (src/**/*.js, without the Phaser game itself) into a Node vm with small browser and Phaser stubs,
-// so tests can call the game's pure logic: level builders, arenaGeo, ArenaRef.
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
+// Bundles the game modules (without scenes/main.ts: it starts Phaser) and runs them in a Node vm with small browser and
+// Phaser stubs, so tests can call the game's pure logic: level builders, arenaGeo, ArenaRef.
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { buildSync } from 'esbuild';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-// the scripts in the order of lang.js, without scenes/main.js (it starts Phaser) and online/coop.js (network, invites)
-const LIST = fs.readFileSync(path.join(ROOT, 'lang.js'), 'utf8').match(/\[('engine\/core'[^\]]*)\]\.forEach/)[1];
-const FILES = [...LIST.matchAll(/'([\w/-]+)'/g)].map(m => m[1]).filter(f => f !== 'scenes/main' && f !== 'online/coop');
+const SRC = path.join(ROOT, 'src');
+// the modules in the order of src/index.ts, with tests/set-game-stub.mjs in place of scenes/main.ts
+const order = [...fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8').matchAll(/^import '(\.\/[\w/-]+)';$/gm)].map(m => m[1]).filter(f => f !== './scenes/main');
+const entry = order.map(f => `import '${f}';` + (f === './engine/core' ? "\nimport '../tests/set-game-stub.mjs';" : '')).join('\n') + `
+export { AR, ARENAS, arenaGeo } from './online/kit';
+export { ArenaRef } from './online/arena';
+export { LEVELS, SUPER_MAX, TILE, HEROES } from './engine/core';
+export { LVL } from './levels/shared/types';
+`;
+let code = null;
+const bundle = () => code || (code = buildSync({
+  stdin: { contents: entry, resolveDir: SRC, loader: 'ts', sourcefile: 'test-entry.ts' },
+  bundle: true, format: 'iife', globalName: '__game', target: 'es2022', write: false, logLevel: 'error',
+}).outputFiles[0].text);
 
 export function loadGame({ random = Math.random } = {}) {
   const noop = () => {}, store = new Map();
@@ -26,11 +37,8 @@ export function loadGame({ random = Math.random } = {}) {
     },
   };
   ctx.window = ctx; ctx.self = ctx; ctx.addEventListener = noop;
-  // scenes/main.js is not loaded: like it, the loader sets the game (a stub) right after engine/core, so scripts can register their scenes
   ctx.gameStub = { scene: { add: noop, getScene: () => null, getScenes: () => [] }, events: { once: noop, on: noop } };
   vm.createContext(ctx);
-  // top-level const / class of one script are visible to the next ones: run them as one script, like the browser's shared global scope
-  const code = FILES.map(f => fs.readFileSync(path.join(ROOT, 'src', f + '.js'), 'utf8').replace(/^'use strict';/m, '') + (f === 'engine/core' ? '\n;setGame(gameStub);' : '')).join('\n;\n');
-  vm.runInContext(`'use strict';\n${code}\n;globalThis.__game = { AR, ARENAS, ArenaRef, arenaGeo, LEVELS, LVL, SUPER_MAX, TILE, HEROES };`, ctx, { filename: 'game-scripts.js' });
-  return ctx.__game;
+  vm.runInContext(bundle() + '\n;globalThis.__out = __game;', ctx, { filename: 'game-bundle.js' });
+  return ctx.__out;
 }

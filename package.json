@@ -1,17 +1,18 @@
 {
   "private": true,
-  "description": "Build: npm run build (src/**/*.ts -> .js), npm run dev (watch). Checks for the game code: npm test (arena rules), npm run lint (ESLint on src/), npm run smoke (every scene and level in a headless browser)",
+  "description": "Build: npm run build (type check, then src/index.ts -> dist/game.js), npm run dev (watch). Checks for the game code: npm test (arena rules), npm run lint (ESLint on src/), npm run smoke (every scene and level in a headless browser)",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "lint": "eslint src lang.js sw.js tests deploy/build-site.mjs eslint.config.mjs",
     "smoke": "node tests/smoke.mjs",
-    "build": "tsc -p .",
-    "dev": "tsc -p . -w",
+    "build": "tsc -p . && esbuild src/index.ts --bundle --format=iife --target=es2022 --outfile=dist/game.js --log-level=warning",
+    "dev": "esbuild src/index.ts --bundle --format=iife --target=es2022 --outfile=dist/game.js --log-level=warning --watch",
     "pretest": "tsc -p .",
-    "presmoke": "tsc -p ."
+    "presmoke": "npm run build"
   },
   "devDependencies": {
     "@eslint/js": "9.17.0",
+    "esbuild": "0.28.2",
     "eslint": "9.17.0",
     "globals": "15.14.0",
     "phaser": "3.80.1",
