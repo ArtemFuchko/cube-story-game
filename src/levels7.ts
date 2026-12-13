@@ -150,7 +150,7 @@ MODES.jet = {
     const bars = Math.ceil(sc.fuel / (FUEL_MAX / 4) - 0.01);
     sc.fuelIcon.setFrame(Phaser.Math.Clamp(bars, 0, 4)).setAlpha(bars <= 1 && Math.floor(time / 150) % 2 ? 0.45 : 1);
     for (const o of sc.fuelOrbs || []) {
-      if (o.back > 0) { o.back -= dt; if (o.back <= 0) o.im.setVisible(true).setAlpha(0.2), sc.tweens.add({ targets: o.im, alpha: 1, duration: 300 }); continue; }
+      if (o.back > 0) { o.back -= dt; if (o.back <= 0) { o.im.setVisible(true).setAlpha(0.2); sc.tweens.add({ targets: o.im, alpha: 1, duration: 300 }); } continue; }
       o.im.setFrame(Math.floor(time / 200) % 2);
       if (Math.abs(p.x - o.im.x) < 46 && Math.abs(p.y - 50 - o.im.y) < 60) { sc.fuel = FUEL_MAX; o.back = 5000; o.im.setVisible(false); SFX.play('check'); sc.sparkle(o.im.x, o.im.y); }
     }

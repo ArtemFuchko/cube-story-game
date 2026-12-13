@@ -82,7 +82,7 @@ const LEVELS = [
 // worlds = pages of the map (5 levels each); levels2.js adds worlds 2-4
 const WORLDS = [{ name: tr('Пригода') }];
 // copies the methods of a class body onto C.prototype, as class methods (not enumerable): lets one scene live in several files
-function mixin(C: Function, M: Function) { for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(C.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k)!); }
+function mixin(C: { prototype: object }, M: { prototype: object }) { for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(C.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k)!); }
 const fitW = <T extends { width: number; setScale(s: number): unknown }>(t: T, maxW: number): T => { if (t.width > maxW) t.setScale(maxW / t.width); return t; };
 const PROG: { [k: string]: any } = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {}, giftSkins: {} };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)

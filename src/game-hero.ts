@@ -48,7 +48,7 @@ mixin(Game, class {
     }
     if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
     this.damage(m, 1, dir); this.charge = Math.min(SUPER_MAX, this.charge + 1); this.hud();
-    if (this.charge === SUPER_MAX) SFX.play('ready'), this.tweens.add({ targets: this.btn.super, scale: 1.25, yoyo: true, duration: 160, repeat: 2 });
+    if (this.charge === SUPER_MAX) { SFX.play('ready'); this.tweens.add({ targets: this.btn.super, scale: 1.25, yoyo: true, duration: 160, repeat: 2 }); }
   }
   // ---------- slide (підкат) and crawl ----------
   setLowBody(this: Game, low: boolean) {
