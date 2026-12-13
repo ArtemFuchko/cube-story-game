@@ -81,7 +81,7 @@ interface CoopRelayMsg { t: 'c'; d: CoopData }
 
 type ServerMsg = LobbyServerMsg | ArenaServerMsg | FootServerMsg | TennisServerMsg | CoopRelayMsg | PongMsg;
 
-// ---------------- made by NET itself (online/arena.ts) ----------------
+// ---------------- made by NET itself (online/net.ts) ----------------
 interface NetStatusMsg { t: 'net'; on?: boolean; dead?: boolean }
 interface PingMsg { t: 'ping'; ms: number }
 type NetLocalMsg = NetStatusMsg | PingMsg;

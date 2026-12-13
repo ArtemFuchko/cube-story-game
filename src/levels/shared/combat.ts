@@ -84,3 +84,13 @@ function bossDown(sc: LvScene, k: GameMob, text: string) {
   for (let i = 0; i < 8; i++) { const d = sc.dias.create(k.x + Phaser.Math.Between(-120, 120), Math.min(k.y, 380) - Phaser.Math.Between(0, 60), 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
   sc.bossUI && sc.bossUI.setVisible(false); sc.endArena();
 }
+// a splash of drops
+function splash(sc: LvScene, x: number, y: number) { for (let i = 0; i < 6; i++) { const c = sc.add.circle(x + Phaser.Math.Between(-14, 14), y, Phaser.Math.Between(4, 8), 0xd8f4ff).setDepth(9); sc.tweens.add({ targets: c, y: y - Phaser.Math.Between(20, 50), x: c.x + Phaser.Math.Between(-20, 20), alpha: 0, duration: 450, onComplete: () => c.destroy() }); } SFX.noise(0.18, 0.06, 1500); }
+// the hero mounts the flying ride (MODES.fly; co-op restarts it)
+function mountUp(sc: LvScene, quiet?: boolean) {
+  const p = sc.player; sc.flying = true; p.body.setAllowGravity(false); sc.tweens.killTweensOf(sc.mount);
+  // take off: lift clear of the ground blocks first, so the Phantom never gets stuck in them
+  if (!sc.gliding) { p.y = Math.min(p.y, 330); p.setVelocity(0, 0); sc.mount.setScale(0.78); }
+  sc.cameras.main.stopFollow(); sc.flyX = sc.cameras.main.scrollX; sc.bossSeen = false;
+  if (!quiet) { sc.banner(tr('Летимо!'), 30); SFX.play('check'); }
+}

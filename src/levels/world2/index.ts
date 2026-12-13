@@ -384,13 +384,6 @@ MODES.fly = {
   },
   respawn(sc) { clearShots(sc); if (sc.mount && sc.spawn.x > 14 * TILE) { sc.player.setPosition(sc.spawn.x, 260); mountUp(sc, true); sc.flyX = Math.max(0, sc.spawn.x - 200); } },
 };
-function mountUp(sc: LvScene, quiet?: boolean) {
-  const p = sc.player; sc.flying = true; p.body.setAllowGravity(false); sc.tweens.killTweensOf(sc.mount);
-  // take off: lift clear of the ground blocks first, so the Phantom never gets stuck in them
-  if (!sc.gliding) { p.y = Math.min(p.y, 330); p.setVelocity(0, 0); sc.mount.setScale(0.78); }
-  sc.cameras.main.stopFollow(); sc.flyX = sc.cameras.main.scrollX; sc.bossSeen = false;
-  if (!quiet) { sc.banner(tr('Летимо!'), 30); SFX.play('check'); }
-}
 
 defLevel(6, { name: tr('Нічне село'), build: buildLevel6, mode: 'night', medal: [110, 160, 220],
   bg: [['w2_nsky', 0, 0.03], ['bg_hills', 0, 0.2], ['bg_village', -70, 0.45]], tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },

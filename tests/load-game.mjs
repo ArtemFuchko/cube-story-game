@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-// the scripts in the order of lang.js, without scenes/main.js (it starts Phaser) and online/coop.js (network)
+// the scripts in the order of lang.js, without scenes/main.js (it starts Phaser) and online/coop.js (network, invites)
 const LIST = fs.readFileSync(path.join(ROOT, 'lang.js'), 'utf8').match(/\[('engine\/core'[^\]]*)\]\.forEach/)[1];
 const FILES = [...LIST.matchAll(/'([\w/-]+)'/g)].map(m => m[1]).filter(f => f !== 'scenes/main' && f !== 'online/coop');
 
@@ -26,11 +26,11 @@ export function loadGame({ random = Math.random } = {}) {
     },
   };
   ctx.window = ctx; ctx.self = ctx; ctx.addEventListener = noop;
-  // scenes/main.js is not loaded: scripts that register their scenes on the game get a stub
-  ctx.game = { scene: { add: noop, getScene: () => null, getScenes: () => [] }, events: { once: noop, on: noop } };
+  // scenes/main.js is not loaded: like it, the loader sets the game (a stub) right after engine/core, so scripts can register their scenes
+  ctx.gameStub = { scene: { add: noop, getScene: () => null, getScenes: () => [] }, events: { once: noop, on: noop } };
   vm.createContext(ctx);
   // top-level const / class of one script are visible to the next ones: run them as one script, like the browser's shared global scope
-  const code = FILES.map(f => fs.readFileSync(path.join(ROOT, 'src', f + '.js'), 'utf8').replace(/^'use strict';/m, '')).join('\n;\n');
+  const code = FILES.map(f => fs.readFileSync(path.join(ROOT, 'src', f + '.js'), 'utf8').replace(/^'use strict';/m, '') + (f === 'engine/core' ? '\n;setGame(gameStub);' : '')).join('\n;\n');
   vm.runInContext(`'use strict';\n${code}\n;globalThis.__game = { AR, ARENAS, ArenaRef, arenaGeo, LEVELS, LVL, SUPER_MAX, TILE, HEROES };`, ctx, { filename: 'game-scripts.js' });
   return ctx.__game;
 }

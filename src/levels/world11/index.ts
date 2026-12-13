@@ -233,7 +233,6 @@ function sinkShip(sc: LvScene, s: any) {
   const ic = sc.sunkIcons[sc.sunk - 1]; if (ic) { ic.setAlpha(1).clearTint(); sc.tweens.add({ targets: ic, scale: ic.scale * 1.5, yoyo: true, duration: 200 }); }
   if (sc.sunk >= SINK_NEED) sc.time.delayedCall(900, () => !sc.won && sc.win());
 }
-function splash(sc: LvScene, x: number, y: number) { for (let i = 0; i < 6; i++) { const c = sc.add.circle(x + Phaser.Math.Between(-14, 14), y, Phaser.Math.Between(4, 8), 0xd8f4ff).setDepth(9); sc.tweens.add({ targets: c, y: y - Phaser.Math.Between(20, 50), x: c.x + Phaser.Math.Between(-20, 20), alpha: 0, duration: 450, onComplete: () => c.destroy() }); } SFX.noise(0.18, 0.06, 1500); }
 MODES.battle = {
   create(sc) {
     const cam = sc.cameras.main; cam.stopFollow(); cam.setScroll(0, 0);

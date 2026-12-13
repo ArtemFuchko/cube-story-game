@@ -1,10 +1,6 @@
 // «Кубічні історії»: mini-games for two (football, tennis). The menu of the games; each game registers itself in MINI
 // from its own file. Online play goes through the arena lobby and rooms (ArenaLobby with d.mode, server/minigame.go).
 'use strict';
-// MINI[mode] = { name, icon(scene, x, y, s), scene, bot(scene, lvl, hero) } — mode is the server room mode
-interface MiniGame { name: string; icon: (scene: any, x: number, y: number, s?: number) => any; scene: string; bot: (scene: any, lvl: number, hero: string) => void; rules?: string }
-const MINI: { [mode: string]: MiniGame } = {};
-const miniOrder = () => Object.keys(MINI);
 
 function ballIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
   const g = scene.add.graphics();
@@ -14,13 +10,6 @@ function ballIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
   return g;
 }
 
-function padIcon(scene: Phaser.Scene, x: number, y: number, s = 1, body = 0x7fd0ff) {
-  const g = scene.add.graphics();
-  g.fillStyle(AR_INK, 1); g.fillRoundedRect(x - 28 * s, y - 16 * s, 56 * s, 32 * s, 14 * s); g.fillStyle(body, 1); g.fillRoundedRect(x - 25 * s, y - 13 * s, 50 * s, 26 * s, 12 * s);
-  g.fillStyle(AR_INK, 1); g.fillRect(x - 18 * s, y - 2.5 * s, 14 * s, 5 * s); g.fillRect(x - 13.5 * s, y - 7 * s, 5 * s, 14 * s);
-  g.fillStyle(0xe8403a, 1); g.fillCircle(x + 11 * s, y + 3 * s, 4 * s); g.fillStyle(AR_GOLD, 1); g.fillCircle(x + 18 * s, y - 4 * s, 4 * s);
-  return g;
-}
 
 class MiniMenu extends Phaser.Scene {
   declare lvl: number; declare hero: string; declare bd: LevelBackdrop; declare sel: string; declare busy: boolean;

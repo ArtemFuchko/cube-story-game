@@ -184,3 +184,11 @@ function cornerButtons(scene: Phaser.Scene, top: number) {
       z.on('pointerdown', (p: Phaser.Input.Pointer, a: number, b: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); SFX.play('click'); LANG.next(); });
     }
 }
+
+// phone held upright: the game is shown turned by 90° (applyRot in scenes/main.ts)
+const ROT = { on: false, T: 0 };
+// release of held pointers (the listeners are in scenes/main.ts)
+function freePointer(p: Phaser.Input.Pointer) { p.isDown = false; p.primaryDown = false; p.buttons = 0; p.upTime = game.loop.time; if (p.id) p.active = false; }
+function releasePointers() {
+  try { for (const p of game.input.pointers) if (p.isDown || (p.id && p.active)) freePointer(p); } catch (e) {}
+}

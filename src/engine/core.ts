@@ -32,24 +32,15 @@ const HEROES = [
   { id: 'kira', name: tr('Кіра'), col: '#ff6ac0', superName: tr('Сальто'), tall: 36 },
 ];
 // texture-space bodies: [x, y, w, h] inside one frame. upd runs each frame instead of the walk; it returns false when the mob walks after it too
+// the Phaser game: scenes/main.ts creates it; undefined before that
+let game!: Phaser.Game;
+function setGame(g: Phaser.Game) { game = g; }
 const MOBS: { [k: string]: { init?(sc: LvScene, m: GameMob): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; [k: string]: any } } = {
   zombie: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 3, speed: 45 },
   skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 1, speed: 90 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
   // the big mutant is a tank: hits don't push him back; near the hero he stops for a moment, gets angry (red, flailing arms) and charges 30% faster
-  mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45, upd(sc, m, dt) {
-    const p = sc.player, dx = p.x - m.x, near = Math.abs(dx) < 270 && Math.abs(p.y - m.y) < 160, far = Math.abs(dx) > 480;
-    const row = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], ground = (c: number) => row && isSolid(row[Math.floor(c / TILE)]);
-    if (m.rage > 0) { m.rage -= dt; m.setVelocityX(0); m.x += Math.sin(sc.time.now / 25) * 1.5; if (m.rage <= 0) { m.angry = true; m.play('mutant_angry'); } return; }
-    if (!m.angry && near && !m.calmT) { m.rage = 500; m.anims.pause(); if (m.preFX) { if (!m.rageFx) m.rageFx = m.preFX.addGlow(0xff3a2a, 6, 0, false, 0.1, 12); } else m.setTint(0xff8a7a); SFX.play('ready'); m.dir = Math.sign(dx) || m.dir; m.setFlipX(m.dir < 0);
-      const mk = txt(sc, m.x + 30, m.body.y - 20, '💢', 30, '#ff4a3a', 0).setDepth(14); sc.tweens.add({ targets: mk, y: mk.y - 30, alpha: 0, delay: 500, duration: 500, onComplete: () => mk.destroy() }); return; }
-    if (m.angry && far) { m.angry = false; m.clearTint(); if (m.rageFx) { m.preFX!.remove(m.rageFx); m.rageFx = null; } m.play('mutant_walk'); m.calmT = 1500; }
-    if (m.calmT) { m.calmT = Math.max(0, m.calmT - dt); }
-    if (m.angry) { m.dir = Math.sign(dx) || m.dir; if (!m.preFX && !m.isTinted) m.setTint(0xff8a7a); if (Math.abs(dx) < 135 && Math.abs(p.y - m.y) < 120 && p.inv <= 0 && !sc.graced(m)) sc.hurt(Math.sign(dx) || 1); }   // the flailing arms reach further than the body
-    const ahead = m.x + m.dir * 50;
-    if (!ground(ahead) || m.body.blocked.left || m.body.blocked.right) { if (m.angry) { m.setVelocityX(0); m.setFlipX(m.dir < 0); return; } m.dir *= -1; }
-    m.setVelocityX(m.dir * m.speed * (m.angry ? 1.3 : 1)); m.setFlipX(m.dir < 0);
-  } },
+  mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45, upd(sc, m, dt) { sc.updateMutant(m, dt); } },
   zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'zriser_rise', riseAnim: 'zriser_rise' },
   jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 2, speed: 70, upd: (sc, m, dt) => !!sc.updateJumper(m, dt) },
   archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0, upd(sc, m, dt) { sc.updateArcher(m, dt); } },
@@ -329,7 +320,7 @@ const SHOP = {
   },
 };
 SHOP.sync().then(changed => {   // refresh the menu if purchases or prices arrived after it was drawn
-  // before scenes/main.js runs, `game` is the <div id="game"> of the page
+  // before scenes/main.js runs, game is not set yet
   const m: any = typeof game !== 'undefined' && game instanceof Phaser.Game && game.scene.getScene('menu');
   if (!m || !m.scene.isActive()) return;
   if (m.wardrobe) { if (!m.buying) m.openWardrobe(m.wardrobeHero); } else if (changed) m.scene.restart({ idx: m.idx });

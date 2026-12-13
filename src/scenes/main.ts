@@ -4,7 +4,6 @@
 // ---------------- start ----------------
 // ---------- phone held upright: show the game turned by 90°, so the kid just turns the phone ----------
 // (no «turn your phone» screen; works with auto-rotate off). Tablets in a narrow side panel get a letterboxed game instead.
-const ROT = { on: false, T: 0 };
 function deviceLandscape() {
   if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90;
   try { return !!(screen.orientation && /landscape/.test(screen.orientation.type)); } catch (e) { return false; }
@@ -20,13 +19,15 @@ function applyRot() {
 }
 applyRot();
 function gameWidth() { const a = ROT.on ? (window.innerHeight - ROT.T) / Math.max(1, window.innerWidth) : window.innerWidth / Math.max(1, window.innerHeight); return Math.round(Math.min(1400, Math.max(720, H * a))); }
-const game = new Phaser.Game({
+setGame(new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', backgroundColor: '#6fb8f4',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: gameWidth(), height: H },
   physics: { default: 'arcade', arcade: { debug: false } },
   input: { activePointers: 4 },
   scene: [Boot, Home, Menu, WorldMap, Game, Pause, Records, Finale],
-});
+}));
+// presence and in-game invites (ARINV in online/coop.ts) need the game
+setInterval(() => ARINV.ping(), 5000); setTimeout(() => ARINV.ping(), 1500);
 // rotated container: Phaser must measure the unrotated box and un-rotate touches (screen x, y -> game u = y - T, v = W - x)
 {
   const sm = game.scale, pb = sm.getParentBounds.bind(sm), ub = sm.updateBounds.bind(sm);
@@ -51,10 +52,6 @@ game.events.once('ready', () => { lastW = game.scale.width; refitSoon(400); setT
 // a phone call, the notification shade or Telegram's own sheets can swallow touchend: the held button (▲ in flight,
 // the joystick) then stays «pressed» forever. Release every pointer whenever the page loses focus or a touch is cancelled.
 // a freed touch slot must also lose `active`: Android reuses touch ids, and Phaser routes moves / ends by id to the first active slot
-function freePointer(p: Phaser.Input.Pointer) { p.isDown = false; p.primaryDown = false; p.buttons = 0; p.upTime = game.loop.time; if (p.id) p.active = false; }
-function releasePointers() {
-  try { for (const p of game.input.pointers) if (p.isDown || (p.id && p.active)) freePointer(p); } catch (e) {}
-}
 window.addEventListener('blur', releasePointers);
 window.addEventListener('pagehide', releasePointers);
 document.addEventListener('visibilitychange', () => { if (document.hidden) releasePointers(); });

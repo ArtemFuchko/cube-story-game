@@ -10,6 +10,7 @@ const EXT_ENTS: { [k: string]: LvEnt } = {}, MODES: { [k: string]: LvMode } = {}
 
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
 type LvLevel = { build(): any; bg: [string, number, number][]; tiles: { [k: string]: any }; [k: string]: any };
+const LVL: { [k: number]: LvLevel } = {};
 
 // the Game scene object is reused between runs: forget everything a mode put on it
 const MODE_KEYS = ['dark', 'catchK', 'coneG', 'stealthG', 'wasHidden', 'lightImg', 'nightAlpha', 'dawn', 'lights2', 'doors', 'air', 'airG', 'airIcon', 'airY', 'airHurtT', 'strokeT', 'vents', 'chaseX', 'chaseV', 'chaseWait', 'swarm',
