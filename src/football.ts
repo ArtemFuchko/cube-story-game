@@ -1,21 +1,28 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // «Кубічні історії»: mini-game «Футбол» for two. A living black and white ball, build blocks, a field in an arena world.
 // The rules here (FootRef) mirror server/football.go: the server is the judge online, FootRef judges bot matches locally.
 'use strict';
-const FB = { W: 960, G: AR.G, R: 22, GOAL_W: 96, BAR_H: 8, MATCH: 120000, GO: 1600, GOAL_MS: 2400, GRAV: 1300, KICK_VX: 620, KICK_VY: 380,
+const FB: { [k: string]: number } = { W: 960, G: AR.G, R: 22, GOAL_W: 96, BAR_H: 8, MATCH: 120000, GO: 1600, GOAL_MS: 2400, GRAV: 1300, KICK_VX: 620, KICK_VY: 380,
   SUP_VX: 1100, REACH: 80, BLOCK_MS: 6000, BLOCK_MAX: 3, RELOAD_MS: 8000, GOAL_COLS: 3, TRAP_FROM: 20000, COLS: 20, STEP: 10 };
 FB.BAR_Y = FB.G - 144;
 const FB_MOOD = { idle: 0, squish: 1, run: 2, dizzy: 3 };
 const FB_TEAM = [0x4aa8f0, 0xff8a2a];   // my side is always blue on my screen
 const FB_OWN = ['sava', 'ilya', 'alisa', 'sasha'];   // heroes with their own weapon-free idle / run / jump; the others are empty-handed anyway
+interface FbBall { x: number; y: number; vx: number; vy: number; mood: number; moodT: number; glow: number; touchT: number; fleeT: number }
+interface FbBlock { id: number; s: number; col: number; row: number; crack: number; born: number }
+interface FbPlayer { x: number; y: number; vx: number; f: number; low: boolean }
+interface FbBlockSpr { id: number; s: number; col: number; row: number; mine: boolean; spr: Phaser.GameObjects.Image; until: number }
+type FbBtn = Phaser.GameObjects.Container & { r?: number; bg?: Phaser.GameObjects.Arc };
 
 // no blocks in the 3 columns in front of your own goal: a wall there with the hero behind it stopped every shot
-function fbNearOwnGoal(s, col) { return s === 0 ? col < 2 + FB.GOAL_COLS : col > FB.COLS - 3 - FB.GOAL_COLS; }
+function fbNearOwnGoal(s: number, col: number): boolean { return s === 0 ? col < 2 + FB.GOAL_COLS : col > FB.COLS - 3 - FB.GOAL_COLS; }
 
 // ---------------- referee (bot matches; the same rules run on the server) ----------------
 // Canonical frame: slot 0 defends the left goal. emit(to, m): to = -1 both, else one slot.
 class FootRef {
-  constructor(emit) {
+  declare emit: (to: number, m: any) => void; declare clock: number; declare phase: string; declare phaseT: number; declare left: number; declare tmT: number; declare gold: boolean;
+  declare score: number[]; declare sup: number[]; declare blocks: FbBlock[]; declare blockID: number; declare used: number[]; declare reloadAt: number[]; declare p: FbPlayer[]; declare bumpT: number[];
+  declare trapNext: number; declare trap: { x: number; at: number } | null; declare played: number; declare ball: FbBall;
+  constructor(emit: (to: number, m: any) => void) {
     this.emit = emit; this.clock = 0; this.phase = 'idle'; this.phaseT = 0; this.left = FB.MATCH; this.tmT = 0; this.gold = false;
     this.score = [0, 0]; this.sup = [0, 0]; this.blocks = []; this.blockID = 0; this.used = [0, 0]; this.reloadAt = [0, 0]; this.p = [null, null]; this.bumpT = [0, 0];
     this.trapNext = 0; this.trap = null; this.played = 0; this.ball = null;
@@ -28,7 +35,7 @@ class FootRef {
     this.emit(-1, { t: 'ko', sc: this.score.slice(), sup: this.sup.slice(), left: this.left, gold: this.gold });
     this.sendBlocks();
   }
-  tick(dt) {
+  tick(dt: number) {
     this.clock += dt;
     if (this.phase === 'go') { this.phaseT -= dt; if (this.phaseT <= 0) { this.phase = 'play'; this.emit(-1, { t: 'go', left: this.left }); } }
     else if (this.phase === 'goal') {
@@ -37,7 +44,7 @@ class FootRef {
     } else if (this.phase === 'play') this.play(dt);
     if (this.phase !== 'end' && this.ball) this.sendBall();
   }
-  play(dt) {
+  play(dt: number) {
     this.played += dt;
     if (!this.gold) {
       this.left -= dt; this.tmT -= dt;
@@ -52,27 +59,27 @@ class FootRef {
     const b = this.ball; if (b.y < FB.BAR_Y + FB.BAR_H + FB.R * 0.5) return -1;
     if (b.x < FB.GOAL_W - FB.R) return 1; if (b.x > FB.W - FB.GOAL_W + FB.R) return 0; return -1;
   }
-  goal(s) {
+  goal(s: number) {
     this.score[s]++; this.phase = 'goal'; this.phaseT = FB.GOAL_MS;
     Object.assign(this.ball, { mood: FB_MOOD.dizzy, moodT: this.clock + FB.GOAL_MS, glow: 0, vx: this.ball.vx * 0.3 });
     this.emit(-1, { t: 'goal', s, sc: this.score.slice() });
   }
-  onMsg(s, m) {
+  onMsg(s: number, m: any) {
     if (m.t === 's') { if (this.state(s, m)) this.emit(1 - s, { t: 'o', x: Math.round(m.x), y: Math.round(m.y), vx: Math.round(m.vx), a: m.a, f: m.f, l: m.l, n: m.n }); }
     else if (m.t === 'k') this.kick(s, m);
     else if (m.t === 'bld') this.build(s, m);
     else return false;
     return true;
   }
-  state(s, m) {
+  state(s: number, m: any) {
     if (![m.x, m.y, m.vx].every(Number.isFinite) || m.x < -60 || m.x > FB.W + 60 || m.y < -400 || m.y > FB.G + 200) return false;
     this.p[s] = { x: m.x, y: m.y, vx: Phaser.Math.Clamp(m.vx, -1400, 1400), f: Math.sign(m.f), low: m.l === 1 }; return true;
   }
-  near(s, m) {
+  near(s: number, m: any): FbPlayer | null {
     const p = this.p[s]; if (!p || this.phase !== 'play' || !Number.isFinite(m.x) || Math.abs(m.x - p.x) > 120) return null;
     return { ...p, f: Math.sign(m.f) || 1 };
   }
-  kick(s, m) {
+  kick(s: number, m: any) {
     const p = this.near(s, m); if (!p) return;
     this.breakBlocks(s, p);
     const b = this.ball, fx = p.x + p.f * 28, fy = p.y - 40;
@@ -82,8 +89,8 @@ class FootRef {
     this.touched(FB_MOOD.squish, 300);
     this.emit(-1, { t: 'fx', k: 'kick', s, x: Math.round(b.x), y: Math.round(b.y), sup: this.sup.slice() });
   }
-  touched(mood, ms) { Object.assign(this.ball, { mood, moodT: this.clock + ms, touchT: this.clock }); }
-  breakBlocks(s, p) {
+  touched(mood: number, ms: number) { Object.assign(this.ball, { mood, moodT: this.clock + ms, touchT: this.clock }); }
+  breakBlocks(s: number, p: FbPlayer) {
     const x0 = Math.min(p.x, p.x + p.f * 70), x1 = Math.max(p.x, p.x + p.f * 70); let changed = false;
     for (const k of this.blocks) {
       const r = fbBlockRect(k); if (k.s === s || r.x1 < x0 || r.x0 > x1 || r.y1 < p.y - 90 || r.y0 > p.y) continue;
@@ -92,9 +99,9 @@ class FootRef {
     }
     if (changed) this.dropBlocks(k => k.crack >= 2);
   }
-  blockAt(col, row) { return this.blocks.find(k => k.col === col && k.row === row); }
-  freeRow(col) { for (let row = 0; row < 2; row++) if (!this.blockAt(col, row)) return row; return -1; }
-  build(s, m) {
+  blockAt(col: number, row: number) { return this.blocks.find(k => k.col === col && k.row === row); }
+  freeRow(col: number) { for (let row = 0; row < 2; row++) if (!this.blockAt(col, row)) return row; return -1; }
+  build(s: number, m: any) {
     const p = this.near(s, m); if (!p || this.clock < this.reloadAt[s]) return;
     let col = Phaser.Math.Clamp(Math.floor((p.x + p.f * 44) / TILE), 2, FB.COLS - 3), row = this.freeRow(col);
     if (row < 0) { col = Phaser.Math.Clamp(col + p.f, 2, FB.COLS - 3); row = this.freeRow(col); if (row < 0) return; }
@@ -105,14 +112,14 @@ class FootRef {
     this.sendBlocks();
     this.popOut(s, k);
   }
-  popOut(s, k) {
+  popOut(s: number, k: FbBlock) {
     const r = fbBlockRect(k), b = this.ball;
     if (b.x + FB.R > r.x0 && b.x - FB.R < r.x1 && b.y + FB.R > r.y0 && b.y - FB.R < r.y1) { b.y = r.y0 - FB.R; b.vy = -650; this.touched(FB_MOOD.squish, 300); }
     const o = this.p[1 - s];
     if (o && o.x + 18 > r.x0 && o.x - 18 < r.x1 && o.y > r.y0 && o.y - 110 < r.y1) this.emit(1 - s, { t: 'pop' });
   }
   expireBlocks() { if (this.blocks.some(k => this.clock - k.born >= FB.BLOCK_MS)) this.dropBlocks(k => this.clock - k.born >= FB.BLOCK_MS); }
-  dropBlocks(gone) {
+  dropBlocks(gone: (k: FbBlock) => boolean) {
     this.blocks = this.blocks.filter(k => !gone(k));
     for (const k of this.blocks) if (k.row === 1 && !this.blockAt(k.col, 0)) k.row = 0;
     this.sendBlocks();
@@ -133,13 +140,13 @@ class FootRef {
     }
   }
   // ---------- the living ball ----------
-  physics(dt) {
+  physics(dt: number) {
     for (let left = dt; left > 0; left -= FB.STEP) this.step(Math.min(left, FB.STEP) / 1000);
     const b = this.ball;
     if (b.mood !== FB_MOOD.idle && this.clock >= b.moodT) b.mood = FB_MOOD.idle;
     if (this.phase === 'play') this.flee();
   }
-  step(sec) {
+  step(sec: number) {
     const b = this.ball, R = FB.R;
     b.vy += FB.GRAV * (b.glow ? 0.25 : 1) * sec; b.x += b.vx * sec; b.y += b.vy * sec;
     if (b.y + R > FB.G) { b.y = FB.G - R; b.vy = -b.vy * 0.55; if (Math.abs(b.vy) < 120) b.vy = 0; b.vx *= 1 - Math.min(1, 1.6 * sec); }
@@ -151,7 +158,7 @@ class FootRef {
     if (hit) b.glow = 0;
     this.bump(0); this.bump(1);
   }
-  bump(s) {
+  bump(s: number) {
     const p = this.p[s], b = this.ball; if (!p || this.clock < this.bumpT[s]) return;
     const top = p.y - (p.low ? 60 : 110), dx = b.x - Phaser.Math.Clamp(b.x, p.x - 18, p.x + 18), dy = b.y - Phaser.Math.Clamp(b.y, top, p.y);
     if (dx * dx + dy * dy >= FB.R * FB.R) return;
@@ -173,10 +180,10 @@ class FootRef {
     const dir = b.x < this.p[near].x ? -1 : 1;
     Object.assign(b, { vx: dir * 190, vy: -320, fleeT: this.clock + 1300, mood: FB_MOOD.run, moodT: this.clock + 600 });
   }
-  forfeit(s) { if (this.phase === 'end') return; this.phase = 'end'; this.emit(-1, { t: 'end', w: 1 - s, sc: this.score.slice() }); }
+  forfeit(s: number) { if (this.phase === 'end') return; this.phase = 'end'; this.emit(-1, { t: 'end', w: 1 - s, sc: this.score.slice() }); }
 }
-function fbBlockRect(k) { const x0 = k.col * TILE, y1 = FB.G - k.row * TILE; return { x0, y0: y1 - TILE, x1: x0 + TILE, y1 }; }
-function fbBounce(b, x0, y0, x1, y1, bounce) {
+function fbBlockRect(k: { col: number; row: number }) { const x0 = k.col * TILE, y1 = FB.G - k.row * TILE; return { x0, y0: y1 - TILE, x1: x0 + TILE, y1 }; }
+function fbBounce(b: { x: number; y: number; vx: number; vy: number }, x0: number, y0: number, x1: number, y1: number, bounce: number): boolean {
   const dx = b.x - Phaser.Math.Clamp(b.x, x0, x1), dy = b.y - Phaser.Math.Clamp(b.y, y0, y1), d = Math.hypot(dx, dy);
   if (d >= FB.R) return false;
   const nx = d > 0 ? dx / d : 0, ny = d > 0 ? dy / d : -1;   // the centre inside the box: out through the top
@@ -186,26 +193,39 @@ function fbBounce(b, x0, y0, x1, y1, bounce) {
 }
 
 // weapon-free hero anims under the key prefix fb_<hero> (the Fighter plays ak + '_idle' ... like a skin)
-function footAnims(scene, hero) {
+function footAnims(scene: Phaser.Scene, hero: string): string {
   const pre = 'fb_' + hero, src = scene.textures.exists(pre + '_idle') ? pre : hero, kick = scene.textures.exists(pre + '_kick') ? pre + '_kick' : hero + '_attack';
-  const an = scene.anims, A = (key, tex, rate, rep = -1, frames) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
+  const an = scene.anims, A = (key: string, tex: string, rate: number, rep = -1, frames?: number[]) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
   A(pre + '_idle', src + '_idle', 5); A(pre + '_run', src + '_run', 14);
   A(pre + '_up', src + '_jump', 1, 0, [0]); A(pre + '_down', src + '_jump', 1, 0, [1]); A(pre + '_hurt', src + '_jump', 1, 0, [1]);
   A(pre + '_attack', kick, 18, 0); A(pre + '_super', kick, 12, 0); A(pre + '_slide', kick, 10, 0);
   return pre;
 }
-const footArt = hero => FB_OWN.includes(hero) ? ['idle', 'run', 'jump', 'kick'].map(a => `fb_${hero}_${a}`) : hero === 'matvii' ? [] : [`fb_${hero}_kick`];
+const footArt = (hero: string): string[] => FB_OWN.includes(hero) ? ['idle', 'run', 'jump', 'kick'].map(a => `fb_${hero}_${a}`) : hero === 'matvii' ? [] : [`fb_${hero}_kick`];
 
 // ---------------- the match ----------------
 // data: { mode: 'bot'|'net', lvl, slot, me: {name, hero, pre, id}, opp: {...}, room, quick }
 // The screen is the LOCAL frame: my goal is on the left. Online, slot 1 sees the field mirrored (x -> W - x).
 class FootMatch extends Phaser.Scene {
+  declare d: any; declare mode: string; declare lvl: number; declare slot: number; declare op: number; declare mir: boolean;
+  declare phase: string; declare score: number[]; declare sup: number[]; declare left: number; declare gold: boolean; declare ended: boolean;
+  declare sendT: number; declare ballS: any; declare blockSpr: FbBlockSpr[]; declare blkUsed: number[]; declare reloadEnd: number[]; declare waitOv: any[] | null; declare held: any; declare laughT: number; declare spin: number;
+  declare bot: { kickCd: number; buildCd: number; jumpCd: number }; declare botHeld: any;
+  declare bg: any[]; declare me: any; declare opp: any; declare F: any[]; declare rings: Phaser.GameObjects.Ellipse[]; declare keys: Record<string, Phaser.Input.Keyboard.Key> | null;
+  declare ref: FootRef; declare send: (m: any) => void;
+  declare solids: Phaser.Physics.Arcade.StaticGroup; declare blockG: Phaser.Physics.Arcade.StaticGroup; declare goals: Phaser.GameObjects.Image[];
+  declare ghost: Phaser.GameObjects.Graphics; declare reloadG: Phaser.GameObjects.Graphics; declare trapG: Phaser.GameObjects.Graphics;
+  declare shadow: Phaser.GameObjects.Ellipse; declare glow: Phaser.GameObjects.Arc; declare ball: Phaser.GameObjects.Sprite;
+  declare ui: Phaser.GameObjects.Container; declare boardG: Phaser.GameObjects.Graphics; declare btnG: Phaser.GameObjects.Graphics; declare av: Phaser.GameObjects.Container[]; declare scoreT: Phaser.GameObjects.Text[];
+  declare btn: Record<string, FbBtn>; declare menuB: Phaser.GameObjects.Container; declare menuZ: Phaser.GameObjects.Zone;
+  declare top: number; declare bx: number; declare by: number; declare boardKey: string; declare trailT: number;
+  declare showWait: (s: string, secs: number) => void; declare hideWait: () => void; declare spark: (x: number, y: number) => void; declare cleanup: () => void; declare autoPause: () => void;
   constructor() { super('footMatch'); }
-  init(d) {
+  init(d: any) {
     this.d = d; this.mode = d.mode || 'bot'; this.lvl = d.lvl || 1; this.slot = d.slot || 0; this.op = 1 - this.slot; this.mir = this.slot === 1;
     this.phase = 'go'; this.score = [0, 0]; this.sup = [0, 0]; this.left = FB.MATCH; this.gold = false; this.ended = false;
     this.sendT = 0; this.ballS = null; this.blockSpr = []; this.blkUsed = [0, 0]; this.reloadEnd = [0, 0]; this.waitOv = null; this.held = {}; this.laughT = 0; this.spin = 0;
-    this.bot = { planT: 0, kickCd: 0, buildCd: 4000, jumpCd: 0 };
+    this.bot = { kickCd: 0, buildCd: 4000, jumpCd: 0 };
   }
   preload() {
     loadWorldArt(this, [this.lvl]); const LV = LVL[this.lvl]; if (LV && LV.preload) LV.preload(this);
@@ -228,7 +248,7 @@ class FootMatch extends Phaser.Scene {
     this.F = []; this.F[this.slot] = this.me; this.F[this.op] = this.opp;
     this.rings = FB_TEAM.map(c => this.add.ellipse(0, 0, 64, 13, c, 0.85).setStrokeStyle(3, AR_INK).setDepth(8));   // team colour under the feet
     this.buildBall(); this.buildHUD();
-    this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,SPACE,A,D,W,S,J,K,X,C,Z,L,B') : null;
+    this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,SPACE,A,D,W,S,J,K,X,C,Z,L,B') as Record<string, Phaser.Input.Keyboard.Key> : null;
     this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => { this.scale.off('resize', this.layoutUI, this); this.cleanup(); });
     this.cameras.main.fadeIn(250); this.camTo(true);
     SFX.playMusic(this, (LVL[this.lvl] && LVL[this.lvl].music) || 'music_menu');
@@ -280,8 +300,8 @@ class FootMatch extends Phaser.Scene {
     arAvatar(this, 0, 0, 24, this.d.me, this.av[0]); arAvatar(this, 0, 0, 24, this.d.opp, this.av[1]);
     this.scoreT = [txt(this, 0, 0, '0', 44, '#ffffff', 8), txt(this, 0, 0, '0', 44, '#ffffff', 8)]; ui.add(this.scoreT);
     this.input.addPointer(3); this.btn = {};
-    const mk = (id, r, frame) => {
-      const c = this.add.container(0, 0), g = this.add.circle(0, 0, r, AR_INK, 0.38).setStrokeStyle(4, 0xffffff, 0.7); c.add(g);
+    const mk = (id: string, r: number, frame?: number) => {
+      const c: FbBtn = this.add.container(0, 0), g = this.add.circle(0, 0, r, AR_INK, 0.38).setStrokeStyle(4, 0xffffff, 0.7); c.add(g);
       if (frame != null) c.add(this.add.image(0, 0, 'fb_btn', frame).setScale(r / 50));
       else c.add(txt(this, 0, 0, { left: '◀︎', right: '▶︎', jump: '▲', super: '★' }[id], r * 0.62, id === 'super' ? '#ffd23f' : '#ffffff', 5));
       c.r = r; c.bg = g; ui.add(c); this.btn[id] = c; return c;
@@ -537,6 +557,7 @@ for (const k of ['showWait', 'hideWait', 'spark', 'cleanup', 'autoPause']) FootM
 
 // ---------------- result ----------------
 class FootResult extends Phaser.Scene {
+  declare d: any; declare meRematch: boolean; declare oppRematch: boolean; declare bg: any[]; declare rem: any;
   constructor() { super('footResult'); }
   init(d) { this.d = d; this.meRematch = false; }
   create() {

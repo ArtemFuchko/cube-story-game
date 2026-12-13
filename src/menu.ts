@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Main screen (Home), hero choice (Menu), world map (WorldMap).
 'use strict';
 
@@ -11,6 +10,7 @@ function continueLevel() {
   return L;
 }
 class Home extends Phaser.Scene {
+  declare going: boolean; declare bd: LevelBackdrop; declare walletTxt: any;
   constructor() { super('home'); }
   create() {
     this.going = false;   // the scene object is reused: a previous «Продовжити» must not lock the buttons
@@ -52,11 +52,17 @@ class Home extends Phaser.Scene {
     if (typeof MINI !== 'undefined' && miniOrder().length) arBtn(this, w - 112 - si, H - 116, tr('Міні-ігри'), () => { if (this.going) return; this.going = true; this.scene.start('miniMenu'); }, { w: 190, h: 56, size: 24, fill: 0x7fd0ff, icon: (sc, x, y) => padIcon(sc, x - 4, y, 0.6, 0xffffff) });
     if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', play);
   }
-  update(t) { this.bd.update(t); }
+  update(t: number) { this.bd.update(t); }
 }
 
 // ---------------- menu: choose a hero ----------------
+interface HeroCard { h: (typeof HEROES)[number]; ring: Phaser.GameObjects.Ellipse; spr: any; nm: any; sup: any; hg?: Phaser.GameObjects.Image; hz?: Phaser.GameObjects.Zone; picking?: boolean }
 class Menu extends Phaser.Scene {
+  declare keepIdx: number | null; declare wardrobe: Phaser.GameObjects.GameObject[] | null; declare snapTw: Phaser.Tweens.Tween | null; declare picked: boolean; declare buying: boolean;
+  declare drag: { x0: number; y0: number; s0: number; t0: number; moved: boolean; lx: number; lt: number; v: number } | null;
+  declare bg: Phaser.GameObjects.TileSprite[]; declare sp: number; declare idx: number; declare scrollX: number; declare heroSprites: { [id: string]: any }; declare cards: HeroCard[];
+  declare arrows: { t: any; z: Phaser.GameObjects.Zone }[]; declare dots: Phaser.GameObjects.Arc[]; declare walletTxt: any; declare arenaBtn: any; declare wardrobeHero: HeroCard['h'];
+  declare wdScroll: number | null; declare wdTop: Phaser.Cameras.Scene2D.Camera | null; declare topSet: Set<Phaser.GameObjects.GameObject>; declare wdCam: Phaser.Cameras.Scene2D.Camera | null; declare wdCleanup: (() => void) | null;
   constructor() { super('menu'); }
   init(d) { this.keepIdx = d && d.idx != null ? d.idx : null; this.wardrobe = null; this.drag = null; this.snapTw = null; this.picked = false; }
   create() {
@@ -79,7 +85,7 @@ class Menu extends Phaser.Scene {
       const ring = this.add.ellipse(0, y, 150, 30, 0xffffff, h.id === last ? 0.55 : 0.25);
       const spr = heroSprite(this, 0, y, h.id, skinPre(h.id), CS * 1.25); this.heroSprites[h.id] = spr;
       const nm = fitText(txt(this, 0, y - 205, '', 32, h.col, 8), SP - 78, { full: h.name, ellipsis: true, minSize: 22 }), sup = txt(this, 0, y - 172, h.superName, 17, '#ffffff', 5);
-      const card = { h, ring, spr, nm, sup };
+      const card: HeroCard = { h, ring, spr, nm, sup };
       // wardrobe: a hanger next to the name, only for heroes that have skins (on top of the carousel for input)
       if (SKINS[h.id]) {
         card.hg = this.add.image(0, y - 207, 'hanger').setScale(0.46);
@@ -176,7 +182,7 @@ class Menu extends Phaser.Scene {
     c.picking = true; c.spr.play(c.spr.heroPre + '_attack'); c.ring.setFillStyle(0xffd23f, 0.8);
     this.time.delayedCall(320, () => this.scene.start('home'));
   }
-  update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; if (this.cards) this.layoutCards(); }
+  update(t: number) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; if (this.cards) this.layoutCards(); }
   openWardrobe(h) {
     if (this.wardrobeHero !== h) this.wdScroll = null;   // reopening the same hero (after buying / picking) keeps the scroll
     this.closeWardrobe(); this.wardrobeHero = h;
@@ -360,7 +366,7 @@ class Menu extends Phaser.Scene {
     let sc = this.wdScroll != null ? this.wdScroll : Phaser.Math.Clamp(selIdx * (cw + gap) - tw / 2 + cw / 2, 0, max), d = null;
     const chev = this.add.graphics().setDepth(209); objs.push(chev); this.cameras.main.ignore(chev);   // drawn by the card camera, on top of the cards
     const set = v => { sc = this.wdScroll = Phaser.Math.Clamp(v, 0, max); cam.setScroll(vx + sc, vy);
-      chev.clear(); for (const [on, x, dir] of [[sc > 2, vx + sc + 18, -1], [sc < max - 2, vx + sc + vw - 18, 1]]) if (on) {
+      chev.clear(); for (const [on, x, dir] of [[sc > 2, vx + sc + 18, -1], [sc < max - 2, vx + sc + vw - 18, 1]] as [boolean, number, number][]) if (on) {
         const y = vy + vh / 2; chev.fillStyle(0x1c1420, 0.75); chev.fillCircle(x, y, 20); chev.fillStyle(0xffd23f, 1); chev.fillTriangle(x + dir * 9, y, x - dir * 5, y - 10, x - dir * 5, y + 10); } };
     set(sc);
     // the cards swallow pointerdown/up, so the drag is read from pointermove alone (downX = where the finger landed)
@@ -389,6 +395,8 @@ function gemAmount(scene, x, y, n, size, color, depth = 0, align = 'center') {
 
 // ---------------- world map ----------------
 class WorldMap extends Phaser.Scene {
+  declare heroId: string; declare pageReq: number | null; declare selI: number; declare page: number; declare bd: LevelBackdrop; declare sw: { x: number; y: number } | null;
+  declare pts: { x: number; y: number }[]; declare selRing: Phaser.GameObjects.Arc; declare locked: boolean; declare playB: any; declare hero: any; declare heroTw: Phaser.Tweens.Tween; declare going: boolean;
   constructor() { super('map'); }
   init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.pageReq = d && d.page != null ? d.page : null; }
   create() {
@@ -487,7 +495,7 @@ class WorldMap extends Phaser.Scene {
         if (!this.sys || !this.sys.isActive() || !this.textures.exists(k)) return;
         const fr = this.textures.getFrame(k, 0), hx = fr.width * 0.505, hy = fr.height * 0.43, hs = fr.height * 0.36;   // the head sits here in every 410x350 idle frame
         const img = this.add.image(x, y, k, 0).setOrigin(hx / fr.width, hy / fr.height).setCrop(hx - hs / 2, hy - hs / 2, hs, hs).setScale(46 / hs);
-        const mk = this.make.graphics({ add: false }); mk.fillStyle(0xffffff); mk.fillCircle(x, y, 21); img.setMask(mk.createGeometryMask());
+        const mk = this.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options); mk.fillStyle(0xffffff); mk.fillCircle(x, y, 21); img.setMask(mk.createGeometryMask());
         if (!won) img.setTint(0x6a6280);
         this.add.circle(x, y, 23).setStrokeStyle(4, 0x1c1420);
         if (!won) txt(this, x + 16, y + 16, '🔒\uFE0E', 14, '#ffffff', 4);
@@ -496,7 +504,7 @@ class WorldMap extends Phaser.Scene {
       if (won) { bg.setInteractive({ useHandCursor: true }); bg.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId, world: 1 }); }); }
     });
   }
-  select(i, instant) {
+  select(i: number, instant?: boolean) {
     const p = this.pts[i], L = LEVELS[i]; this.selI = i; store.set('mapSel', L.id);
     this.selRing.setPosition(p.x, p.y); this.bd.set(L.id);
     if (instant) return;
@@ -513,5 +521,5 @@ class WorldMap extends Phaser.Scene {
     const L = LEVELS[this.selI]; store.set('mapSel', L.id);
     this.cameras.main.fadeOut(200); this.time.delayedCall(220, () => this.scene.start('game', { hero: this.heroId, level: L.id }));
   }
-  update(t) { this.bd.update(t); }
+  update(t: number) { this.bd.update(t); }
 }

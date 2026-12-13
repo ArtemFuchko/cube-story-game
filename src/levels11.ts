@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 13 «Цукеркова країна» (levels 61-65). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots,
 // clearShots, bossBase, bossDown) and adds three mechanics, all in one mode: jelly trampolines (land on one and fly
 // up 6 rows), the ice-cream bridge (take a cone, the attack button throws a scoop, the chocolate river freezes

@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 14 «Дикий Захід» (levels 66-70). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // bossBase, bossDown, makeTreasure) and adds: mini-games in the town (a duel, shooting bottles, lassoing a sliding post)
 // that open the road, a handcar pumped along a broken track, a lasso that pulls crates, foes and the hero
@@ -127,7 +126,7 @@ function wsMgStart(sc, B) {
     sc.mg.t = 1500 + Math.random() * 1500;
   } else if (B.kind === 'bottles') {
     for (let i = 0; i < 6; i++) wsMgAdd(sc, sc.add.image(gx + 140 + i * TILE, gy - 70, 'w14_plank').setDisplaySize(TILE, TILE).setDepth(3));
-    const seq = ['b', 'b', 'b', 'b', 'b', 'b', 'c', 'c'].map(v => [Math.random(), v]).sort((a, c) => a[0] - c[0]).map(v => v[1]); while (seq[0] === 'c') seq.push(seq.shift());
+    const seq = ['b', 'b', 'b', 'b', 'b', 'b', 'c', 'c'].map(v => [Math.random(), v] as [number, string]).sort((a, c) => a[0] - c[0]).map(v => v[1]); while (seq[0] === 'c') seq.push(seq.shift());
     sc.mg.seq = seq; sc.mg.st = 'gap'; sc.mg.t = 700;
     sc.mg.icons = [0, 1, 2, 3, 4].map(i => wsMgAdd(sc, sc.add.image(w / 2 + (i - 2) * 34, 92, 'w14_bottle', 0).setScale(0.45).setScrollFactor(0).setDepth(106).setAlpha(0.35)));
   } else {
@@ -138,7 +137,7 @@ function wsMgStart(sc, B) {
     sc.mg.icons = [0, 1, 2].map(i => wsMgAdd(sc, sc.add.circle(w / 2 + (i - 1) * 40, 92, 13, 0xe0c080, 0.35).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(106)));
   }
 }
-function wsMgEnd(sc, keepCam) {
+function wsMgEnd(sc, keepCam?) {
   if (!sc.mg) return; for (const o of sc.mg.objs) { sc.tweens.killTweensOf(o); o.destroy(); } sc.mg = null;
   if (!keepCam) { const cam = sc.cameras.main; sc.tweens.killTweensOf(cam); cam.startFollow(sc.player, true, 0.12, 0.1, 0, 60); }
 }

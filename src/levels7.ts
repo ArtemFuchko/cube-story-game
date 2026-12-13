@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 9 «Космос» (levels 41-45), the last world. Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots,
 // clearShots, bossBase, bossDown, mountUp, MODES.fly) and adds two mechanics: a jetpack (hold jump to fly, the fuel
 // icon empties, green orbs refill it) and gravity pads on the station (step on the arrow and you walk on the ceiling).
@@ -214,7 +213,7 @@ function buildLevel41() {
   const b = mk(240), G = b.G;
   b.ground(0, 12); b.ent('start', 3); b.gems(5, 7, 7); b.ent('rocket', 10, G);
   for (const [x, r] of [[18, 5], [26, 3], [34, 7], [44, 4], [54, 6], [64, 2], [74, 7], [86, 4], [96, 6], [108, 3], [120, 7], [132, 5], [144, 2], [156, 6], [168, 4], [180, 7], [192, 3], [204, 5], [216, 6]]) b.gems(x, x + 2, r);
-  const rocks = [[24, 6], [30, 2], [38, 8, 'aster2', 1.5], [48, 4], [56, 7, 'sjunk'], [62, 2, 'aster2'], [70, 5, 'aster', 1.6], [80, 8], [88, 3, 'sjunk'], [96, 6, 'aster2'], [104, 2], [112, 7, 'aster', 1.5],
+  const rocks: [number, number, string?, number?][] = [[24, 6], [30, 2], [38, 8, 'aster2', 1.5], [48, 4], [56, 7, 'sjunk'], [62, 2, 'aster2'], [70, 5, 'aster', 1.6], [80, 8], [88, 3, 'sjunk'], [96, 6, 'aster2'], [104, 2], [112, 7, 'aster', 1.5],
     [120, 4, 'aster2'], [128, 8, 'sjunk'], [136, 3], [142, 6, 'aster2', 1.6], [150, 2, 'sjunk'], [158, 7], [166, 4, 'aster2'], [174, 8, 'aster', 1.5], [182, 3, 'sjunk'], [190, 6], [198, 2, 'aster2'], [206, 5, 'aster', 1.6], [214, 8, 'sjunk'], [222, 4]];
   for (const [x, r, k, big] of rocks) b.ent(k || 'aster', x, r, { big: big || 1, v: 90 + (x % 5) * 15 });
   for (const x of [80, 160]) b.ent('airck', x, 7);

@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 8 «Кіберпанк» (levels 36-40): the city of tomorrow among glass towers. Uses the helpers of levels2.js
 // (mk, defLevel, loadArt, shoot, updateShots, clearShots, bossBase, bossDown, MODES.fly) and adds one new mechanic,
 // holo-bridges: glowing tiles that appear and vanish in rhythm (cyan = stand on it, yellow + flicker = about to go,
@@ -189,7 +188,7 @@ function buildLevel37() {
   const b = mk(240), G = b.G;
   b.ground(0, 12); b.ent('start', 3); b.gems(5, 7, 7); b.ent('mycar', 10, G);
   for (const [x, r] of [[18, 5], [26, 3], [34, 7], [44, 4], [54, 6], [64, 2], [74, 7], [86, 4], [96, 6], [108, 3], [120, 7], [132, 5], [144, 2], [156, 6], [168, 4], [180, 7], [192, 3], [204, 5], [216, 6]]) b.gems(x, x + 2, r);
-  const lanes = [[24, 6, 'taxi'], [32, 3, 'pod'], [40, 8, 'taxi'], [50, 5, 'pod'], [58, 2, 'taxi'], [66, 7, 'pod'], [76, 4, 'taxi'], [84, 8, 'pod'], [92, 2, 'taxi'], [100, 6, 'pod'], [110, 4, 'taxi'], [118, 8, 'pod'],
+  const lanes: [number, number, string][] = [[24, 6, 'taxi'], [32, 3, 'pod'], [40, 8, 'taxi'], [50, 5, 'pod'], [58, 2, 'taxi'], [66, 7, 'pod'], [76, 4, 'taxi'], [84, 8, 'pod'], [92, 2, 'taxi'], [100, 6, 'pod'], [110, 4, 'taxi'], [118, 8, 'pod'],
     [126, 3, 'taxi'], [134, 6, 'pod'], [142, 8, 'taxi'], [150, 4, 'pod'], [158, 2, 'taxi'], [166, 7, 'pod'], [174, 5, 'taxi'], [182, 3, 'pod'], [190, 8, 'taxi'], [198, 5, 'pod'], [206, 2, 'taxi'], [214, 7, 'pod'], [222, 4, 'taxi']];
   for (const [x, r, k] of lanes) b.ent(k, x, r);
   for (const x of [80, 160]) b.ent('airck', x, 7);

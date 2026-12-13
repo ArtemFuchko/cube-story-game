@@ -1,11 +1,10 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Worlds 2-4 of the map (levels 6-20). Each world is a page of 5 levels; the last one has the boss.
 // The level engine is game.js; this file adds level layouts, extra entities (EXT_ENTS), level modes (MODES:
 // night, swim, chase, surf, fly, ride, ice, stealth, lowgrav) and the new bosses. Art is baked in the studio
 // (2d-video engine/worlds2.js → assets/w2_*, w3_*, w4_*) and streamed per level instead of at boot.
 
 // ---------------- lazy art ----------------
-function loadArt(scene, keys, done) {
+function loadArt(scene, keys, done?) {
   const man = scene.cache.json.get('man') || {}; let n = 0;
   for (const k of keys) {
     if (scene.textures.exists(k) || !man[k]) continue;
@@ -16,13 +15,13 @@ function loadArt(scene, keys, done) {
   if (done) { if (!n) done(); else { scene.load.once('complete', done); if (!scene.load.isLoading()) scene.load.start(); } }
 }
 function worldAnims(scene) {
-  const A = (key, tex, rate, rep = -1, frames) => { if (!scene.textures.exists(tex)) return; const ex = scene.anims.get(key); if (ex && ex.frames.length) return; if (ex) scene.anims.remove(key); scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
+  const A = (key, tex, rate, rep = -1, frames?) => { if (!scene.textures.exists(tex)) return; const ex = scene.anims.get(key); if (ex && ex.frames.length) return; if (ex) scene.anims.remove(key); scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
   for (const k in MOBS) A(k + '_walk', MOBS[k].tex, MOBS[k].rate || 8);
   A('w_phantom', 'w2_phantom', 8); A('w_stormking', 'w2_stormking', 7); A('w_jelly', 'w2_jelly', 6); A('w_cart', 'w3_cart', 8); A('w_bonfire', 'w2_bonfire', 8);
   A('w_dragon', 'w4_dragon', 7); A('w_ender', 'w4_ender', 6); A('w_ender_angry', 'w4_ender_angry', 10); A('w_wings', 'w4_wings', 8); A('w_wings_flap', 'w4_wings', 18, 0);
 }
 // the world map shows the selected level's backdrop: stream the page's backgrounds, then redraw
-function loadWorldArt(scene, ids, done) {
+function loadWorldArt(scene, ids, done?) {
   const keys = []; for (const id of ids) { const L = LVL[id]; if (!L || !L.art) continue; for (const b of L.bg) keys.push(b[0]); for (const k in L.tiles) [].concat(L.tiles[k]).forEach(t => keys.push(t)); }
   loadArt(scene, keys, done);
 }
@@ -40,7 +39,13 @@ function heroSpin(sc) {
 function resetModeState(sc) { for (const k of MODE_KEYS) sc[k] = undefined; }
 
 // ---------------- builder ----------------
-function mk(W, G = 9) {
+interface LevelBuilder {
+  W: number; G: number; grid: string[][]; ents: any[]; set(x: number, y: number, ch: string): void;
+  ground(a: number, b: number, ch?: string, top?: number): void; pool(a: number, b: number, ch?: string, top?: number): void; plat(a: number, b: number, row: number, ch?: string): void;
+  ceil(a: number, b: number, to: number, ch?: string): void; col(x: number, y0: number, y1: number, ch?: string): void; ent(type: string, x: number, row?: number, extra?: any): void; gems(a: number, b: number, row: number): void;
+  insides?: number[][]; pools?: any[];
+}
+function mk(W: number, G = 9): LevelBuilder {
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.')), ents = [];
   const set = (x, y, ch) => { if (x >= 0 && x < W && y >= 0 && y < ROWS) grid[y][x] = ch; };
   return {
@@ -50,7 +55,7 @@ function mk(W, G = 9) {
     plat(a, b, row, ch = '=') { for (let x = a; x <= b; x++) set(x, row, ch); },
     ceil(a, b, to, ch = 'C') { for (let x = a; x <= b; x++) for (let y = 0; y <= to; y++) set(x, y, ch); },
     col(x, y0, y1, ch = 'S') { for (let y = y0; y <= y1; y++) set(x, y, ch); },
-    ent(type, x, row = G, extra) { ents.push({ type, x, row, ...(extra || {}) }); },
+    ent(type, x, row = G, extra?) { ents.push({ type, x, row, ...(extra || {}) }); },
     gems(a, b, row) { for (let x = a; x <= b; x++) ents.push({ type: 'd', x, row }); },
   };
 }
@@ -81,7 +86,7 @@ function stompCheck(sc, dt) {
   }
 }
 // projectiles shared by the new bosses and mobs: { img, vx, vy, g (gravity), life }
-function shoot(sc, x, y, vx, vy, opts = {}) {
+function shoot(sc, x, y, vx, vy, opts: { key?: string; scale?: number; r?: number; col?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
   const img = opts.key ? sc.add.sprite(x, y, opts.key).setScale(opts.scale || 0.5) : sc.add.circle(x, y, opts.r || 14, opts.col || 0xfff07a).setStrokeStyle(4, 0x1c1420);
   if (opts.anim) img.play(opts.anim);
   img.setDepth(15); (sc.shots = sc.shots || []).push({ img, vx, vy, g: opts.g || 0, life: opts.life || 4000, r: opts.hit || 26 });
@@ -255,7 +260,7 @@ MODES.swim = {
   },
   respawn(sc) { sc.air = 100; },
 };
-function bubbleAt(sc, x, y, big) {
+function bubbleAt(sc, x, y, big?) {
   const c = sc.add.circle(x, y, big ? Phaser.Math.Between(7, 12) : Phaser.Math.Between(4, 7)).setStrokeStyle(3, 0xd8ffff, 0.9).setDepth(9);
   sc.tweens.add({ targets: c, y: y - (big ? 420 : 160), x: x + Phaser.Math.Between(-20, 20), alpha: 0.2, duration: big ? 1800 : 1100, onComplete: () => c.destroy() });
 }
@@ -515,7 +520,7 @@ MODES.fly = {
   },
   respawn(sc) { clearShots(sc); if (sc.mount && sc.spawn.x > 14 * TILE) { sc.player.setPosition(sc.spawn.x, 260); mountUp(sc, true); sc.flyX = Math.max(0, sc.spawn.x - 200); } },
 };
-function mountUp(sc, quiet) {
+function mountUp(sc, quiet?) {
   const p = sc.player; sc.flying = true; p.body.setAllowGravity(false); sc.tweens.killTweensOf(sc.mount);
   // take off: lift clear of the ground blocks first, so the Phantom never gets stuck in them
   if (!sc.gliding) { p.y = Math.min(p.y, 330); p.setVelocity(0, 0); sc.mount.setScale(0.78); }
@@ -526,7 +531,7 @@ function mountUp(sc, quiet) {
 // ================= registry =================
 const W2 = ['w2_bonfire', 'w2_nsky', 'w2_sea', 'w2_kelp', 'w2_storm', 'w2_clouds', 'w2_jelly', 'w2_phantom', 'w2_stormking', 'w2_strider', 'w2_surf', 'w2_mgolem'];
 function defLevel(id, o) {
-  LEVELS.push({ id, name: o.name, ready: true, medalTimes: o.medal });
+  LEVELS.push({ id, name: o.name, ready: true, medalTimes: o.medal } as (typeof LEVELS)[number]);
   LVL[id] = { ...o, art: true, preload(sc) { loadArt(sc, o.lazy || W2); }, prepare(sc) { worldAnims(sc); } };
   if (o.look) LOOK[id] = o.look;
 }
@@ -961,7 +966,7 @@ EXT_ENTS.lever = (sc, x, y, e) => {
   const base = sc.add.rectangle(x, y - 10, 34, 20, 0x5a5a66).setStrokeStyle(4, 0x1c1420).setDepth(3);
   const h = sc.add.rectangle(x, y - 20, 8, 46, 0x8a5a2a).setStrokeStyle(3, 0x1c1420).setOrigin(0.5, 1).setAngle(-35).setDepth(3);
   const k = sc.add.circle(0, 0, 9, 0xff4a4a).setStrokeStyle(3, 0x1c1420).setDepth(4);
-  const L = { x, y, h, k, on: false, id: (sc.levers || []).length + 1 }; (sc.levers = sc.levers || []).push(L);
+  const L: { x: number; y: number; h: Phaser.GameObjects.Rectangle; k: Phaser.GameObjects.Arc; on: boolean; id: number; put?: () => void } = { x, y, h, k, on: false, id: (sc.levers || []).length + 1 }; (sc.levers = sc.levers || []).push(L);
   const put = () => { const a = Phaser.Math.DegToRad(L.h.angle - 90); k.setPosition(x + Math.cos(a) * 46, y - 20 + Math.sin(a) * 46); }; put(); L.put = put;
   txt(sc, x, y - 90, '⚔︎', 20, '#ffd23f', 5).setDepth(3).setName('lvhint' + L.id);
 };

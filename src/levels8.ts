@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 10 «Динозаври» (levels 46-50). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // bossBase, bossDown, makeTreasure) and adds: geysers that throw the hero up to a higher tier, riding a diplodocus
 // (the hero raises and lowers its neck), a T-Rex chase where every step sends a wave along the ground,

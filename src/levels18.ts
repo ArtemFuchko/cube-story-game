@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 20 «Аквапарк» (levels 96-100), the last world. Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots,
 // clearShots, bossBase, bossDown, makeTreasure) and adds:
 //  - the water pistol: every hit also shoots a jet; the tank on the pistol shows the water left, a shower fills it;
@@ -580,4 +579,4 @@ for (const [id, o] of [
   [98, { name: tr('Хвильовий басейн'), build: buildLevel98, music: 'music_level3', winText: tr('Хвилю впіймано!') }],
   [99, { name: tr('Пінна вечірка'), build: buildLevel99, tiles: AQ_DECKT, music: 'music_level4', winText: tr('Піну розчищено!') }],
   [100, { name: tr('Акула-Задира'), build: buildLevel100, music: 'music_level5', medal: [150, 210, 290], winText: tr('Аквапарк врятовано!') }],
-]) { defLevel(id, aqLevel(o)); const prep = LVL[id].prepare; LVL[id].prepare = sc => { prep(sc); aqAnims(sc); }; }
+] as [number, any][]) { defLevel(id, aqLevel(o)); const prep = LVL[id].prepare; LVL[id].prepare = sc => { prep(sc); aqAnims(sc); }; }

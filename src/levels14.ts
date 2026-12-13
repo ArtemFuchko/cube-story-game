@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 16 «Арктика» (levels 76-80). Uses the helpers of levels2.js (mk, defLevel, bossBase, bossDown, stompCheck, mplat)
 // and levels10.js (toySolid, dropSolid, innerEdges, pit, wallUp) and adds: snowballs the hero pushes (they grow on snow,
 // not on ice; a big one is a step, presses a plate, tips a seesaw, finishes a snowman), every sword swing also throws a

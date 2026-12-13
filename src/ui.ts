@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Boot scene (loads the art) and UI helpers shared by all scenes: text, buttons, joystick, backdrops.
 'use strict';
 
@@ -25,7 +24,7 @@ class Boot extends Phaser.Scene {
     });
   }
   create() {
-    const A = (key, tex, rate, rep = -1, frames) => this.anims.create({ key, frames: this.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep });
+    const A = (key: string, tex: string, rate: number, rep = -1, frames?: number[]) => this.anims.create({ key, frames: this.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep });
     for (const h of HEROES) makeHeroAnims(this, h.id);
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' || k === 'hspider' ? 12 : k === 'bat' ? 12 : 8);
     A('water3', 'c3_water', 6); A('queen_walk', 'c3_queen_walk', 7); A('queen_hang', 'c3_queen_hang', 1, 0, [0]); A('queen_tell', 'c3_queen_hang', 8, -1, [0, 1]); A('exit', 'c3_exit', 2);
@@ -80,6 +79,7 @@ function camUp() { return 120 + topInset(); }
 // The left part of the screen is the stick: where the finger lands the ring appears, drag to move.
 // Sideways = walk, up = jump / swim up / fly up, down = slide / dive.
 const CTL = { stick: () => store.get('ctl') !== 'buttons' };
+interface Game { stickG: Phaser.GameObjects.Graphics | null; stickPtr: Phaser.Input.Pointer | null }
 function stickSetup(scene, ui, btn) {
   const on = CTL.stick(); scene.stickG = on ? scene.add.graphics() : null; scene.stickPtr = null;
   if (on) ui.add(scene.stickG);
@@ -122,7 +122,7 @@ function bgLayers(scene, lvl = 1) {
 }
 // One level's own backdrop (its parallax layers from LVL[].bg + optional rows of its ground tiles) in a container,
 // so menus can show and crossfade it. opts: { ground: rows of ground tiles at the bottom (0 = none), depth }.
-function drawLevelBackdrop(scene, lvl = 1, opts = {}) {
+function drawLevelBackdrop(scene, lvl = 1, opts: BackdropOpts = {}) {
   const w = scene.scale.width, L = LVL[lvl] || LVL[1], c = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100);
   const lk = LOOK[lvl] || LOOK[0];
   c.layers = L.bg.map((b, i) => [...b, i]).filter(([k]) => scene.textures.exists(k)).map(([k, y, par, i]) => { const t = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); c.add(t); return t; });
@@ -132,10 +132,12 @@ function drawLevelBackdrop(scene, lvl = 1, opts = {}) {
   if (rows) { const y = H - TILE * rows; c.add(scene.add.rectangle(0, y - 3, w + TILE, 4, EDGE_INK).setOrigin(0)); c.add(scene.add.rectangle(0, y + 1, w + TILE, 4, lk.lip[0], lk.lip[1]).setOrigin(0)); }
   c.lvl = lvl; return c;
 }
+interface BackdropOpts { ground?: number; depth?: number; shade?: number }
+interface LevelBackdrop { cur: any; old: any; tw: Phaser.Tweens.Tween | null; lvl(): number; set(l: number): void; update(t: number): void }
 // A menu backdrop that follows the selected level: set(lvl) crossfades to that level's backdrop (~350 ms) and destroys
 // the old one after the fade, so at most two backdrops ever exist. update(t) gives the layers a slow parallax drift.
-function levelBackdrop(scene, lvl, opts = {}) {
-  const bd = { cur: drawLevelBackdrop(scene, lvl, opts), old: null, tw: null };
+function levelBackdrop(scene, lvl: number, opts: BackdropOpts = {}): LevelBackdrop {
+  const bd = { cur: drawLevelBackdrop(scene, lvl, opts), old: null, tw: null } as LevelBackdrop;
   const shade = opts.shade == null ? 0.22 : opts.shade, d = (opts.depth != null ? opts.depth : -100) + 1, w = scene.scale.width;
   if (shade > 0) { // readability: soft dark bands at the top (title) and bottom (cards/buttons) plus an overall tint
     const g = scene.add.graphics().setDepth(d); g.fillStyle(0x1c1420, shade * 0.5); g.fillRect(0, 0, w, H);

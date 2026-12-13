@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 12 «Іграшкова кімната» (levels 56-60). Uses the helpers of levels2.js (mk, defLevel, bossBase, bossDown, stompCheck)
 // and adds: a big book that a sword hit opens into a bridge, bricks the hero places himself (a bag holds three), an RC car
 // the hero drives under a gate onto its floor button, a pogo spring that always bounces (jump at the landing = high bounce),

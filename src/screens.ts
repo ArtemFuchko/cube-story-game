@@ -1,9 +1,10 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Leaderboard (Records), finale, pause.
 'use strict';
 
 // ---------------- leaderboard ----------------
 class Records extends Phaser.Scene {
+  declare listCam: Phaser.Cameras.Scene2D.Camera; declare listObjs: Phaser.GameObjects.GameObject[]; declare level: number; declare heroId: string; declare scope: string;
+  declare bg: Phaser.GameObjects.TileSprite[]; declare hsw: { x: number; y: number } | null; declare listTop: number; declare status: Phaser.GameObjects.Text;
   constructor() { super('records'); }
   init(d) { this.listCam = null; this.listObjs = null; this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || 'all'; }
   create() {
@@ -91,7 +92,7 @@ class Records extends Phaser.Scene {
     const place = () => {
       if (!this.sys || !this.sys.isActive() || !this.textures.exists(key)) return;
       const img = this.add.image(x, y, key); const s = 32 / Math.max(1, Math.min(img.width, img.height)); img.setScale(s);
-      const m = this.make.graphics({ add: false }); m.fillStyle(0xffffff); m.fillCircle(x, y, 16); img.setMask(m.createGeometryMask());
+      const m = this.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options); m.fillStyle(0xffffff); m.fillCircle(x, y, 16); img.setMask(m.createGeometryMask());
       const ring = this.add.circle(x, y, 16).setStrokeStyle(3, 0x1c1420); placeholder.forEach(o => o.setVisible(false));
       if (this.listCam) { this.cameras.main.ignore([img, ring]); this.listObjs.push(img, ring); }
     };
@@ -101,7 +102,7 @@ class Records extends Phaser.Scene {
     this.load.once('filecomplete-image-' + key, place);
     if (!this.load.isLoading()) this.load.start();
   }
-  update(t) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
+  update(t: number) { this.bg[0].tilePositionX = t * 0.004; this.bg[1].tilePositionX = t * 0.01; this.bg[2].tilePositionX = t * 0.025; }
 }
 
 // ---------------- pause ----------------
@@ -110,6 +111,7 @@ const FW_COLS = [0xff3d5a, 0xffd23f, 0x3fd27a, 0x4aa8f0, 0xb06aff, 0xff7fd0, 0xf
 class Finale extends Phaser.Scene {
   // «Світ N пройдено!»: shown after the last level of every world (and on a tap of the Castle's skin badges);
   // the very last world says «Кінець пригоди»
+  declare heroId: string; declare world: number; declare giftPre: string; declare bd: any; declare heroes: any[];
   constructor() { super('finale'); }
   init(d) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.world = Math.max(1, Math.min(WORLDS.length, (d && d.world) || 1)); this.giftPre = d && d.gift; }
   create() {
@@ -119,7 +121,7 @@ class Finale extends Phaser.Scene {
     this.bd = drawLevelBackdrop(this, boss.id, { ground: 2 });
     if (typeof loadWorldArt === 'function') loadWorldArt(this, [boss.id], () => { if (!this.sys.isActive()) return; this.bd.destroy(); this.bd = drawLevelBackdrop(this, boss.id, { ground: 2 }); });
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.25).setOrigin(0).setDepth(-50);
-    if (!this.textures.exists('spark')) { const g = this.make.graphics({ add: false }); g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 8, 8); g.generateTexture('spark', 8, 8); g.destroy(); }
+    if (!this.textures.exists('spark')) { const g = this.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options); g.fillStyle(0xffffff, 1); g.fillRect(0, 0, 8, 8); g.generateTexture('spark', 8, 8); g.destroy(); }
     const t1 = fitW(txt(this, w / 2, 56 + top, last ? tr('КІНЕЦЬ ПРИГОДИ') : tr('Світ {0} пройдено!', this.world), 52, '#ffd23f', 12), w - 40).setScale(0);
     const sc1 = Math.min(1, (w - 40) / Math.max(1, t1.width)); this.tweens.add({ targets: t1, scale: sc1, duration: 600, ease: 'Back.out' });
     fitW(txt(this, w / 2, 106 + top, (WORLDS[wi] || {}).name || '', 26, '#ffffff', 7), w - 40);
@@ -156,17 +158,18 @@ class Finale extends Phaser.Scene {
       em.explode(46); this.time.delayedCall(1400, () => em.destroy());
     } });
   }
-  update(t) { if (this.bd && this.bd.layers) this.bd.layers.forEach(b => b.tilePositionX = t * (b.par || 0.01) * 0.3); }
+  update(t: number) { if (this.bd && this.bd.layers) this.bd.layers.forEach(b => b.tilePositionX = t * (b.par || 0.01) * 0.3); }
 }
 
 class Pause extends Phaser.Scene {
+  declare pg: string; declare confirm: boolean;
   constructor() { super('pause'); }
   create() {
     const w = this.scale.width;
     this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive();
     const title = txt(this, w / 2, 110, tr('ПАУЗА'), 56, '#ffd23f', 12);
     const resume = () => { SFX.play('click'); this.scene.stop(); this.scene.resume('game'); try { SFX.music && SFX.music.resume(); } catch (e) {} };
-    const gs0 = this.scene.get('game'), canCall = typeof FRIENDS !== 'undefined' && API.on() && gs0 && !gs0.coop;
+    const gs0 = this.scene.get('game') as Game, canCall = typeof FRIENDS !== 'undefined' && API.on() && gs0 && !gs0.coop;
     // pause: Продовжити, Покликати друга, Налаштування, Меню; the settings page holds sound, clock and controls
     let y = canCall ? 200 : 220; const step = 72;
     const main = [title, button(this, w / 2, y, tr('▶\uFE0E Продовжити'), resume, 340)];
@@ -175,23 +178,23 @@ class Pause extends Phaser.Scene {
     // settings
     const snd = button(this, w / 2, 200, SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк'), () => {
       SFX.toggle(); snd.list[1].setText(SFX.on ? tr('🔊\uFE0E Звук: увімк') : tr('🔇\uFE0E Звук: вимк')); snd.setScale(1);
-      if (SFX.on) { const gs = this.scene.get('game'); SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 400);
+      if (SFX.on) { const gs = this.scene.get('game') as Game; SFX.playMusic(gs, (gs.LV && gs.LV.music) || 'music_level1'); } }, 400);
     const clk = () => store.get('clock') !== '0';
     const cb = button(this, w / 2, 272, clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'), () => {
       store.set('clock', clk() ? '0' : '1'); cb.list[1].setText(clk() ? tr('⏱\uFE0E Годинник: увімк') : tr('⏱\uFE0E Годинник: вимк'));
-      const gs = this.scene.get('game'); gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 400);
+      const gs = this.scene.get('game') as Game; gs.clockTxt && gs.clockTxt.setVisible(clk()); }, 400);
     const ctlL = () => CTL.stick() ? tr('🕹\uFE0E Керування: джойстик') : tr('🕹\uFE0E Керування: кнопки');
     const cc = button(this, w / 2, 344, ctlL(), () => {
       store.set('ctl', CTL.stick() ? 'buttons' : 'stick'); cc.list[1].setText(ctlL()); STATS.push({ type: 'ctl', result: CTL.stick() ? 'stick' : 'buttons' });
-      const gs = this.scene.get('game'); if (gs && gs.ui) { if (gs.stickG) { gs.stickG.destroy(); gs.stickG = null; } stickSetup(gs, gs.ui, gs.btn); gs.layoutUI(); } }, 400);
+      const gs = this.scene.get('game') as Game; if (gs && gs.ui) { if (gs.stickG) { gs.stickG.destroy(); gs.stickG = null; } stickSetup(gs, gs.ui, gs.btn); gs.layoutUI(); } }, 400);
     const set = [txt(this, w / 2, 110, tr('НАЛАШТУВАННЯ'), 46, '#ffd23f', 11), snd, cb, cc, button(this, w / 2, 430, tr('◀\uFE0E Назад'), () => page('main'), 260)];
     // «are you sure?» before leaving the level: «Ні» goes back to the pause menu, «Так» exits as before
     const pg = this.add.graphics(); pg.fillStyle(0x2c2238, 0.97); pg.fillRoundedRect(w / 2 - 240, 170, 480, 230, 22); pg.lineStyle(5, 0xffd23f, 1); pg.strokeRoundedRect(w / 2 - 240, 170, 480, 230, 22);
     const conf = [pg, txt(this, w / 2, 235, tr('Вийти?'), 44, '#ffd23f', 10),
-      button(this, w / 2 - 110, 330, tr('✓ Так'), () => { this.scene.stop(); this.scene.get('game').toMenu(); }, 190),
+      button(this, w / 2 - 110, 330, tr('✓ Так'), () => { this.scene.stop(); (this.scene.get('game') as Game).toMenu(); }, 190),
       button(this, w / 2 + 110, 330, tr('✕ Ні'), () => page('main'), 190)];
-    const vis = (o, on) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
-    const page = (n, quiet) => { if (!quiet) SFX.play('click'); this.pg = n; main.forEach(o => vis(o, n === 'main')); set.forEach(o => vis(o, n === 'set')); conf.forEach(o => vis(o, n === 'conf')); this.confirm = n === 'conf'; };
+    const vis = (o, on: boolean) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
+    const page = (n: string, quiet?: boolean) => { if (!quiet) SFX.play('click'); this.pg = n; main.forEach(o => vis(o, n === 'main')); set.forEach(o => vis(o, n === 'set')); conf.forEach(o => vis(o, n === 'conf')); this.confirm = n === 'conf'; };
     page('main', true);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pg !== 'main' ? page('main') : resume());
   }

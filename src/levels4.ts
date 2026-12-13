@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 6 «Мегаполіс» (levels 26-30): a concrete city above and the sewer below. Uses the helpers of levels2.js
 // (mk, defLevel, loadArt, shoot, updateShots, clearShots, stompCheck, bossBase, bossDown, bubbleAt) and adds:
 // a two-tier bridge, oncoming traffic, manholes that drop into a flooded tunnel (swim zone with air pipes),
@@ -98,11 +97,6 @@ EXT_ENTS.manholex = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id] = { x, 
 // exit plate under a light shaft: chevrons rise, standing on it climbs out
 EXT_ENTS.exitpad = (sc, x, y, e) => { sc.add.sprite(x, y + 4, 'w6_exit', 0).setOrigin(0.5, 0.97).setScale(CS).setDepth(3).play('w6_exit_up'); (sc.pads = sc.pads || []).push({ x, y, to: e.to }); };
 
-function splash(sc, x, y) {
-  for (let i = 0; i < 6; i++) { const r = sc.add.rectangle(x + Phaser.Math.Between(-20, 20), y - 6, 8, 8, 0x8ac8f0).setStrokeStyle(2, 0x1c1420).setDepth(12);
-    sc.tweens.add({ targets: r, x: r.x + Phaser.Math.Between(-50, 50), y: r.y - Phaser.Math.Between(30, 70), alpha: 0, duration: 450, ease: 'Quad.out', onComplete: () => r.destroy() }); }
-  SFX.tone(700, 300, 0.08, 'sine', 0.04);
-}
 MODES.bridge6 = {
   update(sc, dt) {
     const p = sc.player, onGround = p.body.blocked.down || p.body.touching.down; sc.slipT = Math.max(0, (sc.slipT || 0) - dt);

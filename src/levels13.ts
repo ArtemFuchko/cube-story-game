@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 15 «Зачарований ліс» (levels 71-75). Two new mechanics: potions change the hero's size (big: smashes cracked
 // walls and stomps foes, small: runs through one-row root tunnels) and swap magic (tap a rune stone or a foe and you
 // trade places with it). Also walking trees (their crowns are moving platforms), four forest foes and the boss
@@ -149,7 +148,7 @@ function frTargets(sc) {
 }
 function frStoneTo(s, x, y) { s.x = x; s.y = y; s.b.setPosition(x, y - TILE / 2); s.b.refreshBody(); s.im.setPosition(x, y); }
 // a swapped stone flies back home after a while when nobody needs it there: the hero can't lose his way up
-function frStonesHome(sc, dt, all) {
+function frStonesHome(sc, dt, all?) {
   const p = sc.player;
   for (const s of sc.sstones || []) {
     if (s.x === s.hx && s.y === s.hy) { s.awayT = 0; continue; }
@@ -406,7 +405,7 @@ function wzUpdate(sc, k, dt, time) {
   // the hint ring over the wizard shows only while the hero stands in the lit trap circle
   const tr0 = sc.frTrap; k.swappable = !!(tr0 && tr0.on && Math.abs(p.x - tr0.x) < 40) || k.state === 'idle' || k.state === 'orb';
 }
-function wzCast(sc, k, kind, lob) {
+function wzCast(sc, k, kind, lob?) {
   const p = sc.player, d = p.x < k.x ? -1 : 1, hx = k.x + d * 70, hy = k.y - 160;
   k.setFrame(k.ph2 ? WZ_F.angryCast : WZ_F[kind]); SFX.tone(600, 1200, 0.15, 'sine', 0.05);
   const key = { bounce: 'w15_orbb', shrink: 'w15_orbs', freeze: 'w15_orbf' }[kind], img = sc.add.sprite(hx, hy, key, 0).setOrigin(90 / 140, 0.5).setScale(CS * 0.8).setDepth(15).setFlipX(d < 0);
