@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 19 «Хелоуін» (levels 91-95). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // bossBase, bossDown, lightTexture) and adds two mechanics:
 //  - the pumpkin lantern: touch the screen (or move the mouse) to aim its beam; sleeping ghosts in the beam wake up
@@ -302,7 +301,7 @@ MODES.hallow = {
 // ---------- 91: Цукерка чи капость (a street of little houses: hit the doors to knock) ----------
 function buildLevel91() {
   const b = mk(190), G = b.G;
-  const door = (x, v, trick) => b.ent('hdoor', x, G, { v, trick });
+  const door = (x, v, trick?) => b.ent('hdoor', x, G, { v, trick });
   b.ground(0, 40); b.ent('start', 3); b.gems(6, 9, 7); door(12, 0);
   b.ent('scare', 20); b.plat(22, 25, 5); b.gems(22, 25, 4); door(30, 1, 1); b.ent('check', 35); b.ent('hbat', 38, 4);
   b.ground(44, 96); door(48, 2); b.plat(52, 53, 8, 'H'); b.plat(53, 53, 7, 'H'); b.ent('chest', 56); door(62, 0, 1); b.ent('scare', 68); b.ent('check', 72);

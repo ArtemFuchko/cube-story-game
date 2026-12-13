@@ -1,10 +1,9 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Кубічні історії: гра. Phaser 3, assets baked from the clip rigs (2d-video/tools/bake).
 'use strict';
 const tg = window.Telegram && window.Telegram.WebApp;
 try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && (tg.platform === 'ios' || tg.platform === 'android' || /Android|iPhone|iPad/i.test(navigator.userAgent))) tg.requestFullscreen(); } catch (e) {}
 
-const VER = (document.currentScript && document.currentScript.src.split('v=')[1]) || Date.now();
+const VER = (document.currentScript && (document.currentScript as HTMLScriptElement).src.split('v=')[1]) || Date.now();
 // asset URL: the deploy build (deploy/build-site.mjs) puts each file's content hash into window.ASSET_V, so a file
 // keeps its URL and stays in the player's cache until it changes; a local run without the build falls back to VER.
 // "hash:altHash" means the build also made a smaller copy: .webp of a PNG, .m4a of an MP3.
@@ -33,7 +32,7 @@ const HEROES = [
   { id: 'kira', name: tr('Кіра'), col: '#ff6ac0', superName: tr('Сальто'), tall: 36 },
 ];
 // texture-space bodies: [x, y, w, h] inside one frame
-const MOBS = {
+const MOBS: { [k: string]: any } = {
   zombie: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 3, speed: 45 },
   skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 1, speed: 90 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
@@ -85,7 +84,7 @@ const WORLDS = [{ name: tr('Пригода') }];
 // copies the methods of a class body onto C.prototype, as class methods (not enumerable): lets one scene live in several files
 function mixin(C, M) { for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(C.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k)); }
 const fitW = (t, maxW) => { if (t.width > maxW) t.setScale(maxW / t.width); return t; };
-const PROG = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {}, giftSkins: {} };
+const PROG: { [k: string]: any } = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {}, giftSkins: {} };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
 const MEDAL_TIMES = [120, 180, 240];
 const MEDALS = { 3: { key: 'medal_gold', name: tr('Золотий годинник!') }, 2: { key: 'medal_silver', name: tr('Срібний годинник!') }, 1: { key: 'medal_bronze', name: tr('Бронзовий годинник!') } };
@@ -151,7 +150,7 @@ function ribbonTex(scene) {
   });
 }
 // one painted ribbon flying from (x0,y0) to (tx,ty), spinning and fluttering, then fading
-function flyRibbon(scene, x0, y0, tx, ty, delay, dur, depth) {
+function flyRibbon(scene, x0, y0, tx, ty, delay, dur, depth?) {
   const r = scene.add.image(x0, y0, 'paint_rib' + Phaser.Math.Between(0, 5)).setScale(0.25).setDepth(depth || 21).setAngle(Phaser.Math.Between(0, 360));
   const sc = Phaser.Math.FloatBetween(0.7, 1.15), spin = Phaser.Math.RND.pick([-1, 1]) * Phaser.Math.Between(200, 420);
   scene.tweens.add({ targets: r, x: tx, y: ty, scaleX: sc, angle: r.angle + spin, delay, duration: dur, ease: 'Cubic.out' });
@@ -193,7 +192,7 @@ function worldGift(hero, world, equip, after = Promise.resolve()) {
 }
 const HERO_ANIMS = ['idle', 'run', 'jump', 'attack', 'hurt', 'super', 'slide', 'crawl'];
 function makeHeroAnims(scene, pre) {
-  const an = scene.anims, A = (key, tex, rate, rep = -1, frames) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
+  const an = scene.anims, A = (key, tex, rate, rep = -1, frames?) => { if (!an.exists(key) && scene.textures.exists(tex)) an.create({ key, frames: an.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep }); };
   A(pre + '_idle', pre + '_idle', 5); A(pre + '_run', pre + '_run', 14);
   A(pre + '_up', pre + '_jump', 1, 0, [0]); A(pre + '_down', pre + '_jump', 1, 0, [1]);
   A(pre + '_attack', pre + '_attack', 18, 0); A(pre + '_hurt', pre + '_hurt', 1, 0);
@@ -203,7 +202,7 @@ function makeHeroAnims(scene, pre) {
 const skinReady = (scene, pre) => HERO_ANIMS.every(a => scene.textures.exists(pre + '_' + a));
 // lazily stream a skin's sheets after start (first load stays small); cb runs once the textures + anims exist
 const SKIN_WAIT = {};
-function ensureSkin(scene, pre, cb) {
+function ensureSkin(scene, pre, cb?) {
   if (skinReady(scene, pre)) { makeHeroAnims(scene, pre); cb && cb(pre); return true; }
   (SKIN_WAIT[pre] = SKIN_WAIT[pre] || []).push(cb || (() => {}));
   if (SKIN_WAIT[pre].loading) return false;
@@ -268,7 +267,7 @@ const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.u
 const playerName = () => ((ME && (ME.first_name || ME.username)) || tr('Гравець')).trim() || tr('Гравець');
 const API = {
   on: () => !!API_URL,
-  async call(path, opts = {}) {
+  async call(path, opts: RequestInit = {}) {
     const r = await fetch(API_URL + path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Init-Data': (tg && tg.initData) || '', ...(opts.headers || {}) } });
     if (!r.ok) throw new Error('api ' + r.status);
     return r.json();
@@ -324,7 +323,7 @@ const SHOP = {
 };
 SHOP.sync().then(changed => {   // refresh the menu if purchases or prices arrived after it was drawn
   // before main.js runs, `game` is the <div id="game"> of the page
-  const m = typeof game !== 'undefined' && game instanceof Phaser.Game && game.scene.getScene('menu');
+  const m: any = typeof game !== 'undefined' && game instanceof Phaser.Game && game.scene.getScene('menu');
   if (!m || !m.scene.isActive()) return;
   if (m.wardrobe) { if (!m.buying) m.openWardrobe(m.wardrobeHero); } else if (changed) m.scene.restart({ idx: m.idx });
 });
@@ -333,8 +332,8 @@ const STATS = {
   sid: (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24), aid: 0, cur: null, q: [],
   active: 0, mark: Date.now(), visible: true,
   sms() { return Math.round(this.active + (this.visible ? Date.now() - this.mark : 0)); },
-  push(e, beacon) { if (!API.on()) return; e.sid = this.sid; e.sms = this.sms(); this.q.push(e); this.flush(beacon); },
-  flush(beacon) {
+  push(e, beacon?) { if (!API.on()) return; e.sid = this.sid; e.sms = this.sms(); this.q.push(e); this.flush(beacon); },
+  flush(beacon?) {
     if (!this.q.length) return;
     const body = JSON.stringify({ init: (tg && tg.initData) || '', events: this.q.splice(0, 30) }), url = API_URL + '/api/event';
     try { if (beacon && navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}

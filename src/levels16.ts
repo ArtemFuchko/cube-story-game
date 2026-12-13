@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 18 «Римляни» (levels 86-90). Uses the helpers of levels2.js (mk, defLevel, updatePlats, bossBase, bossDown, makeTreasure)
 // and adds: aqueduct sluices that the sword opens and closes (water turns mill wheels, lifts go up, waterfalls stop),
 // the testudo squad (hold ▼ to raise the shields against arrows, keep them forward against rams), a two-lane chariot race,
@@ -222,7 +221,7 @@ EXT_ENTS.ram = (sc, x, y) => { const im = rmSpr(sc, x, y, 'w18_ram', 0).setDepth
 const TS_G = 900;
 MODES.testudo = {
   create(sc) {
-    const p = sc.player, T = sc.ts = { up: false, hist: [], legs: [], arrows: [], towers: sc.ts0 || [], rams: sc.ts1 || [] };
+    const p = sc.player, T: { up: boolean; hist: any[]; legs: any[]; arrows: any[]; towers: any[]; rams: any[]; shield?: any; keys?: any } = sc.ts = { up: false, hist: [], legs: [], arrows: [], towers: sc.ts0 || [], rams: sc.ts1 || [] };
     for (let i = 0; i < 3; i++) T.legs.push(rmSpr(sc, p.x - 40 * (i + 1), p.y, 'w18_legion', 0, 0.9).setDepth(9 - i * 0.1));
     T.shield = rmSpr(sc, p.x, p.y, 'w18_shield', 0, 0.9).setDepth(11);
     if (sc.input.keyboard) T.keys = sc.input.keyboard.addKeys('DOWN,S');   // the game sees a held ▼ key only once
@@ -311,7 +310,7 @@ function rcReset(sc) {
 MODES.race = {
   ahead: true,
   create(sc) {
-    const p = sc.player, R = sc.rc = { x0: p.x, end: sc.endX, riv: sc.rcRiv || [], cones: sc.rcCones || [] };
+    const p = sc.player, R: { x0: number; end: number; riv: any[]; cones: any[]; car?: any; laneHi?: Phaser.GameObjects.Rectangle; whip?: Phaser.GameObjects.Graphics } = sc.rc = { x0: p.x, end: sc.endX, riv: sc.rcRiv || [], cones: sc.rcCones || [] };
     sc.endX = 1e9; p.body.moves = false; p.facing = 1; p.setFlipX(false);
     R.car = rmSpr(sc, p.x, RC_LANE[0], 'w18_chariot', 0).setDepth(11);
     // the sand track with a white line between the lanes; the hero's lane is lit

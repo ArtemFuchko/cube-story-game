@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 7 «Джунглі й вулкан» (levels 31-35). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // stompCheck, bossBase, bossDown, makeTreasure, darts/levers/gates) and adds: swinging lianas over the swamp (31),
 // the raft on the river (32, the ride mode), the two-tier temple (33), lava rising under a climb with falling rocks (34)

@@ -26,7 +26,7 @@ function buildLevel1() {
 
 const isSolid = c => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
 // hooks for worlds 2-4 (levels2.js): extra entity spawners and level modes (swim, fly, ride, chase...)
-const EXT_ENTS = {}, MODES = {};
+const EXT_ENTS: { [k: string]: any } = {}, MODES: { [k: string]: any } = {};
 
 // ---------------- level 3: Печера ----------------
 function buildLevel3() {

@@ -1,9 +1,22 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // The level scene: create, update loop, UI, death and win. Its other methods are in game-*.js (mixin).
 'use strict';
+type GameHero = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { [k: string]: any };
+type GameMob = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { [k: string]: any };
+type GameFx<T> = T & { [k: string]: any };
+type GameGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.Group;
+type GameStaticGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.StaticGroup;
 
 // ---------------- the level ----------------
 class Game extends Phaser.Scene {
+  declare heroId: string; declare levelId: number; declare ak: string; declare LV: any; declare L: any; declare mode: any; declare coop: any; declare ko: boolean; declare nextWait: any;
+  declare player: GameHero; declare mobs: GameGroup<GameMob>; declare solids: GameStaticGroup<any>; declare hazards: Phaser.Physics.Arcade.StaticGroup; declare dias: GameStaticGroup<any>; declare chests: GameStaticGroup<any>;
+  declare arrows: any; declare webs: GameGroup<any>; declare checks: { x: number; y: number; f: { setFrame(n: number): unknown }; on: boolean }[]; declare goal: any; declare chicken: Phaser.GameObjects.Sprite; declare cannon: any; declare bg: any; declare ambient: any; declare music: any;
+  declare bossOn: boolean; declare king: GameMob; declare bossUI: Phaser.GameObjects.Container; declare bossG: Phaser.GameObjects.Graphics; declare bossName: Phaser.GameObjects.Text; declare arenaWalls: Phaser.Physics.Arcade.StaticGroup; declare wallCol: Phaser.Physics.Arcade.Collider[]; declare pillars: any[]; declare gift: any; declare secretWorn: boolean;
+  declare floorTiles: any[]; declare fireSpawners: any[]; declare miniShocks: any[]; declare shocks: any[]; declare summoned: GameMob[]; declare balls: any[]; declare rocks: any[]; declare capFx: any[]; declare golemFx: any[]; declare qFx: any[]; declare lavaSprites: any[]; declare tileAt: { [k: string]: any };
+  declare respawning: boolean; declare endX: number; declare maxX: number; declare bannerN: number; declare spawn: { x: number; y: number }; declare spawnEnt: any; declare hearts: number; declare gems: number; declare totalGems: number; declare charge: number; declare elapsed: number; declare clockSec: number; declare deaths: number; declare lost: number; declare won: boolean; declare lavaOn: boolean; declare mobTotal: number; declare mobKills: number; declare lastDust: number;
+  declare keys: any; declare q: { [k: string]: boolean }; declare btn: { [k: string]: any }; declare attackHeld: boolean; declare jumpHeld: boolean; declare downHeld: boolean; declare superHeld: boolean;
+  declare ui: Phaser.GameObjects.Container; declare heartImgs: Phaser.GameObjects.Image[]; declare gemIcon: Phaser.GameObjects.Image; declare gemTxt: Phaser.GameObjects.Text; declare clockTxt: Phaser.GameObjects.Text; declare pauseBtn: Phaser.GameObjects.Text; declare pauseZone: Phaser.GameObjects.Zone; declare shieldRing: Phaser.GameObjects.Arc; declare superRing: Phaser.GameObjects.Graphics; declare webOverlay: Phaser.GameObjects.Image;
+  declare remoteHit: boolean; declare vehicle: any; declare riding: any; declare rideV: any; declare flying: any; declare mount: any;
   constructor() { super('game'); }
   init(d) {
     if (d && d.level && !d.coop) store.set('lastLv', d.level);   // for «Продовжити»
@@ -39,7 +52,7 @@ class Game extends Phaser.Scene {
     const inArena = c => L.arena && c >= L.arena.x0 && c <= L.arena.x1;   // arena islands can be smashed: no fixed outline for them
     solidEdges(this, this.levelId, (c, r) => c >= 0 && c < L.W && isSolid(L.grid[r][c]) && !'IRG'.includes(L.grid[r][c]) && !(L.grid[r][c] === '=' && inArena(c)) && L.grid[r][c], 0, L.W - 1);
     // entities
-    this.mobs = this.physics.add.group(); this.dias = this.physics.add.staticGroup(); this.checks = []; this.chests = this.physics.add.staticGroup();
+    this.mobs = this.physics.add.group() as GameGroup<GameMob>; this.dias = this.physics.add.staticGroup(); this.checks = []; this.chests = this.physics.add.staticGroup();
     this.totalGems = L.ents.filter(e => e.type === 'd').length;
     let start = { x: 3 * TILE, y: 9 * TILE };
     this.mobTotal = 0;
@@ -76,23 +89,23 @@ class Game extends Phaser.Scene {
     this.spawn = { ...start };
     // hero
     this.ak = this.heroId; { const pre = skinPre(this.heroId); if (pre !== this.heroId) ensureSkin(this, pre, () => { this.ak = pre; if (this.player && this.player.active) this.player.setTexture(pre + '_idle'); }); if (skinReady(this, pre)) this.ak = pre; }
-    const p = this.player = this.physics.add.sprite(start.x, start.y - 10, this.ak + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(10);
+    const p: GameHero = this.player = this.physics.add.sprite(start.x, start.y - 10, this.ak + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(10);
     p.body.setSize(60, 195).setOffset(175, 140); p.setCollideWorldBounds(false);
     p.play(this.ak + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0; p.low = null; p.slideT = 0; p.slideCd = 0;
     this.physics.add.collider(p, this.solids);
-    this.physics.add.collider(this.mobs, this.solids, null, (m, s) => !m.noCollide && !(m.passPlats && s.y < m.body.bottom));
-    this.physics.add.overlap(p, this.dias, (pl, d) => { if (this.coop && d.eid != null) COOP.send({ k: 'g', i: d.eid }); d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
+    this.physics.add.collider(this.mobs, this.solids, null, (m: any, s: any) => !m.noCollide && !(m.passPlats && s.y < m.body.bottom));
+    this.physics.add.overlap(p, this.dias, (pl, d: any) => { if (this.coop && d.eid != null) COOP.send({ k: 'g', i: d.eid }); d.destroy(); this.gems += d.value || 1; this.hud(); this.sparkle(d.x, d.y); SFX.play('gem'); });
     this.physics.add.overlap(p, this.hazards, () => this.fallOut(true));
     this.physics.add.overlap(p, this.chests, (pl, c) => this.openChest(c));
     p.shieldT = 0; p.speedT = 0; this.shieldRing = this.add.circle(0, 0, 70, 0x7af6ff, 0.18).setStrokeStyle(5, 0x7af6ff, 0.9).setDepth(11).setVisible(false);
-    this.physics.add.overlap(p, this.mobs, (pl, m) => { if (m.alive && !m.harmless && !this.graced(m)) this.hurt(m.x < p.x ? 1 : -1); });
+    this.physics.add.overlap(p, this.mobs, (pl, m: any) => { if (m.alive && !m.harmless && !this.graced(m)) this.hurt(m.x < p.x ? 1 : -1); });
     this.webs = this.physics.add.group({ allowGravity: false });
-    this.physics.add.overlap(p, this.webs, (pl, w) => { if (!w.active) return; this.splatWeb(w); this.slowHero(); });
+    this.physics.add.overlap(p, this.webs, (pl, w: any) => { if (!w.active) return; this.splatWeb(w); this.slowHero(); });
     this.physics.add.collider(this.webs, this.solids, w => this.splatWeb(w));
     p.slowT = 0; this.webOverlay = this.add.image(0, 0, 'c3_web').setScale(1.4).setAlpha(0.8).setDepth(11).setVisible(false);
     this.arrows = this.physics.add.group({ allowGravity: false });
-    this.physics.add.overlap(p, this.arrows, (pl, a) => { if (!a.active) return; const d = a.body.velocity.x > 0 ? 1 : -1; a.destroy(); this.hurt(d); });
-    this.physics.add.collider(this.arrows, this.solids, a => this.breakArrow(a), a => !a.fire);   // lava fireballs fly through blocks
+    this.physics.add.overlap(p, this.arrows, (pl, a: any) => { if (!a.active) return; const d = a.body.velocity.x > 0 ? 1 : -1; a.destroy(); this.hurt(d); });
+    this.physics.add.collider(this.arrows, this.solids, a => this.breakArrow(a), (a: any) => !a.fire);   // lava fireballs fly through blocks
     // camera
     const cam = this.cameras.main; cam.setBounds(0, -camUp(), L.W * TILE, WORLD_H + camUp()); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
@@ -154,7 +167,7 @@ class Game extends Phaser.Scene {
     this.input.addPointer(3);
     this.btn = {};
     const mk = (id, label, r, col = 0x1c1420) => {
-      const c = this.add.container(0, 0); const g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7);
+      const c: Phaser.GameObjects.Container & { [k: string]: any } = this.add.container(0, 0); const g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7);
       const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; c.label = t; this.ui.add(c); this.btn[id] = c; return c;
     };
     mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼\uFE0E', 40);

@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 17 «Країна снів» (levels 81-85). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // bossBase, bossDown, makeTreasure). Mechanics: sleepy sheep carry Sava over wide pits (81), a fall through the dream
 // where you only steer left and right (82), a moon button that swaps the dream and the waking platforms (83, new),
@@ -23,7 +22,7 @@ function walkTurn(sc, m) {
   else if (m.body.blocked.down && !solidAt(sc, m.x + m.dir * (m.body.width / 2 + 8), m.body.bottom + 8)) m.dir = -m.dir;
 }
 // a flying projectile with its own sprite (the alarm's sound wave): the shared shot list moves it and checks the hit
-function shotSprite(sc, key, x, y, vx, vy, o = {}) {
+function shotSprite(sc, key, x, y, vx, vy, o: { scale?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
   const img = sc.add.sprite(x, y, key, 0).setScale(o.scale || CS).setDepth(15).setFlipX(vx < 0);
   if (o.anim) img.play(o.anim);
   (sc.shots = sc.shots || []).push({ img, vx, vy, g: o.g || 0, life: o.life || 3000, r: o.hit || 26 });
@@ -213,7 +212,7 @@ EXT_ENTS.moonb = (sc, x, y, e) => {
   sc.tweens.add({ targets: im, y: im.y - 6, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
   (sc.swBtns = sc.swBtns || []).push({ im, armed: true });
 };
-function setSwap(sc, st, quiet) {
+function setSwap(sc, st, quiet?) {
   sc.swState = st;
   for (const q of sc.swParts || []) { const on = q.set === st; q.z.body.enable = on; q.img.setFrame(on ? 0 : 1).setAlpha(on ? 1 : 0.85); }
   if (sc.LV.swapBg && sc.bg[0]) sc.bg[0].setTexture(st === 'd' ? 'w17_dream' : 'w17_room');

@@ -1,4 +1,3 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 11 «Піратське море» (levels 51-55). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // bossBase, bossDown) and adds three mechanics: a deck that tips in the storm (holes drop the hero into the flooded hold,
 // where he swims from bubble to bubble to the rope ladder), a cannon range against pirate ships, and a cannon that fires
@@ -189,7 +188,7 @@ MODES.storm = {
 // The holds sit left of the deck, out of sight, so the finish line never touches them.
 function buildLevel51() {
   const O = 72, b = mk(O + 200), G = b.G, holes = [[40, 42], [96, 98], [152, 154]], rooms = [];
-  const ent = (t, x, row, ex) => b.ent(t, x + O, row, ex), gems = (a, e, row) => b.gems(a + O, e + O, row), plat = (a, e, row, ch) => b.plat(a + O, e + O, row, ch);
+  const ent = (t, x, row?, ex?) => b.ent(t, x + O, row, ex), gems = (a, e, row) => b.gems(a + O, e + O, row), plat = (a, e, row, ch?) => b.plat(a + O, e + O, row, ch);
   b.ground(0, O - 1, 'S', 0); b.ground(O, O + 199);
   holes.forEach(([a, e], i) => {
     for (let x = a + O; x <= e + O; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.');
@@ -283,7 +282,7 @@ MODES.battle = {
     sc.fireCd -= dt;
     const shooters = sc.ships.filter(s => !s.dead && !s.raft && s.lane > 0 && s.spr.x < R - 60);
     if (sc.fireCd <= 0 && shooters.length && sc.eballs.length < 1) {
-      sc.fireCd = Phaser.Math.Between(6000, 9000); const s = Phaser.Utils.Array.GetRandom(shooters), T = 2.8, x0 = s.spr.x, y0 = s.spr.y - 60 * s.k, tx = sc.cannon.x, ty = GY9 - 40;
+      sc.fireCd = Phaser.Math.Between(6000, 9000); const s: any = Phaser.Utils.Array.GetRandom(shooters), T = 2.8, x0 = s.spr.x, y0 = s.spr.y - 60 * s.k, tx = sc.cannon.x, ty = GY9 - 40;
       sc.puff(x0, y0); SFX.noise(0.2, 0.08, 700);
       sc.eballs.push({ im: sc.add.sprite(x0, y0, 'w11_ball', 1).setScale(CS * 0.9).setDepth(15), vx: (tx - x0) / T, vy: (ty - y0 - 0.5 * 300 * T * T) / T, t: 0, T });
     }

@@ -1,9 +1,9 @@
-// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // «Кубічні історії»: mini-games for two (football, tennis). The menu of the games; each game registers itself in MINI
 // from its own file. Online play goes through the arena lobby and rooms (ArenaLobby with d.mode, server/minigame.go).
 'use strict';
 // MINI[mode] = { name, icon(scene, x, y, s), scene, bot(scene, lvl, hero) } — mode is the server room mode
-const MINI = {};
+interface MiniGame { name: string; icon: (scene: any, x: number, y: number, s?: number) => any; scene: string; bot: (scene: any, lvl: number, hero: string) => void; rules?: string }
+const MINI: { [mode: string]: MiniGame } = {};
 const miniOrder = () => Object.keys(MINI);
 
 function ballIcon(scene, x, y, s = 1) {
@@ -23,6 +23,8 @@ function padIcon(scene, x, y, s = 1, body = 0x7fd0ff) {
 }
 
 class MiniMenu extends Phaser.Scene {
+  declare lvl: number; declare hero: string; declare bd: LevelBackdrop; declare sel: string; declare busy: boolean;
+  declare cards: { mode: string; x: number; g: Phaser.GameObjects.Graphics; ic: any; nm: any }[]; declare dims: { cw: number; ch: number; cy: number }; declare invB: any; declare quickB: any;
   constructor() { super('miniMenu'); }
   preload() { this.lvl = +store.get('arenaLvl') || 1; if (!ARENAS.some(a => a.lvl === this.lvl)) this.lvl = 1; loadWorldArt(this, [this.lvl]); }
   create() {
@@ -72,6 +74,6 @@ class MiniMenu extends Phaser.Scene {
   }
   quick() { if (this.sel) this.scene.start('arenaLobby', { quick: true, mode: this.sel, lvl: this.lvl, hero: this.hero }); }
   vsBot() { if (this.sel) MINI[this.sel].bot(this, this.lvl, this.hero); }
-  update(t) { this.bd.update(t); }
+  update(t: number) { this.bd.update(t); }
 }
 game.scene.add('miniMenu', MiniMenu);
