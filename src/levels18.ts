@@ -306,7 +306,7 @@ function aqDrawWater(sc, time) {
   const g = sc.aqWaterG || (sc.aqWaterG = sc.add.graphics().setDepth(10.5)), cam = sc.cameras.main, w = sc.scale.width; g.clear();
   for (const P of sc.aqPools || []) {
     const a = Math.max(P.x0, cam.scrollX - 20), b = Math.min(P.x1, cam.scrollX + w + 20); if (a >= b) continue;
-    const top = []; for (let x = a; x <= b + 15; x += 16) { const xx = Math.min(x, b); top.push({ x: xx, y: P.deadly ? P.base : aqSurf(P, xx, time) }); }
+    const top: { x: number; y: number }[] = []; for (let x = a; x <= b + 15; x += 16) { const xx = Math.min(x, b); top.push({ x: xx, y: P.deadly ? P.base : aqSurf(P, xx, time) }); }
     g.fillStyle(0x3ac8e8, 0.9); g.beginPath(); g.moveTo(a, WORLD_H + 40); for (const q of top) g.lineTo(q.x, q.y); g.lineTo(b, WORLD_H + 40); g.closePath(); g.fillPath();
     g.fillStyle(0x1a8ab8, 0.9); g.fillRect(a, P.base + P.amp + 40, b - a, WORLD_H);
     g.lineStyle(6, 0xf2fcff, 1); g.beginPath(); g.moveTo(top[0].x, top[0].y); for (const q of top) g.lineTo(q.x, q.y); g.strokePath();
@@ -439,7 +439,7 @@ function buildLevel97() {
 
 // ---------- 98: Хвильовий басейн (two long pools: low bridges you pass in a trough, mats you reach from a crest) ----------
 function buildLevel98() {
-  const b = mk(200), pools = [];
+  const b = mk(200), pools: { x0: number; x1: number; base: number; amp: number }[] = [];
   const pool = (a, e) => { pools.push({ x0: a, x1: e, base: 9.6, amp: 48 }); b.ent('wmach', a - 1, 9); };
   const bridge = (a, e) => b.plat(a, e, 6, 'D');
   b.ground(0, 20); b.ent('start', 3); b.gems(6, 9, 7); b.ent('shower', 9); b.ent('afrog', 15);
@@ -525,7 +525,7 @@ function asharkUpdate(sc, k, dt, time) {
   if (k.state === 'stun') {
     const hx = k.x + k.face * 110, hy = k.y - 150;
     for (let i = 0; i < 3; i++) {
-      const a = time / 250 + i * 2.09, cx = hx + Math.cos(a) * 46, cy = hy + Math.sin(a) * 14, pts = [];
+      const a = time / 250 + i * 2.09, cx = hx + Math.cos(a) * 46, cy = hy + Math.sin(a) * 14, pts: { x: number; y: number }[] = [];
       for (let j = 0; j < 10; j++) { const r = j % 2 ? 6 : 14, b = j * Math.PI / 5 - Math.PI / 2; pts.push({ x: cx + Math.cos(b) * r, y: cy + Math.sin(b) * r }); }
       sg.fillStyle(0xffd23f, 1).lineStyle(3, 0x1c1420, 1).fillPoints(pts, true).strokePoints(pts, true);
     }

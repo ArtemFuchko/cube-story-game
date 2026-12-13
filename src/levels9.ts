@@ -187,7 +187,7 @@ MODES.storm = {
 };
 // The holds sit left of the deck, out of sight, so the finish line never touches them.
 function buildLevel51() {
-  const O = 72, b = mk(O + 200), G = b.G, holes = [[40, 42], [96, 98], [152, 154]], rooms = [];
+  const O = 72, b = mk(O + 200), G = b.G, holes = [[40, 42], [96, 98], [152, 154]], rooms: { x0: number; exitX: number }[] = [];
   const ent = (t, x, row?, ex?) => b.ent(t, x + O, row, ex), gems = (a, e, row) => b.gems(a + O, e + O, row), plat = (a, e, row, ch?) => b.plat(a + O, e + O, row, ch);
   b.ground(0, O - 1, 'S', 0); b.ground(O, O + 199);
   holes.forEach(([a, e], i) => {

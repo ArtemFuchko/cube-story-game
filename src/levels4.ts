@@ -16,7 +16,7 @@ const CITY_LOOK = { tint: [0xffffff, 0xe8ecf0], haze: [0x9aaabc, 0.08], lip: [0x
 const hush6 = (sc, fn) => { const b = sc.banner; sc.banner = () => {}; try { return fn(); } finally { sc.banner = b; } };
 // a backdrop for one stretch of the level: drawn above the level backdrop but below the tiles (same depth 0, display order)
 const zoneImage = (sc, key, a, e) => { const im = sc.add.image(a * TILE, 0, key).setOrigin(0).setDisplaySize((e - a + 1) * TILE, WORLD_H).setDepth(0);
-  sc.children.sendToBack(im); [].concat(sc.bg || []).slice().reverse().forEach(l => l && l.active && sc.children.sendToBack(l)); return im; };
+  sc.children.sendToBack(im); ([] as any[]).concat(sc.bg || []).slice().reverse().forEach(l => l && l.active && sc.children.sendToBack(l)); return im; };
 
 // ---------- mobs ----------
 MOBS.rat = { tex: 'w6_rat', body: [40, 30, 100, 56], hp: 1, speed: 150, rate: 12 };

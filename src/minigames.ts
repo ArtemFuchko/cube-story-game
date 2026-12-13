@@ -26,7 +26,7 @@ class MiniMenu extends Phaser.Scene {
   declare lvl: number; declare hero: string; declare bd: LevelBackdrop; declare sel: string; declare busy: boolean;
   declare cards: { mode: string; x: number; g: Phaser.GameObjects.Graphics; ic: any; nm: any }[]; declare dims: { cw: number; ch: number; cy: number }; declare invB: any; declare quickB: any;
   constructor() { super('miniMenu'); }
-  preload() { this.lvl = +store.get('arenaLvl') || 1; if (!ARENAS.some(a => a.lvl === this.lvl)) this.lvl = 1; loadWorldArt(this, [this.lvl]); }
+  preload() { this.lvl = +store.get('arenaLvl')! || 1; if (!ARENAS.some(a => a.lvl === this.lvl)) this.lvl = 1; loadWorldArt(this, [this.lvl]); }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');
@@ -36,7 +36,7 @@ class MiniMenu extends Phaser.Scene {
     txt(this, 30, 44 + top, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
     this.add.zone(44, 44 + top, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.scene.start('home'); });
     const modes = miniOrder();
-    this.sel = modes.includes(store.get('miniSel')) ? store.get('miniSel') : modes[0];
+    this.sel = modes.includes(store.get('miniSel')!) ? store.get('miniSel')! : modes[0];
     const cw = Math.min(260, (w - 80) / Math.max(1, modes.length) - 20), ch = 200, cy = 100 + top;
     this.cards = modes.map((mode, i) => {
       const G = MINI[mode], x = w / 2 + (i - (modes.length - 1) / 2) * (cw + 24), g = this.add.graphics();

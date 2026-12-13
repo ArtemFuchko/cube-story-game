@@ -5,7 +5,7 @@
 function buildLevel1() {
   const W = 150, G = 9; // ground surface row
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents = [];
+  const ents: any[] = [];
   const ground = (a, b, top = G) => { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) grid[y][x] = '#'; };
   const pool = (a, b, ch) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = ch; };
   const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
@@ -32,7 +32,7 @@ const EXT_ENTS: { [k: string]: any } = {}, MODES: { [k: string]: any } = {};
 function buildLevel3() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents = [];
+  const ents: any[] = [];
   const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
   const pool = (a, b) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'W'; };
   const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
@@ -58,7 +58,7 @@ function buildLevel3() {
 function buildLevel2() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents = [];
+  const ents: any[] = [];
   const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
   const pool = (a, b) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'W'; };
   const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
@@ -81,7 +81,7 @@ function buildLevel2() {
 function buildLevel4() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents = [];
+  const ents: any[] = [];
   const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
   const pool = (a, b) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'L'; };
   const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
@@ -106,7 +106,7 @@ function buildLevel4() {
 function buildLevel5() {
   const W = 155, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents = [];
+  const ents: any[] = [];
   const ground = (a, b, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
   const spikes = (a, b) => { ground(a, b); for (let x = a; x <= b; x++) grid[G][x] = 'K'; };
   const plat = (a, b, row, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
@@ -199,7 +199,7 @@ function w1Chickens(sc) {
 // level 2: small beach crabs on the sand run away from the hero, dig in, and come back once the hero is far away
 function w1Crabs(sc) {
   const L = sc.L, G = 9, solidAt = c => L.grid[G] && L.grid[G][c] === '#' && L.grid[G - 1][c] === '.';
-  const crabs = [];
+  const crabs: { home: number; x: number; st: string; t: number; dir?: number; s: Phaser.GameObjects.Sprite }[] = [];
   for (let c = 12; c < L.W - 6; c += 17) if (solidAt(c) && solidAt(c - 1) && solidAt(c + 1)) {
     const home = c * TILE + TILE / 2;
     crabs.push({ home, x: home, st: 'idle', t: Math.random() * 3, s: sc.add.sprite(home, G * TILE, 'l2_crab', 0).setOrigin(0.5, 140 / 160).setDepth(1) });
@@ -212,14 +212,14 @@ function w1Crabs(sc) {
         cr.s.setFrame(Math.floor(cr.t * 2) % 4 === 0 ? 1 : 0);
         if (Math.abs(hx - cr.x) < 140) { cr.st = 'run'; cr.dir = cr.x >= hx ? 1 : -1; cr.t = 0; }
       } else if (cr.st === 'run') {
-        const nx = cr.x + cr.dir * 170 * k;
-        if (cr.t > 0.8 || !solidAt(Math.floor((nx + cr.dir * 20) / TILE))) { cr.st = 'dig'; cr.t = 0; } else cr.x = nx;
+        const nx = cr.x + cr.dir! * 170 * k;
+        if (cr.t > 0.8 || !solidAt(Math.floor((nx + cr.dir! * 20) / TILE))) { cr.st = 'dig'; cr.t = 0; } else cr.x = nx;
         cr.s.setFrame(Math.floor(cr.t * 12) % 2);
       } else if (cr.st === 'dig') {
         const f = 2 + Math.floor(cr.t / 0.12);
         if (f > 4) { cr.st = 'gone'; cr.s.setVisible(false); } else cr.s.setFrame(f);
       } else if (Math.abs(hx - cr.home) > 700) { cr.st = 'idle'; cr.x = cr.home; cr.s.setVisible(true).setFrame(0); }
-      cr.s.setX(cr.x).setFlipX(cr.st === 'run' && cr.dir < 0);
+      cr.s.setX(cr.x).setFlipX(cr.st === 'run' && cr.dir! < 0);
     }
   };
 }
@@ -241,7 +241,7 @@ function w1Bats(sc) {
 }
 // level 4: over the visible lava, bubbles swell and pop and sparks fly up and fade
 function w1LavaFx(sc) {
-  const L = sc.L, tops = [];
+  const L = sc.L, tops: number[][] = [];
   for (let y = 1; y < ROWS; y++) for (let x = 0; x < L.W; x++) if (L.grid[y][x] === 'L' && L.grid[y - 1][x] !== 'L') tops.push([x * TILE, y * TILE]);
   if (!tops.length) return null;
   let wait = 0;

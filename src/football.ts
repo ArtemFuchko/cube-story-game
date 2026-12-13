@@ -11,7 +11,7 @@ interface FbBall { x: number; y: number; vx: number; vy: number; mood: number; m
 interface FbBlock { id: number; s: number; col: number; row: number; crack: number; born: number }
 interface FbPlayer { x: number; y: number; vx: number; f: number; low: boolean }
 interface FbBlockSpr { id: number; s: number; col: number; row: number; mine: boolean; spr: Phaser.GameObjects.Image; until: number }
-type FbBtn = Phaser.GameObjects.Container & { r?: number; bg?: Phaser.GameObjects.Arc };
+type FbBtn = Phaser.GameObjects.Container & { r: number; bg: Phaser.GameObjects.Arc };
 
 // no blocks in the 3 columns in front of your own goal: a wall there with the hero behind it stopped every shot
 function fbNearOwnGoal(s: number, col: number): boolean { return s === 0 ? col < 2 + FB.GOAL_COLS : col > FB.COLS - 3 - FB.GOAL_COLS; }
@@ -20,8 +20,8 @@ function fbNearOwnGoal(s: number, col: number): boolean { return s === 0 ? col <
 // Canonical frame: slot 0 defends the left goal. emit(to, m): to = -1 both, else one slot.
 class FootRef {
   declare emit: (to: number, m: any) => void; declare clock: number; declare phase: string; declare phaseT: number; declare left: number; declare tmT: number; declare gold: boolean;
-  declare score: number[]; declare sup: number[]; declare blocks: FbBlock[]; declare blockID: number; declare used: number[]; declare reloadAt: number[]; declare p: FbPlayer[]; declare bumpT: number[];
-  declare trapNext: number; declare trap: { x: number; at: number } | null; declare played: number; declare ball: FbBall;
+  declare score: number[]; declare sup: number[]; declare blocks: FbBlock[]; declare blockID: number; declare used: number[]; declare reloadAt: number[]; declare p: (FbPlayer | null)[]; declare bumpT: number[];
+  declare trapNext: number; declare trap: { x: number; at: number } | null; declare played: number; declare ball: FbBall | null;
   constructor(emit: (to: number, m: any) => void) {
     this.emit = emit; this.clock = 0; this.phase = 'idle'; this.phaseT = 0; this.left = FB.MATCH; this.tmT = 0; this.gold = false;
     this.score = [0, 0]; this.sup = [0, 0]; this.blocks = []; this.blockID = 0; this.used = [0, 0]; this.reloadAt = [0, 0]; this.p = [null, null]; this.bumpT = [0, 0];
@@ -56,12 +56,12 @@ class FootRef {
   }
   finish() { this.phase = 'end'; this.emit(-1, { t: 'end', w: this.score[1] > this.score[0] ? 1 : 0, sc: this.score.slice() }); }
   scorer() {
-    const b = this.ball; if (b.y < FB.BAR_Y + FB.BAR_H + FB.R * 0.5) return -1;
+    const b = this.ball!; if (b.y < FB.BAR_Y + FB.BAR_H + FB.R * 0.5) return -1;
     if (b.x < FB.GOAL_W - FB.R) return 1; if (b.x > FB.W - FB.GOAL_W + FB.R) return 0; return -1;
   }
   goal(s: number) {
     this.score[s]++; this.phase = 'goal'; this.phaseT = FB.GOAL_MS;
-    Object.assign(this.ball, { mood: FB_MOOD.dizzy, moodT: this.clock + FB.GOAL_MS, glow: 0, vx: this.ball.vx * 0.3 });
+    Object.assign(this.ball!, { mood: FB_MOOD.dizzy, moodT: this.clock + FB.GOAL_MS, glow: 0, vx: this.ball!.vx * 0.3 });
     this.emit(-1, { t: 'goal', s, sc: this.score.slice() });
   }
   onMsg(s: number, m: any) {
@@ -82,14 +82,14 @@ class FootRef {
   kick(s: number, m: any) {
     const p = this.near(s, m); if (!p) return;
     this.breakBlocks(s, p);
-    const b = this.ball, fx = p.x + p.f * 28, fy = p.y - 40;
+    const b = this.ball!, fx = p.x + p.f * 28, fy = p.y - 40;
     if (Math.hypot(b.x - fx, b.y - fy) > FB.REACH) return;
     if (m.k === 'sup' && this.sup[s] >= SUPER_MAX) { this.sup[s] = 0; b.vx = p.f * FB.SUP_VX; b.vy = -160; b.glow = s + 1; }
     else { this.sup[s] = Math.min(SUPER_MAX, this.sup[s] + 1); const up = b.y < p.y - 100 ? FB.KICK_VY * 0.5 : FB.KICK_VY; b.vx = p.f * FB.KICK_VX + p.vx * 0.3; b.vy = -up; b.glow = 0; }
     this.touched(FB_MOOD.squish, 300);
     this.emit(-1, { t: 'fx', k: 'kick', s, x: Math.round(b.x), y: Math.round(b.y), sup: this.sup.slice() });
   }
-  touched(mood: number, ms: number) { Object.assign(this.ball, { mood, moodT: this.clock + ms, touchT: this.clock }); }
+  touched(mood: number, ms: number) { Object.assign(this.ball!, { mood, moodT: this.clock + ms, touchT: this.clock }); }
   breakBlocks(s: number, p: FbPlayer) {
     const x0 = Math.min(p.x, p.x + p.f * 70), x1 = Math.max(p.x, p.x + p.f * 70); let changed = false;
     for (const k of this.blocks) {
@@ -113,7 +113,7 @@ class FootRef {
     this.popOut(s, k);
   }
   popOut(s: number, k: FbBlock) {
-    const r = fbBlockRect(k), b = this.ball;
+    const r = fbBlockRect(k), b = this.ball!;
     if (b.x + FB.R > r.x0 && b.x - FB.R < r.x1 && b.y + FB.R > r.y0 && b.y - FB.R < r.y1) { b.y = r.y0 - FB.R; b.vy = -650; this.touched(FB_MOOD.squish, 300); }
     const o = this.p[1 - s];
     if (o && o.x + 18 > r.x0 && o.x - 18 < r.x1 && o.y > r.y0 && o.y - 110 < r.y1) this.emit(1 - s, { t: 'pop' });
@@ -126,10 +126,10 @@ class FootRef {
   }
   blockList() { return this.blocks.map(k => [k.id, k.s, k.col, k.row, k.crack, Math.max(0, FB.BLOCK_MS - (this.clock - k.born))]); }
   sendBlocks() { this.emit(-1, { t: 'blk', l: this.blockList(), u: this.used.slice(), r: this.reloadAt.map(t => Math.max(0, t - this.clock)) }); }
-  sendBall() { const b = this.ball; this.emit(-1, { t: 'b', x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), m: b.mood, g: b.glow }); }
+  sendBall() { const b = this.ball!; this.emit(-1, { t: 'b', x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), m: b.mood, g: b.glow }); }
   traps() {
     if (this.trap && this.clock >= this.trap.at) {
-      const x = this.trap.x, b = this.ball; this.trap = null;
+      const x = this.trap.x, b = this.ball!; this.trap = null;
       if (Math.abs(b.x - x) < 70 && b.y > FB.G - 260) { b.vy = -650; b.vx = Math.random() < 0.5 ? 280 : -280; this.touched(FB_MOOD.squish, 300); }
       this.p.forEach((p, s) => { if (p && Math.abs(p.x - x) < 44) this.emit(-1, { t: 'stun', tgt: s }); });
     }
@@ -142,12 +142,12 @@ class FootRef {
   // ---------- the living ball ----------
   physics(dt: number) {
     for (let left = dt; left > 0; left -= FB.STEP) this.step(Math.min(left, FB.STEP) / 1000);
-    const b = this.ball;
+    const b = this.ball!;
     if (b.mood !== FB_MOOD.idle && this.clock >= b.moodT) b.mood = FB_MOOD.idle;
     if (this.phase === 'play') this.flee();
   }
   step(sec: number) {
-    const b = this.ball, R = FB.R;
+    const b = this.ball!, R = FB.R;
     b.vy += FB.GRAV * (b.glow ? 0.25 : 1) * sec; b.x += b.vx * sec; b.y += b.vy * sec;
     if (b.y + R > FB.G) { b.y = FB.G - R; b.vy = -b.vy * 0.55; if (Math.abs(b.vy) < 120) b.vy = 0; b.vx *= 1 - Math.min(1, 1.6 * sec); }
     if (b.y - R < 0) { b.y = R; b.vy = Math.abs(b.vy) * 0.5; }
@@ -159,7 +159,7 @@ class FootRef {
     this.bump(0); this.bump(1);
   }
   bump(s: number) {
-    const p = this.p[s], b = this.ball; if (!p || this.clock < this.bumpT[s]) return;
+    const p = this.p[s], b = this.ball!; if (!p || this.clock < this.bumpT[s]) return;
     const top = p.y - (p.low ? 60 : 110), dx = b.x - Phaser.Math.Clamp(b.x, p.x - 18, p.x + 18), dy = b.y - Phaser.Math.Clamp(b.y, top, p.y);
     if (dx * dx + dy * dy >= FB.R * FB.R) return;
     this.bumpT[s] = this.clock + 120;
@@ -172,12 +172,12 @@ class FootRef {
     b.touchT = this.clock;
   }
   flee() {
-    const b = this.ball;
+    const b = this.ball!;
     if (b.y < FB.G - FB.R - 1 || Math.abs(b.vx) > 50 || this.clock - b.touchT < 700 || this.clock < b.fleeT) return;
     let near = -1;
-    this.p.forEach((p, s) => { if (p && Math.abs(p.x - b.x) < 170 && (near < 0 || Math.abs(p.x - b.x) < Math.abs(this.p[near].x - b.x))) near = s; });
+    this.p.forEach((p, s) => { if (p && Math.abs(p.x - b.x) < 170 && (near < 0 || Math.abs(p.x - b.x) < Math.abs(this.p[near]!.x - b.x))) near = s; });
     if (near < 0) return;
-    const dir = b.x < this.p[near].x ? -1 : 1;
+    const dir = b.x < this.p[near]!.x ? -1 : 1;
     Object.assign(b, { vx: dir * 190, vy: -320, fleeT: this.clock + 1300, mood: FB_MOOD.run, moodT: this.clock + 600 });
   }
   forfeit(s: number) { if (this.phase === 'end') return; this.phase = 'end'; this.emit(-1, { t: 'end', w: 1 - s, sc: this.score.slice() }); }
@@ -301,7 +301,7 @@ class FootMatch extends Phaser.Scene {
     this.scoreT = [txt(this, 0, 0, '0', 44, '#ffffff', 8), txt(this, 0, 0, '0', 44, '#ffffff', 8)]; ui.add(this.scoreT);
     this.input.addPointer(3); this.btn = {};
     const mk = (id: string, r: number, frame?: number) => {
-      const c: FbBtn = this.add.container(0, 0), g = this.add.circle(0, 0, r, AR_INK, 0.38).setStrokeStyle(4, 0xffffff, 0.7); c.add(g);
+      const c = this.add.container(0, 0) as FbBtn, g = this.add.circle(0, 0, r, AR_INK, 0.38).setStrokeStyle(4, 0xffffff, 0.7); c.add(g);
       if (frame != null) c.add(this.add.image(0, 0, 'fb_btn', frame).setScale(r / 50));
       else c.add(txt(this, 0, 0, { left: '◀︎', right: '▶︎', jump: '▲', super: '★' }[id], r * 0.62, id === 'super' ? '#ffd23f' : '#ffffff', 5));
       c.r = r; c.bg = g; ui.add(c); this.btn[id] = c; return c;
@@ -356,7 +356,7 @@ class FootMatch extends Phaser.Scene {
     const st = { left: false, right: false, jump: false, kick: false, super: false, build: false };
     const sp = stickRead(this, st);
     for (const ptr of this.input.manager.pointers) {
-      if (!ptr.isDown || ptr === sp) continue; let best = null, bd = 1e9;
+      if (!ptr.isDown || ptr === sp) continue; let best: string | null = null, bd = 1e9;
       for (const id in this.btn) { const b = this.btn[id], d = Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y); if (d < b.r + 22 && d - b.r < bd) { bd = d - b.r; best = id; } }
       if (best) st[best] = true;
     }

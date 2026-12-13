@@ -81,7 +81,7 @@ EXT_ENTS.aplate = (sc, x, y, e) => {
 // the gate is 3 rows; the column above it is built into the level (S)
 EXT_ENTS.agate = (sc, x, y, e) => {
   const spr = sc.add.sprite(x - TILE / 2, y, 'w16_gate', 0).setOrigin(30 / 170, 325 / 340).setScale(CS * 0.9).setDepth(4);
-  const cells = []; for (let r = e.row - 3; r < e.row; r++) cells.push(toySolid(sc, e.x, r, null));
+  const cells: any[] = []; for (let r = e.row - 3; r < e.row; r++) cells.push(toySolid(sc, e.x, r, null));
   (sc.arGates = sc.arGates || {})[e.id] = { spr, cells, open: false };
 };
 function arcOpenGate(sc, id) {

@@ -321,7 +321,7 @@ function buildLevel81() {
 function buildLevel82() {
   const b = mk(24);
   b.ent('start', 12, 4);
-  const fall = [], depth = 9200;
+  const fall: { k: string; x: number; d: number }[] = [], depth = 9200;
   for (let d = 700; d < depth - 500; d += 560) {
     const i = d / 560 | 0, side = (i * 7) % 5;
     fall.push({ k: 'th', x: 3 + side * 4, d });
@@ -362,7 +362,7 @@ function buildLevel84() {
     b.col(xl, 1, 5, 'S'); b.col(xr, 1, 2, 'S'); b.col(xr, 6, 8, 'S');
     b.ent('troom', xl, 2, { n, cells });
   };
-  const col = (c, r0 = 0, r1 = 6) => { const out = []; for (let r = r0; r <= r1; r++) out.push([c, r]); return out; };
+  const col = (c, r0 = 0, r1 = 6) => { const out: number[][] = []; for (let r = r0; r <= r1; r++) out.push([c, r]); return out; };
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 9, 7); b.ent('sleepw', 14);
   room(20, col(4)); b.gems(30, 32, 7);
   b.ent('check', 34); b.ent('alarmc', 40); b.plat(44, 48, 5, '='); b.gems(44, 48, 4); b.ent('nbat', 52, 4); b.ent('chest', 55);

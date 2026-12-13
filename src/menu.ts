@@ -6,7 +6,7 @@
 // «Продовжити»: the furthest open level; once that one is beaten too, the level played last (e.g. replaying 19 for a better time)
 function continueLevel() {
   let L = LEVELS[0]; for (const x of LEVELS) if (x.ready && x.id <= PROG.unlocked) L = x;
-  if (PROG.stars[L.id]) { const lid = +store.get('lastLv'), last = LEVELS.find(x => x.id === lid && x.ready && x.id <= PROG.unlocked); if (last) return last; }
+  if (PROG.stars[L.id]) { const lid = +store.get('lastLv')!, last = LEVELS.find(x => x.id === lid && x.ready && x.id <= PROG.unlocked); if (last) return last; }
   return L;
 }
 class Home extends Phaser.Scene {
@@ -156,7 +156,7 @@ class Menu extends Phaser.Scene {
       c.sup.setPosition(x, ty - 172 * sc).setScale(sc).setAlpha(al * (near ? 1 : 0.8));
       if (c.hg) {
         const hx = x + (c.nm.width / 2 - 4) * sc + 30 * sc, hy = ty - 207 * sc;
-        c.hg.setPosition(hx, hy).setAlpha(near ? 1 : 0).setVisible(near); c.hz.setPosition(hx, hy); if (c.hz.input) c.hz.input.enabled = near && !this.wardrobe;
+        c.hg.setPosition(hx, hy).setAlpha(near ? 1 : 0).setVisible(near); c.hz!.setPosition(hx, hy); if (c.hz!.input) c.hz!.input.enabled = near && !this.wardrobe;
       }
     });
     const cur = Phaser.Math.Clamp(Math.round(this.scrollX / SP), 0, n - 1);
@@ -187,7 +187,7 @@ class Menu extends Phaser.Scene {
     if (this.wardrobeHero !== h) this.wdScroll = null;   // reopening the same hero (after buying / picking) keeps the scroll
     this.closeWardrobe(); this.wardrobeHero = h;
     const w = this.scale.width, skins = SKINS[h.id]; if (!skins) return;
-    const objs = this.wardrobe = [];
+    const objs: Phaser.GameObjects.GameObject[] = this.wardrobe = [];
     const gemCard = sk => !skinOpen(sk) && SHOP.gemPrice(sk) > 0;   // first skin: Stars or diamonds, two buttons
     const gemRow = skins.some(gemCard);
     const shop = gemRow || skins.some(sk => !skinOpen(sk) && (SHOP.canBuy(sk.pre) || sk.paid));   // a price row is shown on some card
@@ -310,7 +310,7 @@ class Menu extends Phaser.Scene {
     return [g, t1, t2, gi, z];
   }
   gemConfirm(h, sk, price) {
-    const w = this.scale.width, objs = [], D = 230; this.buying = true;
+    const w = this.scale.width, objs: Phaser.GameObjects.GameObject[] = [], D = 230; this.buying = true;
     const close = () => { objs.forEach(o => o.destroy()); this.buying = false; };
     const bl = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive().setDepth(D);
     bl.on('pointerdown', (p, lx, ly, ev) => { ev && ev.stopPropagation(); });
@@ -363,7 +363,7 @@ class Menu extends Phaser.Scene {
     const cards = this.children.list.filter(o => !before.has(o));
     const cam = this.cameras.add(vx, vy, vw, vh).setScroll(vx, vy);
     cam.ignore(this.children.list.filter(o => !cards.includes(o))); this.cameras.main.ignore(cards);
-    let sc = this.wdScroll != null ? this.wdScroll : Phaser.Math.Clamp(selIdx * (cw + gap) - tw / 2 + cw / 2, 0, max), d = null;
+    let sc = this.wdScroll != null ? this.wdScroll : Phaser.Math.Clamp(selIdx * (cw + gap) - tw / 2 + cw / 2, 0, max), d: ArDrag | null = null;
     const chev = this.add.graphics().setDepth(209); objs.push(chev); this.cameras.main.ignore(chev);   // drawn by the card camera, on top of the cards
     const set = v => { sc = this.wdScroll = Phaser.Math.Clamp(v, 0, max); cam.setScroll(vx + sc, vy);
       chev.clear(); for (const [on, x, dir] of [[sc > 2, vx + sc + 18, -1], [sc < max - 2, vx + sc + vw - 18, 1]] as [boolean, number, number][]) if (on) {
@@ -404,7 +404,7 @@ class WorldMap extends Phaser.Scene {
     SFX.playMusic(this, 'music_menu');
     // worlds of 5 levels each, one page per world; a world opens when the last level of the previous one is beaten
     const isOpen = L => L && L.ready && L.id <= PROG.unlocked;
-    const lastOpen = LEVELS.reduce((a, L, i) => (isOpen(L) ? i : a), 0), si = LEVELS.findIndex(L => L.id === +store.get('mapSel'));
+    const lastOpen = LEVELS.reduce((a, L, i) => (isOpen(L) ? i : a), 0), si = LEVELS.findIndex(L => L.id === +store.get('mapSel')!);
     const pages = Math.ceil(LEVELS.length / 5);
     this.selI = si >= 0 && isOpen(LEVELS[si]) ? si : lastOpen;
     const page = this.page = Math.max(0, Math.min(pages - 1, this.pageReq != null ? this.pageReq : Math.floor(this.selI / 5)));
@@ -437,7 +437,7 @@ class WorldMap extends Phaser.Scene {
     if (page > 0) arrow(34 + sx, -1);
     if (page < pages - 1) arrow(w - 34 - sx, 1);
     // path
-    const n = lv.length, x0 = (page > 0 ? 140 : 120) + sx, x1 = w - (page < pages - 1 ? 150 : 110) - sx, pts = this.pts = [];
+    const n = lv.length, x0 = (page > 0 ? 140 : 120) + sx, x1 = w - (page < pages - 1 ? 150 : 110) - sx, pts: { x: number; y: number }[] = this.pts = [];
     lv.forEach((L, i) => { pts[p0 + i] = { x: x0 + (x1 - x0) * i / Math.max(1, n - 1), y: 300 + (i % 2 ? -70 : 40) }; });
     const g = this.add.graphics(); g.lineStyle(10, 0x1c1420, 0.5);
     for (let i = p0; i < p0 + n - 1; i++) { const a = pts[i], b = pts[i + 1]; for (let k = 0; k < 10; k += 2) { const t0 = k / 10, t1 = (k + 1) / 10; g.lineBetween(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0, a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1); } }

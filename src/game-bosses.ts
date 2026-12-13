@@ -69,7 +69,7 @@ mixin(Game, class {
     this.bossBar(true);
   }
   bossBar(this: Game, create) {
-    const w = this.scale.width, k = this.king, top = topInset(), bw = Math.min(520, w * 0.5), x = w / 2 - bw / 2, y = 62 + top;
+    const w = this.scale.width, k = this.king!, top = topInset(), bw = Math.min(520, w * 0.5), x = w / 2 - bw / 2, y = 62 + top;
     if (create || !this.bossUI) {
       this.bossUI && this.bossUI.destroy();
       this.bossUI = this.add.container(0, 0).setScrollFactor(0).setDepth(105);
@@ -108,7 +108,7 @@ mixin(Game, class {
     else if (k.state === 'walk') {
       k.dir = face; k.setFlipX(k.dir < 0);
       k.setVelocityX(Math.abs(p.x - k.x) > 60 ? k.dir * (ph2 ? 105 : 70) : 0);
-      if (k.anims.currentAnim.key !== 'zking_walk') k.play('zking_walk');
+      if (k.anims.currentAnim!.key !== 'zking_walk') k.play('zking_walk');
       if (k.t <= 0) { k.state = 'tell'; k.t = ph2 ? 600 : 800; k.setVelocityX(0); k.play('zking_raise'); SFX.play('ready'); }
     } else if (k.state === 'tell') {
       k.setVelocityX(0); k.setTint(Math.floor(time / 90) % 2 ? 0xff8080 : 0xffffff);
@@ -116,7 +116,7 @@ mixin(Game, class {
     } else if (k.state === 'slam') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = ph2 ? 2000 : 2500; } }
   }
   kingSlam(this: Game) {
-    const k = this.king; if (!k.alive || !this.bossOn) return;
+    const k = this.king!; if (!k.alive || !this.bossOn) return;
     k.slams++; this.cameras.main.shake(380, 0.012); SFX.play('sava');
     const gy = k.body.bottom;
     const b = this.add.image(k.x + (k.flipX ? -60 : 60), gy - 10, 'burst').setScale(0.4).setDepth(20); this.tweens.add({ targets: b, scale: 0.9, alpha: 0, duration: 350, onComplete: () => b.destroy() });

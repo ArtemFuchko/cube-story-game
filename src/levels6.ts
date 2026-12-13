@@ -74,7 +74,7 @@ MOBS.pod = { tex: 'w8_pod', body: [20, 45, 345, 130], hp: 999, speed: 0, init: t
 // ---------- holo-bridges (new mechanic) ----------
 // b.plat(a, e, row, 'I') lays the tiles; ent('holo', a, row, { e, per, ph }) sets the rhythm. 0..55% solid, ..78% warning, rest gone.
 EXT_ENTS.holo = (sc, x, y, e) => {
-  const a = Math.floor(x / TILE), z = e.e, row = e.row, tiles = [];
+  const a = Math.floor(x / TILE), z = e.e, row = e.row, tiles: any[] = [];
   for (let c = a; c <= z; c++) { const t = sc.tileAt && sc.tileAt[c + ',' + row]; if (t) tiles.push(t); }
   for (const c of [a - 0.5, z + 1.5]) sc.add.image(c * TILE, row * TILE + TILE * 0.62, 'w8_emit', 0).setOrigin(0.5, 1).setScale(CS * 0.9).setDepth(3);
   (sc.holos = sc.holos || []).push({ tiles, per: e.per || 3600, ph: e.ph || 0, st: -1 });

@@ -99,7 +99,7 @@ MOBS.ttop = { tex: 'w12_top', body: [120, 80, 160, 230], hp: 2, speed: 0, rate: 
 // a book stands on its spine over a pit: too high to jump; a sword hit opens it into a bridge 5 tiles wide
 EXT_ENTS.tbook = (sc, x, y, e) => {
   const spr = sc.add.sprite(x, GY12 + tyOff(52), 'w12_bigbook', 0).setOrigin(0.5, 500 / 530).setScale(CS).setDepth(3);
-  const c = e.x, wall = []; for (let r = 1; r <= 9; r++) wall.push(toySolid(sc, c, r, null));
+  const c = e.x, wall: any[] = []; for (let r = 1; r <= 9; r++) wall.push(toySolid(sc, c, r, null));
   const icon = txt(sc, x - 70, GY12 - 160, '⚔︎', 24, '#ffd23f', 5).setDepth(4);
   sc.tweens.add({ targets: icon, y: icon.y - 10, yoyo: true, repeat: -1, duration: 500 });
   (sc.tbooks = sc.tbooks || []).push({ x, c, spr, wall, icon, open: false });
@@ -228,7 +228,7 @@ EXT_ENTS.tbutton = (sc, x, y, e) => {
 // the gate stands one row above the floor (a toy fence): the car drives under it. Blocks above it reach the ceiling
 EXT_ENTS.tgate = (sc, x, y, e) => {
   const spr = sc.add.sprite(x, y - TILE, 'w12_gate', 0).setOrigin(121 / 220, 320 / 330).setScale(CS).setDepth(4);
-  const cells = []; for (let r = 1; r <= 7; r++) cells.push(toySolid(sc, e.x, r, null));
+  const cells: any[] = []; for (let r = 1; r <= 7; r++) cells.push(toySolid(sc, e.x, r, null));
   (sc.tgates = sc.tgates || {})[e.id] = { spr, cells };
 };
 function rcEnd(sc, rc, back) {
