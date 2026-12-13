@@ -8,6 +8,8 @@ export default [
   ...tseslint.configs.recommended.map(c => ({ ...c, files: ['src/**/*.ts'] })),
   {
     files: ['src/**/*.ts'],
+    // classic scripts: top-level names live in the one global scope
+    languageOptions: { sourceType: 'script' },
     rules: {
       // a top-level name is used by the other files (one global scope): only check names inside functions
       '@typescript-eslint/no-unused-vars': ['warn', { vars: 'local', args: 'none', caughtErrors: 'none' }],
