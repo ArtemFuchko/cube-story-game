@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Wrap every Ukrainian string literal in t(...): 'Друзі' -> t('Друзі'), `Час: ${x}` -> t('Час: {0}', x).
 Also collects all keys into tools/i18n/keys.json. Idempotent: literals already inside t( are skipped.
-Usage: python3 tools/i18n/wrap.py game.js arena.js coop.js"""
+Usage: python3 tools/i18n/wrap.py src/engine/game.ts src/online/arena.ts src/online/coop.ts"""
 import json, re, sys
 
 CYR = re.compile(r'[А-Яа-яЇїІіЄєҐґʼ]')

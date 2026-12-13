@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-// Tennis: the server simulates the ball with the same fixed-step physics as src/tennis.js. A client hits the
+// Tennis: the server simulates the ball with the same fixed-step physics as src/online/tennis.ts. A client hits the
 // ball on its own screen and sends the new ball; the server checks that the ball was really there and on that
 // player's side, and gives the point when the ball bounces twice on one side. The other client replays the hit.
 const (

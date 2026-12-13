@@ -6,9 +6,11 @@ Telegram Mini App: платформер про Саву, Ілюшу та Алі�
 - Сайт: https://artemfuchko.github.io/cube-story-game/
 
 ## Як влаштовано
-- `index.html`, `src/`: гра на Phaser 3 (`lib/phaser.min.js`), код у `src/*.ts`. `npm run build` (або `npm run dev` зі стеженням) пише `src/*.js`, а `lang.js` вантажить їх по черзі. Файли з `// @ts-nocheck` ще без типів.
-  - `core.js`: константи, прогрес, API, магазин, звуки. `ui.js`, `menu.js`, `screens.js`: сцени меню. `main.js`: старт гри.
-  - `game.js` і `game-*.js`: сцена рівня (моби, герой, боси). `levels1.js`...`levels7.js`: рівні світів. `arena.js`, `coop.js`: арена і гра разом.
+- `index.html`, `src/`: гра на Phaser 3 (`lib/phaser.min.js`), код у `src/**/*.ts`. `npm run build` (або `npm run dev` зі стеженням) пише `.js` поруч, а `lang.js` вантажить їх по черзі.
+  - `engine/`: константи, прогрес, API, магазин, звуки (`core`), сцена рівня, моби, герой, боси (`game`, `game-*`).
+  - `ui/`, `scenes/`: кнопки, екрани, меню, міні-ігри, старт гри (`main`).
+  - `levels/shared/`: спільне для всіх світів (типи, тайли, будівник рівня, снаряди, боси). `levels/worldN/`: світ N на мапі.
+  - `online/`: арена, футбол, теніс, гра разом і типи повідомлень сервера (`protocol.d.ts`).
 - `assets/`: спрайти, намальовані тими самими ригами, що й кліпи «Кубічних історій» (студія 2d-video, `tools/bake`). `manifest.json` описує розміри кадрів.
 
 ## Керування

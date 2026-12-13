@@ -18,7 +18,7 @@ const SKIP = new Set(['.git', '.github', '.gitignore', '.webp-cache', 'server', 
 const HASHED = ['assets', 'music'];
 const run = promisify(execFile);
 
-// src/*.ts -> src/*.js (a type error stops the deploy)
+// src/**/*.ts -> src/**/*.js (a type error stops the deploy)
 execFileSync(path.join(ROOT, 'node_modules/.bin/tsc'), ['-p', ROOT], { stdio: 'inherit' });
 fs.rmSync(OUT, { recursive: true, force: true });
 for (const e of fs.readdirSync(ROOT)) if (!SKIP.has(e) && !e.startsWith('.')) fs.cpSync(path.join(ROOT, e), path.join(OUT, e), { recursive: true, filter: f => !f.endsWith('.ts') });
@@ -67,10 +67,10 @@ if (aac) {
 } else console.log('music: no ffmpeg or afconvert, MP3 only');
 
 const idx = path.join(OUT, 'index.html');
-// the service worker keeps every ?v= file forever, and lang.js passes its v on to src/*.js and lang/*.json:
+// the service worker keeps every ?v= file forever, and lang.js passes its v on to src/**/*.js and lang/*.json:
 // a hand-written v that a change forgets to raise would leave players on old code, so the build puts content hashes there
 const hashOf = files => { const h = crypto.createHash('md5'); for (const f of files) h.update(f).update(fs.readFileSync(path.join(OUT, f))); return h.digest('hex').slice(0, 10); };
-const inDir = (dir, ext) => fs.readdirSync(path.join(OUT, dir)).filter(f => f.endsWith(ext)).sort().map(f => `${dir}/${f}`);
+const inDir = (dir, ext) => fs.readdirSync(path.join(OUT, dir), { recursive: true }).filter(f => f.endsWith(ext)).sort().map(f => `${dir}/${f}`);
 const scriptV = { 'lang.js': hashOf(['lang.js', ...inDir('src', '.js'), ...inDir('lang', '.json')]), 'lib/phaser.min.js': hashOf(['lib/phaser.min.js']) };
 let html = fs.readFileSync(idx, 'utf8');
 for (const [file, v] of Object.entries(scriptV)) {

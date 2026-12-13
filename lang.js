@@ -24,7 +24,13 @@
   document.documentElement.lang = code;
   const run = () => {
     const rot = document.querySelector('#rotate div:last-child'); if (rot) rot.textContent = tr('Поверни телефон горизонтально');
-    ['core', 'levels1', 'ui', 'menu', 'game', 'game-mobs', 'game-hero', 'game-bosses', 'screens', 'main', 'levels2', 'levels3', 'levels4', 'levels5', 'levels6', 'levels7', 'levels8', 'levels9', 'levels10', 'levels11', 'levels12', 'levels13', 'levels14', 'levels15', 'levels16', 'levels17', 'levels18', 'arena', 'coop', 'minigames', 'football', 'tennis'].forEach(f => {
+    ['engine/core', 'levels/shared/types', 'levels/shared/tiles', 'levels/shared/layers', 'levels/shared/art', 'levels/shared/builder', 'levels/shared/combat',
+     'levels/world1/maps', 'levels/world1/ambient', 'levels/world1/index',
+     'ui/ui', 'scenes/menu', 'engine/game', 'engine/game-mobs', 'engine/game-hero', 'engine/game-bosses', 'ui/screens', 'scenes/main',
+     'levels/world2/index', 'levels/world3/index', 'levels/world4/index', 'levels/world5/index', 'levels/world6/index', 'levels/world7/index', 'levels/world8/index', 'levels/world9/index',
+     'levels/world10/index', 'levels/world11/index', 'levels/world12/index', 'levels/world13/index', 'levels/world14/index', 'levels/world15/index',
+     'levels/world16/index', 'levels/world17/index', 'levels/world18/index', 'levels/world19/index', 'levels/world20/index',
+     'online/arena', 'online/coop', 'scenes/minigames', 'online/football', 'online/tennis'].forEach(f => {
       // async = false: the browser downloads all scripts at once and runs them in this order
       const el = document.createElement('script'); el.src = 'src/' + f + '.js?v=' + V; el.async = false; document.body.appendChild(el);
     });
