@@ -31,8 +31,8 @@ const HEROES = [
   { id: 'ira', name: tr('Іра'), col: '#ff7f9e', superName: tr('Тисяча сердець'), tall: 46 },
   { id: 'kira', name: tr('Кіра'), col: '#ff6ac0', superName: tr('Сальто'), tall: 36 },
 ];
-// texture-space bodies: [x, y, w, h] inside one frame
-const MOBS: { [k: string]: { init?(sc: LvScene, m: GameMob): void; upd?(sc: LvScene, m: GameMob, dt: number): void; [k: string]: any } } = {
+// texture-space bodies: [x, y, w, h] inside one frame. upd runs each frame instead of the walk; it returns false when the mob walks after it too
+const MOBS: { [k: string]: { init?(sc: LvScene, m: GameMob): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; [k: string]: any } } = {
   zombie: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 3, speed: 45 },
   skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 1, speed: 90 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
@@ -51,24 +51,31 @@ const MOBS: { [k: string]: { init?(sc: LvScene, m: GameMob): void; upd?(sc: LvSc
     m.setVelocityX(m.dir * m.speed * (m.angry ? 1.3 : 1)); m.setFlipX(m.dir < 0);
   } },
   zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'zriser_rise', riseAnim: 'zriser_rise' },
-  jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 2, speed: 70 },
-  archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0 },
-  crab: { tex: 'i2_crab_walk', body: [45, 45, 120, 75], hp: 1, speed: 170 },
+  jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 2, speed: 70, upd: (sc, m, dt) => !!sc.updateJumper(m, dt) },
+  archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0, upd(sc, m, dt) { sc.updateArcher(m, dt); } },
+  // the crab walks in dashes: run, stop, run
+  crab: { tex: 'i2_crab_walk', body: [45, 45, 120, 75], hp: 1, speed: 170, upd(sc, m, dt) {
+    m.dashT -= dt; if (m.dashT <= 0) { m.dashOn = !m.dashOn; m.dashT = m.dashOn ? 650 : 450; if (m.dashOn) m.anims.resume(); else m.anims.pause(); } m.speed = m.dashOn ? 170 : 0;
+    return false;
+  } },
   drowned: { tex: 'i2_drowned_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'i2_drowned_rise', riseAnim: 'drowned_rise' },
-  gull: { tex: 'i2_gull_fly', body: [80, 90, 90, 55], hp: 1, speed: 0 },
-  bat: { tex: 'c3_bat', body: [75, 55, 95, 60], hp: 1, speed: 0 },
-  slime: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 2, speed: 60 },
-  slimeS: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 1, speed: 80 },
+  gull: { tex: 'i2_gull_fly', body: [80, 90, 90, 55], hp: 1, speed: 0, upd(sc, m, dt) { sc.updateGull(m, dt); } },
+  bat: { tex: 'c3_bat', body: [75, 55, 95, 60], hp: 1, speed: 0, upd(sc, m, dt) { sc.updateBat(m, dt); } },
+  slime: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 2, speed: 60, upd: (sc, m, dt) => !!sc.updateSlime(m, dt) },
+  slimeS: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 1, speed: 80, upd: (sc, m, dt) => !!sc.updateSlime(m, dt) },
   golem: { tex: 'c3_golem', body: [60, 45, 100, 165], hp: 4, speed: 35 },
   hspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 130 },
-  pirate: { tex: 'i2_pirate_walk', body: [118, 165, 70, 175], hp: 2, speed: 65 },
-  pigw: { tex: 'n4_pigw_walk', body: [135, 215, 70, 180], hp: 2, speed: 62 },
-  brute: { tex: 'n4_brute_walk', body: [165, 270, 80, 215], hp: 5, speed: 34 },
-  ifrit: { tex: 'n4_ifrit', body: [110, 130, 80, 140], hp: 2, speed: 0 },
-  guard: { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 3, speed: 40 },
-  sknight: { tex: 'k5_sknight_walk', body: [125, 180, 70, 185], hp: 4, speed: 60 },
-  ghost: { tex: 'k5_ghost', body: [170, 150, 100, 170], hp: 2, speed: 0 },
-  larmor: { tex: 'k5_armor_walk', body: [180, 175, 75, 205], hp: 3, speed: 55 },
+  pirate: { tex: 'i2_pirate_walk', body: [118, 165, 70, 175], hp: 2, speed: 65, upd: (sc, m, dt) => !!sc.updatePirate(m, dt) },
+  pigw: { tex: 'n4_pigw_walk', body: [135, 215, 70, 180], hp: 2, speed: 62, upd: (sc, m, dt) => !!sc.updatePirate(m, dt) },
+  brute: { tex: 'n4_brute_walk', body: [165, 270, 80, 215], hp: 5, speed: 34, upd: (sc, m, dt) => !!sc.updateBrute(m, dt) },
+  ifrit: { tex: 'n4_ifrit', body: [110, 130, 80, 140], hp: 2, speed: 0, upd(sc, m, dt) { sc.updateIfrit(m, dt); } },
+  guard: { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 3, speed: 40, upd: (sc, m, dt) => !!sc.updateGuard(m, dt) },
+  sknight: { tex: 'k5_sknight_walk', body: [125, 180, 70, 185], hp: 4, speed: 60, upd: (sc, m, dt) => !!sc.updatePirate(m, dt) },
+  ghost: { tex: 'k5_ghost', body: [170, 150, 100, 170], hp: 2, speed: 0, upd(sc, m, dt) { sc.updateGhost(m, dt); } },
+  larmor: { tex: 'k5_armor_walk', body: [180, 175, 75, 205], hp: 3, speed: 55, upd(sc, m, dt) {
+    if (!m.asleep) return !!sc.updatePirate(m, dt);
+    sc.updateArmorSleep(m);
+  } },
 };
 const store = {
   get(k: string) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },
