@@ -1,11 +1,11 @@
-// Loads the game scripts (src/*.js, without the Phaser game itself) into a Node vm with small browser and Phaser stubs,
+// Loads the game scripts (src/**/*.js, without the Phaser game itself) into a Node vm with small browser and Phaser stubs,
 // so tests can call the game's pure logic: level builders, arenaGeo, ArenaRef.
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-// the scripts in the order of lang.js, without main.js (it starts Phaser) and coop.js (network)
-const LIST = fs.readFileSync(path.join(ROOT, 'lang.js'), 'utf8').match(/\[('core'[^\]]*)\]\.forEach/)[1];
-const FILES = [...LIST.matchAll(/'([\w-]+)'/g)].map(m => m[1]).filter(f => f !== 'main' && f !== 'coop');
+// the scripts in the order of lang.js, without scenes/main.js (it starts Phaser) and online/coop.js (network)
+const LIST = fs.readFileSync(path.join(ROOT, 'lang.js'), 'utf8').match(/\[('engine\/core'[^\]]*)\]\.forEach/)[1];
+const FILES = [...LIST.matchAll(/'([\w/-]+)'/g)].map(m => m[1]).filter(f => f !== 'scenes/main' && f !== 'online/coop');
 
 export function loadGame({ random = Math.random } = {}) {
   const noop = () => {}, store = new Map();
@@ -26,7 +26,7 @@ export function loadGame({ random = Math.random } = {}) {
     },
   };
   ctx.window = ctx; ctx.self = ctx; ctx.addEventListener = noop;
-  // main.js is not loaded: scripts that register their scenes on the game get a stub
+  // scenes/main.js is not loaded: scripts that register their scenes on the game get a stub
   ctx.game = { scene: { add: noop, getScene: () => null, getScenes: () => [] }, events: { once: noop, on: noop } };
   vm.createContext(ctx);
   // top-level const / class of one script are visible to the next ones: run them as one script, like the browser's shared global scope

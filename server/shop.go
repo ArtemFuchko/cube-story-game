@@ -56,7 +56,7 @@ func init() {
 // differs from the base hero, 0-2 for how far in the game its world is, 0-2 for demand; 0-1 points = 5, 2-3 = 10,
 // 4 = 15, 5-6 = 20. So worlds 2-7 cost 5, worlds 10-17 and the Аніме set 10, Кіберпанк, Космос and Хелоуін 15,
 // Римляни, Аквапарк and the secret skins 20 (the secret skins are also free after the finale).
-// Per hero the list is sorted by price, then by world: the game's wardrobe (src/core.js SKINS) shows them in this order.
+// Per hero the list is sorted by price, then by world: the game's wardrobe (src/engine/core.ts SKINS) shows them in this order.
 var shopCatalog = []ShopItem{
 	{ID: "sava_night", Title: "Сава-Нічний вартовий", Description: "Скін «Сава-Нічний вартовий» (світ «Ніч») для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, World: 2},
 	{ID: "sava_winter", Title: "Сава-Сніжок", Description: "Скін «Сава-Сніжок» (світ «Зима») для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, World: 3},
@@ -702,7 +702,7 @@ func (s *Server) handleShopGift(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// bossLevel is the last of the five levels of a world, as the game counts them (game.js win).
+// bossLevel is the last of the five levels of a world, as the game counts them (src/engine/game.ts win).
 func bossLevel(world int) int { return world * 5 }
 
 // handleUnlock records a free-of-Stars unlock of an item that passes accept, and replies with what the user owns.

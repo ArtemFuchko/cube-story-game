@@ -1,13 +1,15 @@
-// ESLint for the game. src/*.ts are type-checked by tsc (undefined names, wrong args), so ESLint checks the rest:
-// typescript-eslint's recommended rules on the sources. src/*.js is tsc output and is not linted.
+// ESLint for the game. src/**/*.ts are type-checked by tsc (undefined names, wrong args), so ESLint checks the rest:
+// typescript-eslint's recommended rules on the sources. src/**/*.js is tsc output and is not linted.
 import js from '@eslint/js'; import globals from 'globals'; import tseslint from 'typescript-eslint';
 
 export default [
-  { ignores: ['src/*.js'] },
+  { ignores: ['src/**/*.js'] },
   js.configs.recommended,
   ...tseslint.configs.recommended.map(c => ({ ...c, files: ['src/**/*.ts'] })),
   {
     files: ['src/**/*.ts'],
+    // classic scripts: top-level names live in the one global scope
+    languageOptions: { sourceType: 'script' },
     rules: {
       // a top-level name is used by the other files (one global scope): only check names inside functions
       '@typescript-eslint/no-unused-vars': ['warn', { vars: 'local', args: 'none', caughtErrors: 'none' }],

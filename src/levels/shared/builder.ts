@@ -1,0 +1,32 @@
+// Level layout builder (mk) and level registration (defLevel) for worlds 2 and later.
+'use strict';
+
+// ---------------- builder ----------------
+interface LevelBuilder {
+  W: number; G: number; grid: string[][]; ents: any[]; set(x: number, y: number, ch: string): void;
+  ground(a: number, b: number, ch?: string, top?: number): void; pool(a: number, b: number, ch?: string, top?: number): void; plat(a: number, b: number, row: number, ch?: string): void;
+  ceil(a: number, b: number, to: number, ch?: string): void; col(x: number, y0: number, y1: number, ch?: string): void; ent(type: string, x: number, row?: number, extra?: any): void; gems(a: number, b: number, row: number): void;
+  insides?: number[][]; pools?: any[];
+}
+function mk(W: number, G = 9): LevelBuilder {
+  const grid = Array.from({ length: ROWS }, () => Array(W).fill('.')), ents: any[] = [];
+  const set = (x: number, y: number, ch: string) => { if (x >= 0 && x < W && y >= 0 && y < ROWS) grid[y][x] = ch; };
+  return {
+    W, G, grid, ents, set,
+    ground(a, b, ch = '#', top = G) { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) set(x, y, ch); },
+    pool(a, b, ch = 'L', top = G + 1) { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) set(x, y, ch); },
+    plat(a, b, row, ch = '=') { for (let x = a; x <= b; x++) set(x, row, ch); },
+    ceil(a, b, to, ch = 'C') { for (let x = a; x <= b; x++) for (let y = 0; y <= to; y++) set(x, y, ch); },
+    col(x, y0, y1, ch = 'S') { for (let y = y0; y <= y1; y++) set(x, y, ch); },
+    ent(type, x, row = G, extra?) { ents.push({ type, x, row, ...(extra || {}) }); },
+    gems(a, b, row) { for (let x = a; x <= b; x++) ents.push({ type: 'd', x, row }); },
+  };
+}
+
+// ================= registry =================
+const W2 = ['w2_bonfire', 'w2_nsky', 'w2_sea', 'w2_kelp', 'w2_storm', 'w2_clouds', 'w2_jelly', 'w2_phantom', 'w2_stormking', 'w2_strider', 'w2_surf', 'w2_mgolem'];
+function defLevel(id: number, o: any) {
+  LEVELS.push({ id, name: o.name, ready: true, medalTimes: o.medal } as (typeof LEVELS)[number]);
+  LVL[id] = { ...o, art: true, preload(sc: Phaser.Scene) { loadArt(sc, o.lazy || W2); }, prepare(sc: Phaser.Scene) { worldAnims(sc); } };
+  if (o.look) LOOK[id] = o.look;
+}

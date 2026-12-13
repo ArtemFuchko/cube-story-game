@@ -3,7 +3,7 @@ package main
 // Футбол: a mini-game for two on one screen. Each client moves its own hero and sends its state
 // 20 times a second; the server owns the living ball, the build blocks, the score and the clock.
 // Coordinates are canonical: slot 0 defends the left goal. The rules mirror FootRef in
-// src/football.js (bot matches are judged locally by the same rules).
+// src/online/football.ts (bot matches are judged locally by the same rules).
 
 import (
 	"math"
