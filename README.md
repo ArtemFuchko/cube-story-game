@@ -6,7 +6,7 @@ Telegram Mini App: платформер про Саву, Ілюшу та Алі�
 - Сайт: https://artemfuchko.github.io/cube-story-game/
 
 ## Як влаштовано
-- `index.html`, `src/`: гра на Phaser 3 (`lib/phaser.min.js`), код у `src/**/*.ts`. `npm run build` (або `npm run dev` зі стеженням) пише `.js` поруч, а `lang.js` вантажить їх по черзі.
+- `index.html`, `src/`: гра на Phaser 3 (`lib/phaser.min.js`), код у `src/**/*.ts`. Файли - ES-модулі, `src/index.ts` імпортує їх у порядку виконання. `npm run build` перевіряє типи і збирає `dist/game.js` (esbuild), `npm run dev` збирає зі стеженням. `lang.js` вантажить `dist/game.js`.
   - `engine/`: константи, прогрес, API, магазин, звуки (`core`), сцена рівня, моби, герой, боси (`game`, `game-*`).
   - `ui/`, `scenes/`: кнопки, екрани, меню, міні-ігри, старт гри (`main`).
   - `levels/shared/`: спільне для всіх світів (типи, тайли, будівник рівня, снаряди, боси). `levels/worldN/`: світ N на мапі.
