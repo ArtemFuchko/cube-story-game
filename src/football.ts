@@ -210,7 +210,7 @@ class FootMatch extends Phaser.Scene {
   declare d: any; declare mode: string; declare lvl: number; declare slot: number; declare op: number; declare mir: boolean;
   declare phase: string; declare score: number[]; declare sup: number[]; declare left: number; declare gold: boolean; declare ended: boolean;
   declare sendT: number; declare ballS: any; declare blockSpr: FbBlockSpr[]; declare blkUsed: number[]; declare reloadEnd: number[]; declare waitOv: any[] | null; declare held: any; declare laughT: number; declare spin: number;
-  declare bot: { planT: number; kickCd: number; buildCd: number; jumpCd: number }; declare botHeld: any;
+  declare bot: { kickCd: number; buildCd: number; jumpCd: number }; declare botHeld: any;
   declare bg: any[]; declare me: any; declare opp: any; declare F: any[]; declare rings: Phaser.GameObjects.Ellipse[]; declare keys: Record<string, Phaser.Input.Keyboard.Key> | null;
   declare ref: FootRef; declare send: (m: any) => void;
   declare solids: Phaser.Physics.Arcade.StaticGroup; declare blockG: Phaser.Physics.Arcade.StaticGroup; declare goals: Phaser.GameObjects.Image[];
@@ -225,7 +225,7 @@ class FootMatch extends Phaser.Scene {
     this.d = d; this.mode = d.mode || 'bot'; this.lvl = d.lvl || 1; this.slot = d.slot || 0; this.op = 1 - this.slot; this.mir = this.slot === 1;
     this.phase = 'go'; this.score = [0, 0]; this.sup = [0, 0]; this.left = FB.MATCH; this.gold = false; this.ended = false;
     this.sendT = 0; this.ballS = null; this.blockSpr = []; this.blkUsed = [0, 0]; this.reloadEnd = [0, 0]; this.waitOv = null; this.held = {}; this.laughT = 0; this.spin = 0;
-    this.bot = { planT: 0, kickCd: 0, buildCd: 4000, jumpCd: 0 };
+    this.bot = { kickCd: 0, buildCd: 4000, jumpCd: 0 };
   }
   preload() {
     loadWorldArt(this, [this.lvl]); const LV = LVL[this.lvl]; if (LV && LV.preload) LV.preload(this);

@@ -73,7 +73,7 @@ class TnJudge {
 
 class TennisMatch extends Phaser.Scene {
   declare d: any; declare mode: string; declare slot: number; declare mir: boolean; declare ended: boolean; declare z: number;
-  declare world: Phaser.GameObjects.Container; declare trail: Phaser.GameObjects.Graphics; declare fxIcons: any[]; declare shadow: Phaser.GameObjects.Ellipse;
+  declare world: Phaser.GameObjects.Container; declare trail: Phaser.GameObjects.Graphics; declare shadow: Phaser.GameObjects.Ellipse;
   declare ballS: Phaser.GameObjects.Sprite; declare ghosts: Phaser.GameObjects.Sprite[]; declare P: TnPlayer[]; declare me: TnPlayer; declare op: TnPlayer;
   declare ball: TnBall | null; declare live: boolean; declare sc: number[]; declare sup: number[]; declare superKind: string | null; declare acc: number; declare sendT: number;
   declare judge: TnJudge; declare bot: { lvl: number; tx: number; react: number; miss?: number }; declare keys: Record<string, Phaser.Input.Keyboard.Key> | null;
@@ -91,7 +91,6 @@ class TennisMatch extends Phaser.Scene {
     this.world = this.add.container(0, H - 540 * z).setScale(z);
     this.world.add(this.add.image(0, 0, 'tn_bg').setOrigin(0).setDisplaySize(960, 540));
     this.trail = this.add.graphics(); this.world.add(this.trail);
-    this.fxIcons = [];
     this.shadow = this.add.ellipse(0, TN.GROUND - 2, 26, 8, 0x14203c, 0.35); this.world.add(this.shadow);
     this.ballS = this.add.sprite(0, 0, 'tn_ball', 0).setDisplaySize(28, 28); this.world.add(this.ballS);
     this.ghosts = [0, 1].map(() => { const g = this.add.sprite(0, 0, 'tn_ball', 0).setDisplaySize(24, 24).setAlpha(0.45).setVisible(false); this.world.add(g); return g; });
