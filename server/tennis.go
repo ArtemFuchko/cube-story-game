@@ -226,7 +226,7 @@ func (g *tennis) Forfeit(s int) {
 		return
 	}
 	g.over = true
-	g.emit(-1, msg{"t": "end", "w": 1 - s, "sc": g.score})
+	g.emit(-1, msg{"t": "end", "w": 1 - s, "sc": g.score, "why": "left"})
 }
 
 func (g *tennis) Resume(s int) {

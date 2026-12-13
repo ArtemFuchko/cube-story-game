@@ -159,7 +159,7 @@ func TestTennisForfeitAndResume(t *testing.T) {
 		t.Fatalf("resume goes to the returning player only: %v", st)
 	}
 	g.Forfeit(0)
-	if e := rec.last("end"); e == nil || e["w"] != 1 {
+	if e := rec.last("end"); e == nil || e["w"] != 1 || e["why"] != "left" {
 		t.Fatalf("forfeit: %v", e)
 	}
 }

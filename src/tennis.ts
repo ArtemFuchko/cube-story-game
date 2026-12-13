@@ -51,8 +51,8 @@ function tnShot(s: number, x: number, y: number, kind: string): TnHit {
 
 // local judge for the bot match: the same rules and messages as server/tennis.go; the scene steps the ball and calls point()
 class TnJudge {
-  declare emit: (m: any) => void; declare score: number[]; declare sup: number[]; declare server: number; declare clock: number; declare live: boolean; declare over: boolean; declare serveAt: number;
-  constructor(emit: (m: any) => void) { this.emit = emit; this.score = [0, 0]; this.sup = [0, 0]; this.server = 0; this.clock = 0; this.live = false; this.over = false; this.serveAt = TN.FIRST_MS; }
+  declare emit: (m: TennisServerMsg) => void; declare score: number[]; declare sup: number[]; declare server: number; declare clock: number; declare live: boolean; declare over: boolean; declare serveAt: number;
+  constructor(emit: (m: TennisServerMsg) => void) { this.emit = emit; this.score = [0, 0]; this.sup = [0, 0]; this.server = 0; this.clock = 0; this.live = false; this.over = false; this.serveAt = TN.FIRST_MS; }
   start() { this.emit({ t: 'tscore', sc: this.score, sup: this.sup }); }
   tick(dt: number) {
     if (this.over) return; this.clock += dt;
@@ -72,7 +72,7 @@ class TnJudge {
 }
 
 class TennisMatch extends Phaser.Scene {
-  declare d: any; declare mode: string; declare slot: number; declare mir: boolean; declare ended: boolean; declare z: number;
+  declare d: MatchData; declare mode: string; declare slot: number; declare mir: boolean; declare ended: boolean; declare z: number;
   declare world: Phaser.GameObjects.Container; declare trail: Phaser.GameObjects.Graphics; declare shadow: Phaser.GameObjects.Ellipse;
   declare ballS: Phaser.GameObjects.Sprite; declare ghosts: Phaser.GameObjects.Sprite[]; declare P: TnPlayer[]; declare me: TnPlayer; declare op: TnPlayer;
   declare ball: TnBall | null; declare live: boolean; declare sc: number[]; declare sup: number[]; declare superKind: string | null; declare acc: number; declare sendT: number;
@@ -81,7 +81,7 @@ class TennisMatch extends Phaser.Scene {
   declare btn: Record<string, TnBtn>; declare menuB: Phaser.GameObjects.Text; declare stickPtr: Phaser.Input.Pointer | null;
   declare trailPts: number[][]; declare bannerT: Phaser.GameObjects.Text | null; declare fxT: number; declare menuOv: any[] | null;
   constructor() { super('tennisMatch'); }
-  init(d: any) { this.d = d; this.mode = d.mode; this.slot = d.slot || 0; this.mir = this.slot === 1; this.ended = false; }
+  init(d: MatchData) { this.d = d; this.mode = d.mode; this.slot = d.slot || 0; this.mir = this.slot === 1; this.ended = false; }
   preload() { loadArt(this, ['tn_bg', 'tn_ball', 'tn_fx', 'tn_' + tnHeroKey(this.d.me.hero), 'tn_' + tnHeroKey(this.d.opp.hero)]); }
   create() {
     const w = this.scale.width, d = this.d;
@@ -94,7 +94,7 @@ class TennisMatch extends Phaser.Scene {
     this.shadow = this.add.ellipse(0, TN.GROUND - 2, 26, 8, 0x14203c, 0.35); this.world.add(this.shadow);
     this.ballS = this.add.sprite(0, 0, 'tn_ball', 0).setDisplaySize(28, 28); this.world.add(this.ballS);
     this.ghosts = [0, 1].map(() => { const g = this.add.sprite(0, 0, 'tn_ball', 0).setDisplaySize(24, 24).setAlpha(0.45).setVisible(false); this.world.add(g); return g; });
-    const mk = (s: number, pl: any): TnPlayer => {
+    const mk = (s: number, pl: MatchPlayer): TnPlayer => {
       const hero = tnHeroKey(pl.hero), x = s === 0 ? 120 : TN.W - 120;
       const spr = this.add.sprite(0, 0, 'tn_' + hero, 0).setOrigin(0.5, 335 / 350).setScale(CS); this.world.add(spr);
       return { s, hero, x, y: 0, vy: 0, spr, swingT: 0, cd: 0, run: 0, armed: false, tx: x, ty: 0, ta: 0 };
@@ -103,7 +103,7 @@ class TennisMatch extends Phaser.Scene {
     this.me = this.P[this.slot]; this.op = this.P[1 - this.slot];
     this.ball = null; this.live = false; this.sc = [0, 0]; this.sup = [0, 0]; this.superKind = null; this.acc = 0; this.sendT = 0;
     this.buildHUD();
-    if (this.mode === 'net') { NET.handler = m => this.onMsg(m); NET.flushPending(); }
+    if (this.mode === 'net') { NET.handler = m => this.onMsg(m as TennisNetMsg); NET.flushPending(); }
     else { this.judge = new TnJudge(m => this.onMsg(m)); this.bot = { lvl: 0.7, tx: TN.W - 120, react: 0 }; this.judge.start(); }
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X') as Record<string, Phaser.Input.Keyboard.Key> : null;
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart(this.d));
@@ -154,7 +154,7 @@ class TennisMatch extends Phaser.Scene {
     this.btn.super.setAlpha(full ? 1 : 0.7);
   }
   // ---------- messages: from the server (net) or from TnJudge (bot) ----------
-  onMsg(m: any) {
+  onMsg(m: TennisNetMsg) {
     switch (m.t) {
       case 'tscore': case 'tstate': this.sc = m.sc; this.sup = m.sup; if (m.t === 'tstate' && m.live) this.setBall(m.b, 0); this.drawHUD(); break;
       case 'serve': this.serve(m); break;
@@ -169,11 +169,11 @@ class TennisMatch extends Phaser.Scene {
     }
   }
   setBall(b: number[], ms: number) { this.ball = tnBall(b); this.live = true; this.acc = 0; for (let i = 0; i < Math.round(ms * TN.HZ / 1000); i++) tnStep(this.ball); }
-  serve(m: any) {
+  serve(m: ServeMsg) {
     for (const p of this.P) { p.x = p.s === 0 ? 120 : TN.W - 120; p.y = 0; p.vy = 0; p.armed = false; p.tx = p.x; }
     this.superKind = null; this.trail.clear(); this.setBall(m.b, 0); this.ball!.side = m.s; this.clearBanner();
   }
-  onHit(m: any) {
+  onHit(m: Omit<ThMsg, 't' | 'x'> & { x?: boolean }) {
     this.sup = m.sup || this.sup;
     if (this.mode === 'net' && m.s !== this.slot) this.setBall(m.b, Math.min(150, (NET.ping || 80) / 2));
     if (this.bot) this.bot.miss = m.s === this.slot && Math.random() < 0.45 - this.bot.lvl * 0.4 ? (Math.random() < 0.5 ? -1 : 1) : 0;
@@ -181,7 +181,7 @@ class TennisMatch extends Phaser.Scene {
     if (m.x) { this.cameras.main.shake(160, 0.006); SFX.play(this.P[m.s].hero); } else SFX.play('hit');
     this.drawHUD();
   }
-  onPoint(m: any) {
+  onPoint(m: PointMsg) {
     this.live = false; this.sc = m.sc; this.superKind = null; this.trail.clear(); this.ghosts.forEach(g => g.setVisible(false));
     const mine = m.w === this.slot, x = this.vx(this.ball ? this.ball.x : TN.NET_X);
     SFX.play(mine ? 'gem' : 'hurt'); this.burst(x, TN.GROUND - 80, mine ? 0xffd23f : 0xc9c0dc);
@@ -292,7 +292,7 @@ class TennisMatch extends Phaser.Scene {
       this.tweens.add({ targets: s, alpha: 0, y: y - 40, duration: 500, onComplete: () => s.destroy() });
     }
   }
-  matchEnd(m: any) {
+  matchEnd(m: TennisEndMsg) {
     if (this.ended) return; this.ended = true; this.sc = m.sc || this.sc; this.drawHUD();
     const win = m.w === this.slot, reward = this.mode === 'net' ? m.reward : botReward(win);
     if (reward && reward.dia > 0) PROG.wallet += reward.dia;
@@ -319,9 +319,9 @@ function tnStar(g: Phaser.GameObjects.Graphics, x: number, y: number, R: number,
 }
 
 class TennisResult extends Phaser.Scene {
-  declare d: any;
+  declare d: MatchResultData & { sc: number[] };
   constructor() { super('tennisResult'); }
-  init(d: any) { this.d = d; }
+  init(d: MatchResultData & { sc: number[] }) { this.d = d; }
   preload() { loadArt(this, ['tn_bg', 'tn_' + tnHeroKey(this.d.me.hero), 'tn_' + tnHeroKey(this.d.opp.hero)]); }
   create() {
     const w = this.scale.width, d = this.d, win = d.win, top = Math.max(0, topInset() - 20), z = w / TN.W, net = d.mode === 'net';
@@ -340,7 +340,8 @@ class TennisResult extends Phaser.Scene {
     this.add.image(60, 150 + top, 'diamond').setScale(0.4);
     txt(this, 90, 150 + top, rew.dia > 0 ? `+${rew.dia}` : '0', 30, '#9ff6ff', 6).setOrigin(0, 0.5);
     const bx = w - 150;
-    arBtn(this, bx, 200 + top, tr('Ще раз'), () => this.again(), { w: 240, h: 66, size: 30 });
+    const again = arBtn(this, bx, 200 + top, tr('Ще раз'), () => this.again(), { w: 240, h: 66, size: 30 });
+    if (net && d.left) again.setEnabled(false);
     arBtn(this, bx, 282 + top, tr('Вийти'), () => { if (net) { NET.send({ t: 'leave' }); NET.close(); } this.scene.start('miniMenu'); }, { w: 240, h: 54, size: 24, fill: 0xc9c0dc });
     if (net) { NET.handler = m => { if (m.t === 'room' && m.state === 'countdown') { NET.handler = null; this.scene.start('arenaLobby', { room: m.id, mode: 'tennis', lvl: d.lvl, hero: d.me.hero, connected: true, first: m }); } }; NET.flushPending(); }
   }
