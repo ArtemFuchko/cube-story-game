@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // «Кубічні історії»: mini-games for two (football, tennis). The menu of the games; each game registers itself in MINI
 // from its own file. Online play goes through the arena lobby and rooms (ArenaLobby with d.mode, server/minigame.go).
 'use strict';

@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Кубічні історії: гра. Phaser 3, assets baked from the clip rigs (2d-video/tools/bake).
 'use strict';
 const tg = window.Telegram && window.Telegram.WebApp;

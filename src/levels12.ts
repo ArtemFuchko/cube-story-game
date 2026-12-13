@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 14 «Дикий Захід» (levels 66-70). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // bossBase, bossDown, makeTreasure) and adds: mini-games in the town (a duel, shooting bottles, lassoing a sliding post)
 // that open the road, a handcar pumped along a broken track, a lasso that pulls crates, foes and the hero

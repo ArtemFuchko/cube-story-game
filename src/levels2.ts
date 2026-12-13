@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Worlds 2-4 of the map (levels 6-20). Each world is a page of 5 levels; the last one has the boss.
 // The level engine is game.js; this file adds level layouts, extra entities (EXT_ENTS), level modes (MODES:
 // night, swim, chase, surf, fly, ride, ice, stealth, lowgrav) and the new bosses. Art is baked in the studio

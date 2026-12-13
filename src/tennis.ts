@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // «Кубічні історії»: mini-game Tennis for two. Side view, net in the middle, the ball bounces by itself; a ball that
 // bounces twice on your side is a point for the other player, first to 5 wins. The racket hits by itself when the ball
 // comes close; the racket button makes a strong hit, a hit in a jump is a smash, the star button arms the hero's super.

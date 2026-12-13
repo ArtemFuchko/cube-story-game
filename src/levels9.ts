@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 11 «Піратське море» (levels 51-55). Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots, clearShots,
 // bossBase, bossDown) and adds three mechanics: a deck that tips in the storm (holes drop the hero into the flooded hold,
 // where he swims from bubble to bubble to the rope ladder), a cannon range against pirate ships, and a cannon that fires

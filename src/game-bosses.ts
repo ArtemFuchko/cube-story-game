@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Game scene: bosses of world 1 (king, queen, captain, golem, dark knight) and the boss arena.
 'use strict';
 

@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 9 «Космос» (levels 41-45), the last world. Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots,
 // clearShots, bossBase, bossDown, mountUp, MODES.fly) and adds two mechanics: a jetpack (hold jump to fly, the fuel
 // icon empties, green orbs refill it) and gravity pads on the station (step on the arrow and you walk on the ceiling).

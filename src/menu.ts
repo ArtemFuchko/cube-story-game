@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // Main screen (Home), hero choice (Menu), world map (WorldMap).
 'use strict';
 

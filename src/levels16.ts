@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 18 «Римляни» (levels 86-90). Uses the helpers of levels2.js (mk, defLevel, updatePlats, bossBase, bossDown, makeTreasure)
 // and adds: aqueduct sluices that the sword opens and closes (water turns mill wheels, lifts go up, waterfalls stop),
 // the testudo squad (hold ▼ to raise the shields against arrows, keep them forward against rams), a two-lane chariot race,

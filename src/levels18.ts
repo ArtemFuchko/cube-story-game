@@ -1,3 +1,4 @@
+// @ts-nocheck -- not typed yet: remove this line and fix the errors (npm run build)
 // World 20 «Аквапарк» (levels 96-100), the last world. Uses the helpers of levels2.js (mk, defLevel, shoot, updateShots,
 // clearShots, bossBase, bossDown, makeTreasure) and adds:
 //  - the water pistol: every hit also shoots a jet; the tank on the pistol shows the water left, a shower fills it;
