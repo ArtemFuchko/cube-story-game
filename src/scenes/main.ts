@@ -26,6 +26,8 @@ setGame(new Phaser.Game({
   input: { activePointers: 4 },
   scene: [Boot, Home, Menu, WorldMap, Game, Pause, Records, Finale],
 }));
+// presence and in-game invites (ARINV in online/coop.ts) need the game
+setInterval(() => ARINV.ping(), 5000); setTimeout(() => ARINV.ping(), 1500);
 // rotated container: Phaser must measure the unrotated box and un-rotate touches (screen x, y -> game u = y - T, v = W - x)
 {
   const sm = game.scale, pb = sm.getParentBounds.bind(sm), ub = sm.updateBounds.bind(sm);

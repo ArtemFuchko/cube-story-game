@@ -383,3 +383,77 @@ const FRIENDS = {
     timer = setInterval(load, 4000);
   },
 };
+
+// ---------------- in-game invites: online friends get a popup instead of having to leave the game ----------------
+// The game pings /api/presence every 5 s (marks the player online, delivers invites). The room owner sees
+// «Друзі онлайн» in the lobby; a friend who isn't in the game gets a bot message with the room link.
+const ARINV = {
+  modal: null as (HTMLDivElement & { keep?: boolean }) | null, busy: false,
+  // outside: true → a tap on the dark backdrop around the box closes the window (lists only, never invites)
+  el(html: string, outside?: boolean) {
+    this.close();
+    const host = document.getElementById('game') || document.body, d = document.createElement('div');
+    d.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,12,28,.55);z-index:50;font:900 18px Rubik,Arial,sans-serif;color:#fff';
+    d.innerHTML = '<div style="background:#2c2238;border:5px solid #ffd23f;border-radius:20px;padding:18px 22px;max-width:min(460px,86%);max-height:80%;overflow:auto;box-shadow:0 8px 0 #1c1420;text-align:center">' + html + '</div>';
+    d.addEventListener('pointerdown', e => e.stopPropagation());
+    if (outside) d.addEventListener('click', e => { if (e.target === d) { if (typeof SFX !== 'undefined') SFX.play('click'); this.close(); } });
+    // Phaser listens on the window too: a tap on the window would also press the button under it («Продовжити»…)
+    try { game.input.enabled = false; } catch (e) {}
+    host.appendChild(d); this.modal = d; return d;
+  },
+  close() { if (this.modal) { this.modal.remove(); this.modal = null; } try { game.input.enabled = true; if (typeof releasePointers === 'function') releasePointers(); } catch (e) {} },
+  btn(label: string, bg: string, id: string) { return `<button data-b="${id}" style="font:900 18px Rubik,Arial,sans-serif;border:4px solid #1c1420;border-radius:14px;padding:10px 18px;margin:6px;background:${bg};color:#1c1420;cursor:pointer">${label}</button>`; },
+  esc(s: unknown) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as { [k: string]: string })[c]); },
+  topScene() { const s = game.scene.getScenes(true); return s.length ? s[s.length - 1] : null; },
+  // invites reach a player anywhere in the menus (map, arena menu, an arena waiting room…); only a running fight
+  // (a level or an arena match) blocks them: there a friend asks to join instead
+  inFight() { const k = (this.topScene() || { scene: {} }).scene.key; return k === 'game' || k === 'pause' || k === 'arenaMatch' || k === 'arenaPause' || Object.values(MINI).some(g => g.scene === k); },
+  // leaving my own waiting room before going to a friend's one
+  leaveRoom() { if (NET.ws && NET.room) { try { NET.send({ t: 'leave' }); } catch (e) {} } },
+  show(iv: Invite) {
+    if (iv.type) return JOIN.onInvite(iv);
+    if (this.inFight()) return false;
+    if (this.modal && this.modal.keep) return false;   // a join already in progress
+    const AN = [tr('Зомбі-село'), tr('Острів'), tr('Печера'), tr('Незер'), tr('Замок')], mini = MINI[iv.mode!];
+    const call = iv.coop ? tr('кличе тебе пройти рівень разом!') : mini ? tr('кличе тебе грати: ') + mini.name + '!' : tr('кличе тебе на Арену!');
+    const where = iv.coop ? tr('Рівень') + ': ' + (AN[(iv.arena || 1) - 1] || '') : mini ? tr('Поле: ') + arenaOf(iv.arena || 1).name : tr('Арена') + ': ' + (AN[(iv.arena || 1) - 1] || '');
+    const d = this.el(`<div style="font-size:42px">${iv.coop ? '🤝' : iv.mode === 'tennis' ? '🎾' : mini ? '⚽' : '⚔️'}</div><div style="font-size:22px;color:#ffd23f;margin:6px 0 4px">${this.esc(iv.name)} ${call}</div>` +
+      `<div style="font-size:15px;color:#c9c0dc;margin-bottom:10px">${where}</div>` + this.btn(tr('Грати!'), '#ffd23f', 'go') + this.btn(tr('Ні'), '#c9c0dc', 'no'));
+    try { SFX.play('check'); } catch (e) {}
+    d.querySelector<HTMLElement>('[data-b=no]')!.onclick = () => this.close();
+    d.querySelector<HTMLElement>('[data-b=go]')!.onclick = () => {
+      this.close(); try { SFX.stopMusic(); } catch (e) {}
+      this.leaveRoom(); NET.handler = null;
+      // from my own waiting room: stop + start of the same scene in one go left no scene at all (a blue screen)
+      const d = { room: iv.room, join: true };
+      game.scene.getScenes(true).forEach(s => { if (s.scene.key !== 'arenaLobby') s.scene.stop(); });
+      if (game.scene.isActive('arenaLobby')) game.scene.getScene('arenaLobby').scene.restart(d); else game.scene.start('arenaLobby', d);
+    };
+    return true;
+  },
+  async ping() {
+    if (!API.on() || this.busy || document.visibilityState === 'hidden' || !(tg && tg.initData)) return;
+    this.busy = true;
+    const top = this.topScene(), k = top ? top.scene.key : '', gs = k === 'game' || k === 'pause' ? game.scene.getScene('game') as any : null;
+    const st = gs ? { w: 'level', lvl: gs.levelId, busy: !!(gs.coop && !gs.coop.gone) || !!JOIN.pending } : /^arena/.test(k) ? { w: 'arena', busy: k === 'arenaMatch' || k === 'arenaPause' } : { w: 'menu' };   // a waiting room is not busy: friends can still call; a partner who dropped out frees me again
+    try { const r = await API.call('/api/presence', { method: 'POST', body: JSON.stringify(st) }); for (const iv of (r && r.invites) || []) if (this.show(iv)) break; } catch (e) {}
+    this.busy = false;
+  },
+  async friends(room: string) {
+    const d = this.el(tr('<div style="font-size:22px;color:#ffd23f;margin-bottom:8px">Друзі</div><div data-l style="font-size:16px;color:#c9c0dc">Завантаження…</div><div style="margin-top:10px">') + this.btn(tr('Закрити'), '#c9c0dc', 'x') + '</div>');
+    d.querySelector<HTMLElement>('[data-b=x]')!.onclick = () => this.close();
+    const list = d.querySelector<HTMLElement>('[data-l]')!;
+    let fr: FriendInfo[] = [];
+    try { fr = (await API.call('/api/friends')).friends || []; } catch (e) { list.textContent = tr('Немає звʼязку з сервером'); return; }
+    if (!fr.length) { list.innerHTML = tr('Поки немає друзів.<br>Додай друга за кодом у меню «Друзі» або зіграй з кимось у Швидкій грі.'); return; }
+    list.innerHTML = fr.map(f => `<div style="display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 2px;border-bottom:2px solid #3a2e4a;text-align:left">` +
+      `<span style="width:12px;height:12px;border-radius:50%;background:${f.online ? '#3fd27a' : '#6a5a84'};flex:none"></span>` +
+      `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${this.esc(f.name)}<br><span style="font-size:12px;color:#c9c0dc">${!f.online ? tr('не в грі') : f.busy ? tr('вже грає з кимось') : tr('у грі зараз')}</span></span>` +
+      (f.online && !f.busy ? tr('<button data-id="{0}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#ffd23f;color:#1c1420;cursor:pointer">Покликати</button>', f.id) : '') + '</div>').join('');
+    list.querySelectorAll<HTMLButtonElement>('button[data-id]').forEach(b => b.onclick = async () => {
+      b.disabled = true; b.textContent = '…';
+      try { await API.call('/api/arena/invite', { method: 'POST', body: JSON.stringify({ to: +b.dataset.id!, room }) }); b.textContent = tr('Надіслано ✓'); }
+      catch (e) { b.textContent = tr('Вже не в грі'); }
+    });
+  },
+};
