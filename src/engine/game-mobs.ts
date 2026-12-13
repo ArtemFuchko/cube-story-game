@@ -2,6 +2,7 @@
 'use strict';
 interface Game {
   updateMobs(dt: number): any;
+  walkMob(m: GameMob): void;
   ceilBelow(x: number): any;
   updateHanger(m: GameMob): any;
   updateBat(m: GameMob, dt: number): any;
@@ -36,30 +37,21 @@ mixin(Game, class {
       if (m.y > WORLD_H + 40) { if (m.cid != null && MOBS[m.type] && MOBS[m.type].hp < 999) this.mobKills++; m.alive = false; m.body.enable = false; m.setVisible(false); continue; }
       const active = m.x > vx0 && m.x < vx1; if (!active) { m.setVelocityX(0); continue; }
       if (m.stun > 0) { m.stun -= dt; continue; }
-      if (MOBS[m.type] && MOBS[m.type].upd) { MOBS[m.type].upd!(this, m, dt); continue; }
+      const M = MOBS[m.type];
+      if (M && M.upd && M.upd(this, m, dt) !== false) continue;
       if (m.rising) { m.setVelocityX(0); continue; }
-      if (m.type === 'archer') { this.updateArcher(m, dt); continue; }
-      if (m.type === 'jspider' && this.updateJumper(m, dt)) continue;
-      if (m.type === 'gull') { this.updateGull(m, dt); continue; }
-      if (m.type === 'bat') { this.updateBat(m, dt); continue; }
-      if ((m.type === 'slime' || m.type === 'slimeS') && this.updateSlime(m, dt)) continue;
-      if ((m.type === 'pirate' || m.type === 'pigw') && this.updatePirate(m, dt)) continue;
-      if (m.type === 'brute' && this.updateBrute(m, dt)) continue;
-      if (m.type === 'ifrit') { this.updateIfrit(m, dt); continue; }
-      if (m.type === 'ghost') { this.updateGhost(m, dt); continue; }
-      if (m.type === 'larmor' && m.asleep) { this.updateArmorSleep(m); continue; }
-      if ((m.type === 'sknight' || m.type === 'larmor') && this.updatePirate(m, dt)) continue;
-      if (m.type === 'guard' && this.updateGuard(m, dt)) continue;
-      if (m.type === 'crab') { m.dashT -= dt; if (m.dashT <= 0) { m.dashOn = !m.dashOn; m.dashT = m.dashOn ? 650 : 450; if (m.dashOn) m.anims.resume(); else m.anims.pause(); } m.speed = m.dashOn ? 170 : 0; }
-      // turn at walls and ledges
-      const ahead = m.x + m.dir * (m.body.width / 2 + 6), foot = m.body.bottom + 6;
-      const tx = Math.floor(ahead / TILE), ty = Math.floor(foot / TILE);
-      const row = this.L.grid[ty], solidBelow = row && isSolid(row[tx]);
-      if ((m.body.blocked.left && m.dir < 0) || (m.body.blocked.right && m.dir > 0) || (m.body.blocked.down && !solidBelow)) m.dir *= -1;
-      // chase a bit when hero is near
-      const dx = this.player.x - m.x, near = Math.abs(dx) < 260 && Math.abs(this.player.y - m.y) < 120 && solidBelow; if (near) m.dir = Math.sign(dx) || m.dir;
-      m.setVelocityX(m.dir * (near && m.type === 'stray' ? 100 : m.speed)); m.setFlipX(m.dir < 0);
+      this.walkMob(m);
     }
+  }
+  // the plain walk: turn at walls and ledges, chase the hero a bit when he is near
+  walkMob(this: Game, m: GameMob) {
+    const ahead = m.x + m.dir * (m.body.width / 2 + 6), foot = m.body.bottom + 6;
+    const tx = Math.floor(ahead / TILE), ty = Math.floor(foot / TILE);
+    const row = this.L.grid[ty], solidBelow = row && isSolid(row[tx]);
+    if ((m.body.blocked.left && m.dir < 0) || (m.body.blocked.right && m.dir > 0) || (m.body.blocked.down && !solidBelow)) m.dir *= -1;
+    // chase a bit when hero is near
+    const dx = this.player.x - m.x, near = Math.abs(dx) < 260 && Math.abs(this.player.y - m.y) < 120 && solidBelow; if (near) m.dir = Math.sign(dx) || m.dir;
+    m.setVelocityX(m.dir * (near && m.type === 'stray' ? 100 : m.speed)); m.setFlipX(m.dir < 0);
   }
   ceilBelow(this: Game, x: number) { const tx = Math.floor(x / TILE); let r = 0; while (r < ROWS && this.L.grid[r][tx] === 'C') r++; return r * TILE; }
   updateHanger(this: Game, m: GameMob) {
