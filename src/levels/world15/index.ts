@@ -4,12 +4,13 @@
 // Dragon-Wizard. No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/forestlevel.js → assets/w15_*).
 import { CS, H, MOBS, SFX, TILE, WORLDS } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvEntSpec, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, stompCheck, updateShots } from '../shared/combat';
 import { makeTreasure } from '../world2/index';
 import { updatePlats } from '../world4/index';
+import type { LevelBuilder } from '../shared/builder';
 
 WORLDS.push({ name: tr('Зачарований ліс') });
 const W15 = ['w15_far', 'w15_mid', 'w15_mosstop', 'w15_soil', 'w15_root', 'w15_crack', 'w15_rune', 'w15_stonetop', 'w15_mushcap', 'w15_branch',
@@ -280,7 +281,7 @@ function buildLevel71() {
 // ---------- 72: Зілля росту (grow to break cracked walls, shrink to run under the roots) ----------
 // big hero is ~4 rows tall: where he walks the 4 rows above the floor stay free. A root tunnel is an earth mound
 // too high to jump (its top is 5 rows up) with roots hanging under it and one free row below: only the small hero fits.
-const frTunnel = (b: any, a: number, e: number) => { for (let r = b.G - 5; r <= b.G - 3; r++) b.plat(a, e, r, '#'); b.plat(a, e, b.G - 2, 'C'); };
+const frTunnel = (b: LevelBuilder, a: number, e: number) => { for (let r = b.G - 5; r <= b.G - 3; r++) b.plat(a, e, r, '#'); b.plat(a, e, b.G - 2, 'C'); };
 function buildLevel72() {
   const b = mk(200), G = b.G;
   const tunnel = (a: number, e: number) => frTunnel(b, a, e);
@@ -442,7 +443,7 @@ function wzOrbs(sc: LvScene, dt: number) {
 }
 // teleport: he fades into a rune circle and comes out of another one on the far side of the hero
 function wzTele(sc: LvScene, k: any) {
-  const p = sc.player, A = sc.L.arena, lo = A.x0 * TILE + 120, hi = A.x1 * TILE - 120;
+  const p = sc.player, A = sc.L.arena!, lo = A.x0 * TILE + 120, hi = A.x1 * TILE - 120;
   let nx = p.x < (lo + hi) / 2 ? Phaser.Math.Between(p.x + 300, hi) : Phaser.Math.Between(lo, p.x - 300);
   nx = Phaser.Math.Clamp(nx, lo, hi); if (sc.frTrap && Math.abs(nx - sc.frTrap.x) < 60) nx += nx < sc.frTrap.x ? -80 : 80;
   k.state = 'tele'; k.t = 1100; k.setFrame(WZ_F.tele); SFX.tone(300, 900, 0.2, 'sine', 0.05);
@@ -456,7 +457,7 @@ function wzWall(sc: LvScene, k: any) {
   const p = sc.player, d = p.x < k.x ? -1 : 1, col = Math.floor((k.x + d * 110) / TILE), x = col * TILE + TILE / 2, gy = 9 * TILE;
   if (Math.abs(p.x - x) < 70) { k.state = 'orb'; k.n = 2; k.t = 300; return; }
   k.state = 'wall'; k.t = 7000; k.castT = 900; SFX.noise(0.3, 0.1, 300); sc.cameras.main.shake(200, 0.006);
-  EXT_ENTS.fwall(sc, x, gy, { h: 3 }); const w = sc.fwalls[sc.fwalls.length - 1]; w.boss = true;
+  EXT_ENTS.fwall(sc, x, gy, { h: 3 } as LvEntSpec); const w = sc.fwalls[sc.fwalls.length - 1]; w.boss = true;
   w.tiles.forEach((t: any, i: number) => { t.setAlpha(0); sc.tweens.add({ targets: t, alpha: 1, delay: i * 90, duration: 200 }); });
   w.onBreak = () => { if (k.alive && k.state === 'wall') wzOpen(sc, k, 'dizzy'); };
 }

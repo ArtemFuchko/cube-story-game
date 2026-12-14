@@ -1,7 +1,7 @@
 // Solid tiles and their drawing: what the hero stands on, the per-level look and the edge outline.
 import { ROWS, TILE } from '../../engine/core';
 
-export const isSolid = (c: string) => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
+export const isSolid = (c: string | undefined) => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
 
 // readability: the backdrop is pushed back (tint per bg layer + a flat haze over it; levels 1-5 have it baked into the art) and solid tiles get a crisp outline
 // and a light «lip» on every walkable top, so kids can tell at a glance what they can stand on or bump into

@@ -330,7 +330,7 @@ EXT_ENTS.trex = (sc, x, y) => {
 };
 function trexClear(sc: LvScene) { for (const o of sc.kgFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.kgFx = []; }
 function trexUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 80, x1 = A.x1 * TILE - 80;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 80, x1 = A.x1 * TILE - 80;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; k.dizzyCd = Math.max(0, (k.dizzyCd || 0) - dt);
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'walk'; k.t = 1600; k.cyc = 0; k.setFrame(KG_F.roar); }
@@ -362,7 +362,7 @@ function trexUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 // rocks fall from the cave roof; a dark shadow on the floor grows first where each one lands
 function trexRocks(sc: LvScene, k: GameMob) {
   SFX.tone(200, 90, 0.6, 'sawtooth', 0.06); sc.cameras.main.shake(400, 0.006);
-  const A = sc.L.arena, n = k.ph2 ? 6 : 4, xs = [sc.player.x];
+  const A = sc.L.arena!, n = k.ph2 ? 6 : 4, xs = [sc.player.x];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 60, A.x1 * TILE - 60));
   xs.forEach((x, i) => {
     const sh = sc.add.rectangle(x, GROUND_Y - 6, 40, 12, 0x3a1a10, 0.5).setDepth(7); (sc.kgFx = sc.kgFx || []).push(sh);

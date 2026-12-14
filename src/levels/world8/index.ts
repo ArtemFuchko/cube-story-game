@@ -12,6 +12,7 @@ import { bossBase, bossDown, clearShots, mountUp, shoot, updateShots } from '../
 import { txt } from '../../ui/ui';
 import type { GameMob } from '../../engine/game';
 import { makeTreasure } from '../world2/index';
+import type { LevelBuilder } from '../shared/builder';
 
 WORLDS.push({ name: tr('Кіберпанк') });
 const W8 = ['w8_city', 'w8_sky', 'w8_street', 'w8_streetdeep', 'w8_metaltop', 'w8_metal', 'w8_glasstop', 'w8_glass', 'w8_ledge', 'w8_vent', 'w8_crate',
@@ -27,9 +28,9 @@ const CY_RED = 0xff4a4a, CY_CYAN = 0x3ef0ff;
 const cyOff = (d: number) => d * 0.5 * CS;
 
 // a rooftop: glass block column a..e from row top down, glass roof on top
-function cyRoof(b: any, a: number, e: number, top: number) { b.ground(a, e, 'S', top); b.plat(a, e, top, 'D'); }
+function cyRoof(b: LevelBuilder, a: number, e: number, top: number) { b.ground(a, e, 'S', top); b.plat(a, e, top, 'D'); }
 // an upper-tier roof slab over the street (the street stays open below it)
-function cyDeck(b: any, a: number, e: number, top: number) { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); }
+function cyDeck(b: LevelBuilder, a: number, e: number, top: number) { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); }
 
 // ---------- mobs ----------
 // robot dog: trots back and forth; sees the hero close on its level -> red eyes, barks and runs at him
@@ -82,7 +83,7 @@ MOBS.pod = { tex: 'w8_pod', body: [20, 45, 345, 130], hp: 999, speed: 0, init: t
 // ---------- holo-bridges (new mechanic) ----------
 // b.plat(a, e, row, 'I') lays the tiles; ent('holo', a, row, { e, per, ph }) sets the rhythm. 0..55% solid, ..78% warning, rest gone.
 EXT_ENTS.holo = (sc, x, y, e) => {
-  const a = Math.floor(x / TILE), z = e.e, row = e.row, tiles: any[] = [];
+  const a = Math.floor(x / TILE), z = e.e!, row = e.row, tiles: any[] = [];
   for (let c = a; c <= z; c++) { const t = sc.tileAt && sc.tileAt[c + ',' + row]; if (t) tiles.push(t); }
   for (const c of [a - 0.5, z + 1.5]) sc.add.image(c * TILE, row * TILE + TILE * 0.62, 'w8_emit', 0).setOrigin(0.5, 1).setScale(CS * 0.9).setDepth(3);
   (sc.holos = sc.holos || []).push({ tiles, per: e.per || 3600, ph: e.ph || 0, st: -1 });
@@ -102,7 +103,7 @@ function updateHolos(sc: LvScene, time: number) {
 // labdoor id: a door sprite over the gate column (G tiles, 4 rows above the floor), wall S above it up to the ceiling
 EXT_ENTS.labdoor = (sc, x, y, e) => {
   const im = sc.add.sprite(x, y, 'w8_door', 0).setOrigin(0.5, 1).setScale(CS * 0.9).setDepth(6);
-  (sc.labDoors = sc.labDoors || {})[e.id] = { col: Math.floor(x / TILE), im };
+  (sc.labDoors = sc.labDoors || {})[e.id!] = { col: Math.floor(x / TILE), im };
 };
 EXT_ENTS.terminal = (sc, x, y, e) => {
   const im = sc.add.sprite(x, y, 'w8_terminal', 0).setOrigin(0.5, 1).setScale(CS).setDepth(3);
@@ -267,7 +268,7 @@ EXT_ENTS.mega = (sc, x, y) => {
 function megaClear(sc: LvScene, k: GameMob) { if (sc.megaG) sc.megaG.clear(); if (k.fist) { sc.tweens.killTweensOf(k.fist); k.fist.destroy(); k.fist = null; } }
 const megaFrame = (k: GameMob, f: number) => k.setFrame(k.ph2 && f !== MEGA_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 } as Record<number, number>)[f] : f);
 function megaUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 140, x1 = A.x1 * TILE - 140, gy = 9 * TILE, face = k.flipX ? -1 : 1;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 140, x1 = A.x1 * TILE - 140, gy = 9 * TILE, face = k.flipX ? -1 : 1;
   if (!sc.megaG) sc.megaG = sc.add.graphics().setDepth(14);
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; updateShots(sc, dt);
@@ -312,7 +313,7 @@ function megaAfter(sc: LvScene, k: GameMob, what: string) {
 }
 function megaFistGo(sc: LvScene, k: GameMob) {
   const p = sc.player, face = p.x < k.x ? -1 : 1; k.setFlipX(face < 0); k.state = 'fist'; k.t = 2000; SFX.play('swing');
-  const sx = k.x + face * cyOff(176 * 1.1 * MEGA_K), sy = k.y + cyOff(-830 * 1.1 * MEGA_K), tx = Phaser.Math.Clamp(p.x, sc.L.arena.x0 * TILE + 60, sc.L.arena.x1 * TILE - 60), ty = 9 * TILE - 50;
+  const sx = k.x + face * cyOff(176 * 1.1 * MEGA_K), sy = k.y + cyOff(-830 * 1.1 * MEGA_K), tx = Phaser.Math.Clamp(p.x, sc.L.arena!.x0 * TILE + 60, sc.L.arena!.x1 * TILE - 60), ty = 9 * TILE - 50;
   const f = k.fist = sc.add.sprite(sx, sy, 'w8_fist', 0).setOrigin(150 / 230, 0.5).setScale(CS).setDepth(13).setFlipX(face < 0);
   const o = { u: 0 }, arc = (u: number, ax: number, ay: number, bx: number, by: number) => [ax + (bx - ax) * u, ay + (by - ay) * u - Math.sin(u * Math.PI) * 170];
   sc.tweens.add({ targets: o, u: 1, duration: 900, ease: 'Sine.inOut', onUpdate: () => { const [x, y] = arc(o.u, sx, sy, tx, ty); f.setPosition(x, y).setFrame(Math.floor(sc.time.now / 60) % 2); },
@@ -333,5 +334,12 @@ declare module '../../engine/game' {
     angryT: number;
     barkT: number;
     fdir: number;
+  }
+}
+
+// state this file keeps on the level scene and on mobs
+declare module '../../engine/game' {
+  interface GameMob {
+    lx: null;
   }
 }

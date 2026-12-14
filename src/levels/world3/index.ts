@@ -43,7 +43,7 @@ EXT_ENTS.tree = (sc, x, y) => {
 MODES.ride = {
   create(sc) {
     sc.rideV = sc.LV.rideSpeed || 290; sc.rideWait = 1200;
-    sc.vehicle = sc.add.sprite(0, 0, sc.LV.vehicle).setDepth(11).setScale(sc.LV.vehicleScale || 0.8);
+    sc.vehicle = sc.add.sprite(0, 0, sc.LV.vehicle!).setDepth(11).setScale(sc.LV.vehicleScale || 0.8);
     if (sc.LV.vehicleAnim) sc.vehicle.play(sc.LV.vehicleAnim);
     sc.banner(sc.LV.rideText || tr('Поїхали!'), 30);
   },

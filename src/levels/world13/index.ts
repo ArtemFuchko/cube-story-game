@@ -356,7 +356,7 @@ function cakeUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
     c.im.setFrame(c.hp <= 0 ? 3 + (Math.floor(time / 300) % 2) : c.flare > 0 ? 2 : Math.floor(time / 160 + c.i) % 2);
   }
   // cream waves roll along the floor to the arena walls
-  const A = sc.L.arena;
+  const A = sc.L.arena!;
   for (const w of sc.cakeFx || []) {
     if (!w.vx || !w.active) continue;
     w.x += w.vx * dt / 1000;
@@ -379,7 +379,7 @@ function cakeWave(sc: LvScene, k: GameMob) {
 // cherries fall from the sky; a dark shadow grows on the floor first where each one lands
 function cakeCherries(sc: LvScene, k: GameMob) {
   SFX.play('ready');
-  const A = sc.L.arena, gy = 9 * TILE, n = k.ph2 ? 5 : 3, xs = [Phaser.Math.Clamp(sc.player.x, A.x0 * TILE + 40, A.x1 * TILE - 40)];
+  const A = sc.L.arena!, gy = 9 * TILE, n = k.ph2 ? 5 : 3, xs = [Phaser.Math.Clamp(sc.player.x, A.x0 * TILE + 40, A.x1 * TILE - 40)];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 60, A.x1 * TILE - 60));
   xs.forEach((x, i) => {
     const sh = cakeFx(sc, sc.add.rectangle(x, gy - 6, 40, 12, 0x3a1030, 0.5).setDepth(7));
@@ -404,7 +404,7 @@ defLevel(64, candyLevel({ name: tr('Пряниковий замок'), build: bu
 defLevel(65, candyLevel({ name: tr('Торт-фортеця'), build: buildLevel65, music: 'music_level5', medal: [150, 210, 290], goal: 'portal', winText: tr('Цукеркову країну врятовано!') }));
 for (let id = 61; id <= 65; id++) {
   const prep = LVL[id].prepare;
-  LVL[id].prepare = (sc: LvScene) => { prep(sc); if (sc.textures.exists('w13_river') && !sc.anims.exists('w13_river_a')) sc.anims.create({ key: 'w13_river_a', frames: sc.anims.generateFrameNumbers('w13_river', {}), frameRate: 4, repeat: -1 }); };
+  LVL[id].prepare = (sc: LvScene) => { prep!(sc); if (sc.textures.exists('w13_river') && !sc.anims.exists('w13_river_a')) sc.anims.create({ key: 'w13_river_a', frames: sc.anims.generateFrameNumbers('w13_river', {}), frameRate: 4, repeat: -1 }); };
 }
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)

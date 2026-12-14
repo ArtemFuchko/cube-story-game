@@ -103,7 +103,7 @@ EXT_ENTS.sheep = (sc, x, y, e) => {
   const s: any = sc.physics.add.sprite(x, y, 'w17_sheep', 0).setScale(CS).setOrigin(140 / 320, 220 / 230).setDepth(6);
   sc.sheepG.add(s); s.body.setAllowGravity(false); s.body.setImmovable(true); s.body.pushable = false;
   s.body.setSize(170, 30).setOffset(50, 76); s.body.checkCollision.down = s.body.checkCollision.left = s.body.checkCollision.right = false;
-  s.homeX = x; s.gy = y; s.x1 = e.to * TILE + TILE / 2; s.st = 'wait'; s.idle = 0;
+  s.homeX = x; s.gy = y; s.x1 = (e.to as number) * TILE + TILE / 2; s.st = 'wait'; s.idle = 0;
   s.hops = (e.pits || []).map(([a, b]: number[]) => [a * TILE - 130, (b + 1) * TILE + 90]);
   for (const [a] of e.pits || []) sc.add.image((a - 1) * TILE + TILE / 2, y, 'w17_fence').setOrigin(0.5, 135 / 140).setScale(CS).setDepth(2);
   (sc.sheeps = sc.sheeps || []).push(s);
@@ -150,7 +150,7 @@ MODES.dfall = {
   create(sc) {
     const p = sc.player, L = sc.L; p.body.setAllowGravity(false);
     sc.fallD = 0; sc.fallV = FALL_V; sc.fallCk = 0; sc.fallDone = false;
-    sc.fallObjs = L.fall.map((o: any) => {
+    sc.fallObjs = L.fall!.map((o) => {
       const x = o.x * TILE + TILE / 2;
       const im = o.k === 'th' ? sc.add.sprite(x, -400, 'w17_thunder', 0).setScale(CS * 0.9).setDepth(6)
         : o.k === 'pl' ? sc.add.sprite(x, -400, 'w17_pillow', 0).setScale(CS).setOrigin(0.5, 120 / 230).setDepth(6)
@@ -177,7 +177,7 @@ MODES.dfall = {
     sc.fallD += sc.fallV * dt / 1000;
     p.setVelocityY((FALL_Y + Math.sin(time / 300) * 6 - p.y) * 6);
     for (const s of sc.streaks) { s.y -= sc.fallV * 2.2 * dt / 1000; if (s.y < -80) { s.y = H + 40; s.x = Phaser.Math.Between(0, sc.scale.width); } }
-    if (sc.fallCk < L.depth * 0.33 && sc.fallD > L.depth * 0.33 || sc.fallCk < L.depth * 0.66 && sc.fallD > L.depth * 0.66) { sc.fallCk = sc.fallD; SFX.play('check'); sc.hearts = Math.max(sc.hearts, 3); sc.hud(); sc.sparkle(p.x, p.y - 50); }
+    if (sc.fallCk < L.depth! * 0.33 && sc.fallD > L.depth! * 0.33 || sc.fallCk < L.depth! * 0.66 && sc.fallD > L.depth! * 0.66) { sc.fallCk = sc.fallD; SFX.play('check'); sc.hearts = Math.max(sc.hearts, 3); sc.hud(); sc.sparkle(p.x, p.y - 50); }
     const py = p.y - 50;
     for (const o of sc.fallObjs) {
       if (!o.im.active) continue;
@@ -193,7 +193,7 @@ MODES.dfall = {
       if (zap && Math.abs(o.x - p.x) < 60 && py > y - 50 && py < y + 150) sc.hurt(p.x < o.x ? -1 : 1);
       if (zap && time - (o.snd || 0) > 900 && y > 0 && y < H) { o.snd = time; SFX.noise(0.15, 0.06, 1200); }
     }
-    const by = FALL_Y + L.depth - sc.fallD + 40; sc.fallBed.setPosition(L.W * TILE / 2, by);
+    const by = FALL_Y + L.depth! - sc.fallD + 40; sc.fallBed.setPosition(L.W * TILE / 2, by);
     if (by - 50 < p.y) {
       sc.fallDone = true; p.setVelocity(0, 0); p.y = by - 50; p.x = Phaser.Math.Clamp(p.x, sc.fallBed.x - 120, sc.fallBed.x + 120);
       sc.goal = sc.fallBed; SFX.tone(400, 200, 0.3, 'sine', 0.06); sc.puff(p.x, p.y); sc.time.delayedCall(500, () => !sc.won && sc.win());
@@ -249,9 +249,9 @@ MODES.dswap = {
 const ROOM_T = 5200, ROOM_WARN = 1600, ROOM_TURN = 550;
 EXT_ENTS.troom = (sc, x, y, e) => {
   if (!sc.roomG) sc.roomG = sc.physics.add.staticGroup();
-  const n = e.n, x0 = (e.x + 1) * TILE, y0 = e.row * TILE, cx = x0 + n * TILE / 2, cy = y0 + n * TILE / 2;
+  const n = e.n!, x0 = (e.x + 1) * TILE, y0 = e.row * TILE, cx = x0 + n * TILE / 2, cy = y0 + n * TILE / 2;
   const cont = sc.add.container(cx, cy).setDepth(3), arrow = sc.add.sprite(cx, cy, 'w17_turn', 0).setScale(CS * 1.2).setDepth(16).setVisible(false);
-  const room = { n, x0, y0, cx, cy, cont, arrow, cells: e.cells.map((c: any) => [...c]), start: e.cells.map((c: any) => [...c]), t: 0, bodies: [] };
+  const room = { n, x0, y0, cx, cy, cont, arrow, cells: e.cells!.map((c) => [...c]), start: e.cells!.map((c) => [...c]), t: 0, bodies: [] };
   roomBuild(sc, room); (sc.rooms = sc.rooms || []).push(room);
 };
 function roomBuild(sc: LvScene, room: any) {
@@ -432,7 +432,7 @@ function nmPillow(sc: LvScene, m: any) {
 }
 function nmSneeze(sc: LvScene, k: any) { k.state = 'sneeze'; k.t = 2600; k.hpMark = k.hp; k.setVelocity(0, 0); SFX.noise(0.3, 0.12, 2500); sc.cameras.main.shake(200, 0.004); }
 function nmUpdate(sc: LvScene, k: any, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 90, x1 = A.x1 * TILE - 90, bob = Math.sin(time / 420) * 12, cam = sc.cameras.main;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 90, x1 = A.x1 * TILE - 90, bob = Math.sin(time / 420) * 12, cam = sc.cameras.main;
   k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'float'; k.t = 1500; k.cyc = 0; }
   if (k.state !== 'sneeze') k.graceUntil = time + 60;

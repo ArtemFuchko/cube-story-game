@@ -1,6 +1,7 @@
 // The level scene: create, update loop, UI, death and win. Its other methods are in game-*.ts (mixin).
 import { API, CS, GRAV, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
 import { EXT_ENTS, LVL, MODES, resetModeState } from '../levels/shared/types';
+import type { LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
 import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { COOP } from '../online/coop';
@@ -12,10 +13,10 @@ type GameStaticGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.StaticG
 
 // ---------------- the level ----------------
 export class Game extends Phaser.Scene {
-  declare heroId: string; declare levelId: number; declare ak: string; declare LV: any; declare L: any; declare mode: any; declare coop: any; declare ko: boolean; declare nextWait: any;
-  declare player: GameHero; declare mobs: GameGroup<GameMob>; declare solids: GameStaticGroup<any>; declare hazards: Phaser.Physics.Arcade.StaticGroup; declare dias: GameStaticGroup<any>; declare chests: GameStaticGroup<any>;
-  declare arrows: any; declare webs: GameGroup<any>; declare checks: { x: number; y: number; f: { setFrame(n: number): unknown }; on: boolean }[]; declare goal: any; declare chicken: Phaser.GameObjects.Sprite | null; declare cannon: any; declare bg: any; declare ambient: any; declare music: any;
-  declare bossOn: boolean; declare king: GameMob | null; declare bossUI: Phaser.GameObjects.Container | null; declare bossG: Phaser.GameObjects.Graphics; declare bossName: Phaser.GameObjects.Text; declare arenaWalls: Phaser.Physics.Arcade.StaticGroup | null; declare wallCol: Phaser.Physics.Arcade.Collider[] | null; declare pillars: any[]; declare gift: any; declare secretWorn: boolean;
+  declare heroId: string; declare levelId: number; declare ak: string; declare LV: LvLevel; declare L: LvMap; declare mode: LvMode | null; declare coop: any; declare ko: boolean; declare nextWait: any;
+  declare player: GameHero; declare mobs: GameGroup<GameMob>; declare solids: GameStaticGroup<Phaser.Types.Physics.Arcade.ImageWithStaticBody>; declare hazards: Phaser.Physics.Arcade.StaticGroup; declare dias: GameStaticGroup<Phaser.Types.Physics.Arcade.SpriteWithStaticBody & { eid?: number; value?: number }>; declare chests: GameStaticGroup<Phaser.Types.Physics.Arcade.SpriteWithStaticBody & { opened?: boolean; secret?: boolean; eid?: number }>;
+  declare arrows: any; declare webs: GameGroup<any>; declare checks: { x: number; y: number; f: { setFrame(n: number): unknown }; on: boolean }[]; declare goal: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | null; declare chicken: Phaser.GameObjects.Sprite | null; declare cannon: Phaser.GameObjects.Sprite; declare bg: ReturnType<typeof bgLayers>; declare ambient: any; declare music: any;
+  declare bossOn: boolean; declare king: GameMob | null; declare bossUI: Phaser.GameObjects.Container | null; declare bossG: Phaser.GameObjects.Graphics; declare bossName: Phaser.GameObjects.Text; declare arenaWalls: Phaser.Physics.Arcade.StaticGroup | null; declare wallCol: Phaser.Physics.Arcade.Collider[] | null; declare pillars: any[]; declare gift: ReturnType<typeof worldGift>; declare secretWorn: boolean;
   declare floorTiles: any[]; declare fireSpawners: any[]; declare miniShocks: any[]; declare shocks: any[]; declare summoned: GameMob[]; declare balls: any[]; declare rocks: any[]; declare capFx: any[]; declare golemFx: any[]; declare qFx: any[]; declare lavaSprites: any[]; declare tileAt: { [k: string]: any };
   declare respawning: boolean; declare endX: number; declare maxX: number; declare bannerN: number; declare spawn: { x: number; y: number }; declare spawnEnt: any; declare hearts: number; declare gems: number; declare totalGems: number; declare charge: number; declare elapsed: number; declare clockSec: number; declare deaths: number; declare lost: number; declare won: boolean; declare lavaOn: boolean; declare mobTotal: number; declare mobKills: number; declare lastDust: number;
   declare keys: any; declare q: { [k: string]: boolean }; declare btn: { [k: string]: any }; declare attackHeld: boolean; declare jumpHeld: boolean; declare downHeld: boolean; declare superHeld: boolean;
@@ -38,7 +39,7 @@ export class Game extends Phaser.Scene {
     this.bg = bgLayers(this, this.levelId);
     this.ambient = LV.ambient ? LV.ambient(this) : null;   // cosmetic things on the backdrop, before the tiles so they stay behind
     // tiles
-    this.solids = this.physics.add.staticGroup();
+    this.solids = this.physics.add.staticGroup() as Game['solids'];
     this.hazards = this.physics.add.staticGroup();
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < L.W; x++) {
       const c = L.grid[y][x], px = x * TILE, py = y * TILE;
@@ -56,7 +57,7 @@ export class Game extends Phaser.Scene {
     const inArena = (c: number) => L.arena && c >= L.arena.x0 && c <= L.arena.x1;   // arena islands can be smashed: no fixed outline for them
     solidEdges(this, this.levelId, (c: number, r: number) => c >= 0 && c < L.W && isSolid(L.grid[r][c]) && !'IRG'.includes(L.grid[r][c]) && !(L.grid[r][c] === '=' && inArena(c)) && L.grid[r][c], 0, L.W - 1);
     // entities
-    this.mobs = this.physics.add.group() as GameGroup<GameMob>; this.dias = this.physics.add.staticGroup(); this.checks = []; this.chests = this.physics.add.staticGroup();
+    this.mobs = this.physics.add.group() as GameGroup<GameMob>; this.dias = this.physics.add.staticGroup() as Game['dias']; this.checks = []; this.chests = this.physics.add.staticGroup() as Game['chests'];
     this.totalGems = L.ents.filter((e: any) => e.type === 'd').length;
     let start = { x: 3 * TILE, y: 9 * TILE };
     this.mobTotal = 0;
@@ -236,7 +237,7 @@ export class Game extends Phaser.Scene {
     p.inv = Math.max(0, p.inv - dt); p.setAlpha(p.dash ? 0 : p.inv > 0 && Math.floor(time / 80) % 2 ? 0.45 : 1);
     if (this.won) { p.setVelocityX(0); return; }
     const modeMoved = this.mode && this.mode.move && p.hurtT <= 0 && p.superT <= 0 && this.mode.move(this, { left, right, jump, attack, sup, down }, dt, time, onGround);
-    if (modeMoved) { if (attack && !this.attackHeld && p.attacking <= 0) { if (this.mode.attack && this.mode.attack(this)) {} else this.swing(); } this.attackHeld = attack; if (sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper(); this.superHeld = sup; this.jumpHeld = jump; this.downHeld = down; }   // keep «held» flags fresh, or a stale ▼ blocks the next slide
+    if (modeMoved) { if (attack && !this.attackHeld && p.attacking <= 0) { if (this.mode!.attack && this.mode!.attack(this)) {} else this.swing(); } this.attackHeld = attack; if (sup && !this.superHeld && this.charge >= SUPER_MAX) this.doSuper(); this.superHeld = sup; this.jumpHeld = jump; this.downHeld = down; }   // keep «held» flags fresh, or a stale ▼ blocks the next slide
     else if (p.hurtT > 0) { p.hurtT -= dt; }
     else if (p.superT > 0) { p.superT -= dt; p.setVelocityX(0); if (p.superT <= 0) p.inv = Math.max(p.inv, 350); }
     else if (p.low) { if (attack && !this.attackHeld && p.attacking <= 0) this.swing(); this.updateLow(dt, time, left, right, onGround, sup); this.jumpHeld = jump; this.attackHeld = attack; this.superHeld = sup; this.downHeld = down; }   // you can hit while crawling too

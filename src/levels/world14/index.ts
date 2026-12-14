@@ -12,6 +12,7 @@ import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, stompCheck, updateShots } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
 import { makeTreasure } from '../world2/index';
+import type { LevelBuilder } from '../shared/builder';
 
 WORLDS.push({ name: tr('Дикий Захід') });
 const W14 = ['w14_town', 'w14_dunes', 'w14_canyon', 'w14_rail', 'w14_sandtop', 'w14_sandrock', 'w14_plank', 'w14_woodtop', 'w14_wood', 'w14_crate', 'w14_barrel', 'w14_cactus',
@@ -116,7 +117,7 @@ MOBS.wsVulture = { tex: 'w14_vulture', body: [140, 100, 140, 110], hp: 2, speed:
 // A crate wall closes the road at each booth. The hero stops in front of it and plays with the ⚔ button only:
 // duel (shoot after the bell, not before), bottles (hit 5 bottles, never the chicken), lasso (throw when the ring is small).
 // A miss shows a red cross and starts the game again, no heart is lost. A win throws the crates away and gives gems.
-EXT_ENTS.wsBooth = (sc, x, y, e) => { (sc.booths = sc.booths || []).push({ kind: e.kind, x, gate: e.x + e.gate, done: false }); };
+EXT_ENTS.wsBooth = (sc, x, y, e) => { (sc.booths = sc.booths || []).push({ kind: e.kind, x, gate: e.x + e.gate!, done: false }); };
 const wsMgAdd = (sc: LvScene, o: any) => { sc.mg.objs.push(o); return o; };
 function wsMgStart(sc: LvScene, B: any) {
   const p = sc.player, gx = B.x, gy = WS_G;
@@ -287,7 +288,7 @@ MODES.wsCart = {
 const WS_LASSO_R = 330, WS_HOOK_R = 520;
 EXT_ENTS.wsHook = (sc, x, y, e) => {
   const im = sc.add.image(x, y + 2, 'w14_hook').setOrigin(0.5, 1).setScale(CS).setDepth(4);
-  (sc.hooks = sc.hooks || []).push({ x, y: y - 40, im, tx: e.tx * TILE + TILE / 2, ty: e.ty * TILE });
+  (sc.hooks = sc.hooks || []).push({ x, y: y - 40, im, tx: e.tx! * TILE + TILE / 2, ty: e.ty! * TILE });
 };
 EXT_ENTS.wsCrate = (sc, x, y) => {
   if (!sc.crateG) {
@@ -428,13 +429,13 @@ function buildLevel68() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Ласо в каньйоні') };
 }
 // a wsWagon: roof row 5, floor row 9; the open space between is the inside. hatches: roof holes (absolute cols)
-function wsWagon(b: any, a: number, e: number, hatches: number[] = []) {
+function wsWagon(b: LevelBuilder, a: number, e: number, hatches: number[] = []) {
   b.plat(a, e, WS_ROOF, 'D'); b.ground(a, e, '#');
   // a one-row step in the hatch: from the floor alone a jump barely clears the roof
   for (const h of hatches) { b.set(h, WS_ROOF, '.'); b.set(h + 1, WS_ROOF, '.'); b.col(h + 1, 8, 8, 'S'); }
   (b.insides = b.insides || []).push([a, e]);
 }
-const wsCoupler = (b: any, a: number) => b.plat(a, a + 1, 9, '=');
+const wsCoupler = (b: LevelBuilder, a: number) => b.plat(a, a + 1, 9, '=');
 function buildLevel69() {
   const b = mk(236);
   wsWagon(b, 0, 22, [17]); b.ent('start', 3, WS_ROOF); b.gems(6, 10, 3); b.ent('wsBandit', 12, WS_ROOF); b.ent('wsCrate', 8);
@@ -485,7 +486,7 @@ function wsKeg(sc: LvScene, k: GameMob) {
   (sc.kegs = sc.kegs || []).push({ im, vx: -(k.ph2 ? 330 : 260), vy: -300, roll: false });
 }
 function wsKegs(sc: LvScene, dt: number) {
-  const p = sc.player, s = dt / 1000, top = WS_ROOF * TILE - 24, x0 = sc.L.arena.x0 * TILE;
+  const p = sc.player, s = dt / 1000, top = WS_ROOF * TILE - 24, x0 = sc.L.arena!.x0 * TILE;
   for (const K of sc.kegs || []) {
     K.vy += 1400 * s; K.im.x += K.vx * s; K.im.y += K.vy * s; K.im.angle += K.vx * s * 2;
     if (K.im.y >= top) { K.im.y = top; K.vy = K.roll ? 0 : -160; if (!K.roll) SFX.noise(0.1, 0.06, 500); K.roll = true; }

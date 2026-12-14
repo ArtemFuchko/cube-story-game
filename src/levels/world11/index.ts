@@ -127,8 +127,8 @@ EXT_ENTS.pladder = (sc, x, y, e) => {
   sc.add.image(x, e.row * TILE, 'w11_ladder').setOrigin(0.5, 0).setScale(CS * 0.85).setDepth(3);
   (sc.pladders = sc.pladders || []).push({ x, y0: e.row * TILE, room: e.room });
 };
-function enterHold(sc: LvScene, room: any) {
-  const p = sc.player, R = sc.L.rooms[room], cam = sc.cameras.main;
+function enterHold(sc: LvScene, room: number) {
+  const p = sc.player, R = sc.L.rooms![room], cam = sc.cameras.main;
   sc.inHold = room + 1; sc.air = 100; sc.airHurtT = 0; sc.strokeT = 0;
   p.body.setAllowGravity(false); p.setPosition((R.x0 + 3) * TILE, 3 * TILE); p.setVelocity(0, 120);
   cam.setBounds(R.x0 * TILE, 0, 20 * TILE, WORLD_H); cam.setScroll(p.x - sc.scale.width / 2, 0); cam.flash(200, 120, 200, 230);
@@ -137,12 +137,12 @@ function enterHold(sc: LvScene, room: any) {
   SFX.noise(0.3, 0.12, 500); for (let i = 0; i < 6; i++) bubbleAt(sc, p.x + Phaser.Math.Between(-30, 30), p.y - 40, i % 2);
 }
 function leaveHold(sc: LvScene, toDeck: boolean) {
-  const p = sc.player, R = sc.inHold && sc.L.rooms[sc.inHold - 1];
+  const p = sc.player, R = sc.inHold && sc.L.rooms![sc.inHold - 1];
   sc.inHold = 0; p.body.setAllowGravity(true); deckBounds(sc);
   sc.bg[0].setTexture('w11_deck'); sc.holdTint.setVisible(false); sc.airIcon2.setVisible(false); sc.airG.clear();
   if (toDeck && R) { p.setPosition(R.exitX * TILE, 8 * TILE); p.setVelocity(0, -520); sc.cameras.main.setScroll(p.x - sc.scale.width / 2, 0); sc.puff(p.x, p.y); SFX.play('jump'); }
 }
-function deckBounds(sc: LvScene) { const L = sc.L; sc.cameras.main.setBounds(L.deckX0 * TILE, -camUp(), (L.W - L.deckX0) * TILE, WORLD_H + camUp()); }
+function deckBounds(sc: LvScene) { const L = sc.L; sc.cameras.main.setBounds(L.deckX0! * TILE, -camUp(), (L.W - L.deckX0!) * TILE, WORLD_H + camUp()); }
 MODES.storm = {
   create(sc) {
     sc.tiltS = 'calm'; sc.tiltT = 3500; sc.tiltDir = 0; sc.inHold = 0; sc.air = 100;
@@ -173,7 +173,7 @@ MODES.storm = {
       return;
     }
     // a hole in the deck: the hero drops into the hold below instead of the sea
-    if (p.y > WORLD_H - 20 && !sc.respawning) { const h = (sc.L.holes || []).find((h: any) => p.x > h.a * TILE - 20 && p.x < (h.b + 1) * TILE + 20); if (h) { enterHold(sc, h.room); return; } }
+    if (p.y > WORLD_H - 20 && !sc.respawning) { const h = (sc.L.holes || []).find((h) => p.x > h.a * TILE - 20 && p.x < (h.b + 1) * TILE + 20); if (h) { enterHold(sc, h.room); return; } }
     // calm → the arrow blinks (which side goes down) → the deck tips, everything slides that way, barrels roll
     sc.tiltT -= dt;
     if (sc.tiltS === 'calm' && sc.tiltT <= 0) {
@@ -467,7 +467,7 @@ function octoClear(sc: LvScene) {
 }
 const ocFx = (sc: LvScene, o: any) => { (sc.ocFx = sc.ocFx || []).push(o); return o; };
 function octoUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, gy = GY9, x0 = A.x0 * TILE, x1 = A.x1 * TILE;
+  const p = sc.player, A = sc.L.arena!, gy = GY9, x0 = A.x0 * TILE, x1 = A.x1 * TILE;
   if (!sc.ocG) sc.ocG = sc.add.graphics().setDepth(7);
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; k.setTint(0xffb8b8); sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   const g = sc.ocG, fast = k.ph2 ? 0.75 : 1; k.t -= dt;
@@ -512,7 +512,7 @@ function octoInk(sc: LvScene, k: GameMob) {
 // tentacles from the sea grab the rail on the left: the deck tips that way and the hero slides
 function octoTilt(sc: LvScene, k: GameMob) {
   k.state = 'tilt'; k.t = 2800; k.setFrame(OC_F.idle); SFX.noise(0.5, 0.1, 300);
-  const x0 = sc.L.arena.x0 * TILE;
+  const x0 = sc.L.arena!.x0 * TILE;
   for (const dx of [60, 160]) { const t = ocFx(sc, sc.add.sprite(x0 + dx, WORLD_H + 200, 'w11_tent', 0).setOrigin(380 / 560, 510 / 520).setScale(CS * 1.2).setDepth(12)); t.tent = true; sc.tweens.add({ targets: t, y: GY9 + 40, duration: 450, ease: 'Back.out' }); }
   sc.time.delayedCall(450, () => { if (k.state === 'tilt') { tiltCam(sc, -1); rollBarrel(sc, sc.cameras.main.scrollX + sc.scale.width + 40, -1, 280); } });
 }
@@ -553,5 +553,12 @@ declare module '../../engine/game' {
     rollV: number;
     up: boolean;
     zone: number[];
+  }
+}
+
+// state this file keeps on the level scene and on mobs
+declare module '../../engine/game' {
+  interface Game {
+    inHold: number;
   }
 }

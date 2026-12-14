@@ -12,6 +12,7 @@ import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
 import { makeTreasure } from '../world2/index';
+import type { LevelBuilder } from '../shared/builder';
 
 WORLDS.push({ name: tr('Аквапарк') });
 const W20 = ['w20_sky', 'w20_pooltop', 'w20_pool', 'w20_decktop', 'w20_deck', 'w20_ledge', 'w20_ladder', 'w20_water', 'w20_pistol', 'w20_ring',
@@ -183,9 +184,11 @@ MOBS.apel = { tex: 'w20_pel', body: [130, 80, 180, 100], hp: 2, speed: 0, rate: 
 // ---------- slides with taps ----------
 // A ride is a chute along points (tiles). At a fork the tap decides: the water (and you) go on the good branch or
 // on the other one, which ends broken over the pool. ent: { pts: [[x, y], ...], forks: [{ at, alt: [[x, y], ...], good }] }
+// goodUp, img and spin are set right after the fork is made
+type AqFork = { at: number; alt: { x: number; y: number }[]; good: boolean; goodUp: boolean; img: Phaser.GameObjects.Sprite; spin: number };
 EXT_ENTS.ride = (sc, x, y, e) => {
   const px = (q: any) => ({ x: q[0] * TILE, y: q[1] * TILE });
-  const R = { pts: e.pts.map(px), forks: (e.forks || []).map((f: any) => ({ at: f.at, alt: f.alt.map(px), good: f.good !== false })) };
+  const R = { pts: e.pts!.map(px), forks: (e.forks || []).map(f => ({ at: f.at, alt: f.alt.map(px), good: f.good !== false }) as AqFork) };
   for (const f of R.forks) {
     const F = R.pts[f.at];
     f.goodUp = R.pts[f.at + 1].y < f.alt[0].y;
@@ -196,7 +199,7 @@ EXT_ENTS.ride = (sc, x, y, e) => {
   }
   (sc.aqRides = sc.aqRides || []).push(R);
 };
-function aqValveFrame(f: any) { const up = f.good === f.goodUp; f.img.setFrame((up ? 0 : 2) + f.spin); }
+function aqValveFrame(f: AqFork) { const up = f.good === f.goodUp; f.img.setFrame((up ? 0 : 2) + f.spin); }
 function aqDrawChutes(sc: LvScene) {
   const g = sc.aqChuteG = sc.add.graphics().setDepth(5);
   const line = (pts: any, w: number, col: number, dy = 0) => { g.lineStyle(w, col, 1); g.beginPath(); g.moveTo(pts[0].x, pts[0].y + dy); for (const q of pts.slice(1)) g.lineTo(q.x, q.y + dy); g.strokePath(); };
@@ -255,7 +258,7 @@ function aqTap(sc: LvScene) {
   SFX.tone(700, 1000, 0.08, 'square', 0.04); sc.sparkle(f.img.x, f.img.y - 75);
 }
 // gems along a chute, where the hero's body passes
-function aqRideGems(b: any, pts: any, every = 2) {
+function aqRideGems(b: LevelBuilder, pts: any, every = 2) {
   for (let i = 0; i < pts.length - 1; i++) {
     const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / every));
     for (let k = 1; k <= n; k++) b.ents.push({ type: 'd', x: x0 + (x1 - x0) * k / n - 0.5, row: y0 + (y1 - y0) * k / n - 1.6 });
@@ -334,8 +337,8 @@ EXT_ENTS.foam = (sc, x, y, e) => {
 };
 // a foam cannon refills the foam of the columns x0..x1 a few seconds after the jet ate it
 EXT_ENTS.fcannon = (sc, x, y, e) => {
-  const im = sc.add.sprite(e.x * TILE + (e.dir < 0 ? TILE : 0), e.row * TILE + TILE / 2, 'w20_cannon').setOrigin(80 / 360, 0.5).setScale(AQS).setFlipX(e.dir < 0).setDepth(7);
-  (sc.aqCannons = sc.aqCannons || []).push({ im, x0: e.x0 * TILE, x1: (e.x1 + 1) * TILE, mx: im.x + (e.dir < 0 ? -1 : 1) * 50, my: im.y });
+  const im = sc.add.sprite(e.x * TILE + (e.dir! < 0 ? TILE : 0), e.row * TILE + TILE / 2, 'w20_cannon').setOrigin(80 / 360, 0.5).setScale(AQS).setFlipX(e.dir! < 0).setDepth(7);
+  (sc.aqCannons = sc.aqCannons || []).push({ im, x0: e.x0! * TILE, x1: (e.x1! + 1) * TILE, mx: im.x + (e.dir! < 0 ? -1 : 1) * 50, my: im.y });
 };
 function aqFoamUpdate(sc: LvScene, dt: number) {
   const p = sc.player;
@@ -507,7 +510,7 @@ EXT_ENTS.ashark = (sc, x, y) => {
   k.state = 'swim'; k.cyc = 0; k.tx = x; k.face = -1;
 };
 function asharkUpdate(sc: LvScene, k: any, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, P = aqPoolAt(sc, k.homeX), lo = A.x0 * TILE + 140, hi = A.x1 * TILE - 140;
+  const p = sc.player, A = sc.L.arena!, P = aqPoolAt(sc, k.homeX), lo = A.x0 * TILE + 140, hi = A.x1 * TILE - 140;
   k.t -= dt; k.setVelocity(0, 0); k.graceUntil = sc.time.now + 60;
   if (k.state === 'intro' || k.state === 'sleep') { if (k.t <= 0) { k.state = 'swim'; k.tx = k.x; } }
   if (P) {
@@ -586,7 +589,7 @@ for (const [id, o] of [
   [98, { name: tr('Хвильовий басейн'), build: buildLevel98, music: 'music_level3', winText: tr('Хвилю впіймано!') }],
   [99, { name: tr('Пінна вечірка'), build: buildLevel99, tiles: AQ_DECKT, music: 'music_level4', winText: tr('Піну розчищено!') }],
   [100, { name: tr('Акула-Задира'), build: buildLevel100, music: 'music_level5', medal: [150, 210, 290], winText: tr('Аквапарк врятовано!') }],
-] as [number, any][]) { defLevel(id, aqLevel(o)); const prep = LVL[id].prepare; LVL[id].prepare = (sc: LvScene) => { prep(sc); aqAnims(sc); }; }
+] as [number, any][]) { defLevel(id, aqLevel(o)); const prep = LVL[id].prepare; LVL[id].prepare = (sc: LvScene) => { prep!(sc); aqAnims(sc); }; }
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {

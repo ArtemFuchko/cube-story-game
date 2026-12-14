@@ -149,7 +149,7 @@ const AQ_FLOW = 1500, AQ_LIFT_V = 80;
 const aqState = (sc: LvScene) => sc.aq || (sc.aq = { open: {}, sl: [], wheels: [], lifts: [], falls: [], chans: [] });
 EXT_ENTS.sluice = (sc, x, y, e) => {
   const A = aqState(sc), im = rmSpr(sc, x - 27, y, 'w18_sluice', e.open ? 2 : 0).setDepth(4);
-  A.sl.push({ id: e.id, x, y, im }); A.open[e.id] = !!e.open;
+  A.sl.push({ id: e.id, x, y, im }); A.open[e.id!] = !!e.open;
   if (e.ch) A.chans.push({ id: e.id, a: e.ch[0], b: e.ch[1], r: e.ch[2] });
 };
 EXT_ENTS.wheel = (sc, x, y, e) => {
@@ -428,7 +428,7 @@ function csHatches(sc: LvScene, k: any, dt: number, time: number) {
   }
 }
 function csUpdate(sc: LvScene, k: any, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 70, x1 = A.x1 * TILE - 70;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 70, x1 = A.x1 * TILE - 70;
   k.t -= dt; csHatches(sc, k, dt, time);
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'walk'; k.t = 1800; k.cyc = 0; }
   if (k.state === 'stuck') {

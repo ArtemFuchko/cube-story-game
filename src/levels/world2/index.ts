@@ -305,7 +305,7 @@ EXT_ENTS.stormking = (sc, x, y) => {
   k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.clearTint(); k.setVisible(true).setAlpha(1); k.body.enable = true; };
 };
 function stormKingUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, ph2 = k.hp <= k.maxHp / 2;
+  const p = sc.player, A = sc.L.arena!, ph2 = k.hp <= k.maxHp / 2;
   if (ph2 && !k.ph2) { k.ph2 = true; sc.banner(tr('Король розлютився!'), 26); }
   k.t -= dt; updateShots(sc, dt);
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'float'; k.t = 1600; k.cyc = 0; }

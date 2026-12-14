@@ -140,7 +140,7 @@ export function updateDarts(sc: LvScene, dt: number) {
     sc.time.delayedCall(2400, () => a.active && a.destroy());
   }
 }
-EXT_ENTS.gate = (sc, x, y, e) => { (sc.gates = sc.gates || {})[e.id] = Math.floor(x / TILE); };
+EXT_ENTS.gate = (sc, x, y, e) => { (sc.gates = sc.gates || {})[e.id!] = Math.floor(x / TILE); };
 EXT_ENTS.lever = (sc, x, y, e) => {
   const base = sc.add.rectangle(x, y - 10, 34, 20, 0x5a5a66).setStrokeStyle(4, 0x1c1420).setDepth(3);
   const h = sc.add.rectangle(x, y - 20, 8, 46, 0x8a5a2a).setStrokeStyle(3, 0x1c1420).setOrigin(0.5, 1).setAngle(-35).setDepth(3);
@@ -175,7 +175,7 @@ function buildLevel18() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Вежа порталів') };
 }
 EXT_ENTS.pad = (sc, x, y, e) => { const im = sc.add.image(x, y - 6, 'w4_pad').setDisplaySize(TILE * 1.4, 18).setDepth(3); (sc.pads = sc.pads || []).push({ x, y, to: e.to, im }); const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.25).setDepth(3); sc.tweens.add({ targets: r, alpha: 0.05, scaleX: 1.3, yoyo: true, repeat: -1, duration: 600 }); };
-EXT_ENTS.padx = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id] = { x, y }; const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.18).setDepth(3); };
+EXT_ENTS.padx = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id!] = { x, y }; const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.18).setDepth(3); };
 export function updatePads(sc: LvScene, dt: number) {
   const p = sc.player; sc.padCd = Math.max(0, (sc.padCd || 0) - dt);
   for (const d of sc.pads || []) {
@@ -253,7 +253,7 @@ EXT_ENTS.dragon = (sc, x, y) => {
   k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.harmless = false; k.setTexture('w4_dragon'); k.play('w_dragon'); };
 };
 function dragonUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, ph2 = k.hp <= k.maxHp / 2, gy = 9 * TILE;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, ph2 = k.hp <= k.maxHp / 2, gy = 9 * TILE;
   if (ph2 && !k.ph2) { k.ph2 = true; sc.banner(tr('Дракон розлютився!'), 26); }
   k.t -= dt; updateShots(sc, dt);
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'sweep'; k.t = 4200; k.vx = -1; k.dropT = 600; }

@@ -12,6 +12,7 @@ import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, stompCheck } from '../shared/combat';
 import { updatePlats } from '../world4/index';
 import { dropSolid, innerEdges, pit, toySolid, wallUp } from '../world12/index';
+import type { LevelBuilder } from '../shared/builder';
 
 WORLDS.push({ name: tr('Арктика') });
 const W16 = ['w16_bg', 'w16_lair', 'w16_snowtop', 'w16_snow', 'w16_icetop', 'w16_ice', 'w16_bergtop', 'w16_berg', 'w16_shelf', 'w16_plate', 'w16_platep',
@@ -90,7 +91,7 @@ EXT_ENTS.aplate = (sc, x, y, e) => {
 EXT_ENTS.agate = (sc, x, y, e) => {
   const spr = sc.add.sprite(x - TILE / 2, y, 'w16_gate', 0).setOrigin(30 / 170, 325 / 340).setScale(CS * 0.9).setDepth(4);
   const cells: any[] = []; for (let r = e.row - 3; r < e.row; r++) cells.push(toySolid(sc, e.x, r, null));
-  (sc.arGates = sc.arGates || {})[e.id] = { spr, cells, open: false };
+  (sc.arGates = sc.arGates || {})[e.id!] = { spr, cells, open: false };
 };
 function arcOpenGate(sc: LvScene, id: any) {
   const gt = sc.arGates && sc.arGates[id]; if (!gt || gt.open) return;
@@ -125,7 +126,7 @@ function arcMenUpdate(sc: LvScene, time: number) {
 }
 // icicle over a pit: a snowball knocks it down, it lies across the pit as a bridge
 EXT_ENTS.aicicle = (sc, x, y, e) => {
-  const iy = e.top * TILE, spr = sc.add.sprite(x, iy, 'w16_icicle', 0).setOrigin(0.5, 10 / 330).setScale(CS * 0.9).setDepth(4);
+  const iy = e.top! * TILE, spr = sc.add.sprite(x, iy, 'w16_icicle', 0).setOrigin(0.5, 10 / 330).setScale(CS * 0.9).setDepth(4);
   sc.tweens.add({ targets: spr, angle: 2, yoyo: true, repeat: -1, duration: 700 });
   (sc.arIcis = sc.arIcis || []).push({ x, y: iy, spr, pit: e.pit, down: false });
 };
@@ -270,8 +271,8 @@ MODES.icemaze = {
   respawn(sc) { sc.slideV = 0; sc.airV = 0; },
 };
 // a strip of ice floor
-const iceFloor = (b: any, a: number, z: number) => { for (let c = a; c <= z; c++) { b.set(c, b.G, 'I'); for (let r = b.G + 1; r < ROWS; r++) b.set(c, r, 'H'); } };
-const icePlat = (b: any, a: number, z: number, row: number) => { for (let c = a; c <= z; c++) b.set(c, row, 'I'); };
+const iceFloor = (b: LevelBuilder, a: number, z: number) => { for (let c = a; c <= z; c++) { b.set(c, b.G, 'I'); for (let r = b.G + 1; r < ROWS; r++) b.set(c, r, 'H'); } };
+const icePlat = (b: LevelBuilder, a: number, z: number, row: number) => { for (let c = a; c <= z; c++) b.set(c, row, 'I'); };
 function buildLevel77() {
   const b = mk(200), G = b.G;
   b.ground(0, 199); b.ent('start', 3); b.gems(5, 7, 7);
@@ -412,7 +413,7 @@ function walrusUpdate(sc: LvScene, k: any, dt: number, time: number) {
 // tusk slam: ice spikes pop up one after another along the floor toward the hero
 function walrusWave(sc: LvScene, k: any) {
   SFX.noise(0.3, 0.12, 400); sc.cameras.main.shake(300, 0.008);
-  const A = sc.L.arena, x0 = k.x - 150;
+  const A = sc.L.arena!, x0 = k.x - 150;
   for (let i = 0; x0 - i * TILE > A.x0 * TILE; i++) {
     const x = x0 - i * TILE;
     sc.time.delayedCall(i * 70, () => {
@@ -425,7 +426,7 @@ function walrusWave(sc: LvScene, k: any) {
 }
 // icicles fall from above: the first over the hero, the rest at random spots; a shadow grows first
 function walrusRain(sc: LvScene, k: any) {
-  const A = sc.L.arena, n = k.hp <= 4 ? 4 : 3, xs = [sc.player.x];
+  const A = sc.L.arena!, n = k.hp <= 4 ? 4 : 3, xs = [sc.player.x];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 80, (A.x1 - 8) * TILE));
   xs.forEach((x, i) => {
     const gy = sc.groundBelow(x, 0), sh = waFx(sc, sc.add.rectangle(x, gy - 6, 36, 12, 0x1a2a4a, 0.45).setDepth(7));

@@ -13,6 +13,7 @@ import { W_LIGHT, bossBase, bossDown, clearShots, lightTexture, shoot, updateSho
 import { txt } from '../../ui/ui';
 import { COOP } from '../../online/coop';
 import { makeTreasure } from '../world2/index';
+import type { LevelBuilder } from '../shared/builder';
 
 WORLDS.push({ name: tr('Хелоуін') });
 const W19 = ['w19_sky', 'w19_house', 'w19_soiltop', 'w19_soil', 'w19_ledge', 'w19_hay', 'w19_pbox', 'w19_stone', 'w19_boardtop', 'w19_board', 'w19_bricktop', 'w19_brick', 'w19_beam',
@@ -348,7 +349,7 @@ function buildLevel92() {
 
 // ---------- 93: Вийди з тіла (gates of bars: the ghost flies past and presses the blue button) ----------
 // a gate: bars on rows G-3..G-1 with stone above them up to the top, so the body can't jump over
-function gateAt(b: any, x: number, id: any) { b.col(x, 0, b.G - 4, 'S'); b.ent('hgate', x, b.G, { id }); }
+function gateAt(b: LevelBuilder, x: number, id: number) { b.col(x, 0, b.G - 4, 'S'); b.ent('hgate', x, b.G, { id }); }
 function buildLevel93() {
   const b = mk(200), G = b.G;
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
@@ -419,7 +420,7 @@ EXT_ENTS.pking = (sc, x, y) => {
 function pkingClear(sc: LvScene) { for (const o of sc.hwFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.hwFx = []; }
 function hwFx(sc: LvScene, o: any) { (sc.hwFx = sc.hwFx || []).push(o); return o; }
 function pkingUpdate(sc: LvScene, k: any, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, gy = 9 * TILE;
+  const p = sc.player, A = sc.L.arena!, gy = 9 * TILE;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'walk'; k.t = 1600; k.cyc = 0; }

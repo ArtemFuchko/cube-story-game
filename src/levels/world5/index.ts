@@ -212,7 +212,7 @@ EXT_ENTS.guardian = (sc, x, y) => {
 // frames of w5_guardian: 0-1 walk, 2 listening, 3 angry, 4 jaw half open, 5 roar
 const ROAR = { len: 760, v: 0.95, ms: 1200, mouthX: 111, mouthY: 245 };
 function guardianUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; k.setTint(0xd8f8ff); sc.cameras.main.shake(300, 0.01); }
   k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'wander'; k.t = 1500; k.target = null; }

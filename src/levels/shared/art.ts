@@ -21,6 +21,6 @@ export function worldAnims(scene: Phaser.Scene) {
 }
 // the world map shows the selected level's backdrop: stream the page's backgrounds, then redraw
 export function loadWorldArt(scene: Phaser.Scene, ids: number[], done?: () => void) {
-  const keys: string[] = []; for (const id of ids) { const L = LVL[id]; if (!L || !L.art) continue; for (const b of L.bg) keys.push(b[0]); for (const k in L.tiles) [].concat(L.tiles[k]).forEach(t => keys.push(t)); }
+  const keys: string[] = []; for (const id of ids) { const L = LVL[id]; if (!L || !L.art) continue; for (const b of L.bg) keys.push(b[0]); for (const k in L.tiles) ([] as string[]).concat(L.tiles[k]).forEach(t => keys.push(t)); }
   loadArt(scene, keys, done);
 }

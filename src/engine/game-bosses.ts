@@ -57,7 +57,7 @@ mixin(Game, class {
     this.shocks = []; this.summoned = [];
   }
   startBoss(this: Game) {
-    const A = this.L.arena, k = this.king; if (!k || !k.alive || this.bossOn) return;
+    const A = this.L.arena!, k = this.king; if (!k || !k.alive || this.bossOn) return;
     this.bossOn = true; k.state = 'intro'; k.t = 900; k.anims.resume();
     const x0 = A.x0 * TILE, x1 = A.x1 * TILE;
     this.arenaWalls = this.physics.add.staticGroup();
@@ -90,7 +90,7 @@ mixin(Game, class {
   }
   updateBoss(this: Game, dt: number, time: number) {
     const k = this.king; if (!k) return;
-    const p = this.player, A = this.L.arena;
+    const p = this.player, A = this.L.arena!;
     if (!this.bossOn && k.alive && p.x > A.trigger * TILE && !this.won) this.startBoss();
     // shockwaves
     for (const w of this.shocks) {
@@ -132,7 +132,7 @@ mixin(Game, class {
     }
     if (k.slams % 2 === 0) {
       this.summoned = this.summoned.filter(m => m.active && m.alive);
-      const A = this.L.arena;
+      const A = this.L.arena!;
       for (const cx of [A.x0 + 1.5, A.x1 - 1.5]) {
         if (this.summoned.length >= 3) break;
         const x = cx * TILE, m = this.spawnMob('zombie', x, 9 * TILE); m.stun = 900; m.dir = Math.sign(this.player.x - x) || 1; m.summoned = true;
@@ -205,7 +205,7 @@ mixin(Game, class {
     this.clearQueenFx(); this.tweens.killTweensOf(k); k.clearTint(); k.harmless = false; k.state = 'sleep'; k.volleys = 0; k.x = k.homeX; this.queenHang(k, k.hangY); k.anims.pause();
   }
   updateQueen(this: Game, k: GameMob, dt: number, time: number) {
-    const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2, x0 = (A.x0 + 2) * TILE, x1 = (A.x1 - 2) * TILE;
+    const p = this.player, A = this.L.arena!, ph2 = k.hp <= k.maxHp / 2, x0 = (A.x0 + 2) * TILE, x1 = (A.x1 - 2) * TILE;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Павучиха розлютилась!'), 26); }
     k.thread.clear(); if (k.hangMode) { k.thread.lineStyle(4, 0xe8e8ff, 0.9); k.thread.lineBetween(k.x, k.ceilY, k.x, k.y + 10); }
     if (k.stars) { k.stars.setPosition(k.x, k.y - 200); k.stars.rotation += dt / 300; }
@@ -282,7 +282,7 @@ mixin(Game, class {
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
     k.kind = 'captain'; k.bossName = tr('КАПІТАН-СКЕЛЕТ'); k.walkAnim = 'cap_walk'; k.type = 'captain'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 26; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.dir = -1;
     k.play('cap_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
-    const A = this.L.arena;
+    const A = this.L.arena!;
     this.cannon = this.add.sprite((A.x1 - 1.3) * TILE, 9 * TILE, 'i2_cannon', 0).setOrigin(0.5, 236 / 260).setScale(0.8).setFlipX(true).setDepth(6);
     this.shocks = []; this.summoned = []; this.balls = []; this.capFx = [];
   }
@@ -292,7 +292,7 @@ mixin(Game, class {
     if (this.cannon) { this.tweens.killTweensOf(this.cannon); this.cannon.setFrame(0).setScale(0.8); }
   }
   updateCaptain(this: Game, k: GameMob, dt: number, time: number) {
-    const p = this.player, A = this.L.arena, deckY = 9 * TILE, ph2 = k.hp <= k.maxHp / 2;
+    const p = this.player, A = this.L.arena!, deckY = 9 * TILE, ph2 = k.hp <= k.maxHp / 2;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Капітан розлютився!'), 26); }
     // cannon balls roll and bounce along the deck
     for (const b of this.balls) {
@@ -343,7 +343,7 @@ mixin(Game, class {
     this.time.delayedCall(250, () => { if (k.alive && this.bossOn) { k.play('cap_walk'); this.dropBarrels(); } });
   }
   dropBarrels(this: Game) {
-    const p = this.player, A = this.L.arena, deckY = 9 * TILE;
+    const p = this.player, A = this.L.arena!, deckY = 9 * TILE;
     this.capFx = this.capFx.filter(o => o.active);
     const xs = [p.x - 170, p.x, p.x + 170].map(x => Phaser.Math.Clamp(x, (A.x0 + 0.8) * TILE, (A.x1 - 0.8) * TILE));
     xs.forEach((x, i) => {
@@ -419,7 +419,7 @@ mixin(Game, class {
   }
   // sprite x where the golem fits on the arena floor past the islands in front of him, or null
   golemLandX(this: Game, k: GameMob, dir: number) {
-    const g = this.L.grid, A = this.L.arena, bw = k.body.width, rTop = Math.floor((this.floorTop() - k.body.height) / TILE);
+    const g = this.L.grid, A = this.L.arena!, bw = k.body.width, rTop = Math.floor((this.floorTop() - k.body.height) / TILE);
     const free = (c: number) => c >= A.x0 && c <= A.x1 && g.slice(rTop, 9).every((row: any[]) => !isSolid(row[c]));
     let c = Math.floor(k.body.center.x / TILE) + dir;
     while (c >= A.x0 && c <= A.x1 && free(c)) c += dir;
@@ -433,7 +433,7 @@ mixin(Game, class {
     return null;
   }
   updateGolem(this: Game, k: GameMob, dt: number, time: number) {
-    const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2;
+    const p = this.player, A = this.L.arena!, ph2 = k.hp <= k.maxHp / 2;
     if (ph2 && !k.ph2) { k.ph2 = true; k.walkAnim = 'lgolem_angry'; this.banner(tr('Голем розлютився!'), 26); }
     // rocks in flight
     for (const r of this.rocks) {
@@ -570,7 +570,7 @@ mixin(Game, class {
     }
   }
   updateDK(this: Game, k: GameMob, dt: number, time: number) {
-    const p = this.player, A = this.L.arena, ph2 = k.hp <= k.maxHp / 2, dx = p.x - k.x;
+    const p = this.player, A = this.L.arena!, ph2 = k.hp <= k.maxHp / 2, dx = p.x - k.x;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Лицар розлютився!'), 26); }
     k.t -= dt; const face = Math.sign(dx) || k.dir;
     const onG = k.body.blocked.down || k.body.touching.down;
@@ -613,7 +613,7 @@ mixin(Game, class {
     this.tweens.addCounter({ from: 255, to: 120, duration: 1400, onUpdate: tw => { const v = Math.round(tw.getValue()); if (k.active) k.setTint(Phaser.Display.Color.GetColor(v, v - 10, v + 20)); } });
     this.endArena(); this.banner(tr('Перемога над лицарем!'), 32);
     this.time.delayedCall(900, () => { this.bossUI && this.bossUI.setVisible(false); });
-    const A = this.L.arena, cx = ((A.x0 + A.x1) / 2) * TILE;
+    const A = this.L.arena!, cx = ((A.x0 + A.x1) / 2) * TILE;
     this.time.delayedCall(1300, () => {
       const glow = this.add.circle(cx, 9 * TILE - 40, 70, 0xffd23f, 0.35).setDepth(3);
       this.tweens.add({ targets: glow, scale: 1.4, alpha: 0.15, yoyo: true, repeat: -1, duration: 700 });

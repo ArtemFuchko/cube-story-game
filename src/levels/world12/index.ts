@@ -12,6 +12,7 @@ import { bossBase, bossDown, stompCheck } from '../shared/combat';
 import { txt } from '../../ui/ui';
 import type { GameMob } from '../../engine/game';
 import { makeTreasure } from '../world2/index';
+import type { LevelBuilder } from '../shared/builder';
 
 WORLDS.push({ name: tr('Іграшкова кімната') });
 const W12 = ['w12_room', 'w12_lair', 'w12_floor', 'w12_floord', 'w12_book', 'w12_bookb', 'w12_bookg', 'w12_block', 'w12_box', 'w12_brickr', 'w12_brickb',
@@ -26,7 +27,7 @@ const GY12 = 9 * TILE;
 const tyOff = (d: number) => d * 0.5 * CS;
 
 // a solid cell added while the level runs (brick, open book, shut gate); tex null = invisible
-export function toySolid(sc: LvScene, c: any, r: any, tex: any) {
+export function toySolid(sc: LvScene, c: number, r: number, tex: any) {
   if (c < 0 || c >= sc.L.W || r < 0 || r >= ROWS || isSolid(sc.L.grid[r][c])) return null;
   sc.L.grid[r][c] = 'R';
   const t = sc.solids.create(c * TILE + TILE / 2, r * TILE + TILE / 2, tex || null);
@@ -127,7 +128,7 @@ function updateBooks(sc: LvScene) {
   }
 }
 MODES.books = { create: innerEdges, update(sc) { updateBooks(sc); } };
-export const pit = (b: any, a: number, z: number) => { for (let x = a; x <= z; x++) for (let y = b.G; y < ROWS; y++) b.set(x, y, '.'); };
+export const pit = (b: LevelBuilder, a: number, z: number) => { for (let x = a; x <= z; x++) for (let y = b.G; y < ROWS; y++) b.set(x, y, '.'); };
 function buildLevel56() {
   const b = mk(190), G = b.G;
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 8, 7);
@@ -204,7 +205,7 @@ MODES.bricks = {
   },
   respawn(sc) { sc.brickN = Math.max(sc.brickN, 3); brickHud(sc); },
 };
-export const wallUp = (b: any, x: number, h: number, w = 1) => { for (let c = x; c < x + w; c++) b.col(c, b.G - h, b.G - 1, 'S'); };
+export const wallUp = (b: LevelBuilder, x: number, h: number, w = 1) => { for (let c = x; c < x + w; c++) b.col(c, b.G - h, b.G - 1, 'S'); };
 function buildLevel57() {
   const b = mk(190);
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 8, 7); b.ent('tbag', 10);
@@ -238,7 +239,7 @@ EXT_ENTS.tbutton = (sc, x, y, e) => {
 EXT_ENTS.tgate = (sc, x, y, e) => {
   const spr = sc.add.sprite(x, y - TILE, 'w12_gate', 0).setOrigin(121 / 220, 320 / 330).setScale(CS).setDepth(4);
   const cells: any[] = []; for (let r = 1; r <= 7; r++) cells.push(toySolid(sc, e.x, r, null));
-  (sc.tgates = sc.tgates || {})[e.id] = { spr, cells };
+  (sc.tgates = sc.tgates || {})[e.id!] = { spr, cells };
 };
 function rcEnd(sc: LvScene, rc: any, back: boolean) {
   sc.rcOn = null; const p = sc.player; rc.car.setVelocityX(0); rc.car.setFrame(0); sc.cameras.main.startFollow(p, true, 0.12, 0.1, 0, 60); rc.stand.setFrame(0);
@@ -375,7 +376,7 @@ function bearUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 // pillows fall: the first one over the hero, the rest at random spots in the arena; a shadow grows first
 function bearPillows(sc: LvScene, k: GameMob) {
   SFX.tone(260, 160, 0.3, 'sine', 0.06);
-  const A = sc.L.arena, n = k.hp <= 4 ? 4 : 3, xs = [sc.player.x];
+  const A = sc.L.arena!, n = k.hp <= 4 ? 4 : 3, xs = [sc.player.x];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 60, (A.x1 - 9) * TILE));
   xs.forEach((x, i) => {
     const gy = sc.groundBelow(x, 0), sh = beFx(sc, sc.add.rectangle(x, gy - 6, 40, 12, 0x2a1a3a, 0.45).setDepth(7));

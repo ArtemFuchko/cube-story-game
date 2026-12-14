@@ -26,7 +26,7 @@ export interface ArenaGeo { L: any; c0: number; c1: number; X0: number; X1: numb
 const AR_GEO: { [lvl: number]: ArenaGeo } = {};
 export function arenaGeo(lvl: number): ArenaGeo {
   if (AR_GEO[lvl]) return AR_GEO[lvl];
-  const L = (LVL[lvl] || LVL[1]).build(), A = L.arena;
+  const L = (LVL[lvl] || LVL[1]).build(), A = L.arena!;
   // a sky arena (the Phantom flight) has no ground of its own: give the fight one
   for (let c = A.x0; c <= A.x1; c++) if (!isSolid(L.grid[9][c])) for (let r = 9; r < ROWS; r++) L.grid[r][c] = '#';
   return (AR_GEO[lvl] = { L, c0: A.x0, c1: A.x1, X0: A.x0 * TILE, X1: A.x1 * TILE, M: (A.x0 + A.x1) * TILE });

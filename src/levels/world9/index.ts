@@ -306,7 +306,7 @@ function krakenClear(sc: LvScene) { if (sc.krG) sc.krG.clear(); for (const o of 
 const krFrame = (k: GameMob, f: number) => k.setFrame(k.ph2 && f !== KR_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 } as Record<number, number>)[f] : f);
 function krFx(sc: LvScene, o: any) { (sc.krFx = sc.krFx || []).push(o); return o; }
 function krakenUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, gy = 9 * TILE;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, gy = 9 * TILE;
   if (!sc.krG) sc.krG = sc.add.graphics().setDepth(7);
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; const g = sc.krG;
@@ -348,13 +348,13 @@ function krakenUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 }
 // phase 2: the slam comes twice in a row before the eye opens
 function krakenAfter(sc: LvScene, k: GameMob, what: string) {
-  if (k.ph2 && what === 'slam' && !k.pair) { k.pair = 1; k.state = 'slam'; k.t = 1500; k.tx = Phaser.Math.Clamp(sc.player.x, sc.L.arena.x0 * TILE + 40, sc.L.arena.x1 * TILE - 40); return; }
+  if (k.ph2 && what === 'slam' && !k.pair) { k.pair = 1; k.state = 'slam'; k.t = 1500; k.tx = Phaser.Math.Clamp(sc.player.x, sc.L.arena!.x0 * TILE + 40, sc.L.arena!.x1 * TILE - 40); return; }
   k.pair = 0; k.state = 'open'; k.t = k.ph2 ? 1800 : 2400; SFX.play('check');
 }
 // a big nebula drifts across the arena over the hero: it hides the view for a moment, it does not hurt
 function krakenCloud(sc: LvScene, k: GameMob) {
   k.state = 'cloud'; k.t = 1600; SFX.tone(200, 120, 0.6, 'sine', 0.05);
-  const A = sc.L.arena, toLeft = sc.player.x < k.x, sx = toLeft ? A.x1 * TILE : A.x0 * TILE, ex = toLeft ? A.x0 * TILE - 300 : A.x1 * TILE + 300;
+  const A = sc.L.arena!, toLeft = sc.player.x < k.x, sx = toLeft ? A.x1 * TILE : A.x0 * TILE, ex = toLeft ? A.x0 * TILE - 300 : A.x1 * TILE + 300;
   for (const [dy, dl] of [[170, 0], [300, 500]].slice(0, k.ph2 ? 2 : 1)) {
     const c = krFx(sc, sc.add.image(sx, dy, 'w9_neb').setScale(CS * 1.3).setDepth(16).setAlpha(0));
     sc.tweens.add({ targets: c, alpha: 0.92, duration: 400, delay: dl });
@@ -364,7 +364,7 @@ function krakenCloud(sc: LvScene, k: GameMob) {
 // stones fall from the sky; a dark shadow on the floor grows first where each one lands
 function krakenStars(sc: LvScene, k: GameMob) {
   k.state = 'stars'; k.t = 2200; SFX.play('ready');
-  const A = sc.L.arena, gy = 9 * TILE, n = k.ph2 ? 6 : 4, xs = [sc.player.x];
+  const A = sc.L.arena!, gy = 9 * TILE, n = k.ph2 ? 6 : 4, xs = [sc.player.x];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 60, A.x1 * TILE - 60));
   xs.forEach((x, i) => {
     const sh = krFx(sc, sc.add.rectangle(x, gy - 7, 44, 14, 0x1a1030, 0.55).setDepth(7));

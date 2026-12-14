@@ -227,7 +227,7 @@ function buildLevel33() {
 
 // ---------- 34: Вулкан прокидається (mode volcano7: lava rises while you climb, drains at the top; rocks fall with a red warning) ----------
 const LAVA = { rest: 10.6 * TILE, rise: 9, rise2: 12, drain: 140 };
-EXT_ENTS.lzone = (sc, x, y, e) => { (sc.zones = sc.zones || []).push({ x0: x, x1: (e.to + 0.5) * TILE, fast: !!e.fast }); };
+EXT_ENTS.lzone = (sc, x, y, e) => { (sc.zones = sc.zones || []).push({ x0: x, x1: ((e.to as number) + 0.5) * TILE, fast: !!e.fast }); };
 EXT_ENTS.rockfall = (sc, x) => { (sc.rockfalls = sc.rockfalls || []).push({ x, t: 0, warn: null }); };
 function dropRock(sc: LvScene, r: any) {
   const c = Math.floor(r.x / TILE), gy = floorRow(sc, c, 2) * TILE;
@@ -345,7 +345,7 @@ defLevel(34, jungleLevel({ name: tr('Вулкан прокидається'), bu
   winText: tr('Вулкан позаду!'), look: { tint: [0xffffff], haze: [0x2a0e10, 0.18], lip: [0xffa040, 0.9] } }));
 defLevel(35, jungleLevel({ name: tr('Кам’яний Тотем'), build: buildLevel35, mode: 'temple7', music: 'music_level5', medal: [150, 210, 290], goal: 'portal',
   tiles: { ...JUNGLE, '#': ['w7_templetop', 'w7_temple'] }, winText: tr('Джунглі врятовано!') }));
-for (let id = 31; id <= 35; id++) { const prep = LVL[id].prepare; LVL[id].prepare = (sc: LvScene) => { prep(sc); w7Anims(sc); }; }
+for (let id = 31; id <= 35; id++) { const prep = LVL[id].prepare; LVL[id].prepare = (sc: LvScene) => { prep!(sc); w7Anims(sc); }; }
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
