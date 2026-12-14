@@ -6,7 +6,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/westlevel.js → assets/w14_*).
 import { CS, JUMP, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvInput, LvScene } from '../shared/types';
+import type { LvInput, LvLevel, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, stompCheck, updateShots } from '../shared/combat';
@@ -25,11 +25,23 @@ const WS_CANYON = { '#': ['w14_cantop', 'w14_canrock'], '=': 'w14_plank', S: 'w1
 const WS_RAILS = { ...WS_TOWN, '#': ['w14_railtop', 'w14_sandrock'], C: 'w14_wood' };
 const WS_TRAIN = { '#': ['w14_floor', 'w14_chassis'], '=': 'w14_coupler', S: 'w14_crate', D: 'w14_roof', H: 'w14_wall', C: 'w14_tunnel' };
 const WS_LOOK = { tint: [0xffffff], haze: [0xe8a070, 0.05], lip: [0xffe6a8, 0.9] };
+type Booth = LvScene['booths'][number];
+// one booth game; the fields after n belong to one kind of game only (duel, bottles or lasso)
+type Mg = {
+  B: Booth; kind: Booth['kind']; st: string; t: number; n: number; objs: Phaser.GameObjects.GameObject[];
+  tap: Phaser.GameObjects.Image; gun: Phaser.GameObjects.Image; foe: Phaser.GameObjects.Sprite; bell: Phaser.GameObjects.Sprite;
+  seq: string[]; icons: (Phaser.GameObjects.Image | Phaser.GameObjects.Arc)[]; cur: (Phaser.GameObjects.Image | Phaser.GameObjects.Sprite) & { chick?: boolean }; hit: boolean;
+  post: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Graphics; rope: Phaser.GameObjects.Graphics; speed: number; k: number; target: number[]; good: boolean;
+};
+type Hook = { x: number; y: number; im: Phaser.GameObjects.Image; tx: number; ty: number };
+type Crate = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { homeX: number; homeY: number; pullT: number; pullDir: number };
+type LassoTgt = { t: Hook | Crate | GameMob | null; x: number; y: number; kind: string };
+type Rope = { tgt: LassoTgt; t: number; g: Phaser.GameObjects.Graphics; hold: number; boss?: GameMob };
 const WS_G = 9 * TILE;   // ground line of every level of the world
 
 // a cork from a pop-gun: the foes' shot (hurts) and the hero's in the mini-games (only flies)
 const wsCorkShot = (sc: LvScene, m: GameMob, dir: number, dy: number) => shoot(sc, m.x + dir * 64, m.y + dy, dir * 340, 0, { key: 'w14_cork', scale: CS, hit: 20 });
-function wsFlyCork(sc: LvScene, x0: number, y0: number, x1: number, y1: number, done: any) {
+function wsFlyCork(sc: LvScene, x0: number, y0: number, x1: number, y1: number, done: () => void) {
   const c = sc.add.image(x0, y0, 'w14_cork').setScale(CS).setDepth(15);
   SFX.tone(1200, 400, 0.08, 'square', 0.06);
   sc.tweens.add({ targets: c, x: x1, y: y1, angle: 360, duration: 180, onComplete: () => { c.destroy(); if (done) done(); } });
@@ -118,10 +130,10 @@ MOBS.wsVulture = { tex: 'w14_vulture', body: [140, 100, 140, 110], hp: 2, speed:
 // duel (shoot after the bell, not before), bottles (hit 5 bottles, never the chicken), lasso (throw when the ring is small).
 // A miss shows a red cross and starts the game again, no heart is lost. A win throws the crates away and gives gems.
 EXT_ENTS.wsBooth = (sc, x, y, e) => { (sc.booths = sc.booths || []).push({ kind: e.kind, x, gate: e.x + e.gate!, done: false }); };
-const wsMgAdd = (sc: LvScene, o: any) => { sc.mg.objs.push(o); return o; };
-function wsMgStart(sc: LvScene, B: any) {
+const wsMgAdd = <T extends Phaser.GameObjects.GameObject>(sc: LvScene, o: T) => { sc.mg!.objs.push(o); return o; };
+function wsMgStart(sc: LvScene, B: Booth) {
   const p = sc.player, gx = B.x, gy = WS_G;
-  sc.mg = { B, kind: B.kind, st: 'wait', t: 1000, n: 0, objs: [] };
+  sc.mg = { B, kind: B.kind, st: 'wait', t: 1000, n: 0, objs: [] } as Partial<Mg> as Mg;
   p.setVelocityX(0); p.facing = 1; p.setFlipX(false);
   const w = sc.scale.width, at = sc.btn.attack, cam = sc.cameras.main;
   // the hero to the left quarter of the screen, so the targets are not under the buttons
@@ -150,9 +162,9 @@ function wsMgEnd(sc: LvScene, keepCam?: boolean) {
   if (!sc.mg) return; for (const o of sc.mg.objs) { sc.tweens.killTweensOf(o); o.destroy(); } sc.mg = null;
   if (!keepCam) { const cam = sc.cameras.main; sc.tweens.killTweensOf(cam); cam.startFollow(sc.player, true, 0.12, 0.1, 0, 60); }
 }
-function wsMgFail(sc: LvScene) { wsMiss(sc); const B = sc.mg.B; wsMgEnd(sc, true); sc.mg = { B, kind: B.kind, st: 'pause', t: 800, objs: [] }; }
+function wsMgFail(sc: LvScene) { wsMiss(sc); const B = sc.mg!.B; wsMgEnd(sc, true); sc.mg = { B, kind: B.kind, st: 'pause', t: 800, objs: [] } as Partial<Mg> as Mg; }
 function wsMgWin(sc: LvScene) {
-  const B = sc.mg.B; B.done = true; SFX.play('check');
+  const B = sc.mg!.B; B.done = true; SFX.play('check');
   sc.time.delayedCall(600, () => {
     wsMgEnd(sc);
     for (let r = 0; r < ROWS; r++) { const key = B.gate + ',' + r, t = sc.tileAt && sc.tileAt[key]; if (!t) continue;
@@ -224,7 +236,7 @@ function wsMgUpdate(sc: LvScene, dt: number, time: number) {
       rg.lineStyle(5, 0xe0c080, 1); rg.lineBetween(hx, hy, ex, ey); rg.strokeEllipse(ex, ey, M.good && k >= 1 ? 40 : 60, 18);
       if (M.st === 'throw' && M.t <= 0) {
         M.st = 'hold'; M.t = 600;
-        if (M.good) { SFX.play('gem'); sc.sparkle(post.x, post.y - 80); M.icons[M.n].setFillStyle(0xe0c080, 1); M.n++; } else SFX.tone(300, 200, 0.15, 'sine', 0.05);
+        if (M.good) { SFX.play('gem'); sc.sparkle(post.x, post.y - 80); (M.icons[M.n] as Phaser.GameObjects.Arc).setFillStyle(0xe0c080, 1); M.n++; } else SFX.tone(300, 200, 0.15, 'sine', 0.05);
       }
     }
     if (M.st === 'hold' && M.t <= 0) { if (M.good && M.n >= 3) { M.st = 'done'; wsMgWin(sc); } else { M.st = 'swing'; if (M.good) M.speed += 0.35; } }
@@ -292,45 +304,45 @@ EXT_ENTS.wsHook = (sc, x, y, e) => {
 };
 EXT_ENTS.wsCrate = (sc, x, y) => {
   if (!sc.crateG) {
-    sc.crateG = sc.physics.add.group();
+    sc.crateG = sc.physics.add.group() as LvScene['crateG'];
     sc.physics.add.collider(sc.crateG, sc.solids); sc.physics.add.collider(sc.crateG, sc.crateG);
   }
   const c = sc.crateG.create(x, y - TILE / 2, 'w14_crate').setDisplaySize(TILE, TILE).setDepth(4);
   c.body.pushable = false; c.body.setDragX(900); c.homeX = c.x; c.homeY = c.y; c.pullT = 0;
 };
 function wsLassoTarget(sc: LvScene) {
-  const p = sc.player, f = p.facing || 1, hy = p.y - 60; let best: { t: any; x: number; y: number; kind: string } | null = null, bd = 1e9;
-  const look = (t: Phaser.GameObjects.Sprite, x: number, y: number, kind: string, minDx: number) => { const dx = (x - p.x) * f, d = Math.hypot(x - p.x, y - hy); if (dx > minDx && d < (kind === 'hook' ? WS_HOOK_R : WS_LASSO_R) && d < bd) { bd = d; best = { t, x, y, kind }; } };
+  const p = sc.player, f = p.facing || 1, hy = p.y - 60; let best: LassoTgt | null = null, bd = 1e9;
+  const look = (t: LassoTgt['t'], x: number, y: number, kind: string, minDx: number) => { const dx = (x - p.x) * f, d = Math.hypot(x - p.x, y - hy); if (dx > minDx && d < (kind === 'hook' ? WS_HOOK_R : WS_LASSO_R) && d < bd) { bd = d; best = { t, x, y, kind }; } };
   for (const H of sc.hooks || []) look(H, H.x, H.y, 'hook', -10);
   for (const c of sc.crateG ? sc.crateG.getChildren() : []) look(c, c.x, c.y, 'crate', 60);
   for (const m of sc.mobs.getChildren()) if (m.alive && !m.isBoss && m.body) look(m, m.x, m.body.center.y, 'mob', 90);
   return best;
 }
 function wsRopeDraw(sc: LvScene, k: number) {
-  const R = sc.rope, p = sc.player, g = R.g, hx = p.x + (p.facing || 1) * 24, hy = p.y - 76, tx = R.tgt.x, ty = R.tgt.y;
+  const R = sc.rope!, p = sc.player, g = R.g, hx = p.x + (p.facing || 1) * 24, hy = p.y - 76, tx = R.tgt.x, ty = R.tgt.y;
   const ex = hx + (tx - hx) * k, ey = hy + (ty - hy) * k; g.clear();
   g.lineStyle(9, 0x1c1420, 1); g.lineBetween(hx, hy, ex, ey); g.lineStyle(5, 0xe0c080, 1); g.lineBetween(hx, hy, ex, ey);
   g.lineStyle(5, 0xe0c080, 1); g.strokeEllipse(ex, ey, k >= 1 ? 36 : 56, 16);
 }
-function wsThrowLasso(sc: LvScene, tgt: any) {
+function wsThrowLasso(sc: LvScene, tgt: LassoTgt) {
   sc.rope = { tgt, t: 0, g: sc.add.graphics().setDepth(12), hold: 0 }; sc.lassoCd = 600;
   SFX.noise(0.12, 0.06, 1500);
 }
 function wsRopeUpdate(sc: LvScene, dt: number) {
   const R = sc.rope; if (!R) return; const p = sc.player;
-  const T = R.tgt.t;
+  const T = R.tgt.t as Crate | GameMob;   // read only for crate and mob targets
   if (R.tgt.kind === 'mob' && T.active && T.body) { R.tgt.x = T.x; R.tgt.y = T.body.center.y; } else if (R.tgt.kind === 'crate' && T.active) { R.tgt.x = T.x; R.tgt.y = T.y; }
   if (R.t < 180) {
     R.t += dt; wsRopeDraw(sc, Math.min(1, R.t / 180));
-    if (R.t >= 180) {   // caught: act on the target
-      const T = R.tgt, d = Math.sign(p.x - T.x) || 1; if (T.t.active === false) { R.hold = 0; return; } R.hold = 450; SFX.play('check');
+    if (R.t >= 180) {   // caught: act on the target (a hook is a plain object, its active reads undefined)
+      const T = R.tgt, d = Math.sign(p.x - T.x) || 1; if ((T.t as Crate | GameMob).active === false) { R.hold = 0; return; } R.hold = 450; SFX.play('check');
       if (T.kind === 'hook') {
         sc.zipping = true; p.body.moves = false; p.setVelocity(0, 0); R.hold = 700;
         const sx = p.x, sy = p.y;
-        sc.tweens.addCounter({ from: 0, to: 1, duration: 650, ease: 'Sine.inOut', onUpdate: (tw: Phaser.Tweens.Tween) => { const k = tw.getValue(); p.setPosition(sx + (T.t.tx - sx) * k, sy + (T.t.ty - sy) * k - Math.sin(k * Math.PI) * 90); },
+        sc.tweens.addCounter({ from: 0, to: 1, duration: 650, ease: 'Sine.inOut', onUpdate: (tw: Phaser.Tweens.Tween) => { const k = tw.getValue(); p.setPosition(sx + ((T.t as Hook).tx - sx) * k, sy + ((T.t as Hook).ty - sy) * k - Math.sin(k * Math.PI) * 90); },
           onComplete: () => { p.body.moves = true; p.body.reset(p.x, p.y); p.setVelocity(0, 0); sc.zipping = false; } });
-      } else if (T.kind === 'crate') { T.t.pullT = 900; T.t.pullDir = d; }
-      else if (T.kind === 'mob') { const m = T.t; m.stun = 1500; m.harmless = true; m.setVelocity(d * Math.min(300, Math.max(0, Math.abs(p.x - m.x) - 90) * 2.4), -160); if (m.noCollide) m.setVelocity(d * 200, 120); }
+      } else if (T.kind === 'crate') { (T.t as Crate).pullT = 900; (T.t as Crate).pullDir = d; }
+      else if (T.kind === 'mob') { const m = T.t as GameMob; m.stun = 1500; m.harmless = true; m.setVelocity(d * Math.min(300, Math.max(0, Math.abs(p.x - m.x) - 90) * 2.4), -160); if (m.noCollide) m.setVelocity(d * 200, 120); }
     }
   } else { R.hold -= dt; wsRopeDraw(sc, 1); if (R.hold <= 0) { R.g.destroy(); sc.rope = null; } }
 }
@@ -378,7 +390,7 @@ MODES.wsTrain = {
     for (const [a, e] of sc.L.insides || []) for (let x = a; x <= e; x++) for (let r = WS_ROOF + 1; r < 9; r++) sc.add.image(x * TILE + TILE / 2, r * TILE + TILE / 2, 'w14_wall').setDisplaySize(TILE, TILE).setTint(0x8a6a60);
     MODES.wsLasso.create!(sc);
   },
-  move: (sc, c) => (MODES.wsLasso.move as (sc: LvScene, c: LvInput) => any)(sc, c),
+  move: (sc, c) => (MODES.wsLasso.move as (sc: LvScene, c: LvInput) => boolean)(sc, c),
   attack: sc => MODES.wsLasso.attack!(sc),
   update(sc, dt, time) { wsTrainUpdate(sc, dt, time); (MODES.wsLasso.update as (sc: LvScene, dt: number) => void)(sc, dt); },
   respawn(sc) { MODES.wsLasso.respawn!(sc); },
@@ -493,7 +505,7 @@ function wsKegs(sc: LvScene, dt: number) {
     if (Math.abs(p.x - K.im.x) < 36 && p.body.bottom > K.im.y - 26 && p.body.y < K.im.y + 24) sc.hurt(K.vx > 0 ? 1 : -1);
     if (K.im.x < x0 - 40) { sc.puff(K.im.x, top + 24); K.im.destroy(); K.dead = true; }
   }
-  sc.kegs = (sc.kegs || []).filter((K: any) => !K.dead);
+  sc.kegs = (sc.kegs || []).filter(K => !K.dead);
 }
 function wsBhUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   k.t -= dt;
@@ -536,9 +548,9 @@ MODES.wsBossTrain = {
   move(sc, c) {
     const k = sc.king, p = sc.player;
     if (c.attack && !sc.attackHeld && p.attacking <= 0 && !sc.rope && sc.lassoCd <= 0 && k && k.alive && sc.bossOn && (k.state === 'perch' || k.state === 'throw') && Math.abs(k.x - p.x) < 900 && p.facing > 0) {
-      wsThrowLasso(sc, { t: null, x: k.x, y: k.y - 120, kind: 'boss' }); sc.rope.boss = k; return true;
+      wsThrowLasso(sc, { t: null, x: k.x, y: k.y - 120, kind: 'boss' }); sc.rope!.boss = k; return true;
     }
-    return (MODES.wsLasso.move as (sc: LvScene, c: LvInput) => any)(sc, c);
+    return (MODES.wsLasso.move as (sc: LvScene, c: LvInput) => boolean)(sc, c);
   },
   update(sc, dt, time) {
     wsTrainUpdate(sc, dt, time); sc.lassoCd = Math.max(0, (sc.lassoCd || 0) - dt);
@@ -553,7 +565,7 @@ MODES.wsBossTrain = {
 };
 
 // ================= registry: world 14 =================
-const wsLevel = (o: any) => ({ medal: [130, 180, 240], lazy: W14, tiles: WS_TOWN, bg: [['w14_town', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: WS_LOOK, ...o });
+const wsLevel = (o: Pick<LvLevel, 'build' | 'music'> & Partial<LvLevel>): LvLevel => ({ medal: [130, 180, 240], lazy: W14, tiles: WS_TOWN, bg: [['w14_town', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: WS_LOOK, ...o });
 defLevel(66, wsLevel({ name: tr('Курне містечко'), build: buildLevel66, mode: 'wsTown', music: 'music_level1', winText: tr('Містечко пройдено!') }));
 defLevel(67, wsLevel({ name: tr('Дрезина'), build: buildLevel67, mode: 'wsCart', tiles: WS_RAILS, bg: [['w14_dunes', 0, 0.3]], medal: [40, 55, 80], music: 'music_level2', winText: tr('Доїхали!') }));
 defLevel(68, wsLevel({ name: tr('Ласо в каньйоні'), build: buildLevel68, mode: 'wsLasso', tiles: WS_CANYON, bg: [['w14_canyon', 0, 0.3]], music: 'music_level3', winText: tr('Каньйон пройдено!') }));
@@ -563,16 +575,16 @@ defLevel(70, wsLevel({ name: tr('Бандит на паровозі'), build: bu
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
-    bhFx: any;
+    bhFx: Phaser.GameObjects.GameObject[];
     booths: { kind: string | number | undefined; x: number; gate: number; done: boolean; }[];
     cacti: { x: number; y: number; im: Phaser.GameObjects.Image; }[];
     cart: Phaser.GameObjects.Sprite;
-    crateG: any;
-    kegs: any;
+    crateG: { getChildren(): Crate[] } & Phaser.Physics.Arcade.Group;
+    kegs: { im: Phaser.GameObjects.Image; vx: number; vy: number; roll: boolean; dead?: boolean }[];
     loco: Phaser.GameObjects.Sprite;
-    mg: any;
-    rope: any;
-    trainOff: any;
+    mg: Mg | null;
+    rope: Rope | null;
+    trainOff: number;
     carV: number;
     lassoCd: number;
     pumpPh: number;
