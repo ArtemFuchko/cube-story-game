@@ -217,7 +217,7 @@ function guardianUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'wander'; k.t = 1500; k.target = null; }
   if (k.state === 'wander' || k.state === 'go') {
-    const goal = k.state === 'go' ? k.target : k.homeX + Math.sin(time / 1400) * 260, d = goal - k.x;
+    const goal = k.state === 'go' ? k.target! : k.homeX + Math.sin(time / 1400) * 260, d = goal - k.x;
     if (Math.abs(d) > 20) k.setFlipX(d < 0);
     const v = k.state === 'go' ? (k.ph2 ? 210 : 150) : 55;
     k.setVelocityX(Phaser.Math.Clamp(Math.sign(d) * v, (x0 - k.x) * 3, (x1 - k.x) * 3)); k.setFrame(k.ph2 ? 3 : Math.floor(time / 300) % 2);
@@ -240,7 +240,7 @@ function guardianUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 }
 // the roar flies forward at head height: a crouching hero (▼) slips under it
 function roarStep(sc: LvScene, k: GameMob, dt: number) {
-  const R = k.roar, p = sc.player, g = sc.roarG; R.t += dt;
+  const R = k.roar!, p = sc.player, g = sc.roarG; R.t += dt;
   const front = Math.min(ROAR.len, R.t * ROAR.v), fade = Math.min(1, (ROAR.ms - R.t) / 300);
   g.clear();
   for (let i = 0; i < 6; i++) {

@@ -64,7 +64,7 @@ MOBS.turret = { tex: 'w8_turret', body: [12, 20, 146, 175], hp: 3, speed: 0, rat
   init(sc, m) { m.anims.stop(); m.harmless = true; m.st = 0; m.t = 1200 + Math.random() * 600; m.beam = null; m.fdir = -1; m.setFlipX(true); },
   upd(sc, m, dt) {
     m.setVelocityX(0); m.t -= dt; const d = m.fdir, lx = m.x + d * cyOff(184 * 1.4), ly = m.y + cyOff(-170 * 1.4), len = 7 * TILE;
-    if (m.t <= 0) { m.st = (m.st + 1) % 3; m.t = [1500, 700, 650][m.st]; if (m.st === 1) SFX.tone(300, 900, 0.5, 'sawtooth', 0.03); if (m.st === 2) SFX.noise(0.2, 0.12, 2400); }
+    if (m.t <= 0) { m.st = ((m.st as number) + 1) % 3; m.t = [1500, 700, 650][m.st]; if (m.st === 1) SFX.tone(300, 900, 0.5, 'sawtooth', 0.03); if (m.st === 2) SFX.noise(0.2, 0.12, 2400); }
     m.setFrame(m.st);
     if (m.st === 2) {
       if (!m.beam) m.beam = sc.add.image(lx, ly, 'w8_beam').setOrigin(0, 0.5).setDepth(9);

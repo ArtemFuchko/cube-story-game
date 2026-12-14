@@ -5,8 +5,68 @@ import type { LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
 import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { COOP } from '../online/coop';
-export type GameHero = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { [k: string]: any };
-export interface GameMob extends Phaser.Types.Physics.Arcade.SpriteWithDynamicBody { [k: string]: any }
+// _crop is Phaser's own crop rect (set by setCrop), not in its public types
+export type GameHero = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & {
+  _crop: { height: number }; atkDur: number; attacking: number; dash: boolean; extX: number | null; facing: number; hitSet: Set<unknown>; hurtT: number; inv: number;
+  low: string | null; mvDy: number; scanned: boolean; shieldT: number; slideCd: number; slideT: number; slowT: number; speedT: number; superT: number;
+};
+export interface GameMob extends Phaser.Types.Physics.Arcade.SpriteWithDynamicBody {
+  air: boolean;
+  alive: boolean;
+  arm: Phaser.GameObjects.GameObject | null;
+  atkR: number;
+  beam: Phaser.GameObjects.Image | null;
+  blockTxt: Phaser.GameObjects.Text;
+  bossKill: () => void;
+  bossReset: () => void;
+  cd: number;
+  ceilY: number;
+  cid: number;
+  combo: number | boolean;
+  cone: Phaser.GameObjects.Graphics;
+  cstep: number;
+  cycles: number;
+  dir: number;
+  ear: Phaser.GameObjects.Image;
+  face: number;
+  fist: Phaser.GameObjects.Sprite | null;
+  hangY: number;
+  harmless: boolean;
+  hasEgg: boolean;
+  hearAt: (wx: number) => void;
+  highY: number;
+  hit: boolean | number;
+  homeX: number;
+  hp: number;
+  jumpX: number;
+  lastHp: number;
+  mound: Phaser.GameObjects.Graphics;
+  open: number | boolean;
+  perchX: number;
+  perchY: number;
+  ph: number;
+  rageFx: Phaser.FX.Glow | null;
+  range: number;
+  rider: Phaser.GameObjects.Sprite | null;
+  roar: { x: number; y: number; dir: number; t: number; hit: boolean } | null;
+  sdir: number;
+  shadowG: Phaser.GameObjects.Ellipse;
+  shake: Phaser.Tweens.Tween;
+  slams: number;
+  st: number | string;
+  stars: Phaser.GameObjects.Container | Phaser.GameObjects.Text[] | null;
+  swappable: boolean;
+  sway: number;
+  swingTex: string;
+  t: number;
+  target: number | null;
+  tellMs: number;
+  thread: Phaser.GameObjects.Graphics | null;
+  topY: number;
+  v: number;
+  walkAnim: string | null;
+  walkKey: string;
+}
 export type GameFx<T> = T & { [k: string]: any };
 type GameGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.Group;
 type GameStaticGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.StaticGroup;
@@ -94,7 +154,7 @@ export class Game extends Phaser.Scene {
     this.spawn = { ...start };
     // hero
     this.ak = this.heroId; { const pre = skinPre(this.heroId); if (pre !== this.heroId) ensureSkin(this, pre, () => { this.ak = pre; if (this.player && this.player.active) this.player.setTexture(pre + '_idle'); }); if (skinReady(this, pre)) this.ak = pre; }
-    const p: GameHero = this.player = this.physics.add.sprite(start.x, start.y - 10, this.ak + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(10);
+    const p: GameHero = this.player = this.physics.add.sprite(start.x, start.y - 10, this.ak + '_idle').setOrigin(0.5, 335 / 350).setScale(CS).setDepth(10) as GameHero;
     p.body.setSize(60, 195).setOffset(175, 140); p.setCollideWorldBounds(false);
     p.play(this.ak + '_idle'); p.facing = 1; p.attacking = 0; p.hurtT = 0; p.inv = 0; p.superT = 0; p.low = null; p.slideT = 0; p.slideCd = 0;
     this.physics.add.collider(p, this.solids);

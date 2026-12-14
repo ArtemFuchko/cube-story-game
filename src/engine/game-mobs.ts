@@ -78,9 +78,9 @@ mixin(Game, class {
   ceilBelow(this: Game, x: number) { const tx = Math.floor(x / TILE); let r = 0; while (r < ROWS && this.L.grid[r][tx] === 'C') r++; return r * TILE; }
   updateHanger(this: Game, m: GameMob) {
     const p = this.player, t = this.time.now, sx = Math.sin(t / 700 + m.sway) * 6;
-    m.x = m.homeX + sx; m.thread.clear(); m.thread.lineStyle(3, 0xe8e8ff, 0.9); m.thread.lineBetween(m.homeX, m.ceilY, m.x, m.y + 4);
+    m.x = m.homeX + sx; m.thread!.clear(); m.thread!.lineStyle(3, 0xe8e8ff, 0.9); m.thread!.lineBetween(m.homeX, m.ceilY, m.x, m.y + 4);
     if (Math.abs(p.x - m.x) < 154 && p.y > m.y) {
-      m.hanging = false; SFX.play('swing'); const th = m.thread; this.tweens.add({ targets: th, alpha: 0, duration: 300, onComplete: () => th.destroy() });
+      m.hanging = false; SFX.play('swing'); const th = m.thread!; this.tweens.add({ targets: th, alpha: 0, duration: 300, onComplete: () => th.destroy() });
       const M = MOBS.spider; m.setTexture('spider_walk', 0); m.setOrigin(0.5, (M.body[1] + M.body[3]) / this.textures.get('spider_walk').get(0).height);
       m.body.enable = true; m.body.setSize(M.body[2], M.body[3]).setOffset(M.body[0], M.body[1]); m.alive = true; m.y += 120; m.setVelocity(0, 80);
       m.dir = Math.sign(p.x - m.x) || 1; m.stun = 450; m.play('hspider_walk');

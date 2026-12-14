@@ -179,7 +179,7 @@ mixin(Game, class {
     else if (k && k.alive) {
       // a golem caught mid-jump flies through blocks: without this he falls under the map
       if (k.kind === 'lavagolem') { k.noCollide = false; k.setScale(CS * 1.3); }
-      this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim); k.anims.pause(); k.setFlipX(true); }
+      this.tweens.killTweensOf(k); k.body.setAllowGravity(true); k.state = 'sleep'; k.clearTint(); k.setVelocity(0, 0); k.setPosition(k.homeX, 9 * TILE - 4); k.play(k.walkAnim!); k.anims.pause(); k.setFlipX(true); }
   }
   killBoss(this: Game, k: GameMob) { if (k.bossKill) return k.bossKill(); if (k.kind === 'captain') this.killCaptain(k); else if (k.kind === 'queen') this.killQueen(k); else if (k.kind === 'lavagolem') this.killGolem(k); else if (k.kind === 'dknight') this.killDK(k); else this.killKing(k); }
   // ---------- boss: Павучиха ----------
@@ -199,7 +199,7 @@ mixin(Game, class {
   clearQueenFx(this: Game) {
     (this.qFx || []).forEach(o => { this.tweens.killTweensOf(o); o.destroy(); }); this.qFx = [];
     this.webs && this.webs.clear(true, true);
-    const k = this.king; if (k && k.stars) { k.stars.destroy(); k.stars = null; }
+    const k = this.king; if (k && k.stars) { (k.stars as Phaser.GameObjects.Container).destroy(); k.stars = null; }
   }
   resetQueen(this: Game, k: GameMob) {
     this.clearQueenFx(); this.tweens.killTweensOf(k); k.clearTint(); k.harmless = false; k.state = 'sleep'; k.volleys = 0; k.x = k.homeX; this.queenHang(k, k.hangY); k.anims.pause();
@@ -207,8 +207,8 @@ mixin(Game, class {
   updateQueen(this: Game, k: GameMob, dt: number, time: number) {
     const p = this.player, A = this.L.arena!, ph2 = k.hp <= k.maxHp / 2, x0 = (A.x0 + 2) * TILE, x1 = (A.x1 - 2) * TILE;
     if (ph2 && !k.ph2) { k.ph2 = true; this.banner(tr('Павучиха розлютилась!'), 26); }
-    k.thread.clear(); if (k.hangMode) { k.thread.lineStyle(4, 0xe8e8ff, 0.9); k.thread.lineBetween(k.x, k.ceilY, k.x, k.y + 10); }
-    if (k.stars) { k.stars.setPosition(k.x, k.y - 200); k.stars.rotation += dt / 300; }
+    k.thread!.clear(); if (k.hangMode) { k.thread!.lineStyle(4, 0xe8e8ff, 0.9); k.thread!.lineBetween(k.x, k.ceilY, k.x, k.y + 10); }
+    if (k.stars) { (k.stars as Phaser.GameObjects.Container).setPosition(k.x, k.y - 200); (k.stars as Phaser.GameObjects.Container).rotation += dt / 300; }
     k.t -= dt;
     const faceHang = () => k.setFlipX(p.x > k.x);
     if (k.state === 'intro') { k.anims.resume(); if (k.t <= 0) { k.state = 'hang'; k.t = 1200; } }
@@ -239,7 +239,7 @@ mixin(Game, class {
       }
     } else if (k.state === 'dazed') {
       if (k.t <= 0) {
-        k.clearTint(); if (k.stars) { k.stars.destroy(); k.stars = null; }
+        k.clearTint(); if (k.stars) { (k.stars as Phaser.GameObjects.Container).destroy(); k.stars = null; }
         k.state = 'climb'; k.cycles++; this.queenHang(k, 9 * TILE - 185); faceHang(); SFX.play('jump');
         this.tweens.add({ targets: k, y: k.hangY, duration: 650, ease: 'Quad.out', onComplete: () => { if (!k.alive) return; k.harmless = false; k.state = 'hang'; k.t = ph2 ? 900 : 1200; } });
         if (k.cycles % 2 === 0) this.queenSummon(k);
@@ -258,7 +258,7 @@ mixin(Game, class {
   killQueen(this: Game, k: GameMob) {
     k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.harmless = true; k.body.enable = false; k.clearTint(); SFX.play('kill'); SFX.play('win');
     this.cameras.main.shake(500, 0.016); this.cameras.main.flash(300, 240, 220, 255);
-    this.clearQueenFx(); k.thread.clear();
+    this.clearQueenFx(); k.thread!.clear();
     this.summoned.forEach(m => m.active && m.alive && this.kill(m, 1));
     for (let i = 0; i < 5; i++) this.time.delayedCall(i * 120, () => { const b = this.add.image(k.x + Phaser.Math.Between(-80, 80), k.y - Phaser.Math.Between(20, 140), 'burst').setScale(0.4).setDepth(20); this.tweens.add({ targets: b, scale: 1, alpha: 0, duration: 350, onComplete: () => b.destroy() }); });
     const curl = () => {
@@ -485,7 +485,7 @@ mixin(Game, class {
         return;
       }
       k.setVelocityX(far ? k.dir * (ph2 ? 85 : 55) : 0);
-      if (!k.anims.isPlaying || k.anims.currentAnim!.key !== k.walkAnim) k.play(k.walkAnim);
+      if (!k.anims.isPlaying || k.anims.currentAnim!.key !== k.walkAnim) k.play(k.walkAnim!);
       if (k.t <= 0) {
         k.cycles++; k.setVelocityX(0); k.anims.stop();
         if (ph2 && k.cycles % 3 === 0) { k.state = 'lavaTell'; k.t = 1000; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); this.banner(k.lavaText || tr('Лава! Стрибай на острівці!'), 24); }
@@ -520,7 +520,7 @@ mixin(Game, class {
     } else if (k.state === 'lavaHold') {
       k.setVelocityX(0);
       if (k.t <= 0) { this.lavaSprites.forEach(s => this.tweens.add({ targets: s, alpha: 0, duration: 300, onComplete: () => s.destroy() })); this.lavaSprites = []; this.lavaOn = false; k.state = 'recover'; k.t = 500; }
-    } else if (k.state === 'recover') { k.setVelocityX(0); if (k.t <= 0) { k.play(k.walkAnim); k.state = 'walk'; k.t = ph2 ? 1700 : 2200; } }
+    } else if (k.state === 'recover') { k.setVelocityX(0); if (k.t <= 0) { k.play(k.walkAnim!); k.state = 'walk'; k.t = ph2 ? 1700 : 2200; } }
   }
   throwRock(this: Game, k: GameMob, lead: number) {
     const p = this.player, x0 = k.x + (k.flipX ? -40 : 40), y0 = k.y - 290, T = 0.95;
@@ -591,7 +591,7 @@ mixin(Game, class {
       k.setVelocityX(0);
       if (k.t <= 0) {
         k.cstep++;
-        if (k.cstep < k.combo) { k.dir = face; k.setFlipX(k.dir < 0); k.setFrame(0); k.state = 'cTell'; k.t = ph2 ? 200 : 260; }
+        if (k.cstep < (k.combo as number)) { k.dir = face; k.setFlipX(k.dir < 0); k.setFrame(0); k.state = 'cTell'; k.t = ph2 ? 200 : 260; }
         else { k.state = 'jump'; k.t = 450; k.setTexture('k5_dk_jump', 0); const away = -face, room = away > 0 ? A.x1 * TILE - 70 - k.x : k.x - A.x0 * TILE - 70; k.setVelocity(away * Math.min(360, Math.max(80, room * 1.4)), -560); SFX.play('jump'); }
       }
     } else if (k.state === 'jump') {

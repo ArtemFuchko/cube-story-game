@@ -80,10 +80,10 @@ MOBS.tjack = { tex: 'w12_jack', body: [120, 410, 110, 130], hp: 2, speed: 0, rat
   init(sc, m) { m.anims.stop(); m.open = 0; m.cd = 0; m.harmless = true; m.body.setImmovable(true); },
   upd(sc, m, dt) {
     const p = sc.player, dx = p.x - m.x; m.setVelocityX(0); m.cd -= dt;
-    if (m.open > 0) {
-      m.open -= dt; m.setFrame(Math.floor(sc.time.now / 140) % 2 ? 2 : 3);
+    if ((m.open as number) > 0) {
+      (m.open as number) -= dt; m.setFrame(Math.floor(sc.time.now / 140) % 2 ? 2 : 3);
       if (!m.hit && Math.abs(dx) < 110 && p.y > m.y - 260) { m.hit = true; sc.hurt(Math.sign(dx) || 1); }
-      if (m.open <= 0) { m.harmless = true; m.cd = 1300; }
+      if ((m.open as number) <= 0) { m.harmless = true; m.cd = 1300; }
       return;
     }
     m.setFrame(Math.abs(dx) < 300 ? Math.floor(sc.time.now / 70) % 2 : 0);   // the box shakes: something is inside

@@ -344,7 +344,7 @@ function ratKingUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; k.setTint(0xffd0c8); sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; updateShots(sc, dt);
   const dir = k.flipX ? -1 : 1, face = () => k.setFlipX(p.x < k.x), frame = (n: number) => k.setFrame((k.ph2 ? 2 : 0) + n);
-  k.stars.forEach((s: any, i: number) => { s.setVisible(k.state === 'rest'); const a = time / 300 + i * 2.1; s.setPosition(k.x + Math.cos(a) * 60, k.y - 300 + Math.sin(a) * 16); });
+  (k.stars as Phaser.GameObjects.Text[]).forEach((s, i: number) => { s.setVisible(k.state === 'rest'); const a = time / 300 + i * 2.1; s.setPosition(k.x + Math.cos(a) * 60, k.y - 300 + Math.sin(a) * 16); });
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'walk'; k.t = 2200; k.next = 0; }
   if (k.state === 'walk') {
     face(); const v = k.ph2 ? 115 : 75;

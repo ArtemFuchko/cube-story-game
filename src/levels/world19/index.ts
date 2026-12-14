@@ -68,7 +68,7 @@ MOBS.hspid = { tex: 'w19_spider', body: [110, 60, 80, 80], hp: 1, speed: 0, rate
     m.drop = Phaser.Math.Clamp(m.drop + (under ? 1 : -0.5) * dt / 600, 0, 1);
     m.setVelocity(0, (m.highY + (m.lowY - m.highY) * m.drop - m.y) * 6);
     m.setFrame(under ? 2 : Math.floor(sc.time.now / 200) % 2);
-    m.thread.clear(); m.thread.lineStyle(2, 0xe8e8ff, 0.8); m.thread.lineBetween(m.x, m.topY, m.x, m.y - 70);
+    m.thread!.clear(); m.thread!.lineStyle(2, 0xe8e8ff, 0.8); m.thread!.lineBetween(m.x, m.topY, m.x, m.y - 70);
   } };
 // dancing skeleton: dances toward the hero; the first hit drops it into a pile of bones, it gets up again
 MOBS.skel = { tex: 'w19_skel', body: [125, 150, 50, 170], hp: 2, speed: 0, rate: 8,
