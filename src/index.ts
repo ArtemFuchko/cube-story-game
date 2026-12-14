@@ -7,6 +7,7 @@ import './levels/shared/layers';
 import './levels/shared/art';
 import './levels/shared/builder';
 import './levels/shared/combat';
+import './levels/shared/mobs';
 import './levels/world1/maps';
 import './levels/world1/ambient';
 import './levels/world1/index';
