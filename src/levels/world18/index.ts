@@ -162,7 +162,8 @@ EXT_ENTS.alift = (sc, x, y, e) => {
   const c = sc.add.rectangle(x, y + 8, 104, 16, 0x000000, 0) as AqLift;
   sc.physics.add.existing(c); sc.mplatG.add(c); c.body.setAllowGravity(false); c.body.setImmovable(true); c.body.pushable = false;
   c.yLow = y + 8; c.yTop = y + 8 - (e.h || 5) * TILE; c.im = rmSpr(sc, x, y, 'w18_lift').setDepth(3.5); c.rope = sc.add.graphics().setDepth(3.4);
-  (sc.mplats = sc.mplats || []).push(c); aqState(sc).lifts.push({ id: e.id!, c });
+  // a lift has no x0..spd fields: world 18 never runs updatePlats (world 4) over this list
+  (sc.mplats = sc.mplats || []).push(c as unknown as LvScene['mplats'][number]); aqState(sc).lifts.push({ id: e.id!, c });
 };
 EXT_ENTS.afall = (sc, x, y, e) => {
   const top = (e.top || 0) * TILE, bot = y - (e.cut || 0), im = sc.add.sprite(x, top, 'w18_pour', 0).setOrigin(0.5, 0).setScale(CS, (bot - top) / 480).setDepth(e.push ? 12 : 3);

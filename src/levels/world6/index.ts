@@ -305,7 +305,7 @@ EXT_ENTS.hook = (sc, x, y, e) => {
 };
 function updateHooks(sc: LvScene, dt: number) {
   const p = sc.player;
-  for (const h of sc.hooks || []) {
+  for (const h of (sc.hooks || []) as CraneHook[]) {
     const was = h.im.x;
     if (h.wait > 0) h.wait -= dt; else { h.im.x += h.dir * HOOK.v * dt / 1000; if ((h.dir > 0 && h.im.x >= h.e) || (h.dir < 0 && h.im.x <= h.a)) { h.im.x = Phaser.Math.Clamp(h.im.x, h.a, h.e); h.dir *= -1; h.wait = 700; } }
     h.cable.clear(); h.cable.lineStyle(8, 0x1c1420, 1); h.cable.lineBetween(h.im.x, 0, h.im.x, h.im.y + 4); h.cable.lineStyle(3, 0x8a8a96, 1); h.cable.lineBetween(h.im.x, 0, h.im.x, h.im.y + 4);
@@ -379,18 +379,20 @@ defLevel(30, cityLevel({ name: tr('Будмайданчик'), build: buildLevel
 for (const id of [26, 27, 28, 29, 30]) { const L = LVL[id], prep = L.prepare; L.prepare = (sc: LvScene) => { prep!(sc); cityAnims(sc); }; }
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
+type CraneHook = { im: Phaser.GameObjects.Image; cable: Phaser.GameObjects.Graphics; a: number; e: number; dir: number; wait: number; y: number };
 declare module '../../engine/game' {
   interface Game {
     cars: { im: Phaser.GameObjects.Sprite; L: Game['lanes'][number]; v: number; dead?: boolean }[];
     floods: { a: number; e: number; }[];
     // any: world14 keeps other objects under the same name (lasso hooks); one shape for both needs world14 typed first
-    hooks: any;
+    // world 6 crane hooks and world 14 lasso hooks share the field; each world reads only its own kind
+    hooks: (CraneHook | { x: number; y: number; im: Phaser.GameObjects.Image; tx: number; ty: number })[];
     hydrants: { im: Phaser.GameObjects.Sprite; x: number; y: number; dir: number; t: number; st: number; }[];
     inFlood: boolean;
     junk: { im: Phaser.GameObjects.Image; x: number; y: number; ph: number; r: number; }[];
     lanes: { a: number; e: number; y: number; gap: number; t: number }[];
     obstacles: { x: number; top: number; w: number; hit: boolean; roof?: boolean }[];
-    onHook: null;
+    onHook: CraneHook | null;
     padTo: { [id: string]: { x: number; y: number } };
     pads: { x: number; y: number; to: string | number; im?: Phaser.GameObjects.Image }[];
     puddles: { x: number; y: number; cool: number; }[];

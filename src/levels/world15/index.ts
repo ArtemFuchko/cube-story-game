@@ -96,7 +96,7 @@ EXT_ENTS.wtree = (sc, x, y, e) => {
   sc.physics.add.existing(c); sc.mplatG.add(c); c.body.setAllowGravity(false); c.body.setImmovable(true); c.body.pushable = false;
   c.x0 = x - (e.dx || 8) * TILE * 0.5; c.x1 = x + (e.dx || 8) * TILE * 0.5; c.y0 = c.y1 = cy; c.spd = e.spd || 70;
   c.body.setVelocity(c.spd, 0); c.deco = im; (sc.mplats = sc.mplats || []).push(c); (sc.trees = sc.trees || []).push(c);
-  if (!sc.mplatSync) { sc.mplatSync = () => { for (const m of sc.mplats || []) if (m.deco) m.deco.setPosition(m.x, m.y); }; sc.events.on('postupdate', sc.mplatSync); sc.events.once('shutdown', () => { sc.events.off('postupdate', sc.mplatSync); sc.mplatSync = null; }); }
+  if (!sc.mplatSync) { sc.mplatSync = () => { for (const m of sc.mplats || []) if (m.deco) m.deco.setPosition(m.x, m.y); }; sc.events.on('postupdate', sc.mplatSync); sc.events.once('shutdown', () => { sc.events.off('postupdate', sc.mplatSync!); sc.mplatSync = null; }); }
 };
 
 // ---------- potions: orange round flask = grow, blue thin vial = shrink; they come back after a while ----------

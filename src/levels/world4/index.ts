@@ -76,7 +76,7 @@ EXT_ENTS.mplat = (sc, x, y, e) => {
   d.lineStyle(4, EDGE_INK, 1); d.strokeRect(-W / 2 - 1, -TILE / 2 - 1, W + 2, TILE + 2);
   d.fillStyle(lk.lip[0], lk.lip[1]); d.fillRect(-W / 2 + 1, -TILE / 2 + 1, W - 2, 5); d.fillStyle(0xffffff, 0.25); d.fillRect(-W / 2 + 1, -TILE / 2 + 6, W - 2, 3);
   c.deco = d; d.setPosition(c.x, c.y);
-  if (!sc.mplatSync) { sc.mplatSync = () => { for (const m of sc.mplats || []) if (m.deco) m.deco.setPosition(m.x, m.y); }; sc.events.on('postupdate', sc.mplatSync); sc.events.once('shutdown', () => { sc.events.off('postupdate', sc.mplatSync); sc.mplatSync = null; }); }
+  if (!sc.mplatSync) { sc.mplatSync = () => { for (const m of sc.mplats || []) if (m.deco) m.deco.setPosition(m.x, m.y); }; sc.events.on('postupdate', sc.mplatSync); sc.events.once('shutdown', () => { sc.events.off('postupdate', sc.mplatSync!); sc.mplatSync = null; }); }
 };
 export function updatePlats(sc: LvScene, dt: number) {
   const p = sc.player;
@@ -301,7 +301,7 @@ declare module '../../engine/game' {
     levers: { x: number; y: number; h: Phaser.GameObjects.Rectangle; k: Phaser.GameObjects.Arc; on: boolean; id: number; put?: () => void }[];
     mplatG: Phaser.Physics.Arcade.Group;
     // any until world15 passes it to events.off with a ! (as here); then (() => void) | null
-    mplatSync: any;
+    mplatSync: (() => void) | null;
     // a moving platform: deco is the drawing that follows it
     mplats: { x: number; y: number; body: Phaser.Physics.Arcade.Body; x0: number; x1: number; y0: number; y1: number; spd: number; deco?: { setPosition(x: number, y: number): unknown } }[];
     towers: { x: number; top: number; bot: number; hit: boolean; }[];

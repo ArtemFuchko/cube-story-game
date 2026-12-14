@@ -40,7 +40,7 @@ export function innerEdges(sc: LvScene) {
   for (const t of sc.solids.getChildren()) { const c = Math.floor(t.x / TILE), r = Math.floor(t.y / TILE); if (t.body && r + 1 < ROWS && isSolid(sc.L.grid[r + 1][c])) t.body.checkCollision.down = false; }
 }
 // t stays any until world16 stops typing its cells as numbers; then ToySolid | null
-export function dropSolid(sc: LvScene, t: any) { if (!t || !t.active) return; sc.L.grid[t.cell[1]][t.cell[0]] = '.'; t.destroy(); }
+export function dropSolid(sc: LvScene, t: ToySolid | null) { if (!t || !t.active) return; sc.L.grid[t.cell[1]][t.cell[0]] = '.'; t.destroy(); }
 const heroNear = (sc: LvScene, x: number, dx: number) => Math.abs(sc.player.x - x) < dx;
 
 // ---------------- foes ----------------

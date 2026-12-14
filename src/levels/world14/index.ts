@@ -313,7 +313,7 @@ EXT_ENTS.wsCrate = (sc, x, y) => {
 function wsLassoTarget(sc: LvScene) {
   const p = sc.player, f = p.facing || 1, hy = p.y - 60; let best: LassoTgt | null = null, bd = 1e9;
   const look = (t: LassoTgt['t'], x: number, y: number, kind: string, minDx: number) => { const dx = (x - p.x) * f, d = Math.hypot(x - p.x, y - hy); if (dx > minDx && d < (kind === 'hook' ? WS_HOOK_R : WS_LASSO_R) && d < bd) { bd = d; best = { t, x, y, kind }; } };
-  for (const H of sc.hooks || []) look(H, H.x, H.y, 'hook', -10);
+  for (const H of (sc.hooks || []) as Hook[]) look(H, H.x, H.y, 'hook', -10);
   for (const c of sc.crateG ? sc.crateG.getChildren() : []) look(c, c.x, c.y, 'crate', 60);
   for (const m of sc.mobs.getChildren()) if (m.alive && !m.isBoss && m.body) look(m, m.x, m.body.center.y, 'mob', 90);
   return best;
