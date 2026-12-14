@@ -9,7 +9,7 @@ import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, stompCheck, updateShots } from '../shared/combat';
 import { makeTreasure } from '../world2/mechanics';
-import { updatePlats } from '../world4/index';
+import { updatePlats } from '../world4/mechanics';
 import type { LevelBuilder } from '../shared/builder';
 import type { GameMob } from '../../engine/game';
 

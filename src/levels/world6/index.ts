@@ -12,7 +12,7 @@ import { bossBase, bossDown, clearShots, shoot, splash, stompCheck, updateShots 
 import { topInset, txt } from '../../ui/ui';
 import type { GameMob } from '../../engine/game';
 import { makeTreasure } from '../world2/mechanics';
-import { updatePads } from '../world4/index';
+import { updatePads } from '../world4/mechanics';
 
 WORLDS.push({ name: tr('Мегаполіс') });
 const W6 = ['w6_street', 'w6_bridge', 'w6_sewerbg', 'w6_flood', 'w6_site', 'w6_throne', 'w6_kerb', 'w6_asphalt', 'w6_road', 'w6_concrete', 'w6_brick',

@@ -10,7 +10,7 @@ import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
 import { makeTreasure } from '../world2/mechanics';
-import { updateDarts, updateLevers } from '../world4/index';
+import { updateDarts, updateLevers } from '../world4/mechanics';
 
 WORLDS.push({ name: tr('Джунглі й вулкан') });
 const W7 = ['w7_jungle', 'w7_volcano', 'w7_grasstop', 'w7_dirt', 'w7_templetop', 'w7_temple', 'w7_branch', 'w7_plank', 'w7_water', 'w7_river', 'w7_riverdeep', 'w7_mud',
