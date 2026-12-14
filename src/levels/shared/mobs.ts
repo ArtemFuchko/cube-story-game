@@ -1,11 +1,13 @@
 // Mobs that worlds 1-4, 11 and 12 share: their MOBS entries and the update of each kind.
-// The engine keeps the generic walk, rise and hang, and the mutant update (it draws text with ui, which levels/shared may not import).
-import { CS, MOBS, SFX, TILE, WORLD_H, mixin } from '../../engine/core';
+// The engine keeps the generic walk, rise and hang.
+import { CS, MOBS, SFX, TILE, WORLD_H, mixin, txt } from '../../engine/core';
 import { isSolid } from './tiles';
+import type { LvScene } from './types';
 import { Game } from '../../engine/game';
 import type { GameMiniShock, GameMob } from '../../engine/game';
 declare module '../../engine/game' {
 interface Game {
+  updateMutant(m: GameMob, dt: number): void;
   updateBat(m: GameMob, dt: number): void;
   updateSlime(m: GameMob, dt: number): boolean;
   updateJumper(m: GameMob, dt: number): boolean;
@@ -56,6 +58,20 @@ Object.assign(MOBS, {
 } satisfies typeof MOBS);
 
 mixin(Game, class {
+  updateMutant(this: Game, m: GameMob, dt: number) {
+    const sc = this as LvScene;
+    const p = sc.player, dx = p.x - m.x, near = Math.abs(dx) < 270 && Math.abs(p.y - m.y) < 160, far = Math.abs(dx) > 480;
+    const row = sc.L.grid[Math.floor((m.body.bottom + 6) / TILE)], ground = (c: number) => row && isSolid(row[Math.floor(c / TILE)]);
+    if (m.rage > 0) { m.rage -= dt; m.setVelocityX(0); m.x += Math.sin(sc.time.now / 25) * 1.5; if (m.rage <= 0) { m.angry = true; m.play('mutant_angry'); } return; }
+    if (!m.angry && near && !m.calmT) { m.rage = 500; m.anims.pause(); if (m.preFX) { if (!m.rageFx) m.rageFx = m.preFX.addGlow(0xff3a2a, 6, 0, false, 0.1, 12); } else m.setTint(0xff8a7a); SFX.play('ready'); m.dir = Math.sign(dx) || m.dir; m.setFlipX(m.dir < 0);
+      const mk = txt(sc, m.x + 30, m.body.y - 20, '💢', 30, '#ff4a3a', 0).setDepth(14); sc.tweens.add({ targets: mk, y: mk.y - 30, alpha: 0, delay: 500, duration: 500, onComplete: () => mk.destroy() }); return; }
+    if (m.angry && far) { m.angry = false; m.clearTint(); if (m.rageFx) { m.preFX!.remove(m.rageFx); m.rageFx = null; } m.play('mutant_walk'); m.calmT = 1500; }
+    if (m.calmT) { m.calmT = Math.max(0, m.calmT - dt); }
+    if (m.angry) { m.dir = Math.sign(dx) || m.dir; if (!m.preFX && !m.isTinted) m.setTint(0xff8a7a); if (Math.abs(dx) < 135 && Math.abs(p.y - m.y) < 120 && p.inv <= 0 && !sc.graced(m)) sc.hurt(Math.sign(dx) || 1); }   // the flailing arms reach further than the body
+    const ahead = m.x + m.dir * 50;
+    if (!ground(ahead) || m.body.blocked.left || m.body.blocked.right) { if (m.angry) { m.setVelocityX(0); m.setFlipX(m.dir < 0); return; } m.dir *= -1; }
+    m.setVelocityX(m.dir * m.speed * (m.angry ? 1.3 : 1)); m.setFlipX(m.dir < 0);
+  }
   updateBat(this: Game, m: GameMob, dt: number) {
     const p = this.player, t = this.time.now;
     if (m.bstate !== 'fly') return;
