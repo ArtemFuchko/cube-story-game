@@ -1,4 +1,4 @@
-// World 1 bosses: Zombie King (level 1), Spider Queen (2), Skeleton Captain (3), Dark Knight (5). The lava golem (4) is in levels/shared/golem.ts.
+// World 1 bosses: Zombie King (level 1), Skeleton Captain (2), Spider Queen (3), Dark Knight (5). The lava golem (4) is in levels/shared/golem.ts.
 import { CS, SFX, TILE, mixin } from '../../engine/core';
 import { EXT_ENTS } from '../shared/types';
 import { Game } from '../../engine/game';
@@ -31,7 +31,6 @@ interface Game {
 }
   interface GameMob {
     hangMode: boolean;
-    smashCd: number;
     volleys: number;
   }
 }

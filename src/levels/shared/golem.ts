@@ -16,6 +16,9 @@ interface Game {
   rockSplash(x: number, gy: number): void;
   killGolem(k: GameMob): void;
 }
+  interface GameMob {
+    smashCd: number;
+  }
 }
 
 mixin(Game, class {

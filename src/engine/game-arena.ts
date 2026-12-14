@@ -1,4 +1,4 @@
-// Game scene: the boss arena (start, HP bar, walls, reset). The bosses live in the worlds and set the hooks bossUpdate, bossKill, bossReset.
+// Game scene: the boss arena (start, HP bar, walls, reset). The bosses live in the worlds and levels/shared and set the hooks bossUpdate, bossKill, bossReset.
 import { SFX, TILE, WORLD_H, mixin } from './core';
 import { camUp, topInset, txt } from '../ui/ui';
 import { Game } from './game';

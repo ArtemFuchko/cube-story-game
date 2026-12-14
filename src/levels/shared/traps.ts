@@ -54,5 +54,7 @@ declare module '../../engine/game' {
     darts: { x: number; y: number; dir: number; t: number; at: number; }[];
     gates: { [id: string]: number };
     levers: { x: number; y: number; h: Phaser.GameObjects.Rectangle; k: Phaser.GameObjects.Arc; on: boolean; id: number; put?: () => void }[];
+    padTo: { [id: string]: { x: number; y: number } };
+    pads: { x: number; y: number; to: string | number; im?: Phaser.GameObjects.Image }[];
   }
 }
