@@ -598,7 +598,7 @@ declare module '../../engine/game' {
     aqChuteG: Phaser.GameObjects.Graphics;
     aqFoamGrp: Phaser.Physics.Arcade.StaticGroup;
     aqFoams: any;
-    aqFxG: any;
+    aqFxG: Phaser.GameObjects.Graphics;
     aqGun: Phaser.GameObjects.Sprite;
     aqJets: any;
     aqMachs: Phaser.GameObjects.Sprite[];

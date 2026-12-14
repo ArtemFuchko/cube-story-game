@@ -495,7 +495,7 @@ declare module '../../engine/game' {
   interface Game {
     beamA: any;
     beamG: Phaser.GameObjects.Graphics;
-    beamO: any;
+    beamO: { x: number; y: number; };
     gbtns: { x: number; y: number; im: Phaser.GameObjects.Sprite; id: string | number; on: boolean; }[];
     ghostBody: Phaser.GameObjects.Sprite | null;
     ghostCandle: Phaser.GameObjects.Sprite | null;
