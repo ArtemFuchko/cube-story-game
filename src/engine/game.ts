@@ -1,11 +1,10 @@
 // The level scene: create, update loop, UI, death and win. Its other methods are in game-*.ts (mixin).
 import { API, CS, GRAV, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
 import { EXT_ENTS, LVL, MODES, resetModeState } from '../levels/shared/types';
-import type { LvLevel, LvMap, LvMode } from '../levels/shared/types';
+import type { LvEntSpec, LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
 import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { COOP } from '../online/coop';
-import type { LvEntSpec } from '../levels/shared/types';
 // _crop is Phaser's own crop rect (set by setCrop), not in its public types
 export type GameHero = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & {
   _crop: { height: number }; atkDur: number; attacking: number; dash: boolean; extX: number | null; facing: number; hitSet: Set<unknown>; hurtT: number; inv: number;
@@ -74,15 +73,15 @@ type GameStaticGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.StaticG
 
 // ---------------- the level ----------------
 export class Game extends Phaser.Scene {
-  declare heroId: string; declare levelId: number; declare ak: string; declare LV: LvLevel; declare L: LvMap; declare mode: LvMode | null; declare coop: any; declare ko: boolean; declare nextWait: any;
+  declare heroId: string; declare levelId: number; declare ak: string; declare LV: LvLevel; declare L: LvMap; declare mode: LvMode | null; declare coop: any; declare ko: boolean; declare nextWait: Phaser.GameObjects.Container | null;
   declare player: GameHero; declare mobs: GameGroup<GameMob>; declare solids: GameStaticGroup<Phaser.Types.Physics.Arcade.ImageWithStaticBody>; declare hazards: Phaser.Physics.Arcade.StaticGroup; declare dias: GameStaticGroup<Phaser.Types.Physics.Arcade.SpriteWithStaticBody & { eid?: number; value?: number }>; declare chests: GameStaticGroup<Phaser.Types.Physics.Arcade.SpriteWithStaticBody & { opened?: boolean; secret?: boolean; eid?: number }>;
-  declare arrows: any; declare webs: GameGroup<any>; declare checks: { x: number; y: number; f: { setFrame(n: number): unknown }; on: boolean }[]; declare goal: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | null; declare chicken: Phaser.GameObjects.Sprite | null; declare cannon: Phaser.GameObjects.Sprite; declare bg: ReturnType<typeof bgLayers>; declare ambient: any; declare music: any;
-  declare bossOn: boolean; declare king: GameMob | null; declare bossUI: Phaser.GameObjects.Container | null; declare bossG: Phaser.GameObjects.Graphics; declare bossName: Phaser.GameObjects.Text; declare arenaWalls: Phaser.Physics.Arcade.StaticGroup | null; declare wallCol: Phaser.Physics.Arcade.Collider[] | null; declare pillars: any[]; declare gift: ReturnType<typeof worldGift>; declare secretWorn: boolean;
-  declare floorTiles: any[]; declare fireSpawners: any[]; declare miniShocks: any[]; declare shocks: any[]; declare summoned: GameMob[]; declare balls: any[]; declare rocks: any[]; declare capFx: any[]; declare golemFx: any[]; declare qFx: any[]; declare lavaSprites: any[]; declare tileAt: { [k: string]: any };
-  declare respawning: boolean; declare endX: number; declare maxX: number; declare bannerN: number; declare spawn: { x: number; y: number }; declare spawnEnt: any; declare hearts: number; declare gems: number; declare totalGems: number; declare charge: number; declare elapsed: number; declare clockSec: number; declare deaths: number; declare lost: number; declare won: boolean; declare lavaOn: boolean; declare mobTotal: number; declare mobKills: number; declare lastDust: number;
+  declare arrows: GameGroup<GameFx<Phaser.Types.Physics.Arcade.SpriteWithDynamicBody>>; declare webs: GameGroup<any>; declare checks: { x: number; y: number; f: { setFrame(n: number): unknown }; on: boolean }[]; declare goal: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | null; declare chicken: Phaser.GameObjects.Sprite | null; declare cannon: Phaser.GameObjects.Sprite; declare bg: ReturnType<typeof bgLayers>; declare ambient: ReturnType<NonNullable<LvLevel['ambient']>>; declare music: any;
+  declare bossOn: boolean; declare king: GameMob | null; declare bossUI: Phaser.GameObjects.Container | null; declare bossG: Phaser.GameObjects.Graphics; declare bossName: Phaser.GameObjects.Text; declare arenaWalls: Phaser.Physics.Arcade.StaticGroup | null; declare wallCol: Phaser.Physics.Arcade.Collider[] | null; declare pillars: Phaser.GameObjects.Image[]; declare gift: ReturnType<typeof worldGift>; declare secretWorn: boolean;
+  declare floorTiles: Phaser.GameObjects.Image[]; declare fireSpawners: { x: number; y: number; t: number; state: string; bubble?: Phaser.GameObjects.Sprite | null }[]; declare miniShocks: GameFx<Phaser.GameObjects.Sprite>[]; declare shocks: GameFx<Phaser.GameObjects.Sprite | Phaser.GameObjects.Image>[]; declare summoned: GameMob[]; declare balls: GameFx<Phaser.GameObjects.Image>[]; declare rocks: GameFx<Phaser.GameObjects.Image>[]; declare capFx: (Phaser.GameObjects.Ellipse | Phaser.GameObjects.Image)[]; declare golemFx: GameFx<Phaser.GameObjects.Sprite>[]; declare qFx: Phaser.GameObjects.Arc[]; declare lavaSprites: Phaser.GameObjects.Sprite[]; declare tileAt: { [k: string]: Phaser.Types.Physics.Arcade.ImageWithStaticBody };
+  declare respawning: boolean; declare endX: number; declare maxX: number; declare bannerN: number; declare spawn: { x: number; y: number }; declare spawnEnt: LvEntSpec | null; declare hearts: number; declare gems: number; declare totalGems: number; declare charge: number; declare elapsed: number; declare clockSec: number; declare deaths: number; declare lost: number; declare won: boolean; declare lavaOn: boolean; declare mobTotal: number; declare mobKills: number; declare lastDust: number;
   declare keys: any; declare q: { [k: string]: boolean }; declare btn: { [k: string]: any }; declare attackHeld: boolean; declare jumpHeld: boolean; declare downHeld: boolean; declare superHeld: boolean;
   declare ui: Phaser.GameObjects.Container; declare heartImgs: Phaser.GameObjects.Image[]; declare gemIcon: Phaser.GameObjects.Image; declare gemTxt: Phaser.GameObjects.Text; declare clockTxt: Phaser.GameObjects.Text; declare pauseBtn: Phaser.GameObjects.Text; declare pauseZone: Phaser.GameObjects.Zone; declare shieldRing: Phaser.GameObjects.Arc; declare superRing: Phaser.GameObjects.Graphics; declare webOverlay: Phaser.GameObjects.Image;
-  declare remoteHit: boolean; declare vehicle: any; declare riding: any; declare rideV: any; declare flying: any; declare mount: any;
+  declare remoteHit: boolean; declare vehicle: Phaser.GameObjects.Sprite; declare riding: boolean; declare rideV: number; declare flying: boolean; declare mount: Phaser.GameObjects.Sprite;
   constructor() { super('game'); }
   init(d: any) {
     if (d && d.level && !d.coop) store.set('lastLv', d.level);   // for «Продовжити»
@@ -169,7 +168,7 @@ export class Game extends Phaser.Scene {
     this.physics.add.overlap(p, this.webs, (pl, w: any) => { if (!w.active) return; this.splatWeb(w); this.slowHero(); });
     this.physics.add.collider(this.webs, this.solids, w => this.splatWeb(w));
     p.slowT = 0; this.webOverlay = this.add.image(0, 0, 'c3_web').setScale(1.4).setAlpha(0.8).setDepth(11).setVisible(false);
-    this.arrows = this.physics.add.group({ allowGravity: false });
+    this.arrows = this.physics.add.group({ allowGravity: false }) as Game['arrows'];
     this.physics.add.overlap(p, this.arrows, (pl, a: any) => { if (!a.active) return; const d = a.body.velocity.x > 0 ? 1 : -1; a.destroy(); this.hurt(d); });
     this.physics.add.collider(this.arrows, this.solids, a => this.breakArrow(a), (a: any) => !a.fire);   // lava fireballs fly through blocks
     // camera

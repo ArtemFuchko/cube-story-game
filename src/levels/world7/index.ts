@@ -4,7 +4,7 @@
 // and the boss Stone Totem (35). Art is baked in the studio (2d-video engine/junglelevel.js → assets/w7_*).
 import { GRAV, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvEntSpec, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
@@ -49,8 +49,8 @@ MOBS.frog = { tex: 'w7_frog', body: [110, 110, 130, 100], hp: 2, speed: 0, rate:
 // snake: hangs on a liana from a branch (entity row = the branch), lunges when Sava walks under it. dir sets which way it lunges
 MOBS.snake = { tex: 'w7_snake', body: [60, 150, 150, 110], hp: 1, speed: 0, rate: 2,
   init(sc, m) {
-    const e = sc.spawnEnt || {}; m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.setFrame(0); m.sdir = e.dir || 1; m.strikeT = 0; m.cd = 0;
-    m.setFlipX(m.sdir < 0); m.setOrigin(m.sdir < 0 ? 190 / 280 : 90 / 280, 0); m.y = e.row * TILE; if (m.sdir < 0) m.body.setOffset(70, 150);
+    const e = sc.spawnEnt || ({} as Partial<LvEntSpec>); m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.setFrame(0); m.sdir = e.dir || 1; m.strikeT = 0; m.cd = 0;
+    m.setFlipX(m.sdir < 0); m.setOrigin(m.sdir < 0 ? 190 / 280 : 90 / 280, 0); m.y = e.row! * TILE; if (m.sdir < 0) m.body.setOffset(70, 150);
   },
   upd(sc, m, dt) {
     if (hold(m, dt)) return; const p = sc.player, d = (p.x - m.x) * m.sdir; m.setVelocity(0, 0);

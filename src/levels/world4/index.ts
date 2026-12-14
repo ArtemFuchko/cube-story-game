@@ -225,7 +225,7 @@ MODES.glide = {
   update(sc, dt, time) {
     MODES.fly.update!(sc, dt, time);
     // glide pose between flaps: wings held half-open, down and back
-    if (sc.flying && sc.mount && (!sc.mount.anims.isPlaying || sc.mount.anims.currentAnim.key !== 'w_wings_flap')) sc.mount.setFrame(c2glide(sc));
+    if (sc.flying && sc.mount && (!sc.mount.anims.isPlaying || sc.mount.anims.currentAnim!.key !== 'w_wings_flap')) sc.mount.setFrame(c2glide(sc));
     if (sc.flying && sc.mount) { sc.mount.setPosition(sc.player.x + WING.dx, sc.player.y + WING.dy).setFlipX(false).setDepth(9); }   // pivot = the hero's shoulders, behind the back
     updateTowers(sc);
   },

@@ -7,7 +7,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/halloweenlevel.js → assets/w19_*).
 import { CS, H, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvInput, LvScene } from '../shared/types';
+import type { LvEntSpec, LvInput, LvScene } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { W_LIGHT, bossBase, bossDown, clearShots, lightTexture, shoot, updateShots } from '../shared/combat';
 import { txt } from '../../ui/ui';
@@ -61,7 +61,7 @@ MOBS.hbat = { tex: 'w19_bat', body: [110, 110, 90, 70], hp: 1, speed: 0, rate: 6
 MOBS.hspid = { tex: 'w19_spider', body: [110, 60, 80, 80], hp: 1, speed: 0, rate: 6,
   init(sc, m) {
     m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop();
-    const e = sc.spawnEnt || {}; m.topY = e.topY != null ? e.topY : m.y - TILE * 6; m.lowY = m.y; m.highY = m.topY + TILE * 2; m.y = m.highY; m.drop = 0;
+    const e = sc.spawnEnt || ({} as Partial<LvEntSpec>); m.topY = e.topY != null ? e.topY : m.y - TILE * 6; m.lowY = m.y; m.highY = m.topY + TILE * 2; m.y = m.highY; m.drop = 0;
     m.thread = sc.add.graphics().setDepth(7);
   },
   upd(sc, m, dt) {
@@ -86,7 +86,7 @@ MOBS.skel = { tex: 'w19_skel', body: [125, 150, 50, 170], hp: 2, speed: 0, rate:
 // ---------- 91: trick or treat. A door is a mob that can't be hurt: a hit knocks, the door opens: candies or a spider ----------
 MOBS.hdoor = { tex: 'w19_door', body: [108, 250, 124, 200], hp: 99, speed: 0,
   init(sc, m) {
-    const e = sc.spawnEnt || {}; m.v = e.v || 0; m.trick = !!e.trick; m.open = false; m.knockT = 0;
+    const e = sc.spawnEnt || ({} as Partial<LvEntSpec>); m.v = e.v || 0; m.trick = !!e.trick; m.open = false; m.knockT = 0;
     m.body.setAllowGravity(false); m.noCollide = true; m.harmless = true; m.anims.stop(); m.setScale(HWS).setOrigin(0.5, 450 / 460).setDepth(3); m.homeY = m.y + 4; m.setFrame(m.v * 4);
   },
   onHit(sc: LvScene, m: GameMob) {
@@ -101,7 +101,7 @@ MOBS.hdoor = { tex: 'w19_door', body: [108, 250, 124, 200], hp: 99, speed: 0,
     if (m.knockT > 0) return;
     m.open = true; m.body.enable = false; SFX.play('check');
     if (m.trick) {
-      sc.spawnEnt = { topY: m.y - 210 * HWS * 2 }; const s = sc.spawnMob('hspid', m.x + 10, m.y - 8); sc.spawnEnt = null; s.drop = 1;
+      sc.spawnEnt = { topY: m.y - 210 * HWS * 2 } as LvEntSpec; const s = sc.spawnMob('hspid', m.x + 10, m.y - 8); sc.spawnEnt = null; s.drop = 1;
     } else for (let i = 0; i < 4; i++) {
       // a static body doesn't follow a tween: move it once the candy has landed
       const d = sc.dias.create(m.x, m.y - 90, 'w19_candy', i).setScale(0.42); d.body.setCircle(30, 20, 0);

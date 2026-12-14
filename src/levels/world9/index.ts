@@ -5,7 +5,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/spacelevel.js → assets/w9_*).
 import { CS, GRAV, JUMP, MOBS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvEntSpec, LvScene } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, mountUp, shoot, updateShots } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
@@ -83,7 +83,7 @@ MOBS.ray = { tex: 'w9_ray', body: [190, 110, 200, 60], hp: 1, speed: 0, rate: 6,
     } else if (m.st === 'dive') { m.setFrame(2); if (m.t <= 0) { m.st = 'glide'; m.t = 2200; } }
   } };
 // asteroids and junk (level 41): drift left and spin; touching one hurts, they can't be broken
-const rockInit = (sc: LvScene, m: GameMob) => { m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.hp = 999; m.ph = Math.random() * 6; m.spin = (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 60); const e = sc.spawnEnt || {}; if (e.big) m.setScale(CS * e.big); m.v = e.v || 120; };
+const rockInit = (sc: LvScene, m: GameMob) => { m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.hp = 999; m.ph = Math.random() * 6; m.spin = (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 60); const e = sc.spawnEnt || ({} as Partial<LvEntSpec>); if (e.big) m.setScale(CS * e.big); m.v = e.v || 120; };
 const rockUpd = (sc: LvScene, m: GameMob, dt: number) => { const t = sc.time.now / 1000; m.setVelocity(-m.v, Math.sin(t * 1.5 + m.ph) * 24); m.angle += m.spin * dt / 1000; };
 MOBS.aster = { tex: 'w9_aster', body: [24, 24, 92, 92], hp: 999, speed: 0, init: rockInit, upd: rockUpd };
 MOBS.aster2 = { tex: 'w9_aster2', body: [24, 24, 92, 92], hp: 999, speed: 0, init: rockInit, upd: rockUpd };

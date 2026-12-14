@@ -23,7 +23,7 @@ interface Game {
   updateArcher(m: GameMob, dt: number): any;
   breakArrow(a: any): any;
   updateBrute(m: GameMob, dt: number): any;
-  miniShock(x: number, gy: number, dir: number, dist: number): any;
+  miniShock(x: number, gy: number, dir: number, dist: number): void;
   updateIfrit(m: GameMob, dt: number): any;
   updateFire(dt: number, time: number): any;
   guardBlock(m: GameMob, side: number): any;

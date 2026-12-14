@@ -27,7 +27,7 @@ function rmSpr(sc: LvScene, x: number, y: number, key: string, f = 0, k = 1) {
   return sc.add.sprite(x, y, key, f).setOrigin(m.ox, m.oy).setScale(CS * k);
 }
 // one swing of the sword hits a thing at (x, y) once
-function rmHit(sc: LvScene, obj: Phaser.GameObjects.Sprite, x: number, y: number, rx = 64, ry = 90) {
+function rmHit(sc: LvScene, obj: Phaser.GameObjects.GameObject, x: number, y: number, rx = 64, ry = 90) {
   const p = sc.player; if (p.attacking <= 0 || !p.hitSet || p.hitSet.has(obj)) return false;
   if (Math.abs(p.x + (p.facing || 1) * 50 - x) < rx && Math.abs(p.y - 65 - y) < ry) { p.hitSet.add(obj); return true; }
   return false;
