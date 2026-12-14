@@ -11,7 +11,8 @@ import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, stompCheck } from '../shared/combat';
 import { updatePlats } from '../world4/mechanics';
-import { dropSolid, innerEdges, pit, toySolid, wallUp } from '../world12/index';
+import { dropSolid, innerEdges, toySolid } from '../world12/mechanics';
+import { pit, wallUp } from '../world12/levels';
 import type { LevelBuilder } from '../shared/builder';
 import type { GameHero, GameMob } from '../../engine/game';
 
