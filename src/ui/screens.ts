@@ -53,7 +53,7 @@ export class Records extends Phaser.Scene {
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ level: this.level, hero: this.heroId, scope: this.scope }));
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
-  show(entries: any[]) {
+  show(entries: BoardEntry[]) {
     if (!this.sys || !this.sys.isActive()) return;
     const w = this.scale.width, rowH = 40, maxRows = Math.floor((H - 76 - this.listTop) / rowH);
     if (!entries.length) {
@@ -91,7 +91,7 @@ export class Records extends Phaser.Scene {
       this.input.on('wheel', (p: Phaser.Input.Pointer, o: Phaser.GameObjects.GameObject[], dx: number, dy: number) => { sc = Phaser.Math.Clamp(sc + dy, 0, max); cam.setScroll(0, this.listTop + sc); });
     }
   }
-  loadAvatar(e: any, x: number, y: number, placeholder: { setVisible(v: boolean): unknown }[]) {
+  loadAvatar(e: BoardEntry, x: number, y: number, placeholder: { setVisible(v: boolean): unknown }[]) {
     const url = API.abs(e.avatar) || API.abs(e.photo); if (!url) return;
     const key = 'av_' + e.id;
     const place = () => {

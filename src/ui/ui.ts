@@ -66,14 +66,14 @@ export function txt(scene: Phaser.Scene, x: number, y: number, s: string | undef
 export function sideInset() {
   try {
     const k = (typeof game !== 'undefined' ? game.scale.width : 960) / Math.max(1, window.innerWidth);
-    const a = Math.max((tg.safeAreaInset && (tg.safeAreaInset.left || tg.safeAreaInset.right)) || 0, (tg.contentSafeAreaInset && (tg.contentSafeAreaInset.left || tg.contentSafeAreaInset.right)) || 0);
+    const a = Math.max((tg!.safeAreaInset && (tg!.safeAreaInset.left || tg!.safeAreaInset.right)) || 0, (tg!.contentSafeAreaInset && (tg!.contentSafeAreaInset.left || tg!.contentSafeAreaInset.right)) || 0);
     const phone = tg && (tg.platform === 'ios' || tg.platform === 'android') && Math.min(window.innerWidth, window.innerHeight) < 600;
     return Math.min(80, Math.max(a * k, phone ? 34 : 0));
   } catch (e) { return 0; }
 }
 export function topInset() {
   if (ROT.on) return 0;   // rotated phone: the Telegram bar is handled by the rotation offset
-  try { const k = H / Math.max(1, window.innerHeight); return Math.min(70, (((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0)) * k); } catch (e) { return 0; }
+  try { const k = H / Math.max(1, window.innerHeight); return Math.min(70, (((tg!.safeAreaInset && tg!.safeAreaInset.top) || 0) + ((tg!.contentSafeAreaInset && tg!.contentSafeAreaInset.top) || 0)) * k); } catch (e) { return 0; }
 }
 // the camera may rise this far above the world: a hero on a top tier (row 2) stays below the HUD and the Telegram bar
 export function camUp() { return 120 + topInset(); }

@@ -1154,7 +1154,8 @@ class ArenaLobby extends Phaser.Scene {
     this.cards.forEach(o => o.destroy()); this.cards = [];
     if (this.opponent()) ARINV.close();   // the friend is here: close the friends list
     const w = this.scale.width, cw = Math.min(290, w / 2 - 110), ch = 316, cy = 146, me = this.mine(), op = this.opponent(), q = this.info ? this.info.quick : this.d.quick;
-    const meP = me || { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: ME && ME.id, ready: false };
+    // id is null outside Telegram: the avatar code skips a falsy id
+    const meP = me || { name: myName(), hero: this.hero, pre: skinPre(this.hero), id: (ME && ME.id) as number, ready: false };
     this.card(w / 2 - (cw / 2 + 105), cw, ch, cy, meP, true, q);
     this.card(w / 2 + (cw / 2 + 105), cw, ch, cy, op, false, q);
   }

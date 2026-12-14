@@ -316,7 +316,7 @@ export const FRIENDS = {
   async players(el: Element) {
     let pl; try { pl = (await API.call('/api/players')).players || []; } catch (e) { el.textContent = tr('Немає звʼязку з сервером'); return; }
     if (!pl.length) { el.textContent = tr('Зараз нікого нового онлайн'); return; }
-    el.innerHTML = pl.map((f: any) => `<div style="display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:#3fd27a;flex:none"></span>` +
+    el.innerHTML = pl.map((f: FriendInfo) => `<div style="display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:2px solid #3a2e4a;text-align:left"><span style="width:12px;height:12px;border-radius:50%;background:#3fd27a;flex:none"></span>` +
       `<span style="flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ARINV.esc(f.name)}</span>` +
       tr('<button data-fr="{0}" style="font:900 15px Rubik,Arial,sans-serif;border:3px solid #1c1420;border-radius:12px;padding:6px 12px;background:#7ddc5a;color:#1c1420;cursor:pointer">Додати в друзі</button></div>', f.id)).join('');
     el.querySelectorAll<HTMLButtonElement>('button[data-fr]').forEach(b => b.onclick = async () => {

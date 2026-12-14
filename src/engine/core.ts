@@ -2,7 +2,7 @@
 import type { LvScene } from '../levels/shared/types';
 import type { GameMob } from './game';
 export const tg = window.Telegram && window.Telegram.WebApp;
-try { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && (tg.platform === 'ios' || tg.platform === 'android' || /Android|iPhone|iPad/i.test(navigator.userAgent))) tg.requestFullscreen(); } catch (e) {}
+try { tg!.ready(); tg!.expand(); if (tg!.disableVerticalSwipes) tg!.disableVerticalSwipes(); if (tg!.isVersionAtLeast && tg!.isVersionAtLeast('8.0') && tg!.requestFullscreen && (tg!.platform === 'ios' || tg!.platform === 'android' || /Android|iPhone|iPad/i.test(navigator.userAgent))) tg!.requestFullscreen(); } catch (e) {}
 
 const VER = (document.currentScript && (document.currentScript as HTMLScriptElement).src.split('v=')[1]) || Date.now();
 // asset URL: the deploy build (deploy/build-site.mjs) puts each file's content hash into window.ASSET_V, so a file
@@ -286,7 +286,7 @@ export const API = {
     return this.call('/api/score', { method: 'POST', body: JSON.stringify({ level, time_ms: Math.round(timeMS), diamonds, stars }) }).then(r => { setWallet(r && r.wallet); return r; }).catch(() => null);
   },
   board(level: number | string, scope: string) { return this.call(`/api/leaderboard?level=${level}&scope=${scope}`); },
-  abs(u: string) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
+  abs(u: string | undefined) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
 };
 function setWallet(w: unknown) { if (typeof w === 'number' && w !== PROG.wallet) { PROG.wallet = w; saveProg(); } }
 // ---------------- skin shop for Telegram Stars (server/shop.go: catalog, prices, purchases) ----------------
@@ -295,7 +295,7 @@ export const SHOP = {
   // the catalog from server/shop.go: id is a skin pre, price in Telegram Stars, gems in diamonds, world for a boss gift
   items: {} as { [id: string]: { id: string; price?: number; gems?: number; world?: number } },
   owned: new Set((() => { try { return JSON.parse(store.get('bought') || '[]'); } catch (e) { return []; } })()),
-  on() { try { return API.on() && !!ME && !!tg.openInvoice && tg.isVersionAtLeast('6.1'); } catch (e) { return false; } },
+  on() { try { return API.on() && !!ME && !!tg!.openInvoice && tg!.isVersionAtLeast!('6.1'); } catch (e) { return false; } },
   price(id: string) { const it = this.items[id]; return (it && it.price) || 0; },
   canBuy(id: string) { return this.on() && this.price(id) > 0 && !this.owned.has(id); },
   gemPrice(sk: { pre: string; gems?: number }) { const it = this.items[sk.pre]; return it ? (it.gems || 0) : (sk.gems || 0); },
@@ -324,7 +324,7 @@ export const SHOP = {
   buy(id: string, done: (result: string) => void) {
     const confirm = () => { let n = 0; const poll = () => this.sync().then(() => { if (this.owned.has(id)) done('paid'); else if (++n < 15) setTimeout(poll, 1000); else done('slow'); }); poll(); };
     API.call('/api/shop/invoice', { method: 'POST', body: JSON.stringify({ item: id }) }).then(r => {
-      tg.openInvoice(r.link, (st: string) => st === 'paid' || st === 'pending' ? confirm() : done(st === 'cancelled' ? 'cancelled' : 'failed'));
+      tg!.openInvoice!(r.link, (st: string) => st === 'paid' || st === 'pending' ? confirm() : done(st === 'cancelled' ? 'cancelled' : 'failed'));
     }).catch(e => /409/.test(e.message) ? confirm() : done('error'));
   },
 };
