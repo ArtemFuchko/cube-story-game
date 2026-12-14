@@ -4,7 +4,7 @@
 // Dragon-Wizard. No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/forestlevel.js → assets/w15_*).
 import { CS, H, MOBS, SFX, TILE, WORLDS } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvEntSpec, LvScene } from '../shared/types';
+import type { LvEntSpec, LvLevel, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, stompCheck, updateShots } from '../shared/combat';
@@ -83,11 +83,16 @@ MOBS.vine = { tex: 'w15_vine', body: [80, 80, 60, 270], hp: 2, speed: 0, rate: 6
   } };
 
 // ---------- walking trees: the leafy crown is a moving platform (shares updatePlats with the cloud blocks) ----------
+type Tree = Omit<Phaser.GameObjects.Rectangle, 'body'> & { body: Phaser.Physics.Arcade.Body; x0: number; x1: number; y0: number; y1: number; spd: number; deco: Phaser.GameObjects.Sprite };
+type Wall = { x: number; bottom: number; top: number; tiles: Phaser.Types.Physics.Arcade.ImageWithStaticBody[]; broken: boolean; boss?: boolean; onBreak?: () => void };
+type Stone = { x: number; y: number; hx: number; hy: number; b: Phaser.Types.Physics.Arcade.ImageWithStaticBody; im: Phaser.GameObjects.Sprite; awayT: number };
+type FrFx = { im: Phaser.GameObjects.Image; k: 'fly'; x0: number; y0: number; ph: number } | { im: Phaser.GameObjects.Image; k: 'leaf'; x0: number; ph: number; sp: number };
+type FrOrb = { img: Phaser.GameObjects.Sprite; kind: string; life: number; vx: number; vy: number; g: number; hops?: number };
 const TREE_K = CS * 1.5, TREE_OY = (37 + 12 / TREE_K) / 260;
 EXT_ENTS.wtree = (sc, x, y, e) => {
   if (!sc.mplatG) { sc.mplatG = sc.physics.add.group({ allowGravity: false, immovable: true }); sc.physics.add.collider(sc.mobs, sc.mplatG); }
   const im = sc.add.sprite(x, y, 'w15_tree', 0).setScale(TREE_K).setOrigin(0.5, TREE_OY).setDepth(3);
-  const cy = y - (251 - 37) * TREE_K + 8, c = sc.add.rectangle(x, cy, 150, 16, 0x000000, 0) as any;
+  const cy = y - (251 - 37) * TREE_K + 8, c = sc.add.rectangle(x, cy, 150, 16, 0x000000, 0) as unknown as Tree;
   sc.physics.add.existing(c); sc.mplatG.add(c); c.body.setAllowGravity(false); c.body.setImmovable(true); c.body.pushable = false;
   c.x0 = x - (e.dx || 8) * TILE * 0.5; c.x1 = x + (e.dx || 8) * TILE * 0.5; c.y0 = c.y1 = cy; c.spd = e.spd || 70;
   c.body.setVelocity(c.spd, 0); c.deco = im; (sc.mplats = sc.mplats || []).push(c); (sc.trees = sc.trees || []).push(c);
@@ -119,11 +124,11 @@ function frSetSize(sc: LvScene, k: keyof typeof FR_SIZE) {
 
 // ---------- cracked walls: a column of cracked tiles; only the big hero breaks them (walk into them or swing) ----------
 EXT_ENTS.fwall = (sc, x, y, e) => {
-  const n = e.h || 3, tiles: any[] = [];
+  const n = e.h || 3, tiles: Wall['tiles'] = [];
   for (let i = 0; i < n; i++) tiles.push(sc.solids.create(x, y - TILE / 2 - i * TILE, 'w15_crack').setDisplaySize(TILE, TILE).setDepth(2).refreshBody());
   (sc.fwalls = sc.fwalls || []).push({ x, bottom: y, top: y - n * TILE, tiles, broken: false });
 };
-function frSmash(sc: LvScene, w: any) {
+function frSmash(sc: LvScene, w: Wall) {
   w.broken = true; sc.cameras.main.shake(220, 0.012); SFX.noise(0.3, 0.16, 500);
   for (const t of w.tiles) {
     for (let i = 0; i < 4; i++) { const r = sc.add.rectangle(t.x + Phaser.Math.Between(-16, 16), t.y + Phaser.Math.Between(-16, 16), 14, 14, i % 2 ? 0x7e8494 : 0x5a6072).setStrokeStyle(3, 0x1c1420).setDepth(9);
@@ -150,26 +155,26 @@ EXT_ENTS.sstone = (sc, x, y) => {
   (sc.sstones = sc.sstones || []).push({ x, y, hx: x, hy: y, b, im, awayT: 0 });
 };
 // what can be swapped: rune stones, live foes (not a hidden vine), the wizard when he lets you
-type FrTarget = { s?: any; m?: any; x: number; y: number };
+type FrTarget = { s: Stone; m?: undefined; x: number; y: number } | { s?: undefined; m: GameMob; x: number; y: number };
 function frTargets(sc: LvScene) {
   const cam = sc.cameras.main, inView = (x: number) => x > cam.scrollX + 10 && x < cam.scrollX + sc.scale.width - 10, out: FrTarget[] = [];
   for (const s of sc.sstones || []) if (inView(s.x)) out.push({ s, x: s.x, y: s.y - TILE / 2 });
   if (sc.LV.swapMobs) for (const m of sc.mobs.getChildren()) if (m.alive && m.body && m.visible && !(m.type === 'vine' && m.st === 'hid') && (!m.isBoss || m.swappable) && inView(m.x)) out.push({ m, x: m.body.center.x, y: m.body.center.y });
   return out;
 }
-function frStoneTo(s: any, x: number, y: number) { s.x = x; s.y = y; s.b.setPosition(x, y - TILE / 2); s.b.refreshBody(); s.im.setPosition(x, y); }
+function frStoneTo(s: Stone, x: number, y: number) { s.x = x; s.y = y; s.b.setPosition(x, y - TILE / 2); s.b.refreshBody(); s.im.setPosition(x, y); }
 // a swapped stone flies back home after a while when nobody needs it there: the hero can't lose his way up
 function frStonesHome(sc: LvScene, dt: number, all?: boolean) {
   const p = sc.player;
   for (const s of sc.sstones || []) {
     if (s.x === s.hx && s.y === s.hy) { s.awayT = 0; continue; }
     const heroAtHome = Math.abs(p.x - s.hx) < 70 && Math.abs(p.body.bottom - s.hy) < 120, heroOnIt = Math.abs(p.x - s.x) < 50 && Math.abs(p.body.bottom - (s.y - TILE)) < 10;
-    const taken = (sc.sstones || []).some((o: Phaser.GameObjects.Sprite) => o !== s && Math.abs(o.x - s.hx) < 30 && Math.abs(o.y - s.hy) < 30);
+    const taken = (sc.sstones || []).some(o => o !== s && Math.abs(o.x - s.hx) < 30 && Math.abs(o.y - s.hy) < 30);
     s.awayT = heroAtHome || heroOnIt || taken ? 0 : s.awayT + dt;
     if (all || s.awayT > 4000) { sc.sparkle(s.x, s.y - 24); frStoneTo(s, s.hx, s.hy); sc.sparkle(s.x, s.y - 24); s.awayT = 0; if (!all) SFX.tone(900, 1300, 0.12, 'sine', 0.04); }
   }
 }
-function frSwap(sc: LvScene, tg: any) {
+function frSwap(sc: LvScene, tg: FrTarget) {
   const p = sc.player, px = p.x, py = p.body.bottom, tx = tg.s ? tg.s.x : tg.m.x, ty = tg.s ? tg.s.y : tg.m.body.bottom;
   sc.swapCd = 600; sc.swapDone = true; p.inv = Math.max(p.inv, 400);
   if (tg.s) frStoneTo(tg.s, px, py);
@@ -181,7 +186,7 @@ function frSwap(sc: LvScene, tg: any) {
 }
 function frTapSetup(sc: LvScene) {
   if (sc.frTap) return;
-  sc.frTap = (ptr: any) => {
+  sc.frTap = (ptr: Phaser.Input.Pointer) => {
     if (sc.won || sc.respawning || (sc.swapCd || 0) > 0 || sc.frozenT > 0) return;
     // over a control button only a tap right on the object counts (the buttons sit low on the right, where stones often are)
     let onBtn = false; for (const id in sc.btn) { const b = sc.btn[id]; if (b.visible && Phaser.Math.Distance.Between(ptr.x, ptr.y, b.x, b.y) < b.r + 26) onBtn = true; }
@@ -191,7 +196,7 @@ function frTapSetup(sc: LvScene) {
   sc.input.on('pointerdown', sc.frTap);
   const key = () => { const t = frHint(sc); if (t && !((sc.swapCd || 0) > 0) && !sc.won && !sc.respawning) frSwap(sc, t); };
   if (sc.input.keyboard) sc.input.keyboard.on('keydown-E', key);
-  sc.events.once('shutdown', () => { sc.input.off('pointerdown', sc.frTap); if (sc.input.keyboard) sc.input.keyboard.off('keydown-E', key); sc.frTap = null; });
+  sc.events.once('shutdown', () => { sc.input.off('pointerdown', sc.frTap!); if (sc.input.keyboard) sc.input.keyboard.off('keydown-E', key); sc.frTap = null; });
 }
 // the ring hint sits on the nearest target ahead of the hero (the keyboard E swaps with that one)
 function frHint(sc: LvScene) {
@@ -369,7 +374,7 @@ EXT_ENTS.wizard = (sc, x, y) => {
 };
 function wzClear(sc: LvScene) {
   for (const o of sc.frOrbs || []) o.img.destroy(); sc.frOrbs = [];
-  for (const w of sc.fwalls || []) if (!w.broken && w.boss) { w.broken = true; w.tiles.forEach((t: Phaser.GameObjects.Sprite) => t.destroy()); }
+  for (const w of sc.fwalls || []) if (!w.broken && w.boss) { w.broken = true; w.tiles.forEach(t => t.destroy()); }
   if (sc.frTrap) { sc.frTrap.on = false; sc.frTrap.im.setAlpha(0.35); }
   for (const v of sc.wzVines || []) v.destroy(); sc.wzVines = [];
 }
@@ -380,7 +385,7 @@ function wzOpen(sc: LvScene, k: GameMob, why: string) {
   if (why === 'trapped') { if (sc.frTrap) { sc.frTrap.on = false; sc.frTrap.im.setAlpha(0.35); }
     sc.wzVines = [-1, 1].map(d => sc.add.sprite(k.x + d * 40, k.y + 4, 'w15_vine', 2).setOrigin(110 / 380, 350 / 360).setScale(CS).setFlipX(d > 0).setDepth(9)); }
 }
-function wzUpdate(sc: LvScene, k: any, dt: number, time: number) {
+function wzUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; k.setVelocityX(0);
@@ -416,7 +421,7 @@ function wzUpdate(sc: LvScene, k: any, dt: number, time: number) {
   // the hint ring over the wizard shows only while the hero stands in the lit trap circle
   const tr0 = sc.frTrap; k.swappable = !!(tr0 && tr0.on && Math.abs(p.x - tr0.x) < 40) || k.state === 'idle' || k.state === 'orb';
 }
-function wzCast(sc: LvScene, k: any, kind: string, lob?: boolean) {
+function wzCast(sc: LvScene, k: GameMob, kind: string, lob?: boolean) {
   const p = sc.player, d = p.x < k.x ? -1 : 1, hx = k.x + d * 70, hy = k.y - 160;
   k.setFrame(k.ph2 ? WZ_F.angryCast : WZ_F[kind as keyof typeof WZ_F]); SFX.tone(600, 1200, 0.15, 'sine', 0.05);
   const key = { bounce: 'w15_orbb', shrink: 'w15_orbs', freeze: 'w15_orbf' }[kind as 'bounce' | 'shrink' | 'freeze'], img = sc.add.sprite(hx, hy, key, 0).setOrigin(90 / 140, 0.5).setScale(CS * 0.8).setDepth(15).setFlipX(d < 0);
@@ -428,7 +433,7 @@ function wzOrbs(sc: LvScene, dt: number) {
   const p = sc.player, gy = 9 * TILE;
   for (const o of sc.frOrbs || []) {
     o.life -= dt; o.vy += o.g * dt / 1000; o.img.x += o.vx * dt / 1000; o.img.y += o.vy * dt / 1000; o.img.setFrame(Math.floor(sc.time.now / 120) % 2);
-    if (o.kind === 'bounce' && o.img.y > gy - 16 && o.vy > 0) { o.img.y = gy - 16; o.vy = -520; if (--o.hops < 0) o.life = 0; SFX.tone(300, 500, 0.05, 'sine', 0.03); }
+    if (o.kind === 'bounce' && o.img.y > gy - 16 && o.vy > 0) { o.img.y = gy - 16; o.vy = -520; if (--o.hops! < 0) o.life = 0; SFX.tone(300, 500, 0.05, 'sine', 0.03); }
     for (const w of sc.fwalls || []) if (!w.broken && Math.abs(o.img.x - w.x) < 30 && o.img.y > w.top) { o.vx = -o.vx; o.img.x += o.vx * 0.05; }
     if (o.kind !== 'bounce' && o.img.y > gy - 10) o.life = 0;
     const hh = 190 * p.scaleY * 0.5;
@@ -440,7 +445,7 @@ function wzOrbs(sc: LvScene, dt: number) {
     }
     if (o.life <= 0 || o.img.x < -100) o.img.destroy();
   }
-  sc.frOrbs = (sc.frOrbs || []).filter((o: any) => o.life > 0 && o.img.active);
+  sc.frOrbs = (sc.frOrbs || []).filter(o => o.life > 0 && o.img.active);
 }
 // teleport: he fades into a rune circle and comes out of another one on the far side of the hero
 function wzTele(sc: LvScene, k: GameMob) {
@@ -454,17 +459,17 @@ function wzTele(sc: LvScene, k: GameMob) {
   sc.time.delayedCall(1000, () => { c0.destroy(); c1.destroy(); if (k.active && k.alive && k.state === 'tele') { k.state = 'idle'; k.t = k.ph2 ? 500 : 800; } });
 }
 // the wall: three cracked tiles rise between him and the hero; smashing it (big hero only) makes him dizzy
-function wzWall(sc: LvScene, k: any) {
+function wzWall(sc: LvScene, k: GameMob) {
   const p = sc.player, d = p.x < k.x ? -1 : 1, col = Math.floor((k.x + d * 110) / TILE), x = col * TILE + TILE / 2, gy = 9 * TILE;
   if (Math.abs(p.x - x) < 70) { k.state = 'orb'; k.n = 2; k.t = 300; return; }
   k.state = 'wall'; k.t = 7000; k.castT = 900; SFX.noise(0.3, 0.1, 300); sc.cameras.main.shake(200, 0.006);
   EXT_ENTS.fwall(sc, x, gy, { h: 3 } as LvEntSpec); const w = sc.fwalls[sc.fwalls.length - 1]; w.boss = true;
-  w.tiles.forEach((t: Phaser.GameObjects.Sprite, i: number) => { t.setAlpha(0); sc.tweens.add({ targets: t, alpha: 1, delay: i * 90, duration: 200 }); });
+  w.tiles.forEach((t, i) => { t.setAlpha(0); sc.tweens.add({ targets: t, alpha: 1, delay: i * 90, duration: 200 }); });
   w.onBreak = () => { if (k.alive && k.state === 'wall') wzOpen(sc, k, 'dizzy'); };
 }
 
 // ================= registry: world 15 =================
-const forestLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W15, tiles: FOREST, bg: [['w15_far', 0, 0.05], ['w15_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: FOREST_LOOK, mode: 'forest', ...o });
+const forestLevel = (o: Pick<LvLevel, 'build' | 'music'> & Partial<LvLevel>): LvLevel => ({ medal: [120, 170, 230], lazy: W15, tiles: FOREST, bg: [['w15_far', 0, 0.05], ['w15_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: FOREST_LOOK, mode: 'forest', ...o });
 defLevel(71, forestLevel({ name: tr('Ходячі дерева'), build: buildLevel71, music: 'music_level1', winText: tr('Ліс пройдено!') }));
 defLevel(72, forestLevel({ name: tr('Зілля росту'), build: buildLevel72, music: 'music_level2', winText: tr('Ліс пройдено!') }));
 defLevel(73, forestLevel({ name: tr('Чари обміну'), build: buildLevel73, swapMobs: true, music: 'music_level3', winText: tr('Ліс пройдено!') }));
@@ -474,16 +479,16 @@ defLevel(75, forestLevel({ name: tr('Дракон-Чарівник'), build: bui
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
-    frFx: any;
-    frOrbs: any;
-    frTap: any;
+    frFx: FrFx[];
+    frOrbs: FrOrb[];
+    frTap: ((ptr: Phaser.Input.Pointer) => void) | null;
     frTrap: { x: number; y: number; im: Phaser.GameObjects.Sprite; on: boolean; };
-    fwalls: any;
+    fwalls: Wall[];
     potions: { im: Phaser.GameObjects.Sprite; kind: string | number; back: number; }[];
-    sstones: any;
+    sstones: Stone[];
     swapHand: Phaser.GameObjects.Image;
     swapRing: Phaser.GameObjects.Sprite;
-    trees: any;
+    trees: Tree[];
     wzVines: Phaser.GameObjects.Sprite[];
     frozenT: number;
     heroSize: string;
@@ -493,7 +498,11 @@ declare module '../../engine/game' {
     tinkT: number;
   }
   interface GameMob {
+    castT: number;
     lt: number;
+    n: number;
+    onSwap?: (px: number, py: number) => void;
+    orbI: number;
     puffT: number;
   }
 }
