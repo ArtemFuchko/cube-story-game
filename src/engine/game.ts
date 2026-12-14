@@ -212,26 +212,7 @@ export class Game extends Phaser.Scene {
       if (type === 'zriser') for (let i = 0; i < 5; i++) { m.mound.fillStyle(i % 2 ? 0x8a522c : 0xa5683c, 1); m.mound.fillRect(x - 40 + i * 16, gy - 6 - (i % 3) * 3, 14, 8 + (i % 3) * 3); }
       else { m.mound.fillStyle(0x5ac0f0, 0.7); m.mound.fillEllipse(x, gy - 3, 70, 12); m.mound.lineStyle(3, 0xd8f4ff, 0.9); m.mound.strokeEllipse(x, gy - 3, 70, 12); this.tweens.add({ targets: m.mound, alpha: 0.4, yoyo: true, repeat: -1, duration: 600 }); }
     }
-    if (type === 'gull') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'fly'; m.gT = 1500; m.ph = Math.random() * 6; }
-    if (type === 'crab') { m.dashT = Math.random() * 500; m.dashOn = true; }
-    if (type === 'bat') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y; m.bstate = 'fly'; m.bT = 1200 + Math.random() * 800; m.ph = Math.random() * 6; }
-    if (type === 'slime' || type === 'slimeS') { m.hopT = 600 + Math.random() * 600; m.anims.stop(); m.setFrame(0); if (type === 'slimeS') { m.setScale(CS * 0.6); m.hopT = 300; } }
-    if (type === 'golem') m.anims.timeScale = 0.6;
-    if (type === 'hspider') {
-      const cy = this.ceilBelow(x); m.hanging = true; m.alive = false; m.body.enable = false; m.anims.stop(); m.setTexture('c3_hspider'); m.setOrigin(0.5, 10 / 210); m.setPosition(x, cy + 70);
-      m.ceilY = cy; m.thread = this.add.graphics().setDepth(7); m.sway = Math.random() * 6;
-    }
-    if (type === 'pirate') { m.atkT = 600; m.swingTex = 'i2_pirate_swing'; m.walkKey = 'pirate_walk'; m.tellMs = 400; }
-    if (type === 'pigw') { m.atkT = 600; m.swingTex = 'n4_pigw_swing'; m.walkKey = 'pigw_walk'; m.tellMs = 300; m.atkR = 163; m.atkCd = 1000; }
-    if (type === 'brute') { m.atkT = 900; }
-    if (type === 'ifrit') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.shootT = 1500 + Math.random() * 800; m.ph = Math.random() * 6; }
-    if (type === 'jspider') { m.jstate = 'walk'; m.jT = 0; }
-    if (type === 'guard') { m.atkT = 900; }
-    if (type === 'sknight') { m.atkT = 600; m.swingTex = 'k5_sknight_swing'; m.walkKey = 'sknight_walk'; m.tellMs = 600; m.atkCd = 1800; }
-    if (type === 'larmor') { m.atkT = 500; m.swingTex = 'k5_armor_swing'; m.walkKey = 'larmor_walk'; m.tellMs = 450; m.asleep = true; m.harmless = true; m.anims.stop(); m.setTexture('k5_armor_stand', 0); m.setFlipX(true); }
-    if (type === 'ghost') { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'float'; m.gT = 1600 + Math.random() * 800; m.atkCd = 1200; m.ph = Math.random() * 6; m.setAlpha(0.85); }
-    if (type === 'archer') { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }
-    if (M.init) M.init(this, m);
+    if (M.init) M.init(this, m, x, y);
     return m;
   }
   // ---------- UI ----------
