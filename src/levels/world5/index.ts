@@ -5,7 +5,7 @@
 // Art is baked in the studio (2d-video engine/quietcity.js → assets/w5_*).
 import { CS, MOBS, ROWS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvInput, LvScene } from '../shared/types';
+import type { LvInput, LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import type { LevelBuilder } from '../shared/builder';
 import { bossBase, bossDown, clearShots, heroSpin } from '../shared/combat';
@@ -18,7 +18,7 @@ const W5 = ['w5_sky', 'w5_city', 'w5_lake', 'w5_kelp', 'w5_slatetop', 'w5_slate'
 MODE_KEYS.push('waves', 'waveG', 'stepT', 'airVy', 'quietCaught', 'ears', 'roarG');
 // C is the plain slate under moss/rug columns, so the moss top does not get a second «top» tile under it
 const QUIET = { '#': ['w5_slatetop', 'w5_slate'], '=': 'w5_ledge', S: 'w5_brick', D: 'w5_mosstop', H: 'w5_rugtop', C: 'w5_slate' };
-const QUIET_BG = [['w5_sky', 0, 0.03], ['w5_city', 0, 0.3]];
+const QUIET_BG: LvLevel['bg'] = [['w5_sky', 0, 0.03], ['w5_city', 0, 0.3]];
 const QUIET_LOOK = { tint: [0xffffff, 0xe0eef0], haze: [0x1d4048, 0.38], lip: [0x3ff0ff, 0.9] };
 const SILENT: { [k: string]: number } = { D: 1, H: 1 };
 const WAVE = { step: 330, land: 430, v: 620, every: 380 };
@@ -259,7 +259,7 @@ function roarStep(sc: LvScene, k: GameMob, dt: number) {
 }
 
 // ================= registry: world 5 =================
-const quietLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W5, bg: QUIET_BG, tiles: QUIET, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: QUIET_LOOK, ...o });
+const quietLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W5, bg: QUIET_BG, tiles: QUIET, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: QUIET_LOOK, ...o });
 defLevel(21, quietLevel({ name: tr('Сходи вниз'), build: buildLevel21, mode: 'quiet', music: 'music_level1', winText: tr('Спуск пройдено!') }));
 defLevel(22, quietLevel({ name: tr('Сонні сенсори'), build: buildLevel22, mode: 'quiet', music: 'music_level2', winText: tr('Ніхто не прокинувся!') }));
 defLevel(23, quietLevel({ name: tr('Підземне озеро'), build: buildLevel23, mode: 'lake', music: 'music_level3', medal: [120, 170, 230], ckTile: 'w5_ruin',

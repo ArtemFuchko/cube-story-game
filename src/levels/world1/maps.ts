@@ -1,11 +1,12 @@
 // World 1 «Пригода» (levels 1-5): level layouts.
 import { ROWS } from '../../engine/core';
+import type { LvEntSpec } from '../shared/types';
 
 // ---------------- level 1: Зомбі-село ----------------
 export function buildLevel1() {
   const W = 150, G = 9; // ground surface row
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents: any[] = [];
+  const ents: LvEntSpec[] = [];
   const ground = (a: number, b: number, top = G) => { for (let x = a; x <= b; x++) for (let y = top; y < ROWS; y++) grid[y][x] = '#'; };
   const pool = (a: number, b: number, ch: string) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = ch; };
   const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
@@ -28,7 +29,7 @@ export function buildLevel1() {
 export function buildLevel3() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents: any[] = [];
+  const ents: LvEntSpec[] = [];
   const ground = (a: number, b: number, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
   const pool = (a: number, b: number) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'W'; };
   const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
@@ -54,7 +55,7 @@ export function buildLevel3() {
 export function buildLevel2() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents: any[] = [];
+  const ents: LvEntSpec[] = [];
   const ground = (a: number, b: number, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
   const pool = (a: number, b: number) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'W'; };
   const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
@@ -77,7 +78,7 @@ export function buildLevel2() {
 export function buildLevel4() {
   const W = 150, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents: any[] = [];
+  const ents: LvEntSpec[] = [];
   const ground = (a: number, b: number, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
   const pool = (a: number, b: number) => { for (let x = a; x <= b; x++) for (let y = G + 1; y < ROWS; y++) grid[y][x] = 'L'; };
   const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };
@@ -102,7 +103,7 @@ export function buildLevel4() {
 export function buildLevel5() {
   const W = 155, G = 9;
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.'));
-  const ents: any[] = [];
+  const ents: LvEntSpec[] = [];
   const ground = (a: number, b: number, ch = '#') => { for (let x = a; x <= b; x++) for (let y = G; y < ROWS; y++) grid[y][x] = ch; };
   const spikes = (a: number, b: number) => { ground(a, b); for (let x = a; x <= b; x++) grid[G][x] = 'K'; };
   const plat = (a: number, b: number, row: number, ch = '=') => { for (let x = a; x <= b; x++) grid[row][x] = ch; };

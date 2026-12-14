@@ -5,7 +5,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/dinolevel.js → assets/w10_*).
 import { CS, JUMP, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, stompCheck, updateShots } from '../shared/combat';
@@ -99,7 +99,7 @@ function updateGeysers(sc: LvScene, time: number) {
   }
   for (const g of sc.geys || []) if (!g.on) g.burst = false;
 }
-const inGeyser = (sc: LvScene) => (sc.geys || []).some((g: any) => g.on && g.lift);
+const inGeyser = (sc: LvScene) => (sc.geys || []).some(g => g.on && g.lift);
 // the ground wave of a stomp: rolls along the floor, hurts the hero if he stands on the ground row; stops at a pit
 function addWave(sc: LvScene, x: number, dir: number, v = 400) {
   const im = sc.add.sprite(x, GROUND_Y + 2, 'w10_wave', 0).setOrigin(0.5, 280 / 300).setScale(CS * 1.3).setFlipX(dir < 0).setDepth(12);
@@ -143,7 +143,7 @@ MODES.neck = {
     const p = sc.player; sc.neckV = 0.25; sc.dipX = p.x - NECK_TIP[2][0];
     sc.dip = sc.add.sprite(sc.dipX, GROUND_Y, 'w10_diplo', 0).setOrigin(1290 / 1720, 720 / 760).setScale(CS).setDepth(7);
     sc.dipNeck = sc.add.sprite(sc.dipX, GROUND_Y, 'w10_neck', 2).setOrigin(40 / 1300, 1300 / 1340).setScale(CS).setDepth(7);
-    if (sc.input.keyboard) sc.neckKeys = sc.input.keyboard.addKeys('DOWN,S');
+    if (sc.input.keyboard) sc.neckKeys = sc.input.keyboard.addKeys('DOWN,S') as LvScene['neckKeys'];
     p.body.moves = false; MODES.neck.pin(sc);
   },
   pin(sc: LvScene) {
@@ -379,7 +379,7 @@ function trexRocks(sc: LvScene, k: GameMob) {
 }
 
 // ================= registry: world 10 =================
-const dinoLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W10, tiles: DINO, bg: [['w10_sky', 0, 0.05], ['w10_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DINO_LOOK, mode: 'geyser', ...o });
+const dinoLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W10, tiles: DINO, bg: [['w10_sky', 0, 0.05], ['w10_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DINO_LOOK, mode: 'geyser', ...o });
 defLevel(46, dinoLevel({ name: tr('Долина гейзерів'), build: buildLevel46, music: 'music_level1', winText: tr('Долину пройдено!') }));
 defLevel(47, dinoLevel({ name: tr('Шия диплодока'), build: buildLevel47, mode: 'neck', medal: [95, 105, 130], music: 'music_level2', winText: tr('Доїхали!') }));
 defLevel(48, dinoLevel({ name: tr('Тупіт Ті-Рекса'), build: buildLevel48, mode: 'stomp', medal: [90, 105, 130], chaseSpeed: 150, music: 'music_level3', winText: tr('Ті-Рекс відстав!') }));
@@ -392,10 +392,10 @@ declare module '../../engine/game' {
     dip: Phaser.GameObjects.Sprite;
     dipNeck: Phaser.GameObjects.Sprite;
     dnWaves: { im: Phaser.GameObjects.Sprite; dir: number; v: number; life: number; }[];
-    egg: any;
-    geys: any;
+    egg: { im: Phaser.GameObjects.Sprite; x: number; y: number; state: string; holder: GameMob | null };
+    geys: { x: number; y: number; h: number; off: number; im: Phaser.GameObjects.Sprite; top: number; on: boolean; snd?: number; burst?: boolean; lift?: boolean }[];
     kgFx: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image)[];
-    neckKeys: any;
+    neckKeys: { DOWN: Phaser.Input.Keyboard.Key; S: Phaser.Input.Keyboard.Key };
     nestImg: Phaser.GameObjects.Sprite;
     rexImg: Phaser.GameObjects.Sprite;
     dipX: number;

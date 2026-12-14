@@ -5,7 +5,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/spacelevel.js → assets/w9_*).
 import { CS, GRAV, JUMP, MOBS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvEntSpec, LvScene } from '../shared/types';
+import type { LvEntSpec, LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, mountUp, shoot, updateShots } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
@@ -304,7 +304,7 @@ EXT_ENTS.kraken = (sc, x, y) => {
 };
 function krakenClear(sc: LvScene) { if (sc.krG) sc.krG.clear(); for (const o of sc.krFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.krFx = []; }
 const krFrame = (k: GameMob, f: number) => k.setFrame(k.ph2 && f !== KR_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 } as Record<number, number>)[f] : f);
-function krFx(sc: LvScene, o: any) { (sc.krFx = sc.krFx || []).push(o); return o; }
+function krFx<T extends Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | Phaser.GameObjects.Sprite>(sc: LvScene, o: T) { (sc.krFx = sc.krFx || []).push(o); return o; }
 function krakenUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, gy = 9 * TILE;
   if (!sc.krG) sc.krG = sc.add.graphics().setDepth(7);
@@ -381,7 +381,7 @@ function krakenStars(sc: LvScene, k: GameMob) {
 }
 
 // ================= registry: world 9 =================
-const spaceLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W9, tiles: MOON, bg: [['w9_moon', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: SPACE_LOOK, mode: 'moon', ...o });
+const spaceLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W9, tiles: MOON, bg: [['w9_moon', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: SPACE_LOOK, mode: 'moon', ...o });
 defLevel(41, spaceLevel({ name: tr('Астероїдний пояс'), build: buildLevel41, mode: 'rocket', storm: false, flySpeed: 200, medal: [100, 140, 190], tiles: SPACE, bg: [['w9_space', 0, 0.1]], ckTile: 'w9_crate', music: 'music_level2', winText: tr('Долетіли!') }));
 defLevel(42, spaceLevel({ name: tr('Місячна база'), build: buildLevel42, music: 'music_level1', winText: tr('Базу пройдено!') }));
 defLevel(43, spaceLevel({ name: tr('Відкритий космос'), build: buildLevel43, mode: 'jet', tiles: SPACE, bg: [['w9_space', 0, 0.1]], music: 'music_level3', winText: tr('Долетіли!') }));
@@ -395,7 +395,7 @@ declare module '../../engine/game' {
     fuelOrbs: { im: Phaser.GameObjects.Sprite; back: number; }[];
     gpads: { x: number; y: number; up: boolean; im: Phaser.GameObjects.Sprite; }[];
     jetImg: Phaser.GameObjects.Sprite;
-    krFx: any;
+    krFx: (Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | Phaser.GameObjects.Sprite)[];
     krG: Phaser.GameObjects.Graphics;
     flipCd: number;
     flipG: boolean;

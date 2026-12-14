@@ -5,7 +5,7 @@
 // No word hints: only icons and animation. Art is baked in the studio (2d-video engine/toylevel.js → assets/w12_*).
 import { CS, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, stompCheck } from '../shared/combat';
@@ -26,11 +26,12 @@ const GY12 = 9 * TILE;
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
 const tyOff = (d: number) => d * 0.5 * CS;
 
+type ToySolid = Phaser.Types.Physics.Arcade.ImageWithStaticBody & { cell: number[] };
 // a solid cell added while the level runs (brick, open book, shut gate); tex null = invisible
-export function toySolid(sc: LvScene, c: number, r: number, tex: any) {
+export function toySolid(sc: LvScene, c: number, r: number, tex: string | null): ToySolid | null {
   if (c < 0 || c >= sc.L.W || r < 0 || r >= ROWS || isSolid(sc.L.grid[r][c])) return null;
   sc.L.grid[r][c] = 'R';
-  const t = sc.solids.create(c * TILE + TILE / 2, r * TILE + TILE / 2, tex || null);
+  const t = sc.solids.create(c * TILE + TILE / 2, r * TILE + TILE / 2, tex || null!);   // Phaser takes a null texture as none
   t.setDisplaySize(TILE, TILE); if (tex) t.setDepth(2); else t.setVisible(false);   // display size, not body size: refreshBody fits the body to it
   t.refreshBody(); t.cell = [c, r]; if (r + 1 < ROWS && isSolid(sc.L.grid[r + 1][c])) t.body.checkCollision.down = false; return t;
 }
@@ -38,6 +39,7 @@ export function toySolid(sc: LvScene, c: number, r: number, tex: any) {
 export function innerEdges(sc: LvScene) {
   for (const t of sc.solids.getChildren()) { const c = Math.floor(t.x / TILE), r = Math.floor(t.y / TILE); if (t.body && r + 1 < ROWS && isSolid(sc.L.grid[r + 1][c])) t.body.checkCollision.down = false; }
 }
+// t stays any until world16 stops typing its cells as numbers; then ToySolid | null
 export function dropSolid(sc: LvScene, t: any) { if (!t || !t.active) return; sc.L.grid[t.cell[1]][t.cell[0]] = '.'; t.destroy(); }
 const heroNear = (sc: LvScene, x: number, dx: number) => Math.abs(sc.player.x - x) < dx;
 
@@ -109,7 +111,7 @@ MOBS.ttop = { tex: 'w12_top', body: [120, 80, 160, 230], hp: 2, speed: 0, rate: 
 // a book stands on its spine over a pit: too high to jump; a sword hit opens it into a bridge 5 tiles wide
 EXT_ENTS.tbook = (sc, x, y, e) => {
   const spr = sc.add.sprite(x, GY12 + tyOff(52), 'w12_bigbook', 0).setOrigin(0.5, 500 / 530).setScale(CS).setDepth(3);
-  const c = e.x, wall: any[] = []; for (let r = 1; r <= 9; r++) wall.push(toySolid(sc, c, r, null));
+  const c = e.x, wall: (ToySolid | null)[] = []; for (let r = 1; r <= 9; r++) wall.push(toySolid(sc, c, r, null));
   const icon = txt(sc, x - 70, GY12 - 160, '⚔︎', 24, '#ffd23f', 5).setDepth(4);
   sc.tweens.add({ targets: icon, y: icon.y - 10, yoyo: true, repeat: -1, duration: 500 });
   (sc.tbooks = sc.tbooks || []).push({ x, c, spr, wall, icon, open: false });
@@ -121,7 +123,7 @@ function updateBooks(sc: LvScene) {
     b.spr.setAngle(heroNear(sc, b.x, 260) ? Math.sin(sc.time.now / 90) * 1.2 : 0);
     if (p.attacking <= 0 || !heroNear(sc, b.x, 175) || p.y < GY12 - 300) continue;
     b.open = true; b.icon.destroy(); b.spr.setAngle(0); SFX.play('check'); sc.cameras.main.shake(200, 0.005);
-    b.wall.forEach((t: number) => dropSolid(sc, t));
+    b.wall.forEach(t => dropSolid(sc, t));
     for (let c = b.c - 2; c <= b.c + 2; c++) toySolid(sc, c, 9, null);
     [1, 2, 3, 4].forEach((f, i) => sc.time.delayedCall(i * 90, () => b.spr.active && b.spr.setFrame(f)));
     sc.time.delayedCall(360, () => { sc.puff(b.x - 110, GY12); sc.puff(b.x + 110, GY12); });
@@ -157,7 +159,7 @@ function brickHud(sc: LvScene) {
     sc.bagHud = sc.add.image(52, 150, 'w12_bag', 0).setScale(CS * 0.7).setScrollFactor(0).setDepth(100);
     sc.bagBricks = [0, 1, 2].map(i => sc.add.image(30 + i * 22, 112, BRICKS[i]).setDisplaySize(20, 20).setScrollFactor(0).setDepth(101));
   }
-  sc.bagBricks.forEach((im: Phaser.GameObjects.Sprite, i: number) => im.setVisible(i < sc.brickN));
+  sc.bagBricks.forEach((im, i) => im.setVisible(i < sc.brickN));
 }
 // the cell where the next brick goes: in front of the hero, on the floor or on top of other blocks; over a hole it
 // sticks to the block beside it (a bridge)
@@ -233,21 +235,21 @@ EXT_ENTS.trc = (sc, x, y, e) => {
 };
 EXT_ENTS.tbutton = (sc, x, y, e) => {
   const spr = sc.add.sprite(x, y, 'w12_button', 0).setOrigin(0.5, 45 / 50).setScale(CS).setDepth(3);
-  (sc.tbuttons = sc.tbuttons || []).push({ x, y, spr, id: e.id, on: false });
+  (sc.tbuttons = sc.tbuttons || []).push({ x, y, spr, id: e.id as number, on: false });   // level data gives buttons and gates number ids
 };
 // the gate stands one row above the floor (a toy fence): the car drives under it. Blocks above it reach the ceiling
 EXT_ENTS.tgate = (sc, x, y, e) => {
   const spr = sc.add.sprite(x, y - TILE, 'w12_gate', 0).setOrigin(121 / 220, 320 / 330).setScale(CS).setDepth(4);
-  const cells: any[] = []; for (let r = 1; r <= 7; r++) cells.push(toySolid(sc, e.x, r, null));
+  const cells: (ToySolid | null)[] = []; for (let r = 1; r <= 7; r++) cells.push(toySolid(sc, e.x, r, null));
   (sc.tgates = sc.tgates || {})[e.id!] = { spr, cells };
 };
-function rcEnd(sc: LvScene, rc: any, back: boolean) {
+function rcEnd(sc: LvScene, rc: NonNullable<LvScene['rcOn']>, back: boolean) {
   sc.rcOn = null; const p = sc.player; rc.car.setVelocityX(0); rc.car.setFrame(0); sc.cameras.main.startFollow(p, true, 0.12, 0.1, 0, 60); rc.stand.setFrame(0);
   if (back) { rc.car.setPosition(rc.homeX, rc.homeY); rc.car.setVelocity(0, 0); }
 }
 function openGate(sc: LvScene, id: number) {
   const gt = sc.tgates && sc.tgates[id]; if (!gt) return;
-  gt.cells.forEach((t: number) => dropSolid(sc, t)); [1, 2, 3].forEach((f, i) => sc.time.delayedCall(i * 120, () => gt.spr.active && gt.spr.setFrame(f)));
+  gt.cells.forEach(t => dropSolid(sc, t)); [1, 2, 3].forEach((f, i) => sc.time.delayedCall(i * 120, () => gt.spr.active && gt.spr.setFrame(f)));
   SFX.play('check'); sc.cameras.main.shake(200, 0.004);
 }
 MODES.rc = {
@@ -347,7 +349,7 @@ EXT_ENTS.tbear = (sc, x, y) => {
   k.bossKill = () => { bearClear(sc); for (let i = 0; i < 8; i++) bearFluff(sc, k); bossDown(sc, k, tr('Ведмедя переможено!')); };
   k.bossReset = () => { bearClear(sc); k.state = 'sleep'; k.cyc = 0; k.setPosition(k.homeX, k.homeY); k.setFrame(0); };
 };
-const beFx = (sc: LvScene, o: any) => { (sc.beFx = sc.beFx || []).push(o); return o; };
+const beFx = <T extends Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image>(sc: LvScene, o: T) => { (sc.beFx = sc.beFx || []).push(o); return o; };
 function bearClear(sc: LvScene) { for (const o of sc.beFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.beFx = []; }
 const bearBase = (k: GameMob) => (k.hp > 6 ? 0 : k.hp > 3 ? 4 : 8);
 function bearFluff(sc: LvScene, k: GameMob) {
@@ -394,7 +396,7 @@ function bearPillows(sc: LvScene, k: GameMob) {
 }
 
 // ================= registry: world 12 =================
-const toyLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W12, tiles: TOY, bg: [['w12_room', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: TOY_LOOK, ckTile: 'w12_block', ...o });
+const toyLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W12, tiles: TOY, bg: [['w12_room', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: TOY_LOOK, ckTile: 'w12_block', ...o });
 defLevel(56, toyLevel({ name: tr('Книжкова полиця'), build: buildLevel56, mode: 'books', music: 'music_level1', winText: tr('Полицю пройдено!') }));
 defLevel(57, toyLevel({ name: tr('Конструктор'), build: buildLevel57, mode: 'bricks', music: 'music_level2', winText: tr('Збудовано!') }));
 defLevel(58, toyLevel({ name: tr('Машинка на пульті'), build: buildLevel58, mode: 'rc', music: 'music_level3', winText: tr('Приїхали!') }));
@@ -404,19 +406,19 @@ defLevel(60, toyLevel({ name: tr('Плюшевий Ведмідь'), build: buil
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
-    bagBricks: any;
+    bagBricks: Phaser.GameObjects.Image[];
     bagHud: Phaser.GameObjects.Image;
-    beFx: any;
-    brickC: any;
+    beFx: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image)[];
+    brickC: number;
     ghost: Phaser.GameObjects.Image;
     ghostR: Phaser.GameObjects.Rectangle;
     pogoS: Phaser.GameObjects.Sprite;
     rcOn: ({ x: number; y: number; stand: Phaser.GameObjects.Sprite; car: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody; homeX: number; homeY: number; id: string | number | undefined; done: boolean; } & { done: boolean }) | null;
     rcs: { x: number; y: number; stand: Phaser.GameObjects.Sprite; car: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody; homeX: number; homeY: number; id: string | number | undefined; done: boolean; }[];
     tbags: { x: number; y: number; spr: Phaser.GameObjects.Sprite; }[];
-    tbooks: any;
-    tbuttons: any;
-    tgates: any;
+    tbooks: { x: number; c: number; spr: Phaser.GameObjects.Sprite; wall: (ToySolid | null)[]; icon: Phaser.GameObjects.Text; open: boolean }[];
+    tbuttons: { x: number; y: number; spr: Phaser.GameObjects.Sprite; id: number; on: boolean }[];
+    tgates: { [id: string]: { spr: Phaser.GameObjects.Sprite; cells: (ToySolid | null)[] } };
     brickN: number;
   }
   interface GameMob {

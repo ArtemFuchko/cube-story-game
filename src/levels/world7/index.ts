@@ -4,7 +4,7 @@
 // and the boss Stone Totem (35). Art is baked in the studio (2d-video engine/junglelevel.js → assets/w7_*).
 import { GRAV, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
-import type { LvEntSpec, LvScene } from '../shared/types';
+import type { LvEntSpec, LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
@@ -101,8 +101,8 @@ EXT_ENTS.liana = (sc, x, y, e) => {
   const ring = sc.add.circle(x, ay + len, 22, 0xfff07a, 0.3).setDepth(8); sc.tweens.add({ targets: ring, scale: 1.5, alpha: 0.05, yoyo: true, repeat: -1, duration: 600 });
   (sc.vines = sc.vines || []).push({ x, y: ay, len, img, ring, ang: 0, angV: 0 });
 };
-const ringPos = (v: any) => [v.x - Math.sin(v.ang) * v.len, v.y + Math.cos(v.ang) * v.len];
-function grabVine(sc: LvScene, v: any) {
+const ringPos = (v: LvScene['vines'][number]) => [v.x - Math.sin(v.ang) * v.len, v.y + Math.cos(v.ang) * v.len];
+function grabVine(sc: LvScene, v: LvScene['vines'][number]) {
   const p = sc.player; sc.held = v; p.body.setAllowGravity(false);
   v.angV = Phaser.Math.Clamp(-p.body.velocity.x / v.len, -2.2, 2.2); SFX.tone(400, 700, 0.08, 'triangle', 0.05);
 }
@@ -229,7 +229,7 @@ function buildLevel33() {
 const LAVA = { rest: 10.6 * TILE, rise: 9, rise2: 12, drain: 140 };
 EXT_ENTS.lzone = (sc, x, y, e) => { (sc.zones = sc.zones || []).push({ x0: x, x1: ((e.to as number) + 0.5) * TILE, fast: !!e.fast }); };
 EXT_ENTS.rockfall = (sc, x) => { (sc.rockfalls = sc.rockfalls || []).push({ x, t: 0, warn: null }); };
-function dropRock(sc: LvScene, r: any) {
+function dropRock(sc: LvScene, r: LvScene['rockfalls'][number]) {
   const c = Math.floor(r.x / TILE), gy = floorRow(sc, c, 2) * TILE;
   r.warn = sc.add.rectangle(r.x, gy - 6, 70, 12, 0xff3a2a, 0.8).setStrokeStyle(3, 0x1c1420).setDepth(7);
   sc.tweens.add({ targets: r.warn, alpha: 0.2, yoyo: true, repeat: 3, duration: 110 });
@@ -304,7 +304,7 @@ EXT_ENTS.totem = (sc, x, y) => {
 const totemHeads = (k: GameMob) => Math.max(1, Math.ceil(k.hp / TOTEM.perHead));
 function totemBody(k: GameMob, heads: number, crouch: number | boolean) { const h = TOTEM.h[heads][crouch ? 1 : 0]; k.body.setSize(TOTEM.bodyW, h).setOffset(100, 620 - h); }
 function totemFrame(k: GameMob, heads: number, pose: number) { k.setFrame((3 - heads) * 3 + pose); totemBody(k, heads, pose === 1); }
-function clearLeaves(sc: LvScene) { (sc.leaves || []).forEach((l: any) => l.img.destroy()); sc.leaves = []; }
+function clearLeaves(sc: LvScene) { (sc.leaves || []).forEach(l => l.img.destroy()); sc.leaves = []; }
 function totemUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, heads = totemHeads(k), angry = heads < 3, sp = angry ? (heads === 1 ? 1.6 : 1.3) : 1, gy = 9 * TILE, dir = p.x < k.x ? -1 : 1;
   k.t -= dt * sp; updateShots(sc, dt);
@@ -316,7 +316,7 @@ function totemUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
     if (Math.abs(l.img.x - p.x) < 40 && Math.abs(l.img.y - (p.y - 50)) < 50) sc.hurt(l.vx > 0 ? 1 : -1);
     if (Math.sign(l.vx) !== l.out && Math.abs(l.img.x - k.x) < 40) l.done = true;
   }
-  sc.leaves = sc.leaves.filter((l: any) => { if (l.done) l.img.destroy(); return !l.done; });
+  sc.leaves = sc.leaves.filter(l => { if (l.done) l.img.destroy(); return !l.done; });
   const topKind = heads === 3 ? 'fire' : heads === 2 ? 'leaf' : 'stomp';
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'idle'; k.t = 1200; }
   if (k.state === 'idle') { totemFrame(k, heads, 0); k.graceUntil = Infinity; if (k.t <= 0) { k.state = 'attack'; k.t = 900; k.shotN = 0; } }
@@ -334,7 +334,7 @@ function totemUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 }
 
 // ================= registry: world 7 =================
-const jungleLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W7, bg: [['w7_jungle', 0, 0.1]], tiles: JUNGLE, water: ['w7_mud', 'w7_mud_a'], goal: 'custom', makeGoal: makeTreasure, look: JUNGLE_LOOK, ...o });
+const jungleLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W7, bg: [['w7_jungle', 0, 0.1]], tiles: JUNGLE, water: ['w7_mud', 'w7_mud_a'], goal: 'custom', makeGoal: makeTreasure, look: JUNGLE_LOOK, ...o });
 defLevel(31, jungleLevel({ name: tr('Ліани над болотом'), build: buildLevel31, mode: 'swing7', music: 'music_level1', winText: tr('Болото позаду!') }));
 defLevel(32, jungleLevel({ name: tr('Пліт по річці'), build: buildLevel32, mode: 'raft7', music: 'music_level2', medal: [70, 90, 120], vehicle: 'w7_raft', vehicleScale: 0.5, vehicleDy: 2, rideSpeed: 280, rideText: '🌊',
   tiles: { ...JUNGLE, '#': ['w7_river', 'w7_riverdeep'], H: 'w7_grasstop' }, winText: tr('Річку подолано!') }));
@@ -351,14 +351,14 @@ for (let id = 31; id <= 35; id++) { const prep = LVL[id].prepare; LVL[id].prepar
 declare module '../../engine/game' {
   interface Game {
     crocs: Phaser.GameObjects.Sprite[];
-    grabCd: any;
-    held: any;
+    grabCd: { v: Game['vines'][number]; t: number } | null;
+    held: Game['vines'][number] | null;
     lavaEdge: Phaser.GameObjects.Rectangle;
     lavaImg: Phaser.GameObjects.TileSprite;
-    leaves: any;
+    leaves: { img: Phaser.GameObjects.Image; vx: number; ax: number; out: number; done?: boolean }[];
     raftX: number;
     raftY: number;
-    rockfalls: { x: number; t: number; warn: null; }[];
+    rockfalls: { x: number; t: number; warn: Phaser.GameObjects.Rectangle | null; }[];
     vines: { x: number; y: number; len: number; img: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Arc; ang: number; angV: number; }[];
     zones: { x0: number; x1: number; fast: boolean; }[];
     lavaY: number;

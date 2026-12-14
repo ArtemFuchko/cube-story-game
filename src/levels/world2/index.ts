@@ -41,7 +41,7 @@ EXT_ENTS.house = (sc, x, y) => {
 };
 EXT_ENTS.zdoor = (sc, x, y, e, ei) => {
   const d = sc.add.rectangle(x - 12, y - 46, 44, 92, 0x4a2a1a).setStrokeStyle(5, 0x1c1420).setDepth(2).setOrigin(0.5);
-  (sc.doors = sc.doors || []).push({ x, y, d, done: false, ei });
+  (sc.doors = sc.doors || []).push({ x, y, d, done: false, ei: ei! });   // the level passes every entity its index
 };
 function makeBonfire(sc: LvScene, x: number, y: number) {
   const f = sc.add.sprite(x, y + 6, 'w2_bonfire').setOrigin(0.5, 1).setScale(0.62).setDepth(3).play('w_bonfire');
@@ -171,7 +171,7 @@ MODES.chase = {
   update(sc, dt, time) {
     const cam = sc.cameras.main, p = sc.player, w = sc.scale.width, maxX = sc.L.W * TILE - w;
     if (!sc.won) { if (sc.chaseWait > 0) sc.chaseWait -= dt; else sc.chaseX = Math.min(maxX, sc.chaseX + sc.chaseV * dt / 1000); }
-    cam.scrollX = sc.chaseX; sc.swarm.x = sc.chaseX; sc.swarm.list.forEach((s: Phaser.GameObjects.Sprite, i: number) => { if (s.y != null && i) s.y = 60 + (i - 1) * 78 + Math.sin(time / 200 + i) * 8; });
+    cam.scrollX = sc.chaseX; sc.swarm.x = sc.chaseX; (sc.swarm.list as (Phaser.GameObjects.Graphics | Phaser.GameObjects.Sprite)[]).forEach((s, i) => { if (s.y != null && i) s.y = 60 + (i - 1) * 78 + Math.sin(time / 200 + i) * 8; });
     if (sc.won) return;
     if (p.x < sc.chaseX + 100 && !sc.respawning) { sc.hurt(1); p.x = sc.chaseX + 150; p.setVelocityX(320); }
     if (p.x > sc.chaseX + w - 50) p.x = sc.chaseX + w - 50;
@@ -265,12 +265,12 @@ function newSurfRock(sc: LvScene) {
 }
 function startSurf(sc: LvScene) {
   sc.riding = true; sc.onBoard = true; sc.surfVY = 0; sc.surfV = 250; sc.board.setVisible(true);
-  sc.player.body.setAllowGravity(false); sc.hazards.getChildren().forEach((h: any) => h.body.enable = false);
+  sc.player.body.setAllowGravity(false); sc.hazards.getChildren().forEach(h => (h.body as Phaser.Physics.Arcade.StaticBody).enable = false);
   sc.banner(tr('Серфінг!'), 30);
 }
 function endSurf(sc: LvScene) {
   sc.riding = false; sc.surfV = 0; sc.player.body.setAllowGravity(true); sc.board.setVisible(false);
-  sc.hazards.getChildren().forEach((h: any) => h.body.enable = true);
+  sc.hazards.getChildren().forEach(h => (h.body as Phaser.Physics.Arcade.StaticBody).enable = true);
 }
 
 // ---------- 10: Політ на Фантомі + Грозовий Король (mode fly) ----------
@@ -422,12 +422,12 @@ declare module '../../engine/game' {
     airY: number;
     board: Phaser.GameObjects.Image;
     dark: Phaser.GameObjects.RenderTexture;
-    doors: any;
+    doors: { x: number; y: number; d: Phaser.GameObjects.Rectangle; done: boolean; ei: number }[];
     lightImg: Phaser.GameObjects.Image;
     lights2: { x: number; y: number; r: number; lit: boolean; }[];
     orbs: { o: Phaser.GameObjects.Arc; vx: number; life: number; }[];
     pillars2: { x: number; top: number; h: number; hit: boolean; }[];
-    swarm: any;
+    swarm: Phaser.GameObjects.Container;
     tclouds: { x: number; y: number; c: Phaser.GameObjects.Container; z: Phaser.GameObjects.Graphics; t: number; }[];
     vents: { x: number; y: number; t: number; }[];
     boardOn: boolean;

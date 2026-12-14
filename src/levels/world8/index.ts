@@ -6,7 +6,7 @@
 // Art is baked in the studio (2d-video engine/cyberlevel.js → assets/w8_*).
 import { CS, MOBS, ROWS, SFX, TILE, WORLDS } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, mountUp, shoot, updateShots } from '../shared/combat';
 import { txt } from '../../ui/ui';
@@ -21,7 +21,7 @@ MODE_KEYS.push('holos', 'terms', 'labDoors', 'barriers', 'megaG');
 // H = crate steps, C = lab walls and ceiling, I = holo-bridge tiles, G = lab door column (no K: it is the spike tile in engine/game.ts)
 const CYBER = { '#': ['w8_street', 'w8_streetdeep'], '=': 'w8_ledge', S: 'w8_glass', D: 'w8_glasstop', H: 'w8_crate', C: 'w8_metal', I: 'w8_holo', G: 'w8_metal' };
 const LAB = { ...CYBER, '#': ['w8_metaltop', 'w8_metal'] };
-const CYBER_BG = [['w8_city', 0, 0.25]];
+const CYBER_BG: LvLevel['bg'] = [['w8_city', 0, 0.25]];
 const CYBER_LOOK = { tint: [0xffffff, 0xeef0ff], haze: [0x2a1e5a, 0.3], lip: [0x3ef0ff, 0.95] };
 const CY_RED = 0xff4a4a, CY_CYAN = 0x3ef0ff;
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
@@ -83,7 +83,7 @@ MOBS.pod = { tex: 'w8_pod', body: [20, 45, 345, 130], hp: 999, speed: 0, init: t
 // ---------- holo-bridges (new mechanic) ----------
 // b.plat(a, e, row, 'I') lays the tiles; ent('holo', a, row, { e, per, ph }) sets the rhythm. 0..55% solid, ..78% warning, rest gone.
 EXT_ENTS.holo = (sc, x, y, e) => {
-  const a = Math.floor(x / TILE), z = e.e!, row = e.row, tiles: any[] = [];
+  const a = Math.floor(x / TILE), z = e.e!, row = e.row, tiles: Phaser.Types.Physics.Arcade.ImageWithStaticBody[] = [];
   for (let c = a; c <= z; c++) { const t = sc.tileAt && sc.tileAt[c + ',' + row]; if (t) tiles.push(t); }
   for (const c of [a - 0.5, z + 1.5]) sc.add.image(c * TILE, row * TILE + TILE * 0.62, 'w8_emit', 0).setOrigin(0.5, 1).setScale(CS * 0.9).setDepth(3);
   (sc.holos = sc.holos || []).push({ tiles, per: e.per || 3600, ph: e.ph || 0, st: -1 });
@@ -109,7 +109,7 @@ EXT_ENTS.terminal = (sc, x, y, e) => {
   const im = sc.add.sprite(x, y, 'w8_terminal', 0).setOrigin(0.5, 1).setScale(CS).setDepth(3);
   const hint = txt(sc, x, y - 150, '⚔︎', 20, '#ffd23f', 5).setDepth(3);
   sc.tweens.add({ targets: hint, y: hint.y - 10, yoyo: true, repeat: -1, duration: 500, ease: 'Sine.inOut' });
-  (sc.terms = sc.terms || []).push({ x, y, im, hint, id: e.id, st: 0 });
+  (sc.terms = sc.terms || []).push({ x, y, im, hint, id: e.id!, st: 0 });
 };
 function updateTerminals(sc: LvScene) {
   const p = sc.player;
@@ -321,7 +321,7 @@ function megaFistGo(sc: LvScene, k: GameMob) {
 }
 
 // ================= registry: world 8 =================
-const cyberLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W8, bg: CYBER_BG, tiles: CYBER, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CYBER_LOOK, mode: 'cyber', ...o });
+const cyberLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W8, bg: CYBER_BG, tiles: CYBER, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CYBER_LOOK, mode: 'cyber', ...o });
 defLevel(36, cyberLevel({ name: tr('Вулиці майбутнього'), build: buildLevel36, music: 'music_level1', winText: tr('Вулиці пройдено!') }));
 defLevel(37, cyberLevel({ name: tr('Летюча машина'), build: buildLevel37, mode: 'carfly', storm: false, flySpeed: 200, medal: [100, 140, 190], ckTile: 'w8_crate', music: 'music_level2', winText: tr('Долетіли!') }));
 defLevel(38, cyberLevel({ name: tr('Голо-мости'), build: buildLevel38, music: 'music_level3', winText: tr('Голо-мости пройдено!') }));
@@ -332,10 +332,10 @@ defLevel(40, cyberLevel({ name: tr('Мега-Робот'), build: buildLevel40, 
 declare module '../../engine/game' {
   interface Game {
     barriers: { x: number; y: number; top: number; lo: Phaser.GameObjects.Sprite; hi: Phaser.GameObjects.Sprite; beam: Phaser.GameObjects.Image; per: number; ph: number; }[];
-    holos: any;
-    labDoors: any;
+    holos: { tiles: Phaser.Types.Physics.Arcade.ImageWithStaticBody[]; per: number; ph: number; st: number }[];
+    labDoors: { [id: string]: { col: number; im: Phaser.GameObjects.Sprite } };
     megaG: Phaser.GameObjects.Graphics;
-    terms: any;
+    terms: { x: number; y: number; im: Phaser.GameObjects.Sprite; hint: Phaser.GameObjects.Text; id: string | number; st: number }[];
   }
   interface GameMob {
     angryT: number;

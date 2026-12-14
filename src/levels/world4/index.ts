@@ -153,7 +153,7 @@ export function updateLevers(sc: LvScene) {
   const p = sc.player;
   for (const L of sc.levers || []) {
     if (L.on || p.attacking <= 0 || Math.abs(p.x - L.x) > 90 || Math.abs(p.y - L.y) > 80) continue;
-    L.on = true; L.h.setAngle(35); L.k.setFillStyle(0x7ddc5a); L.put(); SFX.play('check');
+    L.on = true; L.h.setAngle(35); L.k.setFillStyle(0x7ddc5a); L.put!(); SFX.play('check');
     const cx = sc.gates && sc.gates[L.id]; if (cx == null) continue;
     for (let r = 0; r < ROWS; r++) { const key = cx + ',' + r, t = sc.tileAt && sc.tileAt[key]; if (t) { sc.L.grid[r][cx] = '.'; t.body.enable = false; sc.tweens.add({ targets: t, y: t.y - 140, alpha: 0, delay: r * 40, duration: 500, onComplete: () => t.destroy() }); delete sc.tileAt[key]; } }
     sc.banner(tr('Двері відчинено!'), 24); sc.cameras.main.shake(250, 0.005);
@@ -174,7 +174,7 @@ function buildLevel18() {
   b.ent('end', 194);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Вежа порталів') };
 }
-EXT_ENTS.pad = (sc, x, y, e) => { const im = sc.add.image(x, y - 6, 'w4_pad').setDisplaySize(TILE * 1.4, 18).setDepth(3); (sc.pads = sc.pads || []).push({ x, y, to: e.to, im }); const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.25).setDepth(3); sc.tweens.add({ targets: r, alpha: 0.05, scaleX: 1.3, yoyo: true, repeat: -1, duration: 600 }); };
+EXT_ENTS.pad = (sc, x, y, e) => { const im = sc.add.image(x, y - 6, 'w4_pad').setDisplaySize(TILE * 1.4, 18).setDepth(3); (sc.pads = sc.pads || []).push({ x, y, to: e.to!, im }); const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.25).setDepth(3); sc.tweens.add({ targets: r, alpha: 0.05, scaleX: 1.3, yoyo: true, repeat: -1, duration: 600 }); };
 EXT_ENTS.padx = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id!] = { x, y }; const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.18).setDepth(3); };
 export function updatePads(sc: LvScene, dt: number) {
   const p = sc.player; sc.padCd = Math.max(0, (sc.padCd || 0) - dt);
@@ -297,11 +297,13 @@ defLevel(20, { name: tr('Тіньовий Дракон'), build: buildLevel20, m
 declare module '../../engine/game' {
   interface Game {
     darts: { x: number; y: number; dir: number; t: number; at: number; }[];
-    gates: any;
-    levers: any;
+    gates: { [id: string]: number };
+    levers: { x: number; y: number; h: Phaser.GameObjects.Rectangle; k: Phaser.GameObjects.Arc; on: boolean; id: number; put?: () => void }[];
     mplatG: Phaser.Physics.Arcade.Group;
+    // any until world15 passes it to events.off with a ! (as here); then (() => void) | null
     mplatSync: any;
-    mplats: any;
+    // a moving platform: deco is the drawing that follows it
+    mplats: { x: number; y: number; body: Phaser.Physics.Arcade.Body; x0: number; x1: number; y0: number; y1: number; spd: number; deco?: { setPosition(x: number, y: number): unknown } }[];
     towers: { x: number; top: number; bot: number; hit: boolean; }[];
   }
   interface GameMob {

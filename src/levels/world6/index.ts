@@ -5,7 +5,7 @@
 // Art is baked in the studio (2d-video engine/citylevel.js → assets/w6_*).
 import { CS, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import type { LevelBuilder } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, splash, stompCheck, updateShots } from '../shared/combat';
@@ -21,12 +21,12 @@ const W6 = ['w6_street', 'w6_bridge', 'w6_sewerbg', 'w6_flood', 'w6_site', 'w6_t
   'w6_can', 'w6_bag', 'w6_lid', 'w6_ratking'];
 MODE_KEYS.push('puddles', 'slipT', 'slipDir', 'cars', 'lanes', 'bounceT', 'hydrants', 'floods', 'junk', 'surfaces', 'inFlood', 'onHook', 'hookCd', 'hooks');
 const CITY = { '#': ['w6_kerb', 'w6_asphalt'], '=': 'w6_concrete', S: 'w6_brick', D: 'w6_asphalt', H: 'w6_sewer', C: 'w6_sewer', K: 'k5_spikes' };
-const CITY_BG = [['w6_street', 0, 0.25]];
+const CITY_BG: LvLevel['bg'] = [['w6_street', 0, 0.25]];
 const CITY_LOOK = { tint: [0xffffff, 0xe8ecf0], haze: [0x9aaabc, 0.08], lip: [0xe8e8e0, 0.9] };
 const hush6 = (sc: LvScene, fn: () => void) => { const b = sc.banner; sc.banner = () => {}; try { return fn(); } finally { sc.banner = b; } };
 // a backdrop for one stretch of the level: drawn above the level backdrop but below the tiles (same depth 0, display order)
 const zoneImage = (sc: LvScene, key: string, a: number, e: number) => { const im = sc.add.image(a * TILE, 0, key).setOrigin(0).setDisplaySize((e - a + 1) * TILE, WORLD_H).setDepth(0);
-  sc.children.sendToBack(im); ([] as any[]).concat(sc.bg || []).slice().reverse().forEach(l => l && l.active && sc.children.sendToBack(l)); return im; };
+  sc.children.sendToBack(im); ([] as LvScene['bg']).concat(sc.bg || []).slice().reverse().forEach(l => l && l.active && sc.children.sendToBack(l)); return im; };
 
 // ---------- mobs ----------
 MOBS.rat = { tex: 'w6_rat', body: [40, 30, 100, 56], hp: 1, speed: 150, rate: 12 };
@@ -100,12 +100,12 @@ function updateHydrants(sc: LvScene, dt: number) {
 // manhole down (open, steam, a falling arrow icon) and the spot where it comes out; standing on it moves the hero there
 EXT_ENTS.manhole = (sc, x, y, e) => {
   sc.add.sprite(x, y + 6, 'w6_manhole_open', 0).setOrigin(0.36, 0.87).setScale(CS).setDepth(3);
-  (sc.pads = sc.pads || []).push({ x, y, to: e.to });
+  (sc.pads = sc.pads || []).push({ x, y, to: e.to! });
   const a = sc.add.sprite(x, y - 70, 'w6_exit', 0).setScale(CS * 0.8).setDepth(3).setFlipY(true); sc.tweens.add({ targets: a, y: y - 56, yoyo: true, repeat: -1, duration: 420 });
 };
 EXT_ENTS.manholex = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id!] = { x, y }; sc.add.image(x, y + 4, 'w6_manhole').setScale(CS).setDepth(3); };
 // exit plate under a light shaft: chevrons rise, standing on it climbs out
-EXT_ENTS.exitpad = (sc, x, y, e) => { sc.add.sprite(x, y + 4, 'w6_exit', 0).setOrigin(0.5, 0.97).setScale(CS).setDepth(3).play('w6_exit_up'); (sc.pads = sc.pads || []).push({ x, y, to: e.to }); };
+EXT_ENTS.exitpad = (sc, x, y, e) => { sc.add.sprite(x, y + 4, 'w6_exit', 0).setOrigin(0.5, 0.97).setScale(CS).setDepth(3).play('w6_exit_up'); (sc.pads = sc.pads || []).push({ x, y, to: e.to! }); };
 
 MODES.bridge6 = {
   update(sc, dt) {
@@ -155,9 +155,9 @@ function buildLevel27() {
   b.ent('end', 196);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Зустрічна смуга') };
 }
-EXT_ENTS.lane = (sc, x, y, e) => { (sc.lanes = sc.lanes || []).push({ a: e.a! * TILE, e: e.e! * TILE, y, gap: e.gap, t: 600 }); };
+EXT_ENTS.lane = (sc, x, y, e) => { (sc.lanes = sc.lanes || []).push({ a: e.a! * TILE, e: e.e! * TILE, y, gap: e.gap!, t: 600 }); };
 const CAR = { half: 125, roof: 104, hood: 70 };
-function spawnCar(sc: LvScene, L: any) {
+function spawnCar(sc: LvScene, L: LvScene['lanes'][number]) {
   const kind = Phaser.Math.Between(0, 2), im = sc.add.sprite(L.e + 160, L.y + 2, 'w6_carlit', kind).setScale(CS).setDepth(9).setFlipX(true);
   im.setOrigin(0.66, 0.97);
   sc.time.delayedCall(900, () => im.active && im.setTexture('w6_car', kind));
@@ -181,10 +181,10 @@ MODES.traffic6 = {
       if (p.body.velocity.y > 0 && p.body.bottom < top + 22) { p.setVelocityY(-760); p.y = top - 1; sc.bounceT = 300; SFX.play('jump'); sc.puff(p.x, top); }
       else if (p.inv <= 0) { sc.hurt(-1); p.setVelocity(-260, -420); }
     }
-    sc.cars = sc.cars.filter((c: any) => !c.dead);
+    sc.cars = sc.cars.filter(c => !c.dead);
     updateHydrants(sc, dt); updateShots(sc, dt); stompCheck(sc, dt);
   },
-  respawn(sc) { (sc.cars || []).forEach((c: any) => c.im.destroy()); sc.cars = []; (sc.lanes || []).forEach((L: any) => L.t = 1200); clearShots(sc); },
+  respawn(sc) { (sc.cars || []).forEach(c => c.im.destroy()); sc.cars = []; (sc.lanes || []).forEach(L => L.t = 1200); clearShots(sc); },
 };
 
 // ---------- 28: Люки (street → sewer → flooded tunnel → sewer → street) ----------
@@ -224,7 +224,7 @@ EXT_ENTS.junk = (sc, x, y, e) => {
   (sc.junk = sc.junk || []).push({ im, x, y: yy, ph: Math.random() * 6, r: e.k === 'w6_bag' ? 44 : 34 });
 };
 EXT_ENTS.surface = (sc, x, y, e) => {
-  (sc.surfaces = sc.surfaces || []).push({ x, to: e.to });
+  (sc.surfaces = sc.surfaces || []).push({ x, to: e.to! });
   const g = sc.add.graphics().setDepth(2); g.fillStyle(0xfff6c8, 0.22); g.fillTriangle(x - 40, 0, x + 40, 0, x, 6 * TILE); g.fillStyle(0xfff6c8, 0.5); g.fillRect(x - 46, 0, 92, 10);
   const a = sc.add.sprite(x, 2.4 * TILE, 'w6_exit', 0).setScale(CS).setDepth(3).play('w6_exit_up'); sc.tweens.add({ targets: a, y: a.y - 12, yoyo: true, repeat: -1, duration: 500 });
 };
@@ -367,7 +367,7 @@ function ratKingUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 
 // ================= registry: world 6 =================
 function cityAnims(sc: LvScene) { if (sc.textures.exists('w6_exit') && !sc.anims.exists('w6_exit_up')) sc.anims.create({ key: 'w6_exit_up', frames: sc.anims.generateFrameNumbers('w6_exit', { start: 0, end: 2 }), frameRate: 6, repeat: -1 }); }
-const cityLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W6, bg: CITY_BG, tiles: CITY, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CITY_LOOK, ...o });
+const cityLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W6, bg: CITY_BG, tiles: CITY, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CITY_LOOK, ...o });
 defLevel(26, cityLevel({ name: tr('Під мостом'), build: buildLevel26, mode: 'bridge6', music: 'music_level1', medal: [110, 160, 220], bg: [['w6_bridge', 0, 0.2]],
   tiles: { ...CITY, '#': ['w6_cobble', 'w6_cobble'], '=': 'w6_deck' }, winText: tr('Мости пройдено!') }));
 defLevel(27, cityLevel({ name: tr('Зустрічна смуга'), build: buildLevel27, mode: 'traffic6', music: 'music_level2', tiles: { ...CITY, '#': ['w6_road', 'w6_asphalt'], '=': 'w6_kerb' }, winText: tr('Дорогу перейдено!') }));
@@ -381,20 +381,21 @@ for (const id of [26, 27, 28, 29, 30]) { const L = LVL[id], prep = L.prepare; L.
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
-    cars: any;
+    cars: { im: Phaser.GameObjects.Sprite; L: Game['lanes'][number]; v: number; dead?: boolean }[];
     floods: { a: number; e: number; }[];
+    // any: world14 keeps other objects under the same name (lasso hooks); one shape for both needs world14 typed first
     hooks: any;
     hydrants: { im: Phaser.GameObjects.Sprite; x: number; y: number; dir: number; t: number; st: number; }[];
     inFlood: boolean;
     junk: { im: Phaser.GameObjects.Image; x: number; y: number; ph: number; r: number; }[];
-    lanes: any;
-    obstacles: any;
+    lanes: { a: number; e: number; y: number; gap: number; t: number }[];
+    obstacles: { x: number; top: number; w: number; hit: boolean; roof?: boolean }[];
     onHook: null;
-    padTo: any;
-    pads: any;
+    padTo: { [id: string]: { x: number; y: number } };
+    pads: { x: number; y: number; to: string | number; im?: Phaser.GameObjects.Image }[];
     puddles: { x: number; y: number; cool: number; }[];
     slipDir: number;
-    surfaces: any;
+    surfaces: { x: number; to: string | number }[];
     bounceT: number;
     hookCd: number;
     slipT: number;
