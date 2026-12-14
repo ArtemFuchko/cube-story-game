@@ -42,7 +42,7 @@ mixin(Game, class {
     if ((m.body.blocked.left && m.dir < 0) || (m.body.blocked.right && m.dir > 0) || (m.body.blocked.down && !solidBelow)) m.dir *= -1;
     // chase a bit when hero is near
     const dx = this.player.x - m.x, near = Math.abs(dx) < 260 && Math.abs(this.player.y - m.y) < 120 && solidBelow; if (near) m.dir = Math.sign(dx) || m.dir;
-    m.setVelocityX(m.dir * (near && m.type === 'stray' ? 100 : m.speed)); m.setFlipX(m.dir < 0);
+    const chase = MOBS[m.type] && MOBS[m.type].chaseSpeed; m.setVelocityX(m.dir * (near && chase ? chase : m.speed)); m.setFlipX(m.dir < 0);
   }
   ceilBelow(this: Game, x: number) { const tx = Math.floor(x / TILE); let r = 0; while (r < ROWS && this.L.grid[r][tx] === 'C') r++; return r * TILE; }
   updateHanger(this: Game, m: GameMob) {
