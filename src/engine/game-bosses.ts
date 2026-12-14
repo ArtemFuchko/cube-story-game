@@ -623,3 +623,12 @@ mixin(Game, class {
     });
   }
 });
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module './game' {
+  interface GameMob {
+    hangMode: boolean;
+    smashCd: number;
+    volleys: number;
+  }
+}

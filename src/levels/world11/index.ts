@@ -24,7 +24,7 @@ const DECK = { '#': ['w11_decktop', 'w11_hull'], '=': 'w11_beam', S: 'w11_hull',
 const ISLE = { '#': ['w11_sandtop', 'w11_sand'], '=': 'w11_rocktop', S: 'w11_rock', C: 'w11_cave', D: 'w11_planks', H: 'w11_crate' };
 const SEA_LOOK = { tint: [0xffffff], haze: [0x204060, 0.1], lip: [0xfff0c0, 0.9] };
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
-const prOff = (d: any) => d * 0.5 * CS;
+const prOff = (d: number) => d * 0.5 * CS;
 const GY9 = 9 * TILE;
 
 // the deck tips: rotate the camera a little and zoom in, so the corners never show the empty space
@@ -136,7 +136,7 @@ function enterHold(sc: LvScene, room: any) {
   if (sc.tiltS !== 'calm') { sc.tiltS = 'calm'; sc.tiltT = 3000; tiltCam(sc, 0); sc.tiltIcon.setVisible(false); }
   SFX.noise(0.3, 0.12, 500); for (let i = 0; i < 6; i++) bubbleAt(sc, p.x + Phaser.Math.Between(-30, 30), p.y - 40, i % 2);
 }
-function leaveHold(sc: LvScene, toDeck: any) {
+function leaveHold(sc: LvScene, toDeck: boolean) {
   const p = sc.player, R = sc.inHold && sc.L.rooms[sc.inHold - 1];
   sc.inHold = 0; p.body.setAllowGravity(true); deckBounds(sc);
   sc.bg[0].setTexture('w11_deck'); sc.holdTint.setVisible(false); sc.airIcon2.setVisible(false); sc.airG.clear();
@@ -197,7 +197,7 @@ MODES.storm = {
 // The holds sit left of the deck, out of sight, so the finish line never touches them.
 function buildLevel51() {
   const O = 72, b = mk(O + 200), G = b.G, holes = [[40, 42], [96, 98], [152, 154]], rooms: { x0: number; exitX: number }[] = [];
-  const ent = (t: string, x: number, row?: any, ex?: any) => b.ent(t, x + O, row, ex), gems = (a: any, e: any, row: number) => b.gems(a + O, e + O, row), plat = (a: any, e: any, row: number, ch?: any) => b.plat(a + O, e + O, row, ch);
+  const ent = (t: string, x: number, row?: number, ex?: any) => b.ent(t, x + O, row, ex), gems = (a: number, e: number, row: number) => b.gems(a + O, e + O, row), plat = (a: number, e: number, row: number, ch?: string) => b.plat(a + O, e + O, row, ch);
   b.ground(0, O - 1, 'S', 0); b.ground(O, O + 199);
   holes.forEach(([a, e], i) => {
     for (let x = a + O; x <= e + O; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.');
@@ -227,7 +227,7 @@ function shipBox(s: any) {
   if (s.raft) return { l: s.spr.x - 70 * s.k, r: s.spr.x + 70 * s.k, t: s.spr.y - 130 * s.k, b: s.spr.y };
   const W = 160 + s.size * 90; return { l: s.spr.x - (W + 40) * 0.45 * s.k, r: s.spr.x + (W + 40) * 0.45 * s.k, t: s.spr.y - (320 + s.size * 30) * 0.45 * s.k, b: s.spr.y };
 }
-function newShip(sc: LvScene, li: any) {
+function newShip(sc: LvScene, li: number) {
   const L = LANES[li], R = sc.cameras.main.scrollX + sc.scale.width, raft = li > 0 && Math.random() < 0.25 && !sc.ships.some((s: any) => s.raft);
   const size = raft ? 0 : li === 0 ? (sc.sunk >= 2 && !sc.ships.some((s: any) => s.size === 3) ? 3 : 1) : li === 1 ? 2 : 1;
   const spr = raft ? sc.add.sprite(R + 100, L.y, 'w11_raft', 0).setOrigin(0.5, 300 / 340).setScale(L.k * 1.4)
@@ -358,8 +358,8 @@ MODES.isle = {
 };
 function buildLevel53() {
   const b = mk(210), G = b.G;
-  const cliff = (a: any, e: any, top: number) => { b.plat(a, e, top, '='); for (let y = top + 1; y < ROWS; y++) b.plat(a, e, y, 'S'); };
-  const cave = (a: any, e: any) => b.ceil(a, e, 4, 'C');
+  const cliff = (a: number, e: number, top: number) => { b.plat(a, e, top, '='); for (let y = top + 1; y < ROWS; y++) b.plat(a, e, y, 'S'); };
+  const cave = (a: number, e: number) => b.ceil(a, e, 4, 'C');
   b.ground(0, 209); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('pdig', 14, G, { loot: 'chest' }); b.ent('pcrab', 22); b.plat(26, 29, 5, '='); b.gems(26, 29, 4);
   b.pool(33, 36, 'W', G); b.gems(33, 36, 6); b.ent('check', 40);
@@ -378,7 +378,7 @@ const SHOT_V = 900;
 EXT_ENTS.pcannon = (sc, x, y) => { const spr = sc.add.sprite(x, y, 'w11_cannon', 0).setOrigin(240 / 700, 600 / 620).setScale(CS).setDepth(9); (sc.cannons = sc.cannons || []).push({ x, y, spr }); };
 EXT_ENTS.pring = (sc, x, y) => { const im = sc.add.sprite(x, y + 6, 'w11_ring', 0).setOrigin(0.5, 60 / 80).setScale(CS).setDepth(2); (sc.rings = sc.rings || []).push({ x, y, im }); };
 // in flight the hero spins round the middle of the body, not round the feet: the origin moves there, the body stays put
-function ballPivot(p: any, on: any) {
+function ballPivot(p: any, on: boolean) {
   if (!!p.ballPivot === on) return; p.ballPivot = on; const d = (335 - 237) * p.scaleY;
   p.setOrigin(0.5, (on ? 237 : 335) / 350).setPosition(p.x, p.y + (on ? -d : d)); if (!on) p.setAngle(0);
 }
@@ -524,3 +524,34 @@ defLevel(52, seaLevel({ name: tr('Морський бій'), build: buildLevel52
 defLevel(53, seaLevel({ name: tr('Острів скарбів'), build: buildLevel53, mode: 'isle', tiles: ISLE, bg: [['w11_isle', 0, 0.25]], music: 'music_level3', winText: tr('Скарб знайдено!') }));
 defLevel(54, seaLevel({ name: tr('Постріл з гармати'), build: buildLevel54, mode: 'launch', bg: [['w11_sea', 0, 0.2]], medal: [90, 130, 180], music: 'music_level4', winText: tr('Долетіли!') }));
 defLevel(55, seaLevel({ name: tr('Капітан Восьминіг'), build: buildLevel55, music: 'music_level5', medal: [150, 210, 290], winText: tr('Море врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    aimI: number;
+    aimRep: number;
+    aimT: number;
+    canCd: number;
+    charging: boolean;
+    fireCd: number;
+    flyBall: boolean;
+    power: number;
+    shipT: number;
+    shotCd: number;
+    sunk: number;
+    tiltDir: number;
+    tiltS: string;
+    tiltT: number;
+    trailT: number;
+    wind: number;
+    windT: number;
+  }
+  interface GameMob {
+    carry: boolean;
+    dcd: number;
+    dive: null | { x: number; y: number; };
+    rollV: number;
+    up: boolean;
+    zone: number[];
+  }
+}

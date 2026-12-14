@@ -19,7 +19,7 @@ MODE_KEYS.push('geys', 'dip', 'dipNeck', 'dipX', 'neckV', 'neckKeys', 'rexImg', 
 const DINO = { '#': ['w10_sandtop', 'w10_sand'], '=': 'w10_ledge', S: 'w10_spring', D: 'w10_springtop', H: 'w10_bone', C: 'w10_fossil' };
 const DINO_LOOK = { tint: [0xffffff, 0xffffff], haze: [0xe8a070, 0.06], lip: [0xffe6a8, 0.9] };
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
-const dnOff = (d: any) => d * 0.5 * CS;
+const dnOff = (d: number) => d * 0.5 * CS;
 const GROUND_Y = 9 * TILE;
 
 // ---------- mobs ----------
@@ -136,7 +136,7 @@ const NECK_TIP = Array.from({ length: NECK_N + 1 }, (_, i) => {
   for (let k = 1; k <= 7; k++) { const a = a0 * (1 - (k / 7) * 0.55); px += Math.cos(a) * 78; py -= Math.sin(a) * 78; }
   return [dnOff((px + 46) * DIP_S), dnOff((py - 46) * DIP_S)];
 });
-const neckTipAt = (v: any) => { const f = Math.min(NECK_N, Math.round(v * NECK_N)); return NECK_TIP[f]; };
+const neckTipAt = (v: number) => { const f = Math.min(NECK_N, Math.round(v * NECK_N)); return NECK_TIP[f]; };
 MODES.neck = {
   ahead: true,
   create(sc) {
@@ -247,8 +247,8 @@ const makeNest = (sc: LvScene, x: number, y: number) => { const n = sc.add.sprit
 // ---------- 46: Долина гейзерів (two tiers; geysers throw the hero to the top one) ----------
 function buildLevel46() {
   const b = mk(200), G = b.G;
-  const tier = (a: any, e: any) => { b.plat(a, e, 3, '#'); b.plat(a, e, 4, '#'); };
-  const spring = (a: any, e: any) => { b.ground(a, e, 'D', G); for (let x = a; x <= e; x++) for (let y = G + 1; y < ROWS; y++) b.set(x, y, 'S'); };
+  const tier = (a: number, e: number) => { b.plat(a, e, 3, '#'); b.plat(a, e, 4, '#'); };
+  const spring = (a: number, e: number) => { b.ground(a, e, 'D', G); for (let x = a; x <= e; x++) for (let y = G + 1; y < ROWS; y++) b.set(x, y, 'S'); };
   b.ground(0, 14); b.ent('start', 3); b.gems(5, 8, 7); b.ent('compy', 12);
   spring(15, 22); b.ent('gey', 18, G, { h: 4.5 }); b.gems(18, 18, 3); b.plat(21, 24, 5, '='); b.gems(21, 24, 4);
   b.ground(23, 40); b.ent('check', 26); b.ent('raptor', 33); b.plat(36, 38, 5, '='); b.ent('chest', 37, 5);
@@ -269,7 +269,7 @@ function buildLevel46() {
 function buildLevel47() {
   const b = mk(240);
   b.ground(0, 239); b.ent('start', 6);
-  const arch = (a: any, e: any, to: any) => b.ceil(a, e, to, 'C');
+  const arch = (a: number, e: number, to: number) => b.ceil(a, e, to, 'C');
   b.gems(14, 18, 5); b.gems(24, 28, 2); arch(34, 37, 3); b.gems(34, 37, 5);
   b.gems(44, 48, 1); b.ent('ptero', 54, 3); arch(60, 63, 1); b.gems(60, 63, 4); b.ent('check', 66);
   b.gems(70, 73, 2); arch(78, 80, 3); arch(86, 88, 3); b.gems(81, 85, 1); b.ent('ptero', 94, 2);
@@ -385,3 +385,19 @@ defLevel(47, dinoLevel({ name: tr('Шия диплодока'), build: buildLeve
 defLevel(48, dinoLevel({ name: tr('Тупіт Ті-Рекса'), build: buildLevel48, mode: 'stomp', medal: [90, 105, 130], chaseSpeed: 150, music: 'music_level3', winText: tr('Ті-Рекс відстав!') }));
 defLevel(49, dinoLevel({ name: tr('Яйце додому'), build: buildLevel49, mode: 'egg', makeGoal: makeNest, music: 'music_level4', winText: tr('Яйце вдома!') }));
 defLevel(50, dinoLevel({ name: tr('Логово Ті-Рекса'), build: buildLevel50, bg: [['w10_sky', 0, 0.05], ['w10_lair', 0, 0.3]], music: 'music_level5', medal: [150, 210, 290], goal: 'portal', winText: tr('Динозаврів врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    dipX: number;
+    eggCd: number;
+    eggHearts: number;
+    neckV: number;
+    nestX: number;
+    stompT: number;
+  }
+  interface GameMob {
+    dizzyCd: number;
+    leapCd: number;
+  }
+}

@@ -5,7 +5,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/romelevel.js → assets/w18_*).
 import { CS, JUMP, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvInput, LvScene } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, stompCheck } from '../shared/combat';
 import { makeTreasure } from '../world2/index';
@@ -22,7 +22,7 @@ const ROME = { '#': ['w18_stonetop', 'w18_stone'], '=': 'w18_marble', D: 'w18_ca
 const ROME_LOOK = { tint: [0xffffff, 0xffffff], haze: [0xf0d8b0, 0.05], lip: [0xfff0c8, 0.9] };
 const RM_GY = 9 * TILE;
 // a baked sprite with the origin the studio gave it (feet or centre), at the character scale
-function rmSpr(sc: LvScene, x: number, y: number, key: any, f = 0, k = 1) {
+function rmSpr(sc: LvScene, x: number, y: number, key: string, f = 0, k = 1) {
   const m = (sc.cache.json.get('man') || {})[key] || { ox: 0.5, oy: 0.5 };
   return sc.add.sprite(x, y, key, f).setOrigin(m.ox, m.oy).setScale(CS * k);
 }
@@ -33,7 +33,7 @@ function rmHit(sc: LvScene, obj: any, x: number, y: number, rx = 64, ry = 90) {
   return false;
 }
 // the ordinary walk and jump, for the modes that read ▼ themselves (so it does not start a slide)
-function rmWalk(sc: LvScene, c: any, onGround: any, k = 1) {
+function rmWalk(sc: LvScene, c: LvInput, onGround: boolean, k = 1) {
   const p = sc.player, vx = (c.right ? 1 : 0) - (c.left ? 1 : 0);
   p.setVelocityX(vx * RUN * k * (p.attacking > 0 && onGround ? 0.35 : 1));
   if (vx) { p.facing = vx; p.setFlipX(vx < 0); }
@@ -41,7 +41,7 @@ function rmWalk(sc: LvScene, c: any, onGround: any, k = 1) {
   if (!c.jump && p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85);
 }
 const rmGem = (sc: LvScene, x: number, y: number) => { const d = sc.dias.create(x, y, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); };
-function rmShards(sc: LvScene, x: number, y: number, col: any) {
+function rmShards(sc: LvScene, x: number, y: number, col: number) {
   for (let i = 0; i < 5; i++) {
     const r = sc.add.rectangle(x + Phaser.Math.Between(-14, 14), y + Phaser.Math.Between(-14, 14), 12, 9, i % 2 ? col : 0x8a5e32).setStrokeStyle(3, 0x1c1420).setDepth(12);
     sc.tweens.add({ targets: r, x: r.x + Phaser.Math.Between(-80, 80), y: r.y - Phaser.Math.Between(20, 70), angle: Phaser.Math.Between(-200, 200), alpha: 0, duration: 520, ease: 'Quad.out', onComplete: () => r.destroy() });
@@ -505,7 +505,7 @@ function buildLevel87() {
   const b = mk(210);
   b.ground(0, 209); b.ent('start', 4); b.gems(8, 12, 7);
   const tower = (x: number, top = 4) => b.ent('tower', x, top);
-  const roof = (a: any, e: any) => b.ceil(a, e, 5, 'C');
+  const roof = (a: number, e: number) => b.ceil(a, e, 5, 'C');
   b.ent('dummy', 18); tower(30); b.gems(24, 34, 8); b.ent('check', 38);
   roof(44, 60); b.ent('ram', 62); b.gems(46, 58, 8); b.ent('check', 64);
   tower(78); tower(88, 3); b.gems(76, 90, 8); b.ent('dummy', 94); b.ent('check', 98);
@@ -522,7 +522,7 @@ function buildLevel88() {
   b.ground(0, 279); b.ent('start', 4);
   b.ent('rival', 16, 9, { team: 'b', lane: 0, v: 300 }); b.ent('rival', 28, 9, { team: 'g', lane: 1, v: 306 });
   // gems hang at the hero's chest in one lane (0 near, 1 middle, 2 far): the hero is taller than a lane, so higher or lower they are caught from the next lane too
-  const lg = (a: any, e: any, l: any) => b.gems(a, e, (RC_LANE[l] - 70) / TILE - 0.5);
+  const lg = (a: number, e: number, l: number) => b.gems(a, e, (RC_LANE[l] - 70) / TILE - 0.5);
   lg(30, 40, 1); lg(50, 60, 2); b.ent('cones', 70, 9, { w: 10 }); lg(90, 100, 0); lg(110, 118, 2);
   b.ent('cones', 135, 9, { w: 10 }); lg(150, 160, 1); lg(165, 175, 0); b.ent('cones', 195, 9, { w: 12 }); lg(215, 225, 2); lg(232, 242, 1);
   b.ent('end', 262);
@@ -534,8 +534,8 @@ function buildLevel88() {
 function buildLevel89() {
   const b = mk(210), G = b.G;
   b.ground(0, 209);
-  const house = (a: any, e: any, top: any) => { for (let x = a; x <= e; x++) { b.set(x, top, 'D'); for (let r = top + 1; r < G; r++) b.set(x, r, 'H'); } };
-  const tunnel = (a: any, e: any) => b.ceil(a, e, 5, 'C');
+  const house = (a: number, e: number, top: number) => { for (let x = a; x <= e; x++) { b.set(x, top, 'D'); for (let r = top + 1; r < G; r++) b.set(x, r, 'H'); } };
+  const tunnel = (a: number, e: number) => b.ceil(a, e, 5, 'C');
   const grate = (x: number) => { for (let r = 6; r < G; r++) b.set(x, r, 'G'); };
   b.ent('start', 3); b.ent('amph', 8); b.gems(10, 13, 7); b.ent('goose', 16);
   house(20, 32, 5); b.ent('dummy', 27, 5); b.gems(22, 25, 4); b.ent('catapult', 31, 5);

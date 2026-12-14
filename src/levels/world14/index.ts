@@ -42,7 +42,7 @@ function wsMiss(sc: LvScene) {
   sc.tweens.add({ targets: g, alpha: 0, y: g.y - 30, delay: 500, duration: 300, onComplete: () => g.destroy() });
 }
 // gems burst out of a point (a finished mini-game, a beaten foe)
-function wsGems(sc: LvScene, x: number, y: number, n: any) {
+function wsGems(sc: LvScene, x: number, y: number, n: number) {
   for (let i = 0; i < n; i++) {
     const d = sc.dias.create(x, y, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14);
     sc.tweens.add({ targets: d, x: x + (i - (n - 1) / 2) * 34, y: y - 50 - (i % 2) * 30, duration: 450, ease: 'Quad.out', onUpdate: () => d.body && d.refreshBody() });
@@ -145,7 +145,7 @@ function wsMgStart(sc: LvScene, B: any) {
     sc.mg.icons = [0, 1, 2].map(i => wsMgAdd(sc, sc.add.circle(w / 2 + (i - 1) * 40, 92, 13, 0xe0c080, 0.35).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(106)));
   }
 }
-function wsMgEnd(sc: LvScene, keepCam?: any) {
+function wsMgEnd(sc: LvScene, keepCam?: boolean) {
   if (!sc.mg) return; for (const o of sc.mg.objs) { sc.tweens.killTweensOf(o); o.destroy(); } sc.mg = null;
   if (!keepCam) { const cam = sc.cameras.main; sc.tweens.killTweensOf(cam); cam.startFollow(sc.player, true, 0.12, 0.1, 0, 60); }
 }
@@ -299,7 +299,7 @@ EXT_ENTS.wsCrate = (sc, x, y) => {
 };
 function wsLassoTarget(sc: LvScene) {
   const p = sc.player, f = p.facing || 1, hy = p.y - 60; let best: { t: any; x: number; y: number; kind: string } | null = null, bd = 1e9;
-  const look = (t: any, x: number, y: number, kind: any, minDx: number) => { const dx = (x - p.x) * f, d = Math.hypot(x - p.x, y - hy); if (dx > minDx && d < (kind === 'hook' ? WS_HOOK_R : WS_LASSO_R) && d < bd) { bd = d; best = { t, x, y, kind }; } };
+  const look = (t: any, x: number, y: number, kind: string, minDx: number) => { const dx = (x - p.x) * f, d = Math.hypot(x - p.x, y - hy); if (dx > minDx && d < (kind === 'hook' ? WS_HOOK_R : WS_LASSO_R) && d < bd) { bd = d; best = { t, x, y, kind }; } };
   for (const H of sc.hooks || []) look(H, H.x, H.y, 'hook', -10);
   for (const c of sc.crateG ? sc.crateG.getChildren() : []) look(c, c.x, c.y, 'crate', 60);
   for (const m of sc.mobs.getChildren()) if (m.alive && !m.isBoss && m.body) look(m, m.x, m.body.center.y, 'mob', 90);
@@ -386,8 +386,8 @@ MODES.wsTrain = {
 // ---------- level layouts ----------
 function buildLevel66() {
   const b = mk(184), G = b.G;
-  const house = (a: any, e: any, top: number) => { b.ground(a, e, 'H', top); b.plat(a, e, top, 'D'); };
-  const booth = (x: number, kind: any) => { b.ent('wsBooth', x, G, { kind, gate: 9 }); b.col(x + 9, 1, G - 1, 'G'); };
+  const house = (a: number, e: number, top: number) => { b.ground(a, e, 'H', top); b.plat(a, e, top, 'D'); };
+  const booth = (x: number, kind: string) => { b.ent('wsBooth', x, G, { kind, gate: 9 }); b.col(x + 9, 1, G - 1, 'G'); };
   b.ground(0, 183); b.ent('start', 3); b.gems(6, 9, 7); b.ent('wsBandit', 15);
   house(19, 22, 6); b.gems(19, 22, 5); b.ent('check', 26);
   booth(30, 'duel');
@@ -400,7 +400,7 @@ function buildLevel66() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Курне містечко') };
 }
 function buildLevel67() {
-  const b = mk(240), run = (a: any, e: any) => b.ground(a, e);
+  const b = mk(240), run = (a: number, e: number) => b.ground(a, e);
   // gaps grow 3, 4, 6, 7, 7 tiles: from 6 on only a pumped-up car clears them. A full-speed jump is ~11 tiles long,
   // so each cactus stands 12+ tiles before the next gap or beam; beams sit one row over a ducked hero
   run(0, 34); b.ent('start', 3); b.gems(8, 13, 7); b.ent('wsCact', 14); b.gems(35, 37, 6);
@@ -428,13 +428,13 @@ function buildLevel68() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Ласо в каньйоні') };
 }
 // a wsWagon: roof row 5, floor row 9; the open space between is the inside. hatches: roof holes (absolute cols)
-function wsWagon(b: any, a: any, e: any, hatches: number[] = []) {
+function wsWagon(b: any, a: number, e: number, hatches: number[] = []) {
   b.plat(a, e, WS_ROOF, 'D'); b.ground(a, e, '#');
   // a one-row step in the hatch: from the floor alone a jump barely clears the roof
   for (const h of hatches) { b.set(h, WS_ROOF, '.'); b.set(h + 1, WS_ROOF, '.'); b.col(h + 1, 8, 8, 'S'); }
   (b.insides = b.insides || []).push([a, e]);
 }
-const wsCoupler = (b: any, a: any) => b.plat(a, a + 1, 9, '=');
+const wsCoupler = (b: any, a: number) => b.plat(a, a + 1, 9, '=');
 function buildLevel69() {
   const b = mk(236);
   wsWagon(b, 0, 22, [17]); b.ent('start', 3, WS_ROOF); b.gems(6, 10, 3); b.ent('wsBandit', 12, WS_ROOF); b.ent('wsCrate', 8);
@@ -558,3 +558,19 @@ defLevel(67, wsLevel({ name: tr('Дрезина'), build: buildLevel67, mode: 'w
 defLevel(68, wsLevel({ name: tr('Ласо в каньйоні'), build: buildLevel68, mode: 'wsLasso', tiles: WS_CANYON, bg: [['w14_canyon', 0, 0.3]], music: 'music_level3', winText: tr('Каньйон пройдено!') }));
 defLevel(69, wsLevel({ name: tr('Дахами потяга'), build: buildLevel69, mode: 'wsTrain', tiles: WS_TRAIN, bg: [['w14_rail', 0, 0.3]], music: 'music_level4', winText: tr('Потяг наш!') }));
 defLevel(70, wsLevel({ name: tr('Бандит на паровозі'), build: buildLevel70, mode: 'wsBossTrain', tiles: WS_TRAIN, bg: [['w14_rail', 0, 0.3]], medal: [140, 190, 260], music: 'music_level5', goal: 'portal', winText: tr('Дикий Захід врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    carV: number;
+    lassoCd: number;
+    pumpPh: number;
+    streakT: number;
+    zipping: boolean;
+  }
+  interface GameMob {
+    rattle: number;
+    shotF: number;
+    shotT: number;
+  }
+}

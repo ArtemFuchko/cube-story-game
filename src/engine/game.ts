@@ -5,7 +5,7 @@ import { isSolid, solidEdges } from '../levels/shared/tiles';
 import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { COOP } from '../online/coop';
 export type GameHero = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { [k: string]: any };
-export type GameMob = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { [k: string]: any };
+export interface GameMob extends Phaser.Types.Physics.Arcade.SpriteWithDynamicBody { [k: string]: any }
 export type GameFx<T> = T & { [k: string]: any };
 type GameGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.Group;
 type GameStaticGroup<T> = { getChildren(): T[] } & Phaser.Physics.Arcade.StaticGroup;

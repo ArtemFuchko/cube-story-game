@@ -170,8 +170,8 @@ export const COOP = {
         case 'st': c.tgt = d; if (!c.seen) { c.seen = true; sc.partner.setPosition(d.x, d.y); if (c.dropIn) { p.setPosition(d.x - 50, d.y - 20); p.setVelocity(0, 0); sc.spawn = { x: d.x - 50, y: d.y }; sc.banner(tr('Ти з другом!'), 24); } } break;
         case 'kill': { const m = sc.mobs.getChildren().find((x: GameMob) => x.cid === d.i && x.alive); if (m) sc.kill(m, d.d || 1); break; }
         case 'bd': { const k = sc.king; if (k && k.alive && sc.bossOn) sc.damage(k, d.n || 1, 1); break; }
-        case 'g': { const dd = sc.dias.getChildren().find((x: any) => x.eid === d.i); if (dd) { sc.sparkle(dd.x, dd.y); dd.destroy(); } break; }
-        case 'ch': { const ch = sc.chests.getChildren().find((x: any) => x.eid === d.i); if (ch && !ch.opened) sc.openChest(ch); break; }
+        case 'g': { const dd = sc.dias.getChildren().find((x) => x.eid === d.i); if (dd) { sc.sparkle(dd.x, dd.y); dd.destroy(); } break; }
+        case 'ch': { const ch = sc.chests.getChildren().find((x) => x.eid === d.i); if (ch && !ch.opened) sc.openChest(ch); break; }
         case 'boss': {
           const k = sc.king, A = sc.L.arena;
           if (k && k.alive && !sc.bossOn && A && !sc.won) { p.setPosition((A.trigger + 2) * TILE, 8 * TILE); p.setVelocity(0, 0); sc.cameras.main.flash(200, 255, 255, 255); sc.banner(tr('Друг кличе на боса!'), 22); }
@@ -463,3 +463,10 @@ export const ARINV = {
     });
   },
 };
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../engine/game' {
+  interface GameMob {
+    coopHp: boolean;
+  }
+}

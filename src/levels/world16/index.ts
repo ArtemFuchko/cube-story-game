@@ -33,7 +33,7 @@ EXT_ENTS.aball = (sc, x, y, e) => {
   arcBallSize(b, b.r0); sc.physics.add.collider(b, sc.solids);
   (sc.arBalls = sc.arBalls || []).push(b);
 };
-function arcBallSize(b: any, r: any) { b.r = r; b.setScale(r / 100); }
+function arcBallSize(b: any, r: number) { b.r = r; b.setScale(r / 100); }
 function arcBallReset(sc: LvScene, b: any) { b.setPosition(b.home[0], b.home[1]).setVelocity(0, 0).setVisible(true).setActive(true); b.body.enable = true; b.dist = 0; b.used = false; arcBallSize(b, b.r0); sc.puff(b.x, b.y); }
 function arcBallsCreate(sc: LvScene) {
   for (const b of sc.arBalls || []) sc.physics.add.collider(sc.player, b, (p: any, ball: any) => {
@@ -239,7 +239,7 @@ function buildLevel76() {
 // ---------------- 77: ice maze (mode icemaze) ----------------
 // on ice the hero cannot stop: he slides until he hits a block; snow stops him. A jump keeps the slide speed
 const SLIDE16 = 360;
-function arcWallAhead(sc: LvScene, dir: any) {
+function arcWallAhead(sc: LvScene, dir: number) {
   const p = sc.player, g = sc.L.grid, cx = Math.floor((dir > 0 ? p.body.right + 4 : p.body.x - 4) / TILE), r0 = Math.floor((p.body.y + 6) / TILE), r1 = Math.floor((p.body.bottom - 6) / TILE);
   for (let r = r0; r <= r1; r++) if (g[r] && isSolid(g[r][cx])) return true;
   return false;
@@ -270,8 +270,8 @@ MODES.icemaze = {
   respawn(sc) { sc.slideV = 0; sc.airV = 0; },
 };
 // a strip of ice floor
-const iceFloor = (b: any, a: any, z: any) => { for (let c = a; c <= z; c++) { b.set(c, b.G, 'I'); for (let r = b.G + 1; r < ROWS; r++) b.set(c, r, 'H'); } };
-const icePlat = (b: any, a: any, z: any, row: any) => { for (let c = a; c <= z; c++) b.set(c, row, 'I'); };
+const iceFloor = (b: any, a: number, z: number) => { for (let c = a; c <= z; c++) { b.set(c, b.G, 'I'); for (let r = b.G + 1; r < ROWS; r++) b.set(c, r, 'H'); } };
+const icePlat = (b: any, a: number, z: number, row: number) => { for (let c = a; c <= z; c++) b.set(c, row, 'I'); };
 function buildLevel77() {
   const b = mk(200), G = b.G;
   b.ground(0, 199); b.ent('start', 3); b.gems(5, 7, 7);
@@ -298,7 +298,7 @@ function buildLevel77() {
 // lower way: drifting floes over the sea; upper way: a berg staircase, a ball to roll over the top to a high step
 function buildLevel78() {
   const b = mk(200), G = b.G;
-  const sea = (a: any, z: any) => { for (let c = a; c <= z; c++) { b.set(c, G, '.'); for (let r = G + 1; r < ROWS; r++) b.set(c, r, 'W'); } };
+  const sea = (a: number, z: number) => { for (let c = a; c <= z; c++) { b.set(c, G, '.'); for (let r = G + 1; r < ROWS; r++) b.set(c, r, 'W'); } };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 8, 7); b.ent('aseal', 14);
   sea(20, 31); b.ent('mplat', 23, 8, { w: 3, dx: 6, spd: 70 }); b.gems(22, 29, 6);
   b.ent('check', 35); b.ent('afox', 40);
@@ -347,7 +347,7 @@ MODES.belly = {
 function buildLevel79() {
   const b = mk(230), G = b.G;
   // pit under a low ice slab (rows 4..6): a jump hits the ceiling, the icicle bridge is the way
-  const tunnel = (a: any, z: any) => { for (let c = a - 3; c <= z + 3; c++) b.col(c, 4, 6, 'S'); pit(b, a, z); b.ent('aicicle', (a + z) / 2, G, { top: 7, pit: [a, z] }); };
+  const tunnel = (a: number, z: number) => { for (let c = a - 3; c <= z + 3; c++) b.col(c, 4, 6, 'S'); pit(b, a, z); b.ent('aicicle', (a + z) / 2, G, { top: 7, pit: [a, z] }); };
   b.ground(0, 229); b.ent('start', 3); b.gems(10, 14, 8);
   pit(b, 22, 24); b.gems(21, 25, 6); b.ent('aseal', 34, G, {}); b.gems(38, 42, 8);
   tunnel(52, 55); b.gems(49, 58, 8); b.ent('check', 62);
@@ -450,3 +450,12 @@ defLevel(77, arcLevel({ name: tr('Крижаний лабіринт'), build: bu
 defLevel(78, arcLevel({ name: tr('Айсберг угору'), build: buildLevel78, mode: 'snowball', music: 'music_level3', winText: tr('На вершині!') }));
 defLevel(79, arcLevel({ name: tr('Пузом з гірки'), build: buildLevel79, mode: 'belly', medal: [80, 110, 150], music: 'music_level4', winText: tr('Доїхали!') }));
 defLevel(80, arcLevel({ name: tr('Морж-Велетень'), build: buildLevel80, mode: 'snowball', bg: [['w16_lair', 0, 0.25]], medal: [150, 210, 290], music: 'music_level5', winText: tr('Арктику врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    airV: number;
+    arAtk: boolean;
+    slideV: number;
+  }
+}

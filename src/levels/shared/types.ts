@@ -17,3 +17,69 @@ export const MODE_KEYS = ['dark', 'catchK', 'coneG', 'stealthG', 'wasHidden', 'l
   'lavaStart', 'shore', 'riding', 'boardOn', 'onBoard', 'surfY', 'surfV', 'surfVY', 'board', 'surfRock', 'pillars2', 'flying', 'flyV', 'flyX', 'mount', 'tclouds', 'stormT', 'bossSeen', 'shots', 'mode', 'tileAt',
   'iceT', 'cracks', 'duckT', 'orbs', 'orbCd', 'flourishT', 'flourishUntil', 'rockHome', 'rockBackT', 'mplatG', 'gates', 'padTo', 'padCd', 'hides', 'towers', 'obstacles', 'guards', 'seen', 'hideT', 'pads', 'levers', 'darts', 'gliding', 'mplats', 'rideV', 'vehicle', 'snowballs'];
 export function resetModeState(sc: LvScene) { for (const k of MODE_KEYS) sc[k] = undefined; }
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    airHurtT: number;
+    bossSeen: boolean;
+    catchK: number;
+    chaseWait: number;
+    chaseX: number;
+    duckT: number;
+    flourishT: number;
+    flyX: number;
+    gliding: boolean;
+    padCd: number;
+    rideWait: number;
+    strokeT: number;
+  }
+  interface GameMob {
+    alertT: number;
+    angry: boolean;
+    asleep: boolean;
+    atk: number;
+    atkT: number;
+    bT: number;
+    baseTint: number;
+    bossName: string;
+    bossUpdate: (dt: number, time: number) => void;
+    bstate: string;
+    cyc: number;
+    dashOn: boolean;
+    dashT: number;
+    drawing: boolean;
+    dropT: number;
+    faded: boolean;
+    gT: number;
+    graceUntil: number;
+    gstate: string;
+    hidden: boolean;
+    homeY: number;
+    hopT: number;
+    introName: string;
+    isBoss: boolean;
+    jT: number;
+    jstate: string;
+    kind: string;
+    lavaText: string;
+    maxHp: number;
+    noCollide: boolean;
+    noPillars: boolean;
+    pair: number;
+    ph2: boolean;
+    raising: boolean;
+    recover: boolean;
+    shootT: number;
+    speed: number;
+    squashT: number;
+    strikeT: number;
+    stun: number;
+    swinging: boolean;
+    throwT: number;
+    tpping: boolean;
+    tx: number;
+    ty: number;
+    warnT: number;
+  }
+}

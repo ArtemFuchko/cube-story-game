@@ -24,12 +24,12 @@ const CYBER_BG = [['w8_city', 0, 0.25]];
 const CYBER_LOOK = { tint: [0xffffff, 0xeef0ff], haze: [0x2a1e5a, 0.3], lip: [0x3ef0ff, 0.95] };
 const CY_RED = 0xff4a4a, CY_CYAN = 0x3ef0ff;
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
-const cyOff = (d: any) => d * 0.5 * CS;
+const cyOff = (d: number) => d * 0.5 * CS;
 
 // a rooftop: glass block column a..e from row top down, glass roof on top
-function cyRoof(b: any, a: any, e: any, top: number) { b.ground(a, e, 'S', top); b.plat(a, e, top, 'D'); }
+function cyRoof(b: any, a: number, e: number, top: number) { b.ground(a, e, 'S', top); b.plat(a, e, top, 'D'); }
 // an upper-tier roof slab over the street (the street stays open below it)
-function cyDeck(b: any, a: any, e: any, top: number) { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); }
+function cyDeck(b: any, a: number, e: number, top: number) { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); }
 
 // ---------- mobs ----------
 // robot dog: trots back and forth; sees the hero close on its level -> red eyes, barks and runs at him
@@ -207,8 +207,8 @@ function buildLevel37() {
 // ---------- 38: Голо-мости (rooftops over the street far below, bridges of light that come and go) ----------
 function buildLevel38() {
   const b = mk(200), G = b.G, R = 6;
-  const roof = (a: any, e: any) => cyRoof(b, a, e, R);
-  const holo = (a: any, e: any, per: number, ph: any, row = R) => { b.plat(a, e, row, 'I'); b.ent('holo', a, row, { e, per, ph }); };
+  const roof = (a: number, e: number) => cyRoof(b, a, e, R);
+  const holo = (a: number, e: number, per: number, ph: number, row = R) => { b.plat(a, e, row, 'I'); b.ent('holo', a, row, { e, per, ph }); };
   roof(0, 10); b.ent('start', 3, R); b.gems(5, 8, R - 2);
   holo(12, 17, 3600, 0); roof(19, 26); b.ent('check', 22, R); b.gems(13, 16, R - 2);
   holo(28, 34, 3600, 1200); roof(36, 41); b.ent('chest', 39, R);
@@ -265,7 +265,7 @@ EXT_ENTS.mega = (sc, x, y) => {
   k.bossReset = () => { megaClear(sc, k); clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.cyc = 0; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); k.setFlipX(true); };
 };
 function megaClear(sc: LvScene, k: GameMob) { if (sc.megaG) sc.megaG.clear(); if (k.fist) { sc.tweens.killTweensOf(k.fist); k.fist.destroy(); k.fist = null; } }
-const megaFrame = (k: GameMob, f: any) => k.setFrame(k.ph2 && f !== MEGA_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 } as Record<number, number>)[f] : f);
+const megaFrame = (k: GameMob, f: number) => k.setFrame(k.ph2 && f !== MEGA_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 } as Record<number, number>)[f] : f);
 function megaUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 140, x1 = A.x1 * TILE - 140, gy = 9 * TILE, face = k.flipX ? -1 : 1;
   if (!sc.megaG) sc.megaG = sc.add.graphics().setDepth(14);
@@ -306,7 +306,7 @@ function megaUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   if (k.state !== 'open') k.graceUntil = time + 60;
 }
 // phase 2: laser and fist come in pairs (the second one right after the first, then the battery opens)
-function megaAfter(sc: LvScene, k: GameMob, what: any) {
+function megaAfter(sc: LvScene, k: GameMob, what: string) {
   if (k.ph2 && what !== 'call' && !k.pair) { k.pair = 1; if (what === 'laser') megaFistGo(sc, k); else { k.state = 'laser'; k.t = 2100; } return; }
   k.pair = 0; k.state = 'open'; k.t = k.ph2 ? 1700 : 2300; SFX.play('check');
 }
@@ -314,7 +314,7 @@ function megaFistGo(sc: LvScene, k: GameMob) {
   const p = sc.player, face = p.x < k.x ? -1 : 1; k.setFlipX(face < 0); k.state = 'fist'; k.t = 2000; SFX.play('swing');
   const sx = k.x + face * cyOff(176 * 1.1 * MEGA_K), sy = k.y + cyOff(-830 * 1.1 * MEGA_K), tx = Phaser.Math.Clamp(p.x, sc.L.arena.x0 * TILE + 60, sc.L.arena.x1 * TILE - 60), ty = 9 * TILE - 50;
   const f = k.fist = sc.add.sprite(sx, sy, 'w8_fist', 0).setOrigin(150 / 230, 0.5).setScale(CS).setDepth(13).setFlipX(face < 0);
-  const o = { u: 0 }, arc = (u: any, ax: number, ay: number, bx: number, by: number) => [ax + (bx - ax) * u, ay + (by - ay) * u - Math.sin(u * Math.PI) * 170];
+  const o = { u: 0 }, arc = (u: number, ax: number, ay: number, bx: number, by: number) => [ax + (bx - ax) * u, ay + (by - ay) * u - Math.sin(u * Math.PI) * 170];
   sc.tweens.add({ targets: o, u: 1, duration: 900, ease: 'Sine.inOut', onUpdate: () => { const [x, y] = arc(o.u, sx, sy, tx, ty); f.setPosition(x, y).setFrame(Math.floor(sc.time.now / 60) % 2); },
     onComplete: () => { if (!f.active) return; f.setFlipX(face > 0); const o2 = { u: 0 }; sc.tweens.add({ targets: o2, u: 1, duration: 900, ease: 'Sine.inOut', onUpdate: () => { const [x, y] = arc(o2.u, tx, ty, k.x + face * cyOff(176 * 1.1 * MEGA_K), sy); f.setPosition(x, y); } }); } });
 }
@@ -326,3 +326,12 @@ defLevel(37, cyberLevel({ name: tr('Летюча машина'), build: buildLev
 defLevel(38, cyberLevel({ name: tr('Голо-мости'), build: buildLevel38, music: 'music_level3', winText: tr('Голо-мости пройдено!') }));
 defLevel(39, cyberLevel({ name: tr('Хакерська лабораторія'), build: buildLevel39, tiles: LAB, music: 'music_level4', winText: tr('Усі двері відчинено!') }));
 defLevel(40, cyberLevel({ name: tr('Мега-Робот'), build: buildLevel40, tiles: LAB, music: 'music_level5', medal: [150, 210, 290], goal: 'portal', winText: tr('Місто майбутнього врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface GameMob {
+    angryT: number;
+    barkT: number;
+    fdir: number;
+  }
+}

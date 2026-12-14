@@ -99,7 +99,7 @@ EXT_ENTS.potion = (sc, x, y, e) => {
   (sc.potions = sc.potions || []).push({ im, kind, back: 0 });
 };
 // is there room above the feet for the big hero (no solid tile in his way)?
-function frRoom(sc: LvScene, x: number, feet: any, h: number) {
+function frRoom(sc: LvScene, x: number, feet: number, h: number) {
   const g = sc.L.grid, c0 = Math.floor((x - 28) / TILE), c1 = Math.floor((x + 28) / TILE), r0 = Math.max(0, Math.floor((feet - h) / TILE)), r1 = Math.floor((feet - 4) / TILE);
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (g[r] && isSolid(g[r][c])) return false;
   return true;
@@ -157,7 +157,7 @@ function frTargets(sc: LvScene) {
 }
 function frStoneTo(s: any, x: number, y: number) { s.x = x; s.y = y; s.b.setPosition(x, y - TILE / 2); s.b.refreshBody(); s.im.setPosition(x, y); }
 // a swapped stone flies back home after a while when nobody needs it there: the hero can't lose his way up
-function frStonesHome(sc: LvScene, dt: number, all?: any) {
+function frStonesHome(sc: LvScene, dt: number, all?: boolean) {
   const p = sc.player;
   for (const s of sc.sstones || []) {
     if (s.x === s.hx && s.y === s.hy) { s.awayT = 0; continue; }
@@ -261,7 +261,7 @@ MODES.forest = {
 // ---------- 71: Ходячі дерева (ride the crowns of walking trees over rivers and up the cliffs) ----------
 function buildLevel71() {
   const b = mk(210), G = b.G;
-  const river = (a: any, e: any) => b.pool(a, e, 'W', G);
+  const river = (a: number, e: number) => b.pool(a, e, 'W', G);
   b.ground(0, 14); b.ent('start', 3); b.gems(5, 8, 7); b.ent('stump', 11);
   river(15, 28); b.ent('wtree', 21, G, { dx: 10, spd: 70 }); b.gems(18, 25, 4);
   b.ground(29, 46); b.ent('check', 31); b.ent('shroom', 38); b.plat(40, 43, 6, '='); b.gems(40, 43, 5); b.ent('stump', 44);
@@ -280,10 +280,10 @@ function buildLevel71() {
 // ---------- 72: Зілля росту (grow to break cracked walls, shrink to run under the roots) ----------
 // big hero is ~4 rows tall: where he walks the 4 rows above the floor stay free. A root tunnel is an earth mound
 // too high to jump (its top is 5 rows up) with roots hanging under it and one free row below: only the small hero fits.
-const frTunnel = (b: any, a: any, e: any) => { for (let r = b.G - 5; r <= b.G - 3; r++) b.plat(a, e, r, '#'); b.plat(a, e, b.G - 2, 'C'); };
+const frTunnel = (b: any, a: number, e: number) => { for (let r = b.G - 5; r <= b.G - 3; r++) b.plat(a, e, r, '#'); b.plat(a, e, b.G - 2, 'C'); };
 function buildLevel72() {
   const b = mk(200), G = b.G;
-  const tunnel = (a: any, e: any) => frTunnel(b, a, e);
+  const tunnel = (a: number, e: number) => frTunnel(b, a, e);
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('potion', 12, G, { kind: 'grow' }); b.ent('fwall', 18, G, { h: 5 }); b.gems(19, 22, 7); b.ent('stump', 24); b.ent('stump', 28);
   b.ent('check', 31); b.ent('potion', 33, G, { kind: 'shrink' }); tunnel(37, 46); b.gems(37, 46, 8); b.ent('shroom', 50);
@@ -320,7 +320,7 @@ function buildLevel73() {
 // branches sit on row 3: higher ones hide under the top bar of the screen
 function buildLevel74() {
   const b = mk(220), G = b.G;
-  const tunnel = (a: any, e: any) => frTunnel(b, a, e), slab = (a: any, e: any) => b.plat(a, e, G - 2, 'C'), crown = (a: any, e: any, r = 3) => b.plat(a, e, r, '=');
+  const tunnel = (a: number, e: number) => frTunnel(b, a, e), slab = (a: number, e: number) => b.plat(a, e, G - 2, 'C'), crown = (a: number, e: number, r = 3) => b.plat(a, e, r, '=');
   b.ground(0, 219); b.ent('start', 3); b.gems(6, 9, 7);
   // low road under the roots (small, gems) or high road over them (a stone up to the branches, a chest)
   b.ent('potion', 12, G, { kind: 'shrink' }); slab(16, 28); b.gems(16, 28, 8); crown(20, 26); b.ent('chest', 24, 3); b.ent('ffly', 22, 5);
@@ -373,7 +373,7 @@ function wzClear(sc: LvScene) {
 }
 const wzFace = (sc: LvScene, k: any) => k.setFlipX(sc.player.x < k.x);
 const wzIdleF = (k: any, time: number) => k.ph2 ? WZ_F.angry : (Math.floor(time / 450) % 2 ? WZ_F.idle2 : WZ_F.idle);
-function wzOpen(sc: LvScene, k: any, why: any) {
+function wzOpen(sc: LvScene, k: any, why: string) {
   k.state = why; k.t = why === 'trapped' ? 3200 : 2800; SFX.play('check'); sc.cameras.main.shake(200, 0.008);
   if (why === 'trapped') { if (sc.frTrap) { sc.frTrap.on = false; sc.frTrap.im.setAlpha(0.35); }
     sc.wzVines = [-1, 1].map(d => sc.add.sprite(k.x + d * 40, k.y + 4, 'w15_vine', 2).setOrigin(110 / 380, 350 / 360).setScale(CS).setFlipX(d > 0).setDepth(9)); }
@@ -414,7 +414,7 @@ function wzUpdate(sc: LvScene, k: any, dt: number, time: number) {
   // the hint ring over the wizard shows only while the hero stands in the lit trap circle
   const tr0 = sc.frTrap; k.swappable = !!(tr0 && tr0.on && Math.abs(p.x - tr0.x) < 40) || k.state === 'idle' || k.state === 'orb';
 }
-function wzCast(sc: LvScene, k: any, kind: string, lob?: any) {
+function wzCast(sc: LvScene, k: any, kind: string, lob?: boolean) {
   const p = sc.player, d = p.x < k.x ? -1 : 1, hx = k.x + d * 70, hy = k.y - 160;
   k.setFrame(k.ph2 ? WZ_F.angryCast : WZ_F[kind as keyof typeof WZ_F]); SFX.tone(600, 1200, 0.15, 'sine', 0.05);
   const key = { bounce: 'w15_orbb', shrink: 'w15_orbs', freeze: 'w15_orbf' }[kind as 'bounce' | 'shrink' | 'freeze'], img = sc.add.sprite(hx, hy, key, 0).setOrigin(90 / 140, 0.5).setScale(CS * 0.8).setDepth(15).setFlipX(d < 0);
@@ -468,3 +468,19 @@ defLevel(72, forestLevel({ name: tr('Зілля росту'), build: buildLevel7
 defLevel(73, forestLevel({ name: tr('Чари обміну'), build: buildLevel73, swapMobs: true, music: 'music_level3', winText: tr('Ліс пройдено!') }));
 defLevel(74, forestLevel({ name: tr('Корені й крони'), build: buildLevel74, swapMobs: true, medal: [140, 200, 270], music: 'music_level4', winText: tr('Ліс пройдено!') }));
 defLevel(75, forestLevel({ name: tr('Дракон-Чарівник'), build: buildLevel75, swapMobs: true, tiles: TOWER, music: 'music_level5', medal: [150, 210, 290], goal: 'portal', winText: tr('Ліс врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    frozenT: number;
+    heroSize: string;
+    sizeT: number;
+    swapCd: number;
+    swapDone: boolean;
+    tinkT: number;
+  }
+  interface GameMob {
+    lt: number;
+    puffT: number;
+  }
+}

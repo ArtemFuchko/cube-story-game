@@ -23,7 +23,7 @@ const TOY_LOOK = { tint: [0xffffff], haze: [0x2e2846, 0.12], lip: [0xfff0c8, 0.9
 const BRICKS = ['w12_brickr', 'w12_brickb', 'w12_bricky', 'w12_brickg'];
 const GY12 = 9 * TILE;
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
-const tyOff = (d: any) => d * 0.5 * CS;
+const tyOff = (d: number) => d * 0.5 * CS;
 
 // a solid cell added while the level runs (brick, open book, shut gate); tex null = invisible
 export function toySolid(sc: LvScene, c: any, r: any, tex: any) {
@@ -127,7 +127,7 @@ function updateBooks(sc: LvScene) {
   }
 }
 MODES.books = { create: innerEdges, update(sc) { updateBooks(sc); } };
-export const pit = (b: any, a: any, z: any) => { for (let x = a; x <= z; x++) for (let y = b.G; y < ROWS; y++) b.set(x, y, '.'); };
+export const pit = (b: any, a: number, z: number) => { for (let x = a; x <= z; x++) for (let y = b.G; y < ROWS; y++) b.set(x, y, '.'); };
 function buildLevel56() {
   const b = mk(190), G = b.G;
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 8, 7);
@@ -172,7 +172,7 @@ function brickCell(sc: LvScene) {
   for (const m of sc.mobs.getChildren()) if (m.alive && m.body && m.body.right > x0 && m.body.x < x0 + TILE && m.body.bottom > y0 && m.body.y < y0 + TILE) return null;
   return { c, r };
 }
-function placeBrick(sc: LvScene, cell: any) {
+function placeBrick(sc: LvScene, cell: { c: number; r: number; }) {
   const tex = BRICKS[(sc.brickC = (sc.brickC || 0) + 1) % 4], t = toySolid(sc, cell.c, cell.r, tex); if (!t) return;
   sc.brickN--; brickHud(sc);
   const y = t.y; t.y -= 40; t.setAlpha(0.4); sc.tweens.add({ targets: t, y, alpha: 1, duration: 140, ease: 'Quad.in', onComplete: () => { sc.puff(t.x, t.y + TILE / 2); } });
@@ -240,7 +240,7 @@ EXT_ENTS.tgate = (sc, x, y, e) => {
   const cells: any[] = []; for (let r = 1; r <= 7; r++) cells.push(toySolid(sc, e.x, r, null));
   (sc.tgates = sc.tgates || {})[e.id] = { spr, cells };
 };
-function rcEnd(sc: LvScene, rc: any, back: any) {
+function rcEnd(sc: LvScene, rc: any, back: boolean) {
   sc.rcOn = null; const p = sc.player; rc.car.setVelocityX(0); rc.car.setFrame(0); sc.cameras.main.startFollow(p, true, 0.12, 0.1, 0, 60); rc.stand.setFrame(0);
   if (back) { rc.car.setPosition(rc.homeX, rc.homeY); rc.car.setVelocity(0, 0); }
 }
@@ -399,3 +399,13 @@ defLevel(57, toyLevel({ name: tr('Конструктор'), build: buildLevel57,
 defLevel(58, toyLevel({ name: tr('Машинка на пульті'), build: buildLevel58, mode: 'rc', music: 'music_level3', winText: tr('Приїхали!') }));
 defLevel(59, toyLevel({ name: tr('Пружинка-стрибунець'), build: buildLevel59, mode: 'pogo', medal: [90, 130, 180], music: 'music_level4', winText: tr('Допригали!') }));
 defLevel(60, toyLevel({ name: tr('Плюшевий Ведмідь'), build: buildLevel60, mode: 'bricks', bg: [['w12_lair', 0, 0.25]], medal: [150, 210, 290], music: 'music_level5', winText: tr('Кімнату врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    brickN: number;
+  }
+  interface GameMob {
+    onT: number;
+  }
+}

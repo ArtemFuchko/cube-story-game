@@ -421,3 +421,10 @@ export const SFX = {
   toggle() { this.on = !this.on; store.set('sound', this.on ? '1' : '0'); if (!this.on) this.stopMusic(); },
 };
 ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => SFX.unlock(), { passive: true }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module './game' {
+  interface Game {
+    statAid: number;
+  }
+}

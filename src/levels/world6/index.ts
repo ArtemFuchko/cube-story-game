@@ -377,3 +377,19 @@ defLevel(30, cityLevel({ name: tr('Будмайданчик'), build: buildLevel
   tiles: { '#': ['w6_concrete', 'w6_concrete'], '=': 'w6_beam', S: 'w6_brick', D: 'w6_concrete', H: 'w6_sewer', C: 'w6_sewer', G: 'w6_grate' }, winText: tr('Місто врятовано!'),
   look: { tint: [0xffffff, 0xf0f4f8], haze: [0xcfe4f2, 0.08], lip: [0xffe8a0, 0.9] } }));
 for (const id of [26, 27, 28, 29, 30]) { const L = LVL[id], prep = L.prepare; L.prepare = (sc: LvScene) => { prep(sc); cityAnims(sc); }; }
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    bounceT: number;
+    hookCd: number;
+    slipT: number;
+  }
+  interface GameMob {
+    act: string;
+    holes: number[];
+    loaded: boolean;
+    next: number;
+    nutT: number;
+  }
+}
