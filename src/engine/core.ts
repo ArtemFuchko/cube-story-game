@@ -270,7 +270,6 @@ const API_SERVER = 'https://176-103-48-121.sslip.io';   // ← адреса се
 export const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
 export const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
 // the real player's first name from Telegram, shown over the heroes in the menu («Гравець» in a plain browser)
-const playerName = () => ((ME && (ME.first_name || ME.username)) || tr('Гравець')).trim() || tr('Гравець');
 export const API = {
   on: () => !!API_URL,
   async call(path: string, opts: RequestInit = {}) {

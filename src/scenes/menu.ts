@@ -35,7 +35,7 @@ export class Home extends Phaser.Scene {
     // your hero on the left: tap to change (the hero carousel)
     const hx = Math.max(150 + si, w * 0.22), gy = H - TILE * 2;
     this.add.ellipse(hx, gy, 170, 34, 0xffffff, 0.35);
-    const spr = heroSprite(this, hx, gy, h.id, skinPre(h.id), CS * 1.45);
+    heroSprite(this, hx, gy, h.id, skinPre(h.id), CS * 1.45);
     if (skinPre(h.id) !== h.id) ensureSkin(this, skinPre(h.id));
     fitText(txt(this, hx, gy - 250 - (h.tall || 0), '', 34, h.col, 8), 260, { full: h.name, minSize: 22 });
     const chg = txt(this, hx, gy - 216 - (h.tall || 0), tr('⟳ Змінити героя'), 17, '#ffffff', 6);
@@ -142,7 +142,7 @@ export class Menu extends Phaser.Scene {
     this.layoutCards();
     // warm up the selected skins in the background
     for (const h of HEROES) { const pre = skinPre(h.id); if (pre !== h.id) ensureSkin(this, pre); }
-    const wl = this.walletTxt = gemAmount(this, w - 20, 28 + top, PROG.wallet, 26, '#ffffff', 0, 'right');
+    this.walletTxt = gemAmount(this, w - 20, 28 + top, PROG.wallet, 26, '#ffffff', 0, 'right');
     cornerButtons(this, top);
     if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112, H - 46, tr('Друзі'), () => { if (this.picked || this.wardrobe) return; SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
     // «Арена» (PvP, online/arena.ts): all arenas are open from the start

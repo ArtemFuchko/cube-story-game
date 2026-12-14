@@ -23,7 +23,7 @@ const CYBER = { '#': ['w8_street', 'w8_streetdeep'], '=': 'w8_ledge', S: 'w8_gla
 const LAB = { ...CYBER, '#': ['w8_metaltop', 'w8_metal'] };
 const CYBER_BG: LvLevel['bg'] = [['w8_city', 0, 0.25]];
 const CYBER_LOOK = { tint: [0xffffff, 0xeef0ff], haze: [0x2a1e5a, 0.3], lip: [0x3ef0ff, 0.95] };
-const CY_RED = 0xff4a4a, CY_CYAN = 0x3ef0ff;
+const CY_RED = 0xff4a4a;
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
 const cyOff = (d: number) => d * 0.5 * CS;
 
@@ -175,7 +175,7 @@ MODES.carfly = {
 
 // ---------- 36: Вулиці майбутнього (two tiers: street with robot dogs below, rooftops with diamonds and drones above) ----------
 function buildLevel36() {
-  const b = mk(210), G = b.G;
+  const b = mk(210);
   b.ground(0, 209); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('robodog', 18); b.ent('check', 26); b.plat(14, 16, 5, 'H'); b.ent('chest', 15, 5);
   // rooftops: climb by crates and ledges, walk along the glass roofs, drones over them
@@ -207,7 +207,7 @@ function buildLevel37() {
 
 // ---------- 38: Голо-мости (rooftops over the street far below, bridges of light that come and go) ----------
 function buildLevel38() {
-  const b = mk(200), G = b.G, R = 6;
+  const b = mk(200), R = 6;
   const roof = (a: number, e: number) => cyRoof(b, a, e, R);
   const holo = (a: number, e: number, per: number, ph: number, row = R) => { b.plat(a, e, row, 'I'); b.ent('holo', a, row, { e, per, ph }); };
   roof(0, 10); b.ent('start', 3, R); b.gems(5, 8, R - 2);

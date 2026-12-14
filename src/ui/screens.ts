@@ -55,7 +55,7 @@ export class Records extends Phaser.Scene {
   }
   show(entries: BoardEntry[]) {
     if (!this.sys || !this.sys.isActive()) return;
-    const w = this.scale.width, rowH = 40, maxRows = Math.floor((H - 76 - this.listTop) / rowH);
+    const w = this.scale.width, rowH = 40;
     if (!entries.length) {
       this.status.setText(this.scope === 'friends' ? tr('Тут поки порожньо.\nЗапроси друзів і пройдіть рівень!') : tr('Ще ніхто не пройшов цей рівень'));
       return;
@@ -66,7 +66,7 @@ export class Records extends Phaser.Scene {
     const before = new Set(this.children.list);
     rows.forEach((e, i) => {
       const y = this.listTop + i * rowH + rowH / 2;
-      const bg = this.add.rectangle(w / 2, y, cw, rowH - 4, e.me ? 0xffd23f : 0x1c1420, e.me ? 0.9 : 0.55).setStrokeStyle(2, e.me ? 0x1c1420 : 0x5a4a6e);
+      this.add.rectangle(w / 2, y, cw, rowH - 4, e.me ? 0xffd23f : 0x1c1420, e.me ? 0.9 : 0.55).setStrokeStyle(2, e.me ? 0x1c1420 : 0x5a4a6e);
       const ink = e.me ? '#1c1420' : '#ffffff', st = e.me ? 0 : 4;
       txt(this, x0 + 26, y, String(e.rank), 20, ink, st);
       const ax = x0 + 70, name = e.name || tr('Гравець');

@@ -92,7 +92,7 @@ export function updatePlats(sc: LvScene, dt: number) {
 
 // ---------- 16: Острови в небі (mode lowgrav) ----------
 function buildLevel16() {
-  const b = mk(200), G = b.G;
+  const b = mk(200);
   b.ground(0, 12); b.ent('start', 3); b.gems(5, 7, 7);
   b.ground(17, 24, '#', 8); b.gems(19, 22, 4); b.ent('ender', 22, 8);
   b.ent('mplat', 27, 7, { w: 3, dx: 6, spd: 90 }); b.ground(36, 46, '#', 7); b.ent('check', 37, 7); b.ent('chest', 44, 7);
@@ -142,7 +142,7 @@ export function updateDarts(sc: LvScene, dt: number) {
 }
 EXT_ENTS.gate = (sc, x, y, e) => { (sc.gates = sc.gates || {})[e.id!] = Math.floor(x / TILE); };
 EXT_ENTS.lever = (sc, x, y, e) => {
-  const base = sc.add.rectangle(x, y - 10, 34, 20, 0x5a5a66).setStrokeStyle(4, 0x1c1420).setDepth(3);
+  sc.add.rectangle(x, y - 10, 34, 20, 0x5a5a66).setStrokeStyle(4, 0x1c1420).setDepth(3);
   const h = sc.add.rectangle(x, y - 20, 8, 46, 0x8a5a2a).setStrokeStyle(3, 0x1c1420).setOrigin(0.5, 1).setAngle(-35).setDepth(3);
   const k = sc.add.circle(0, 0, 9, 0xff4a4a).setStrokeStyle(3, 0x1c1420).setDepth(4);
   const L: { x: number; y: number; h: Phaser.GameObjects.Rectangle; k: Phaser.GameObjects.Arc; on: boolean; id: number; put?: () => void } = { x, y, h, k, on: false, id: (sc.levers || []).length + 1 }; (sc.levers = sc.levers || []).push(L);
@@ -175,7 +175,7 @@ function buildLevel18() {
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Вежа порталів') };
 }
 EXT_ENTS.pad = (sc, x, y, e) => { const im = sc.add.image(x, y - 6, 'w4_pad').setDisplaySize(TILE * 1.4, 18).setDepth(3); (sc.pads = sc.pads || []).push({ x, y, to: e.to!, im }); const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.25).setDepth(3); sc.tweens.add({ targets: r, alpha: 0.05, scaleX: 1.3, yoyo: true, repeat: -1, duration: 600 }); };
-EXT_ENTS.padx = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id!] = { x, y }; const r = sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.18).setDepth(3); };
+EXT_ENTS.padx = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id!] = { x, y }; sc.add.ellipse(x, y - 40, 60, 90, 0xc060ff, 0.18).setDepth(3); };
 export function updatePads(sc: LvScene, dt: number) {
   const p = sc.player; sc.padCd = Math.max(0, (sc.padCd || 0) - dt);
   for (const d of sc.pads || []) {
@@ -188,7 +188,7 @@ export function updatePads(sc: LvScene, dt: number) {
 
 // ---------- 19: Політ на крилах (fly mode, glide) ----------
 function buildLevel19() {
-  const b = mk(230), G = b.G;
+  const b = mk(230);
   b.ground(0, 10, '#'); b.ent('start', 3); b.gems(5, 7, 7); b.ent('wingsup', 8);
   const towers = [[22, 3], [32, 6], [42, 2], [52, 5], [62, 7], [72, 3], [84, 5], [94, 2], [104, 6], [114, 4], [126, 3], [136, 6], [146, 2], [158, 5], [168, 7], [178, 3], [190, 5], [200, 4]];
   for (const [x, gap] of towers) { b.ent('tower', x, Math.min(gap, 6), { gap: 4 }); b.gems(x, x, Math.min(gap, 6) + 1); }   // gap of 4 blocks
@@ -234,7 +234,7 @@ MODES.glide = {
 
 // ---------- 20: Тіньовий Дракон (boss) ----------
 function buildLevel20() {
-  const b = mk(160), G = b.G;
+  const b = mk(160);
   b.ground(0, 16, '#'); b.ent('start', 3); b.gems(6, 8, 7); b.ent('ender', 13);
   b.ground(20, 30, '#', 8); b.ent('ender', 26, 8); b.gems(22, 24, 6); b.ground(34, 44, '#', 7); b.ent('check', 35, 7); b.ent('chest', 42, 7);
   b.ent('mplat', 47, 7, { w: 2, dx: 5, spd: 90 }); b.ground(55, 70); b.ent('ender', 62); b.gems(58, 60, 7); b.ground(74, 90); b.ent('check', 75); b.ent('ender', 84); b.ent('chest', 88);

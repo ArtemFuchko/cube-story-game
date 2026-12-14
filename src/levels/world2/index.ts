@@ -12,7 +12,7 @@ WORLDS.push({ name: tr('Ніч') });
 
 // ---------- 6: Нічне зомбі-село (mode night) ----------
 function buildLevel6() {
-  const b = mk(170), G = b.G;
+  const b = mk(170);
   b.ground(0, 16); b.ent('start', 3); b.gems(6, 8, 7); b.ent('lamp', 10, 7); b.ent('zombie', 14);
   b.ground(20, 38); b.ent('torch', 21); b.ent('house', 26); b.ent('zdoor', 27); b.plat(31, 34, 6); b.gems(32, 33, 5); b.ent('chest', 33, 6); b.ent('skeleton', 36);
   b.pool(39, 41, 'L');
@@ -143,7 +143,7 @@ export function makeTreasure(sc: LvScene, x: number, y: number) {
 
 // ---------- 8: Павуча втеча (mode chase) ----------
 function buildLevel8() {
-  const b = mk(210), G = b.G;
+  const b = mk(210);
   b.ceil(0, 209, 0);
   b.ground(0, 16); b.ent('start', 5); b.gems(9, 11, 7);
   b.ground(19, 34); b.ent('slime', 26); b.gems(22, 23, 7); b.ceil(29, 32, 6); b.gems(30, 31, 8);
@@ -158,7 +158,7 @@ function buildLevel8() {
 }
 MODES.chase = {
   create(sc) {
-    const cam = sc.cameras.main, w = sc.scale.width; cam.stopFollow(); sc.chaseX = 0; sc.chaseV = sc.LV.chaseSpeed || 165;
+    const cam = sc.cameras.main; cam.stopFollow(); sc.chaseX = 0; sc.chaseV = sc.LV.chaseSpeed || 165;
     const sw = sc.swarm = sc.add.container(0, 0).setDepth(30);
     const sh = sc.add.graphics(); for (let i = 0; i < 12; i++) { sh.fillStyle(0x0c0614, 0.8 - i * 0.065); sh.fillRect(i * 12, 0, 12, WORLD_H); } sw.add(sh);
     for (let i = 0; i < 7; i++) {

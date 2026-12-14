@@ -114,7 +114,7 @@ MODES.lake = {
 
 // ---------- 21: Сходи вниз (stairs down into the dark city) ----------
 function buildLevel21() {
-  const b = mk(190), G = b.G;
+  const b = mk(190);
   const step = (a: number, e: number, top: number) => b.ground(a, e, '#', top);
   step(0, 18, 5); b.ent('start', 3, 5); b.gems(6, 9, 4); b.ent('chest', 15, 5);
   step(19, 26, 6); step(27, 34, 7); step(35, 42, 8); b.gems(28, 33, 6);
@@ -131,7 +131,7 @@ function buildLevel21() {
 
 // ---------- 22: Сонні сенсори (listeners in a row, first shriekers) ----------
 function buildLevel22() {
-  const b = mk(200), G = b.G;
+  const b = mk(200);
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   quietFloor(b, 14, 22, 'D'); b.ent('listener', 18); b.ent('check', 26);
   quietFloor(b, 30, 44, 'H'); b.ent('listener', 33); b.ent('listener', 40); b.plat(36, 38, 5); b.ent('chest', 37, 5);
@@ -188,7 +188,7 @@ function buildLevel24() {
 // blind: he goes where he heard the last wave, listens (ears light up), then slams the floor (stone waves both ways).
 // Sneaking (▼) or moss keeps him guessing; hit him from behind.
 function buildLevel25() {
-  const b = mk(142), G = b.G;
+  const b = mk(142);
   b.ground(0, 141); b.ent('start', 3); b.gems(6, 9, 7);
   quietFloor(b, 14, 22, 'D'); b.ent('listener', 18); b.ent('check', 26); b.ent('shrieker', 32); quietFloor(b, 30, 34, 'H');
   b.plat(38, 41, 6); b.ent('chest', 40, 6); quietFloor(b, 46, 54, 'D'); b.ent('listener', 49); b.ent('listener', 53);
@@ -212,7 +212,7 @@ EXT_ENTS.guardian = (sc, x, y) => {
 // frames of w5_guardian: 0-1 walk, 2 listening, 3 angry, 4 jaw half open, 5 roar
 const ROAR = { len: 760, v: 0.95, ms: 1200, mouthX: 111, mouthY: 245 };
 function guardianUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120;
+  const A = sc.L.arena!, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; k.setTint(0xd8f8ff); sc.cameras.main.shake(300, 0.01); }
   k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'wander'; k.t = 1500; k.target = null; }

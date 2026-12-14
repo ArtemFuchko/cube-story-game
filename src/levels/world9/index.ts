@@ -230,7 +230,7 @@ function buildLevel41() {
 
 // ---------- 42: Місячна база (low gravity, three tiers: moon dust, rock shelves, the base on top) ----------
 function buildLevel42() {
-  const b = mk(200), G = b.G;
+  const b = mk(200);
   const base = (a: number, e: number, top: number) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('mcrab', 16); b.plat(20, 24, 5, '#'); b.gems(20, 24, 4); b.ent('check', 28);
@@ -285,7 +285,7 @@ function buildLevel44() {
 // a star shower (dark shadows show where the stones fall). After each attack the third eye on its forehead opens:
 // only then does it take hits. Half health: red brows, faster and more stones.
 function buildLevel45() {
-  const b = mk(150), G = b.G;
+  const b = mk(150);
   b.ground(0, 149); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('mcrab', 18); b.ent('check', 26); b.plat(30, 33, 5, 'H'); b.ent('chest', 31, 5); b.ent('ufo', 40, 4); b.ent('meteor', 46);
   b.ent('check', 56); b.ent('mcrab', 64); b.gems(60, 64, 7); b.ent('meteor', 74); b.ent('chest', 82); b.ent('check', 90);
