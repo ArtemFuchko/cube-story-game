@@ -12,7 +12,7 @@ import { defLevel, mk } from '../shared/builder';
 import { W_LIGHT, bossBase, bossDown, clearShots, lightTexture, shoot, updateShots } from '../shared/combat';
 import { txt } from '../../ui/ui';
 import { COOP } from '../../online/coop';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 import type { LevelBuilder } from '../shared/builder';
 import type { GameMob } from '../../engine/game';
 

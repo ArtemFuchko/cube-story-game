@@ -11,7 +11,7 @@ import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 
 WORLDS.push({ name: tr('Цукеркова країна') });
 const W13 = ['w13_land', 'w13_castle', 'w13_caketop', 'w13_cake', 'w13_chocotop', 'w13_choco', 'w13_wafer', 'w13_caramel',

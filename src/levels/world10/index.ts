@@ -10,7 +10,7 @@ import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, stompCheck, updateShots } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 
 WORLDS.push({ name: tr('Динозаври') });
 const W10 = ['w10_sky', 'w10_mid', 'w10_lair', 'w10_sandtop', 'w10_sand', 'w10_fossil', 'w10_springtop', 'w10_spring', 'w10_vent', 'w10_ledge', 'w10_bone',

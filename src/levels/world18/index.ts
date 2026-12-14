@@ -8,7 +8,7 @@ import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
 import type { LvEntSpec, LvInput, LvLevel, LvScene } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, stompCheck } from '../shared/combat';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 import { updatePlats } from '../world4/index';
 import type { GameMob } from '../../engine/game';
 

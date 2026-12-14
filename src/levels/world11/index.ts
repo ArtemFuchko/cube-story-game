@@ -11,7 +11,7 @@ import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, splash, stompCheck } from '../shared/combat';
 import { camUp, topInset } from '../../ui/ui';
 import type { GameHero, GameMob } from '../../engine/game';
-import { bubbleAt } from '../world2/index';
+import { bubbleAt } from '../world2/mechanics';
 
 WORLDS.push({ name: tr('Піратське море') });
 const W11 = ['w11_deck', 'w11_sea', 'w11_bsea', 'w11_isle', 'w11_hold', 'w11_decktop', 'w11_planks', 'w11_hull', 'w11_crate', 'w11_rail', 'w11_beam', 'w11_hatch',

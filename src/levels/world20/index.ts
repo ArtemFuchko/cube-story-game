@@ -12,7 +12,7 @@ import type { GameMob } from '../../engine/game';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 import type { LevelBuilder } from '../shared/builder';
 
 WORLDS.push({ name: tr('Аквапарк') });

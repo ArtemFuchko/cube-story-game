@@ -10,7 +10,7 @@ import type { LvLevel, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, updateShots } from '../shared/combat';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 import type { GameMob } from '../../engine/game';
 import type { GameHero } from '../../engine/game';
 

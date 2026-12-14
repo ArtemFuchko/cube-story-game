@@ -10,7 +10,7 @@ import { defLevel, mk } from '../shared/builder';
 import type { LevelBuilder } from '../shared/builder';
 import { bossBase, bossDown, clearShots, heroSpin } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 
 WORLDS.push({ name: tr('Тихе місто') });
 const W5 = ['w5_sky', 'w5_city', 'w5_lake', 'w5_kelp', 'w5_slatetop', 'w5_slate', 'w5_mosstop', 'w5_rugtop', 'w5_ledge', 'w5_brick', 'w5_shelf',

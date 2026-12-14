@@ -9,7 +9,7 @@ import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 import { updateDarts, updateLevers } from '../world4/index';
 
 WORLDS.push({ name: tr('Джунглі й вулкан') });

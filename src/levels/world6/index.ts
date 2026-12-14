@@ -11,7 +11,7 @@ import type { LevelBuilder } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, splash, stompCheck, updateShots } from '../shared/combat';
 import { topInset, txt } from '../../ui/ui';
 import type { GameMob } from '../../engine/game';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 import { updatePads } from '../world4/index';
 
 WORLDS.push({ name: tr('Мегаполіс') });

@@ -7,7 +7,7 @@ import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
 import { txt } from '../../ui/ui';
 import type { GameMob } from '../../engine/game';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 
 // ================= world 4: Небо і Енд =================
 WORLDS.push({ name: tr('Небо і Енд') });

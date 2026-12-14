@@ -6,7 +6,7 @@ import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { W_LIGHT, clearShots, heroSpin, lightTexture, shoot, stompCheck, updateShots } from '../shared/combat';
 import { txt } from '../../ui/ui';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 
 // ================= world 3: Зима =================
 WORLDS.push({ name: tr('Зима') });

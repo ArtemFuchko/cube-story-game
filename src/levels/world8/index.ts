@@ -11,7 +11,7 @@ import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, mountUp, shoot, updateShots } from '../shared/combat';
 import { txt } from '../../ui/ui';
 import type { GameMob } from '../../engine/game';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 import type { LevelBuilder } from '../shared/builder';
 
 WORLDS.push({ name: tr('Кіберпанк') });

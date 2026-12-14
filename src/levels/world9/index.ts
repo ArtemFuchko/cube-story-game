@@ -9,7 +9,7 @@ import type { LvEntSpec, LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, mountUp, shoot, updateShots } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
-import { makeTreasure } from '../world2/index';
+import { makeTreasure } from '../world2/mechanics';
 
 WORLDS.push({ name: tr('Космос') });
 const W9 = ['w9_moon', 'w9_space', 'w9_station', 'w9_moontop', 'w9_moonrock', 'w9_basetop', 'w9_base', 'w9_ledge', 'w9_crate', 'w9_floor', 'w9_hull', 'w9_beam', 'w9_ceil',
