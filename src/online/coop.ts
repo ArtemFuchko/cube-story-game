@@ -467,7 +467,7 @@ export const ARINV = {
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../engine/game' {
   interface Game {
-    coopRoom: null;
+    coopRoom: string | null;
     koT: number;
     koTxt: Phaser.GameObjects.Text | null;
     myTag: Phaser.GameObjects.Text;
