@@ -85,7 +85,7 @@ declare module '../engine/game' {
 interface Game { stickG: Phaser.GameObjects.Graphics | null; stickPtr: Phaser.Input.Pointer | null }
 }
 type StickScene = Phaser.Scene & { stickG?: Phaser.GameObjects.Graphics | null; stickPtr?: Phaser.Input.Pointer | null };
-export function stickSetup(scene: StickScene, ui: Phaser.GameObjects.Container, btn: { [id: string]: any }) {
+export function stickSetup(scene: StickScene, ui: Phaser.GameObjects.Container, btn: { [id: string]: Phaser.GameObjects.Components.Visible }) {
   const on = CTL.stick(); scene.stickG = on ? scene.add.graphics() : null; scene.stickPtr = null;
   if (on) ui.add(scene.stickG!);
   for (const id of ['left', 'right']) if (btn[id]) btn[id].setVisible(!on);   // ▲ and ▼ stay on the right as buttons too
@@ -130,7 +130,7 @@ export function bgLayers(scene: Phaser.Scene, lvl = 1) {
 // One level's own backdrop (its parallax layers from LVL[].bg + optional rows of its ground tiles) in a container,
 // so menus can show and crossfade it. opts: { ground: rows of ground tiles at the bottom (0 = none), depth }.
 export function drawLevelBackdrop(scene: Phaser.Scene, lvl = 1, opts: BackdropOpts = {}) {
-  const w = scene.scale.width, L = LVL[lvl] || LVL[1], c: Phaser.GameObjects.Container & { layers?: any[]; lvl?: number } = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100);
+  const w = scene.scale.width, L = LVL[lvl] || LVL[1], c = scene.add.container(0, 0).setDepth(opts.depth != null ? opts.depth : -100) as LevelBackdropC;
   const lk = LOOK[lvl] || LOOK[0];
   c.layers = L.bg.map((b, i) => [...b, i] as [string, number, number, number]).filter(([k]) => scene.textures.exists(k)).map(([k, y, par, i]) => { const t: Phaser.GameObjects.TileSprite & { par?: number } = scene.add.tileSprite(0, y, w, H, k).setOrigin(0); t.par = par; if (lk.tint[i] != null) t.setTint(lk.tint[i]); c.add(t); return t; });
   c.add(scene.add.rectangle(-200, 0, w + 400, H, lk.haze[0], lk.haze[1]).setOrigin(0));   // same recess as in play
@@ -139,8 +139,10 @@ export function drawLevelBackdrop(scene: Phaser.Scene, lvl = 1, opts: BackdropOp
   if (rows) { const y = H - TILE * rows; c.add(scene.add.rectangle(0, y - 3, w + TILE, 4, EDGE_INK).setOrigin(0)); c.add(scene.add.rectangle(0, y + 1, w + TILE, 4, lk.lip[0], lk.lip[1]).setOrigin(0)); }
   c.lvl = lvl; return c;
 }
+// one backdrop container: its parallax layers and its level
+type LevelBackdropC = Phaser.GameObjects.Container & { layers: (Phaser.GameObjects.TileSprite & { par?: number })[]; lvl: number };
 interface BackdropOpts { ground?: number; depth?: number; shade?: number }
-export interface LevelBackdrop { cur: any; old: any; tw: Phaser.Tweens.Tween | null; lvl(): number; set(l: number): void; update(t: number): void }
+export interface LevelBackdrop { cur: LevelBackdropC; old: LevelBackdropC | null; tw: Phaser.Tweens.Tween | null; lvl(): number; set(l: number): void; update(t: number): void }
 // A menu backdrop that follows the selected level: set(lvl) crossfades to that level's backdrop (~350 ms) and destroys
 // the old one after the fade, so at most two backdrops ever exist. update(t) gives the layers a slow parallax drift.
 export function levelBackdrop(scene: Phaser.Scene, lvl: number, opts: BackdropOpts = {}): LevelBackdrop {
@@ -159,7 +161,7 @@ export function levelBackdrop(scene: Phaser.Scene, lvl: number, opts: BackdropOp
     const n = bd.cur = drawLevelBackdrop(scene, l, opts); n.setAlpha(0); bd.update(scene.time.now);
     bd.tw = scene.tweens.add({ targets: n, alpha: 1, duration: 350, ease: 'Sine.inOut', onComplete: () => { bd.tw = null; if (bd.old) { bd.old.destroy(); bd.old = null; } } });
   };
-  bd.update = t => { for (const c of [bd.old, bd.cur]) if (c) for (const s of c.layers) s.tilePositionX = t * (0.002 + s.par * 0.05); };
+  bd.update = t => { for (const c of [bd.old, bd.cur]) if (c) for (const s of c.layers) s.tilePositionX = t * (0.002 + s.par! * 0.05); };
   scene.events.once('shutdown', () => { if (bd.tw) bd.tw.stop(); if (bd.old) bd.old.destroy(); bd.old = null; });
   return bd;
 }
