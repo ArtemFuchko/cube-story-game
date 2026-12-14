@@ -7,30 +7,30 @@ import { Game } from './game';
 import type { GameFx, GameMob } from './game';
 declare module './game' {
 interface Game {
-  updateMobs(dt: number): any;
+  updateMobs(dt: number): void;
   walkMob(m: GameMob): void;
   updateMutant(m: GameMob, dt: number): void;
-  ceilBelow(x: number): any;
-  updateHanger(m: GameMob): any;
-  updateBat(m: GameMob, dt: number): any;
-  updateSlime(m: GameMob, dt: number): any;
-  splatWeb(w: any): any;
-  slowHero(): any;
-  updateRiser(m: GameMob): any;
-  updateJumper(m: GameMob, dt: number): any;
-  updateGull(m: GameMob, dt: number): any;
-  updatePirate(m: GameMob, dt: number): any;
-  updateArcher(m: GameMob, dt: number): any;
-  breakArrow(a: any): any;
-  updateBrute(m: GameMob, dt: number): any;
+  ceilBelow(x: number): number;
+  updateHanger(m: GameMob): void;
+  updateBat(m: GameMob, dt: number): void;
+  updateSlime(m: GameMob, dt: number): boolean;
+  splatWeb(w: any): void;
+  slowHero(): void;
+  updateRiser(m: GameMob): void;
+  updateJumper(m: GameMob, dt: number): boolean;
+  updateGull(m: GameMob, dt: number): void;
+  updatePirate(m: GameMob, dt: number): boolean;
+  updateArcher(m: GameMob, dt: number): void;
+  breakArrow(a: any): void;
+  updateBrute(m: GameMob, dt: number): boolean;
   miniShock(x: number, gy: number, dir: number, dist: number): void;
-  updateIfrit(m: GameMob, dt: number): any;
-  updateFire(dt: number, time: number): any;
-  guardBlock(m: GameMob, side: number): any;
-  updateGuard(m: GameMob, dt: number): any;
-  updateGhost(m: GameMob, dt: number): any;
-  updateArmorSleep(m: GameMob): any;
-  wakeArmor(m: GameMob): any;
+  updateIfrit(m: GameMob, dt: number): void;
+  updateFire(dt: number, time: number): void;
+  guardBlock(m: GameMob, side: number): void;
+  updateGuard(m: GameMob, dt: number): boolean;
+  updateGhost(m: GameMob, dt: number): void;
+  updateArmorSleep(m: GameMob): void;
+  wakeArmor(m: GameMob): void;
 }
 }
 

@@ -345,7 +345,7 @@ export class ArenaMatch extends Phaser.Scene {
     this.hudG = this.add.graphics(); ui.add(this.hudG);
     const P = [this.d.me, this.d.opp];
     this.hudSide = P.map((pl, i) => {
-      const o: any = { pl, left: i === 0 };
+      const o = { pl, left: i === 0 } as { pl: MatchPlayer; left: boolean; nm: Phaser.GameObjects.Text; supT: Phaser.GameObjects.Text; stars: Phaser.GameObjects.Star[]; av: Phaser.GameObjects.Container };
       o.nm = txt(this, 0, 0, pl.name, 19, '#ffffff', 5);
       o.supT = txt(this, 0, 0, tr('★ СУПЕР!'), 15, '#ffb02a', 5).setVisible(false);
       o.stars = [0, 1].map(() => arStar(this, 0, 0, false, 0.72)); ui.add([o.nm, o.supT, ...o.stars]);

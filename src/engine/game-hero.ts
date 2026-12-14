@@ -7,28 +7,28 @@ import { Game } from './game';
 import type { GameHero, GameMob } from './game';
 declare module './game' {
 interface Game {
-  swing(): any;
-  hitScan(): any;
-  hitMob(m: GameMob, dir: number, via?: string): any;
-  setLowBody(low: boolean): any;
-  headroomFree(): any;
-  startSlide(): any;
-  endLow(): any;
-  updateLow(dt: number, time: number, left: boolean, right: boolean, onGround: boolean, sup: boolean): any;
-  slideHit(): any;
-  damage(m: GameMob, n: number, dir: number): any;
-  kill(m: GameMob, dir: number): any;
-  graceMob(m: GameMob, ms: number): any;
+  swing(): void;
+  hitScan(): void;
+  hitMob(m: GameMob, dir: number, via?: string): void;
+  setLowBody(low: boolean): void;
+  headroomFree(): boolean;
+  startSlide(): void;
+  endLow(): void;
+  updateLow(dt: number, time: number, left: boolean, right: boolean, onGround: boolean, sup: boolean): void;
+  slideHit(): void;
+  damage(m: GameMob, n: number, dir: number): void;
+  kill(m: GameMob, dir: number): void;
+  graceMob(m: GameMob, ms: number): void;
   graced(m: GameMob): boolean;
-  doSuper(): any;
-  zoroSlash(p: GameHero): any;
-  turboDash(p: GameHero): any;
-  superSweep(): any;
-  saltoRibbon(p: GameHero): any;
-  danceBattle(p: GameHero): any;
-  heartStorm(p: GameHero): any;
-  golKick(p: GameHero): any;
-  openChest(c: any): any;
+  doSuper(): void;
+  zoroSlash(p: GameHero): void;
+  turboDash(p: GameHero): void;
+  superSweep(): void;
+  saltoRibbon(p: GameHero): void;
+  danceBattle(p: GameHero): void;
+  heartStorm(p: GameHero): void;
+  golKick(p: GameHero): void;
+  openChest(c: any): void;
 }
 }
 
