@@ -4,8 +4,7 @@ import js from '@eslint/js'; import globals from 'globals'; import tseslint from
 
 const SCENES = { regex: '(^|/)scenes/', message: 'Scenes are the top layer: outside scenes/, only src/index.ts imports them.' };
 const WORLDS = { regex: '(^|/)levels/world\\d+(/|$)', message: 'Only src/index.ts imports the worlds.' };
-// world2, world4 and world12 hold helpers that later worlds use (until they move to levels/shared)
-const HELPER_WORLDS = { regex: '(^\\.\\./|/levels/)world(?!(2|4|12)(/|$))\\d+(/|$)', message: 'A world imports only levels/shared, engine, ui, online and the helper worlds 2, 4, 12.' };
+const OTHER_WORLDS = { regex: '(^\\.\\./|/levels/)world\\d+(/|$)', message: 'A world imports only levels/shared, engine, ui and online, not other worlds.' };
 
 export default [
   { ignores: ['src/**/*.js', 'dist/**'] },
@@ -22,13 +21,13 @@ export default [
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
-  // Layers: who may import whom. Outside their own folders, only src/index.ts imports the scenes and the worlds (worlds may import the helper worlds). Today engine still imports ui and
+  // Layers: who may import whom. Outside their own folders, only src/index.ts imports the scenes and the worlds (and no world imports another). Today engine still imports ui and
   // online/coop (the level scene draws the HUD and runs co-op): these rules stop new ties, they do not fix the old ones.
   ...[
     [['src/engine/**', 'src/ui/**', 'src/online/**'], [SCENES, WORLDS]],
     [['src/scenes/**'], [WORLDS]],
     [['src/levels/shared/**'], [SCENES, { regex: '^\\.\\./(world\\d+(/|$)|\\.\\./(ui|online)/)', message: 'levels/shared uses only engine and levels/shared.' }]],
-    [['src/levels/world*/**'], [SCENES, HELPER_WORLDS]],
+    [['src/levels/world*/**'], [SCENES, OTHER_WORLDS]],
   ].map(([files, patterns]) => ({ files, rules: { 'no-restricted-imports': ['error', { patterns }] } })),
   {
     files: ['lang.js'],
