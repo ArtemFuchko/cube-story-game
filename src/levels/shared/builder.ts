@@ -1,7 +1,7 @@
 // Level layout builder (mk) and level registration (defLevel) for worlds 2 and later.
 import { LEVELS, ROWS } from '../../engine/core';
 import { LVL } from './types';
-import type { LvEntSpec, LvLevel } from './types';
+import type { LvEntSpec, LvLevel, LvMap } from './types';
 import { LOOK } from './tiles';
 import { loadArt, worldAnims } from './art';
 
@@ -10,7 +10,7 @@ export interface LevelBuilder {
   W: number; G: number; grid: string[][]; ents: LvEntSpec[]; set(x: number, y: number, ch: string): void;
   ground(a: number, b: number, ch?: string, top?: number): void; pool(a: number, b: number, ch?: string, top?: number): void; plat(a: number, b: number, row: number, ch?: string): void;
   ceil(a: number, b: number, to: number, ch?: string): void; col(x: number, y0: number, y1: number, ch?: string): void; ent(type: string, x: number, row?: number, extra?: Partial<LvEntSpec>): void; gems(a: number, b: number, row: number): void;
-  insides?: number[][]; pools?: any[];
+  insides?: number[][]; pools?: NonNullable<LvMap['pools']>;
 }
 export function mk(W: number, G = 9): LevelBuilder {
   const grid = Array.from({ length: ROWS }, () => Array(W).fill('.')), ents: LvEntSpec[] = [];

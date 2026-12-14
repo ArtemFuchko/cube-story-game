@@ -5,7 +5,8 @@ import type { Game } from '../../engine/game';
 export type LvScene = Game;
 type LvEnt = (sc: LvScene, x: number, y: number, e: LvEntSpec, ei?: number) => void;
 export type LvInput = { left: boolean; right: boolean; jump: boolean; attack: boolean; sup: boolean; down: boolean };
-export type LvMode = { create?(sc: LvScene): void; update?(sc: LvScene, dt: number, time: number): void; move?(sc: LvScene, inp: LvInput, dt: number, time: number, onGround: boolean): any; anim?(sc: LvScene, want: string, onGround: boolean): any; attack?(sc: LvScene): any; respawn?(sc: LvScene, dead?: boolean): void; [k: string]: any };
+// [k] stays any: some modes carry their own helpers (pin, tryLasso) and call them as MODES.neck.pin(sc)
+export type LvMode = { create?(sc: LvScene): void; update?(sc: LvScene, dt: number, time: number): void; move?(sc: LvScene, inp: LvInput, dt: number, time: number, onGround: boolean): boolean | void; anim?(sc: LvScene, want: string, onGround: boolean): string | void; attack?(sc: LvScene): boolean | void; respawn?(sc: LvScene, dead?: boolean): void; ahead?: boolean; [k: string]: any };
 export const EXT_ENTS: { [k: string]: LvEnt } = {}, MODES: { [k: string]: LvMode } = {};
 
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
@@ -19,11 +20,13 @@ export type LvLevel = {
   makeGoal?(sc: LvScene, x: number, y: number): Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
   ambient?(sc: LvScene): ((dt: number) => void) | null; preload?(sc: Phaser.Scene): void; prepare?(sc: Phaser.Scene): void;
 };
+// what a world's level factory (cityLevel...) takes: the world fills in the rest
+export type LvLevelOpts = Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>;
 // a level map, as build() returns it
 export type LvMap = {
   W: number; G?: number; grid: string[][]; ents: LvEntSpec[]; name?: string; arena?: { x0: number; x1: number; trigger: number };
   deckX0?: number; depth?: number; fall?: { k: string; x: number; d: number }[]; holes?: { a: number; b: number; room: number }[]; insides?: number[][];
-  pools?: { x0: number; x1: number; base: number; amp: number }[]; rooms?: { x0: number; exitX: number }[];
+  pools?: { x0: number; x1: number; base: number; amp: number; len?: number; speed?: number; deadly?: boolean }[]; rooms?: { x0: number; exitX: number }[];
 };
 // an entity of a level map (b.ent(type, x, row, extra)); the extra fields depend on the type
 export type LvEntSpec = {
