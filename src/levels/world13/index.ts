@@ -6,7 +6,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/candylevel.js → assets/w13_*).
 import { CS, GRAV, MOBS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvLevel, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
@@ -122,7 +122,7 @@ function freezeAt(sc: LvScene, col: number) {
   const g = sc.L.grid, r = sc.L.G || 9;
   for (let c = col - 1; c <= col + 2; c++) {
     if (!g[r + 1] || g[r + 1][c] !== 'W' || g[r][c] !== '.') continue;
-    const key = c, old = (sc.ices || []).find((i: any) => i.c === key);
+    const key = c, old = (sc.ices || []).find((i) => i.c === key);
     if (old) { old.t = ICE_MS; old.im.setFrame(0).setAlpha(1); continue; }
     const im = sc.solids.create(c * TILE + TILE / 2, r * TILE + TILE / 2, 'w13_frozen', 0).setDisplaySize(TILE, TILE).refreshBody().setDepth(4);
     im.setScale(im.scaleX * 0.2, im.scaleY); sc.tweens.add({ targets: im, scaleX: im.scaleY, duration: 180 });
@@ -146,14 +146,14 @@ function updateIce(sc: LvScene, dt: number, time: number) {
     else if ((g[r] && isSolid(g[r][c])) || s.im.y > WORLD_H) { sc.puff(s.im.x, s.im.y); s.dead = true; }
     if (s.dead) s.im.destroy();
   }
-  if (sc.flyScoops) sc.flyScoops = sc.flyScoops.filter((s: any) => !s.dead);
+  if (sc.flyScoops) sc.flyScoops = sc.flyScoops.filter((s) => !s.dead);
   for (const i of sc.ices || []) {
     i.t -= dt;
     i.im.setFrame(i.t > 3000 ? 0 : i.t > 1500 ? 1 : i.t > 600 ? 2 : 3);
     if (i.t < 600) i.im.setAlpha(Math.floor(time / 90) % 2 ? 0.5 : 1);
     if (i.t <= 0) { sc.solids.remove(i.im, true, true); i.dead = true; SFX.tone(600, 300, 0.15, 'sine', 0.03); }
   }
-  if (sc.ices) sc.ices = sc.ices.filter((i: any) => !i.dead);
+  if (sc.ices) sc.ices = sc.ices.filter((i) => !i.dead);
 }
 
 // ---------- caramel walls ----------
@@ -315,9 +315,9 @@ EXT_ENTS.cakeboss = (sc, x, y) => {
   k.bossReset = () => { cakeClear(sc); clearShots(sc); k.state = 'sleep'; k.setFrame(0); k.fireT = 1500; k.atkT = 3000; };
 };
 function cakeClear(sc: LvScene) { for (const o of sc.cakeFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.cakeFx = []; }
-const cakeFx = (sc: LvScene, o: any) => { (sc.cakeFx = sc.cakeFx || []).push(o); return o; };
+const cakeFx = <T extends CakeFx>(sc: LvScene, o: T & { vx?: number }) => { (sc.cakeFx = sc.cakeFx || []).push(o); return o; };
 function cakeUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, lit = sc.candles.filter((c: any) => c.hp > 0), gy = 9 * TILE;
+  const p = sc.player, lit = sc.candles.filter((c) => c.hp > 0), gy = 9 * TILE;
   if (k.state === 'sleep' || k.state === 'intro') k.state = 'fight';
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   // candle hits: the same reach box as the sword swing
@@ -335,7 +335,7 @@ function cakeUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   // testers did not see that the candles are the target: an arrow bobs over the nearest lit one until the first hit
   if (!k.candleHit && lit.length) {
     if (!sc.cakeArrow || !sc.cakeArrow.active) { const g = sc.cakeArrow = cakeFx(sc, sc.add.graphics().setDepth(14)); g.fillStyle(0xffe040).lineStyle(4, 0x3a1a2a).fillTriangle(-22, -32, 22, -32, 0, 0).strokeTriangle(-22, -32, 22, -32, 0, 0); }
-    const c = lit.reduce((a: Phaser.GameObjects.Sprite, b: Phaser.GameObjects.Sprite) => (Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a));
+    const c = lit.reduce((a, b) => (Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a));
     sc.cakeArrow.setPosition(c.x, c.y - 72 - Math.abs(Math.sin(time / 180)) * 18);
   } else if (sc.cakeArrow && sc.cakeArrow.active) sc.cakeArrow.destroy();
   // fireballs from a lit candle (it flares up first)
@@ -352,8 +352,8 @@ function cakeUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   if (k.atkT <= 0) { k.atkT = k.ph2 ? 3800 : 5000; if (k.cyc++ % 2 === 0) cakeWave(sc, k); else cakeCherries(sc, k); }
   k.setFrame(k.hurtT > 0 ? 2 : k.mouthT > time ? 1 : 0);
   for (const c of sc.candles) {
-    if (c.flare > 0) c.flare -= dt;
-    c.im.setFrame(c.hp <= 0 ? 3 + (Math.floor(time / 300) % 2) : c.flare > 0 ? 2 : Math.floor(time / 160 + c.i) % 2);
+    if (c.flare! > 0) c.flare! -= dt;
+    c.im.setFrame(c.hp <= 0 ? 3 + (Math.floor(time / 300) % 2) : c.flare! > 0 ? 2 : Math.floor(time / 160 + c.i) % 2);
   }
   // cream waves roll along the floor to the arena walls
   const A = sc.L.arena!;
@@ -396,7 +396,7 @@ function cakeCherries(sc: LvScene, k: GameMob) {
 }
 
 // ================= registry: world 13 =================
-const candyLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W13, tiles: CANDY, bg: [['w13_land', 0, 0.25]], water: ['w13_river', 'w13_river_a'], goal: 'custom', makeGoal: makeTreasure, look: CANDY_LOOK, mode: 'candy', ...o });
+const candyLevel = (o: Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>): LvLevel => ({ medal: [120, 170, 230], lazy: W13, tiles: CANDY, bg: [['w13_land', 0, 0.25]], water: ['w13_river', 'w13_river_a'], goal: 'custom', makeGoal: makeTreasure, look: CANDY_LOOK, mode: 'candy', ...o });
 defLevel(61, candyLevel({ name: tr('Желейні батути'), build: buildLevel61, music: 'music_level1', winText: tr('Стрибнули аж до хмар!') }));
 defLevel(62, candyLevel({ name: tr('Морозиво-міст'), build: buildLevel62, music: 'music_level2', winText: tr('Річку перейдено!') }));
 defLevel(63, candyLevel({ name: tr('Карамельні стіни'), build: buildLevel63, music: 'music_level3', winText: tr('Стіни підкорено!') }));
@@ -407,18 +407,21 @@ for (let id = 61; id <= 65; id++) {
   LVL[id].prepare = (sc: LvScene) => { prep!(sc); if (sc.textures.exists('w13_river') && !sc.anims.exists('w13_river_a')) sc.anims.create({ key: 'w13_river_a', frames: sc.anims.generateFrameNumbers('w13_river', {}), frameRate: 4, repeat: -1 }); };
 }
 
+// boss effects: the cream waves roll by vx
+type CakeFx = (Phaser.GameObjects.Graphics | Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | Phaser.GameObjects.Sprite) & { vx?: number };
+
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
-    cakeArrow: any;
-    cakeFx: any;
+    cakeArrow: Phaser.GameObjects.Graphics;
+    cakeFx: CakeFx[];
     cakeZones: Phaser.GameObjects.Zone[];
-    candles: any;
+    candles: { i: number; x: number; y: number; hp: number; im: Phaser.GameObjects.Sprite; flare?: number }[];
     coneIcon: Phaser.GameObjects.Sprite;
-    flyScoops: any;
+    flyScoops: { im: Phaser.GameObjects.Sprite; vx: number; vy: number; dead?: boolean }[];
     iceCones: { im: Phaser.GameObjects.Sprite; back: number; }[];
-    ices: any;
-    jellies: any;
+    ices: { c: number; im: Phaser.Types.Physics.Arcade.ImageWithStaticBody; t: number; dead?: boolean }[];
+    jellies: { im: Phaser.Types.Physics.Arcade.ImageWithStaticBody; top: number; t: number }[];
     cling: number;
     jellyUp: boolean;
     scoops: number;
