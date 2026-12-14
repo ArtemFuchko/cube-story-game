@@ -154,10 +154,6 @@ export class Game extends Phaser.Scene {
         else { this.goal = this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, tr('Врятуй курочку!'), 18, '#ffd23f', 5).setDepth(3); }
       }
       else if (e.type === 'mast') this.add.image(x, y, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1);
-      else if (e.type === 'captain') this.spawnCaptain(x, y);
-      else if (e.type === 'queen') this.spawnQueen(x);
-      else if (e.type === 'lavagolem') this.spawnGolem(x, y);
-      else if (e.type === 'dknight') this.spawnDK(x, y);
       else if (e.type === 'fireb') {
         // the fireball must have open sky above it: move the spout to the nearest lava column with no block overhead
         const g = L.grid, lr = e.row + 1, clear = (c: number) => c >= 0 && c < L.W && g[lr] && g[lr][c] === 'L' && g.slice(0, lr).every((row: string[]) => !isSolid(row[c]));
@@ -165,7 +161,6 @@ export class Game extends Phaser.Scene {
         (this.fireSpawners = this.fireSpawners || []).push({ x: fx, y: (e.row + 1) * TILE + 6, t: 1200 + Math.random() * 1200, state: 'idle' });
       }
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; c.eid = ei; }
-      else if (e.type === 'king') this.spawnKing(x, y);
       else if (EXT_ENTS[e.type]) EXT_ENTS[e.type](this, x, y, e, ei);
       else if (MOBS[e.type]) { this.spawnEnt = e; const m = this.spawnMob(e.type, x, y); this.spawnEnt = null; if (m) { m.cid = ei; if (MOBS[e.type].hp < 999) this.mobTotal++; } }   // hp 999: traffic, rocks, pillows - obstacles, not foes
     }

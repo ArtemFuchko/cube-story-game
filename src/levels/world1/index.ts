@@ -1,6 +1,6 @@
 // World 1: level registry (background layers [texture, y offset, parallax], tiles per grid char, music, goal).
 import { LVL } from '../shared/types';
-import '../shared/golem';
+import './boss';
 import { buildLevel1, buildLevel2, buildLevel3, buildLevel4, buildLevel5 } from './maps';
 import { w1Bats, w1Chickens, w1Crabs, w1LavaFx, w1Torches } from './ambient';
 

@@ -18,7 +18,7 @@ import './scenes/menu';
 import './engine/game';
 import './engine/game-mobs';
 import './engine/game-hero';
-import './engine/game-bosses';
+import './engine/game-arena';
 import './ui/screens';
 import './scenes/main';
 import './levels/world2/index';
