@@ -120,6 +120,8 @@ interface Mirrored { t: string; x?: number; tx?: number; vx?: number; f?: number
 // type: '' a room invite (arena, coop or a mini-game) | ask | call | go | no | friend | friendok
 interface Invite { id: number; from: number; name: string; room: string; arena: number; coop?: boolean; mode?: string; type?: string; lvl?: number; at: number }
 interface JoinReq { to: number; type: 'ask' | 'call' | 'go' | 'no'; room?: string }
+// a leaderboard row (server/store.go Entry)
+interface BoardEntry { rank: number; id: number; name: string; photo?: string; avatar?: string; time_ms: number; diamonds: number; stars: number; me?: boolean }
 interface FriendInfo { id: number; name: string; online: boolean; w?: string; lvl?: number; busy?: boolean }
 
 // ---------------- scene data built from the room ----------------

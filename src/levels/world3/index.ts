@@ -43,7 +43,7 @@ EXT_ENTS.tree = (sc, x, y) => {
 MODES.ride = {
   create(sc) {
     sc.rideV = sc.LV.rideSpeed || 290; sc.rideWait = 1200;
-    sc.vehicle = sc.add.sprite(0, 0, sc.LV.vehicle).setDepth(11).setScale(sc.LV.vehicleScale || 0.8);
+    sc.vehicle = sc.add.sprite(0, 0, sc.LV.vehicle!).setDepth(11).setScale(sc.LV.vehicleScale || 0.8);
     if (sc.LV.vehicleAnim) sc.vehicle.play(sc.LV.vehicleAnim);
     sc.banner(sc.LV.rideText || tr('Поїхали!'), 30);
   },
@@ -73,7 +73,7 @@ MODES.ride = {
     for (const o of sc.obstacles || []) if (!o.hit && Math.abs(p.x - o.x) < o.w) { if (p.y > o.top) { o.hit = true; sc.hurt(-1); p.setVelocityY(-500); } else if (o.roof) o.hit = true; }
     updateSnowRolls(sc, dt); updateShots(sc, dt); stompCheck(sc, dt);
   },
-  respawn(sc) { sc.rideWait = 900; clearShots(sc); (sc.obstacles || []).forEach((o: any) => { if (o.x > sc.player.x) o.hit = false; }); },
+  respawn(sc) { sc.rideWait = 900; clearShots(sc); (sc.obstacles || []).forEach(o => { if (o.x > sc.player.x) o.hit = false; }); },
 };
 
 // ---------- 12: Крижане озеро (mode ice) ----------
@@ -195,13 +195,13 @@ MODES.stealth = {
   },
   update(sc, dt, time) {
     const p = sc.player, cam = sc.cameras.main, rt = sc.dark, w = sc.scale.width, G = sc.stealthG; sc.seen = Math.max(0, sc.seen - dt);
-    const hidden = (sc.hides || []).some((h: any) => Math.abs(p.x - h.x) < h.w - 6) && (p.body.blocked.down || p.body.touching.down);
+    const hidden = (sc.hides || []).some(h => Math.abs(p.x - h.x) < h.w - 6) && (p.body.blocked.down || p.body.touching.down);
     p.setAlpha(hidden ? 0.45 : p.alpha);
     if (hidden && !sc.wasHidden) SFX.tone(500, 800, 0.08, 'sine', 0.04);
     sc.wasHidden = hidden;
     G.clear();
     // hide spots: soft green glow; the hidden one rustles; a bouncing arrow over the next one ahead
-    let next: any = null;
+    let next: LvScene['hides'][number] | null = null;
     for (const h of sc.hides || []) {
       const inIt = hidden && Math.abs(p.x - h.x) < h.w - 6;
       h.g.x = inIt ? Math.sin(time / 45) * 2.5 : 0;
@@ -246,7 +246,7 @@ MODES.stealth = {
         if (caught) { G.fillRect(ix - 5, iy - 16, 10, 20); G.fillCircle(ix, iy + 12, 5); }
         else { G.lineStyle(7, 0xffffff, 1); G.beginPath(); G.arc(ix, iy - 6, 9, Math.PI, Math.PI * 2.4, false); G.strokePath(); G.fillRect(ix - 3.5, iy + 4, 7, 6); G.fillCircle(ix, iy + 15, 4.5); } }
       if (m.warnT > 500) {
-        m.warnT = 0; sc.guards.forEach((o: any) => o.caughtMe = false); m.caughtMe = true;
+        m.warnT = 0; sc.guards.forEach(o => o.caughtMe = false); m.caughtMe = true;
         sc.seen = 2500; m.waitT = 900; SFX.play('ready'); sc.cameras.main.flash(200, 255, 80, 60);
         heroSpin(sc);
         sc.time.delayedCall(450, () => sc.player.active && sc.fallOut(false));
@@ -303,9 +303,17 @@ defLevel(15, { name: tr('Крижаний Голем'), build: buildLevel15, mod
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    coneG: Phaser.GameObjects.Graphics;
+    cracks: { [key: string]: { t: number; st: number; cx: number; r: number } };
+    guards: GameMob[];
+    hides: { x: number; w: number; y: number; g: Phaser.GameObjects.Graphics }[];
+    snowballs: { x: number; y: number; t: number; }[];
+    stealthG: Phaser.GameObjects.Graphics;
+    wasHidden: boolean;
     seen: number;
   }
   interface GameMob {
+    caughtMe: boolean;
     maxX: number;
     minX: number;
     waitT: number;

@@ -41,7 +41,7 @@ EXT_ENTS.house = (sc, x, y) => {
 };
 EXT_ENTS.zdoor = (sc, x, y, e, ei) => {
   const d = sc.add.rectangle(x - 12, y - 46, 44, 92, 0x4a2a1a).setStrokeStyle(5, 0x1c1420).setDepth(2).setOrigin(0.5);
-  (sc.doors = sc.doors || []).push({ x, y, d, done: false, ei });
+  (sc.doors = sc.doors || []).push({ x, y, d, done: false, ei: ei! });   // the level passes every entity its index
 };
 function makeBonfire(sc: LvScene, x: number, y: number) {
   const f = sc.add.sprite(x, y + 6, 'w2_bonfire').setOrigin(0.5, 1).setScale(0.62).setDepth(3).play('w_bonfire');
@@ -171,7 +171,7 @@ MODES.chase = {
   update(sc, dt, time) {
     const cam = sc.cameras.main, p = sc.player, w = sc.scale.width, maxX = sc.L.W * TILE - w;
     if (!sc.won) { if (sc.chaseWait > 0) sc.chaseWait -= dt; else sc.chaseX = Math.min(maxX, sc.chaseX + sc.chaseV * dt / 1000); }
-    cam.scrollX = sc.chaseX; sc.swarm.x = sc.chaseX; sc.swarm.list.forEach((s: any, i: number) => { if (s.y != null && i) s.y = 60 + (i - 1) * 78 + Math.sin(time / 200 + i) * 8; });
+    cam.scrollX = sc.chaseX; sc.swarm.x = sc.chaseX; (sc.swarm.list as (Phaser.GameObjects.Graphics | Phaser.GameObjects.Sprite)[]).forEach((s, i) => { if (s.y != null && i) s.y = 60 + (i - 1) * 78 + Math.sin(time / 200 + i) * 8; });
     if (sc.won) return;
     if (p.x < sc.chaseX + 100 && !sc.respawning) { sc.hurt(1); p.x = sc.chaseX + 150; p.setVelocityX(320); }
     if (p.x > sc.chaseX + w - 50) p.x = sc.chaseX + w - 50;
@@ -256,7 +256,7 @@ MODES.surf = {
     if (sc.spawn.x <= sc.lavaStart && sc.surfRock && !sc.surfRock.alive) { if (sc.riding) endSurf(sc); newSurfRock(sc); }
     if (sc.spawn.x > sc.lavaStart && sc.spawn.x < sc.shore) { sc.player.setPosition(sc.spawn.x, sc.surfY); startSurf(sc); }
     else if (sc.riding) endSurf(sc);
-    (sc.pillars2 || []).forEach((pl: any) => { if (pl.x > sc.player.x) pl.hit = false; });
+    (sc.pillars2 || []).forEach((pl) => { if (pl.x > sc.player.x) pl.hit = false; });
   },
 };
 function newSurfRock(sc: LvScene) {
@@ -265,12 +265,12 @@ function newSurfRock(sc: LvScene) {
 }
 function startSurf(sc: LvScene) {
   sc.riding = true; sc.onBoard = true; sc.surfVY = 0; sc.surfV = 250; sc.board.setVisible(true);
-  sc.player.body.setAllowGravity(false); sc.hazards.getChildren().forEach((h: any) => h.body.enable = false);
+  sc.player.body.setAllowGravity(false); sc.hazards.getChildren().forEach(h => (h.body as Phaser.Physics.Arcade.StaticBody).enable = false);
   sc.banner(tr('Серфінг!'), 30);
 }
 function endSurf(sc: LvScene) {
   sc.riding = false; sc.surfV = 0; sc.player.body.setAllowGravity(true); sc.board.setVisible(false);
-  sc.hazards.getChildren().forEach((h: any) => h.body.enable = true);
+  sc.hazards.getChildren().forEach(h => (h.body as Phaser.Physics.Arcade.StaticBody).enable = true);
 }
 
 // ---------- 10: Політ на Фантомі + Грозовий Король (mode fly) ----------
@@ -305,7 +305,7 @@ EXT_ENTS.stormking = (sc, x, y) => {
   k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.clearTint(); k.setVisible(true).setAlpha(1); k.body.enable = true; };
 };
 function stormKingUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, ph2 = k.hp <= k.maxHp / 2;
+  const p = sc.player, A = sc.L.arena!, ph2 = k.hp <= k.maxHp / 2;
   if (ph2 && !k.ph2) { k.ph2 = true; sc.banner(tr('Король розлютився!'), 26); }
   k.t -= dt; updateShots(sc, dt);
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'float'; k.t = 1600; k.cyc = 0; }
@@ -361,7 +361,7 @@ MODES.fly = {
       }
       if (b.life <= 0) b.o.destroy();
     }
-    if (sc.orbs) sc.orbs = sc.orbs.filter((b: any) => b.life > 0);
+    if (sc.orbs) sc.orbs = sc.orbs.filter((b) => b.life > 0);
     if (!sc.flying && sc.mount && Math.abs(p.x - sc.mount.x) < 70 && Math.abs(p.y - (sc.mount.y + 30)) < 90) mountUp(sc);
     if (sc.flying) {
       // the hero sits in the Phantom: legs cropped off, the Phantom's body drawn in front of the hips
@@ -416,6 +416,20 @@ defLevel(10, { name: tr('Політ на Фантомі'), build: buildLevel10, 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    air: number;
+    airG: Phaser.GameObjects.Graphics;
+    airIcon: Phaser.GameObjects.Text;
+    airY: number;
+    board: Phaser.GameObjects.Image;
+    dark: Phaser.GameObjects.RenderTexture;
+    doors: { x: number; y: number; d: Phaser.GameObjects.Rectangle; done: boolean; ei: number }[];
+    lightImg: Phaser.GameObjects.Image;
+    lights2: { x: number; y: number; r: number; lit: boolean; }[];
+    orbs: { o: Phaser.GameObjects.Arc; vx: number; life: number; }[];
+    pillars2: { x: number; top: number; h: number; hit: boolean; }[];
+    swarm: Phaser.GameObjects.Container;
+    tclouds: { x: number; y: number; c: Phaser.GameObjects.Container; z: Phaser.GameObjects.Graphics; t: number; }[];
+    vents: { x: number; y: number; t: number; }[];
     boardOn: boolean;
     dawn: boolean;
     flourishUntil: number;

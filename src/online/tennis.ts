@@ -8,6 +8,7 @@ import { stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { AR_GOLD, AR_INK, AR_PANEL, MINI, arAvatar, arBtn, botReward, fitText, makeTrophy, myName } from './kit';
 import { NET } from './net';
 import { botHero } from './arena';
+import type { UiObj } from '../ui/ui';
 
 const TN = { W: 960, NET_X: 480, NET_H: 56, R: 10, G: 1100, HZ: 120, BOUNCE: 0.7, ROLL: 0.9, WALL: 0.7, DEAD_VY: 150,
   WIN: 5, SUP: 5, SERVE_X: 150, SERVE_Y: 300, SERVE_MS: 1500, FIRST_MS: 1200, GROUND: 450,
@@ -84,7 +85,7 @@ class TennisMatch extends Phaser.Scene {
   declare judge: TnJudge; declare bot: { lvl: number; tx: number; react: number; miss?: number }; declare keys: Record<string, Phaser.Input.Keyboard.Key> | null;
   declare ui: Phaser.GameObjects.Container; declare supG: Phaser.GameObjects.Graphics; declare hs: { num: Phaser.GameObjects.Text; pips: Phaser.GameObjects.Image[]; sx: number; sy: number }[];
   declare btn: Record<string, TnBtn>; declare menuB: Phaser.GameObjects.Text; declare stickPtr: Phaser.Input.Pointer | null;
-  declare trailPts: number[][]; declare bannerT: Phaser.GameObjects.Text | null; declare fxT: number; declare menuOv: any[] | null;
+  declare trailPts: number[][]; declare bannerT: Phaser.GameObjects.Text | null; declare fxT: number; declare menuOv: UiObj[] | null;
   constructor() { super('tennisMatch'); }
   init(d: MatchData) { this.d = d; this.mode = d.mode; this.slot = d.slot || 0; this.mir = this.slot === 1; this.ended = false; }
   preload() { loadArt(this, ['tn_bg', 'tn_ball', 'tn_fx', 'tn_' + tnHeroKey(this.d.me.hero), 'tn_' + tnHeroKey(this.d.opp.hero)]); }
@@ -305,7 +306,7 @@ class TennisMatch extends Phaser.Scene {
     this.time.delayedCall(900, () => this.scene.start('tennisResult', { ...this.d, win, sc: this.sc, reward, left: m.why === 'left' }));
   }
   openMenu() {
-    if (this.menuOv) return; SFX.play('click'); const w = this.scale.width, o = this.menuOv = [] as any[];
+    if (this.menuOv) return; SFX.play('click'); const w = this.scale.width, o = this.menuOv = [] as UiObj[];
     if (this.mode === 'bot') this.ended = true;
     o.push(this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setDepth(130).setInteractive());
     const close = () => { o.forEach(x => x.destroy()); this.menuOv = null; if (this.mode === 'bot') this.ended = false; };
@@ -376,6 +377,6 @@ function tennisIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
 }
 MINI.tennis = {
   name: tr('Теніс'), rules: tr('до 5 очок'), icon: tennisIcon, scene: 'tennisMatch',
-  bot: (scene, lvl, hero) => { const o: any = ({ mode: 'bot', lvl, slot: 0, me: { name: myName(), hero, pre: skinPre(hero), id: ME && ME.id }, opp: { name: tr('Бот'), hero: botHero(hero), bot: true } }); o.opp.pre = o.opp.hero; scene.scene.start('tennisMatch', o); },
+  bot: (scene, lvl, hero) => { const o = ({ mode: 'bot', lvl, slot: 0, me: { name: myName(), hero, pre: skinPre(hero), id: ME && ME.id }, opp: { name: tr('Бот'), hero: botHero(hero), bot: true } }) as MatchData; o.opp.pre = o.opp.hero; scene.scene.start('tennisMatch', o); },
 };
 game.scene.add('tennisMatch', TennisMatch); game.scene.add('tennisResult', TennisResult);

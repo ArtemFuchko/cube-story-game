@@ -40,7 +40,8 @@ export function stompCheck(sc: LvScene, dt: number) {
 export function shoot(sc: LvScene, x: number, y: number, vx: number, vy: number, opts: { key?: string; scale?: number; r?: number; col?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
   const img = opts.key ? sc.add.sprite(x, y, opts.key).setScale(opts.scale || 0.5) : sc.add.circle(x, y, opts.r || 14, opts.col || 0xfff07a).setStrokeStyle(4, 0x1c1420);
   if (opts.anim) (img as Phaser.GameObjects.Sprite).play(opts.anim);
-  img.setDepth(15); (sc.shots = sc.shots || []).push({ img, vx, vy, g: opts.g || 0, life: opts.life || 4000, r: opts.hit || 26 });
+  // a circle shot is typed as a sprite: only shots made with a key get sprite-only calls (setFlipX) later
+  img.setDepth(15); (sc.shots = sc.shots || []).push({ img: img as Phaser.GameObjects.Sprite, vx, vy, g: opts.g || 0, life: opts.life || 4000, r: opts.hit || 26 });
 }
 export function updateShots(sc: LvScene, dt: number) {
   const p = sc.player; if (!sc.shots) return;
@@ -49,9 +50,9 @@ export function updateShots(sc: LvScene, dt: number) {
     if (Math.abs(s.img.x - p.x) < s.r && Math.abs(s.img.y - (p.y - 50)) < s.r + 30) { s.life = 0; sc.hurt(s.vx > 0 ? 1 : -1); }
     if (s.life <= 0 || s.img.y > WORLD_H + 80) s.img.destroy();
   }
-  sc.shots = sc.shots.filter((s: any) => s.life > 0 && s.img.active);
+  sc.shots = sc.shots.filter(s => s.life > 0 && s.img.active);
 }
-export function clearShots(sc: LvScene) { (sc.shots || []).forEach((s: any) => s.img.destroy()); sc.shots = []; }
+export function clearShots(sc: LvScene) { (sc.shots || []).forEach(s => s.img.destroy()); sc.shots = []; }
 // lightning bolt from the sky at world x: warning column, then the strike
 export function lightning(sc: LvScene, x: number, warn = 900) {
   const top = 0, col = sc.add.rectangle(x, WORLD_H / 2, 60, WORLD_H, 0xfff6a0, 0.0).setDepth(14);
@@ -96,4 +97,11 @@ export function mountUp(sc: LvScene, quiet?: boolean) {
   if (!sc.gliding) { p.y = Math.min(p.y, 330); p.setVelocity(0, 0); sc.mount.setScale(0.78); }
   sc.cameras.main.stopFollow(); sc.flyX = sc.cameras.main.scrollX; sc.bossSeen = false;
   if (!quiet) { sc.banner(tr('Летимо!'), 30); SFX.play('check'); }
+}
+
+// fields this file keeps on the level scene (Game)
+declare module '../../engine/game' {
+  interface Game {
+    shots: { img: Phaser.GameObjects.Sprite; vx: number; vy: number; g: number; life: number; r: number; spin?: boolean; wet?: boolean }[];
+  }
 }

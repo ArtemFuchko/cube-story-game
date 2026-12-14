@@ -4,33 +4,33 @@ import type { LvScene } from '../levels/shared/types';
 import { isSolid } from '../levels/shared/tiles';
 import { txt } from '../ui/ui';
 import { Game } from './game';
-import type { GameFx, GameMob } from './game';
+import type { GameArrow, GameMiniShock, GameMob } from './game';
 declare module './game' {
 interface Game {
-  updateMobs(dt: number): any;
+  updateMobs(dt: number): void;
   walkMob(m: GameMob): void;
   updateMutant(m: GameMob, dt: number): void;
-  ceilBelow(x: number): any;
-  updateHanger(m: GameMob): any;
-  updateBat(m: GameMob, dt: number): any;
-  updateSlime(m: GameMob, dt: number): any;
-  splatWeb(w: any): any;
-  slowHero(): any;
-  updateRiser(m: GameMob): any;
-  updateJumper(m: GameMob, dt: number): any;
-  updateGull(m: GameMob, dt: number): any;
-  updatePirate(m: GameMob, dt: number): any;
-  updateArcher(m: GameMob, dt: number): any;
-  breakArrow(a: any): any;
-  updateBrute(m: GameMob, dt: number): any;
-  miniShock(x: number, gy: number, dir: number, dist: number): any;
-  updateIfrit(m: GameMob, dt: number): any;
-  updateFire(dt: number, time: number): any;
-  guardBlock(m: GameMob, side: number): any;
-  updateGuard(m: GameMob, dt: number): any;
-  updateGhost(m: GameMob, dt: number): any;
-  updateArmorSleep(m: GameMob): any;
-  wakeArmor(m: GameMob): any;
+  ceilBelow(x: number): number;
+  updateHanger(m: GameMob): void;
+  updateBat(m: GameMob, dt: number): void;
+  updateSlime(m: GameMob, dt: number): boolean;
+  splatWeb(w: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody): void;
+  slowHero(): void;
+  updateRiser(m: GameMob): void;
+  updateJumper(m: GameMob, dt: number): boolean;
+  updateGull(m: GameMob, dt: number): void;
+  updatePirate(m: GameMob, dt: number): boolean;
+  updateArcher(m: GameMob, dt: number): void;
+  breakArrow(a: GameArrow): void;
+  updateBrute(m: GameMob, dt: number): boolean;
+  miniShock(x: number, gy: number, dir: number, dist: number): void;
+  updateIfrit(m: GameMob, dt: number): void;
+  updateFire(dt: number, time: number): void;
+  guardBlock(m: GameMob, side: number): void;
+  updateGuard(m: GameMob, dt: number): boolean;
+  updateGhost(m: GameMob, dt: number): void;
+  updateArmorSleep(m: GameMob): void;
+  wakeArmor(m: GameMob): void;
 }
 }
 
@@ -78,9 +78,9 @@ mixin(Game, class {
   ceilBelow(this: Game, x: number) { const tx = Math.floor(x / TILE); let r = 0; while (r < ROWS && this.L.grid[r][tx] === 'C') r++; return r * TILE; }
   updateHanger(this: Game, m: GameMob) {
     const p = this.player, t = this.time.now, sx = Math.sin(t / 700 + m.sway) * 6;
-    m.x = m.homeX + sx; m.thread.clear(); m.thread.lineStyle(3, 0xe8e8ff, 0.9); m.thread.lineBetween(m.homeX, m.ceilY, m.x, m.y + 4);
+    m.x = m.homeX + sx; m.thread!.clear(); m.thread!.lineStyle(3, 0xe8e8ff, 0.9); m.thread!.lineBetween(m.homeX, m.ceilY, m.x, m.y + 4);
     if (Math.abs(p.x - m.x) < 154 && p.y > m.y) {
-      m.hanging = false; SFX.play('swing'); const th = m.thread; this.tweens.add({ targets: th, alpha: 0, duration: 300, onComplete: () => th.destroy() });
+      m.hanging = false; SFX.play('swing'); const th = m.thread!; this.tweens.add({ targets: th, alpha: 0, duration: 300, onComplete: () => th.destroy() });
       const M = MOBS.spider; m.setTexture('spider_walk', 0); m.setOrigin(0.5, (M.body[1] + M.body[3]) / this.textures.get('spider_walk').get(0).height);
       m.body.enable = true; m.body.setSize(M.body[2], M.body[3]).setOffset(M.body[0], M.body[1]); m.alive = true; m.y += 120; m.setVelocity(0, 80);
       m.dir = Math.sign(p.x - m.x) || 1; m.stun = 450; m.play('hspider_walk');
@@ -117,14 +117,14 @@ mixin(Game, class {
     }
     return true;
   }
-  splatWeb(this: Game, w: any) { if (!w.active) return; w.body.enable = false; this.tweens.add({ targets: w, scale: w.scale * 1.6, alpha: 0, duration: 260, onComplete: () => w.destroy() }); }
+  splatWeb(this: Game, w: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody) { if (!w.active) return; w.body.enable = false; this.tweens.add({ targets: w, scale: w.scale * 1.6, alpha: 0, duration: 260, onComplete: () => w.destroy() }); }
   slowHero(this: Game) {
     const p = this.player; if (p.inv > 0 && p.slowT <= 0) return; if (p.slowT <= 0) this.banner(tr('Павутиння!'), 20);
     p.slowT = 2000; SFX.play('hurt');
   }
   updateRiser(this: Game, m: GameMob) {
     const p = this.player; if (Math.abs(p.x - m.x) > 260 || Math.abs(p.y - m.y) > 140) return;
-    m.hidden = false; m.rising = true; m.setVisible(true); m.setFlipX(p.x < m.x); m.dir = p.x < m.x ? -1 : 1; m.play(MOBS[m.type].riseAnim); const wet = m.type === 'drowned';
+    m.hidden = false; m.rising = true; m.setVisible(true); m.setFlipX(p.x < m.x); m.dir = p.x < m.x ? -1 : 1; m.play(MOBS[m.type].riseAnim!); const wet = m.type === 'drowned';
     if (m.mound) { this.tweens.add({ targets: m.mound, alpha: 0, duration: 500, onComplete: () => m.mound.destroy() }); }
     SFX.play('fall');
     for (let i = 0; i < 12; i++) { const c = wet ? this.add.circle(m.x + Phaser.Math.Between(-30, 30), m.y - 8, Phaser.Math.Between(4, 8), i % 2 ? 0xc8f0ff : 0x5ac0f0).setDepth(9) : this.add.rectangle(m.x + Phaser.Math.Between(-30, 30), m.y - 8, Phaser.Math.Between(8, 14), Phaser.Math.Between(8, 14), i % 2 ? 0x8a522c : 0xa5683c).setStrokeStyle(2, 0x2a1e2a).setDepth(9);
@@ -199,7 +199,7 @@ mixin(Game, class {
       });
     }
   }
-  breakArrow(this: Game, a: any) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
+  breakArrow(this: Game, a: GameArrow) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
 
   // ---------- level 4 foes: brute, ifrit, lava fireballs ----------
   updateBrute(this: Game, m: GameMob, dt: number) {
@@ -221,7 +221,7 @@ mixin(Game, class {
     return false;
   }
   miniShock(this: Game, x: number, gy: number, dir: number, dist: number) {
-    const w: GameFx<Phaser.GameObjects.Sprite> = this.add.sprite(x, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.5).setDepth(9).setTint(0xffb070).play('shockwave');
+    const w = this.add.sprite(x, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.5).setDepth(9).setTint(0xffb070).play('shockwave') as GameMiniShock;
     w.setFlipX(dir < 0); w.vx = dir * 280; w.left = dist; (this.miniShocks = this.miniShocks || []).push(w);
   }
   updateIfrit(this: Game, m: GameMob, dt: number) {
@@ -256,7 +256,7 @@ mixin(Game, class {
       if (w.left <= 0 || !row || !isSolid(row[Math.floor(w.x / TILE)])) { w.active = false; this.tweens.add({ targets: w, alpha: 0, duration: 150, onComplete: () => w.destroy() }); }
     }
     if (this.miniShocks) this.miniShocks = this.miniShocks.filter(w => w.active);
-    for (const a of this.arrows.getChildren()) if (a.fire && a.active && a.body.velocity.y > 0 && a.y > a.lavaY) { this.tweens.killTweensOf(a); a.destroy(); }
+    for (const a of this.arrows.getChildren()) if (a.fire && a.active && a.body.velocity.y > 0 && a.y > a.lavaY!) { this.tweens.killTweensOf(a); a.destroy(); }
     for (const sp of (this.fireSpawners || [])) {
       if (Math.abs(p.x - sp.x) > 560) { if (sp.bubble) { sp.bubble.destroy(); sp.bubble = null; } sp.state = 'idle'; continue; }
       sp.t -= dt;

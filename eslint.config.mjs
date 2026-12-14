@@ -19,8 +19,7 @@ export default [
       'no-empty': 'off',
       // `a && b()` and `c ? d() : e()` as statements are patterns of the game code
       '@typescript-eslint/no-unused-expressions': ['error', { allowShortCircuit: true, allowTernary: true }],
-      // about 750 explicit any are left from the TS port: a warning until they are typed
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-explicit-any': 'error',
     },
   },
   // Layers: who may import whom. Outside their own folders, only src/index.ts imports the scenes and the worlds (worlds may import the helper worlds). Today engine still imports ui and

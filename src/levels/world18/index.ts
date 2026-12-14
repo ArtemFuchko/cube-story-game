@@ -5,11 +5,12 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/romelevel.js → assets/w18_*).
 import { CS, JUMP, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvInput, LvScene } from '../shared/types';
+import type { LvEntSpec, LvInput, LvLevel, LvScene } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, stompCheck } from '../shared/combat';
 import { makeTreasure } from '../world2/index';
 import { updatePlats } from '../world4/index';
+import type { GameMob } from '../../engine/game';
 
 WORLDS.push({ name: tr('Римляни') });
 const W18 = ['w18_sky', 'w18_mid', 'w18_circus', 'w18_arena', 'w18_stonetop', 'w18_stone', 'w18_brick', 'w18_road', 'w18_rooftop',
@@ -27,7 +28,7 @@ function rmSpr(sc: LvScene, x: number, y: number, key: string, f = 0, k = 1) {
   return sc.add.sprite(x, y, key, f).setOrigin(m.ox, m.oy).setScale(CS * k);
 }
 // one swing of the sword hits a thing at (x, y) once
-function rmHit(sc: LvScene, obj: any, x: number, y: number, rx = 64, ry = 90) {
+function rmHit(sc: LvScene, obj: object, x: number, y: number, rx = 64, ry = 90) {
   const p = sc.player; if (p.attacking <= 0 || !p.hitSet || p.hitSet.has(obj)) return false;
   if (Math.abs(p.x + (p.facing || 1) * 50 - x) < rx && Math.abs(p.y - 65 - y) < ry) { p.hitSet.add(obj); return true; }
   return false;
@@ -136,7 +137,7 @@ function rmUpdate(sc: LvScene, dt: number, time: number) {
       if (f.im.x < f.x0 || f.im.x > f.x1 || f.life <= 0) { sc.puff(f.im.x, RM_GY); f.im.destroy(); f.dead = true; }
     }
   }
-  sc.rmFx = (sc.rmFx || []).filter((f: any) => !f.dead);
+  sc.rmFx = (sc.rmFx || []).filter((f) => !f.dead);
 }
 function rmClearFx(sc: LvScene) { for (const f of sc.rmFx || []) { f.im.destroy(); if (f.sh) f.sh.destroy(); } sc.rmFx = []; }
 MODES.rome = { update(sc, dt, time) { rmUpdate(sc, dt, time); }, respawn(sc) { rmClearFx(sc); } };
@@ -149,23 +150,24 @@ const AQ_FLOW = 1500, AQ_LIFT_V = 80;
 const aqState = (sc: LvScene) => sc.aq || (sc.aq = { open: {}, sl: [], wheels: [], lifts: [], falls: [], chans: [] });
 EXT_ENTS.sluice = (sc, x, y, e) => {
   const A = aqState(sc), im = rmSpr(sc, x - 27, y, 'w18_sluice', e.open ? 2 : 0).setDepth(4);
-  A.sl.push({ id: e.id, x, y, im }); A.open[e.id] = !!e.open;
-  if (e.ch) A.chans.push({ id: e.id, a: e.ch[0], b: e.ch[1], r: e.ch[2] });
+  A.sl.push({ id: e.id!, x, y, im }); A.open[e.id!] = !!e.open;
+  if (e.ch) A.chans.push({ id: e.id!, a: e.ch[0], b: e.ch[1], r: e.ch[2] });
 };
 EXT_ENTS.wheel = (sc, x, y, e) => {
   sc.add.rectangle(x, y - 36, 16, 72, 0x6e4a2a).setStrokeStyle(4, 0x1c1420).setDepth(2.9);
-  aqState(sc).wheels.push({ id: e.id, im: rmSpr(sc, x, y - 70, 'w18_wheel').setDepth(3) });
+  aqState(sc).wheels.push({ id: e.id!, im: rmSpr(sc, x, y - 70, 'w18_wheel').setDepth(3) });
 };
 EXT_ENTS.alift = (sc, x, y, e) => {
   if (!sc.mplatG) { sc.mplatG = sc.physics.add.group({ allowGravity: false, immovable: true }); sc.physics.add.collider(sc.mobs, sc.mplatG); }
-  const c: any = sc.add.rectangle(x, y + 8, 104, 16, 0x000000, 0);
+  const c = sc.add.rectangle(x, y + 8, 104, 16, 0x000000, 0) as AqLift;
   sc.physics.add.existing(c); sc.mplatG.add(c); c.body.setAllowGravity(false); c.body.setImmovable(true); c.body.pushable = false;
   c.yLow = y + 8; c.yTop = y + 8 - (e.h || 5) * TILE; c.im = rmSpr(sc, x, y, 'w18_lift').setDepth(3.5); c.rope = sc.add.graphics().setDepth(3.4);
-  (sc.mplats = sc.mplats || []).push(c); aqState(sc).lifts.push({ id: e.id, c });
+  // a lift has no x0..spd fields: world 18 never runs updatePlats (world 4) over this list
+  (sc.mplats = sc.mplats || []).push(c as unknown as LvScene['mplats'][number]); aqState(sc).lifts.push({ id: e.id!, c });
 };
 EXT_ENTS.afall = (sc, x, y, e) => {
   const top = (e.top || 0) * TILE, bot = y - (e.cut || 0), im = sc.add.sprite(x, top, 'w18_pour', 0).setOrigin(0.5, 0).setScale(CS, (bot - top) / 480).setDepth(e.push ? 12 : 3);
-  aqState(sc).falls.push({ id: e.id, inv: !!e.inv, push: e.push || 0, x, top, bot, im });
+  aqState(sc).falls.push({ id: e.id!, inv: !!e.inv, push: e.push || 0, x, top, bot, im });
 };
 function aqSync(sc: LvScene) {
   const A = sc.aq; if (!A) return;
@@ -228,10 +230,10 @@ EXT_ENTS.ram = (sc, x, y) => { const im = rmSpr(sc, x, y, 'w18_ram', 0).setDepth
 const TS_G = 900;
 MODES.testudo = {
   create(sc) {
-    const p = sc.player, T: { up: boolean; hist: any[]; legs: any[]; arrows: any[]; towers: any[]; rams: any[]; shield?: any; keys?: any } = sc.ts = { up: false, hist: [], legs: [], arrows: [], towers: sc.ts0 || [], rams: sc.ts1 || [] };
+    const p = sc.player, T: Testudo = sc.ts = { up: false, hist: [], legs: [], arrows: [], towers: sc.ts0 || [], rams: sc.ts1 || [] };
     for (let i = 0; i < 3; i++) T.legs.push(rmSpr(sc, p.x - 40 * (i + 1), p.y, 'w18_legion', 0, 0.9).setDepth(9 - i * 0.1));
     T.shield = rmSpr(sc, p.x, p.y, 'w18_shield', 0, 0.9).setDepth(11);
-    if (sc.input.keyboard) T.keys = sc.input.keyboard.addKeys('DOWN,S');   // the game sees a held ▼ key only once
+    if (sc.input.keyboard) T.keys = sc.input.keyboard.addKeys('DOWN,S') as Testudo['keys'];   // the game sees a held ▼ key only once
     for (let i = 0; i < 40; i++) T.hist.push({ x: p.x - 180 + i * 4.5, y: p.y, f: 1 });
   },
   move(sc, c, dt, time, onGround) { const K = sc.ts.keys; sc.ts.up = !!(c.down || (K && (K.DOWN.isDown || K.S.isDown))); rmWalk(sc, c, onGround, sc.ts.up ? 0.6 : 1); return true; },
@@ -240,12 +242,12 @@ MODES.testudo = {
     // the squad walks in the hero's footsteps
     const last = T.hist[T.hist.length - 1]; let moved = false;
     if (Math.abs(last.x - p.x) > 2 || Math.abs(last.y - p.y) > 2) { T.hist.push({ x: p.x, y: p.y, f: p.facing || 1 }); if (T.hist.length > 80) T.hist.shift(); moved = true; }
-    T.legs.forEach((l: any, i: number) => {
+    T.legs.forEach((l, i) => {
       const h = T.hist[Math.max(0, T.hist.length - 1 - (i + 1) * 12)];
       l.setPosition(h.x, h.y).setFlipX(h.f < 0).setFrame((T.up ? 4 : 0) + (moved ? (Math.floor(time / 120) + i) % 4 : 0));
     });
     const f = p.facing || 1;
-    T.shield.setVisible(p.visible).setFrame(T.up ? 1 : 0).setPosition(T.up ? p.x : p.x + f * 30, T.up ? p.y - 122 : p.y - 58);
+    T.shield!.setVisible(p.visible).setFrame(T.up ? 1 : 0).setPosition(T.up ? p.x : p.x + f * 30, T.up ? p.y - 122 : p.y - 58);
     // towers: an archer shoots while the hero is within reach
     for (const tw of T.towers) {
       tw.t -= dt; const dx = p.x - tw.x;
@@ -268,7 +270,7 @@ MODES.testudo = {
       else { a.vx = a.vy = 0; a.im.alpha = Math.max(0, a.life / 500); }
       if (a.life <= 0 || a.im.alpha <= 0 || a.im.y > WORLD_H) { a.im.destroy(); a.dead = true; }
     }
-    T.arrows = T.arrows.filter((a: any) => !a.dead);
+    T.arrows = T.arrows.filter((a) => !a.dead);
     // rams roll in from the right; shields forward and facing them stops them
     for (const r of T.rams) {
       if (r.dead) continue;
@@ -317,7 +319,8 @@ function rcReset(sc: LvScene) {
 MODES.race = {
   ahead: true,
   create(sc) {
-    const p = sc.player, R: { x0: number; end: number; riv: any[]; cones: any[]; car?: any; laneHi?: Phaser.GameObjects.Rectangle; whip?: Phaser.GameObjects.Graphics } = sc.rc = { x0: p.x, end: sc.endX, riv: sc.rcRiv || [], cones: sc.rcCones || [] };
+    // the lanes, speeds and timers come with rcReset below
+    const p = sc.player, R = sc.rc = { x0: p.x, end: sc.endX, riv: sc.rcRiv || [], cones: sc.rcCones || [] } as Race;
     sc.endX = 1e9; p.body.moves = false; p.facing = 1; p.setFlipX(false);
     R.car = rmSpr(sc, p.x, RC_LANE[0], 'w18_chariot', 0).setDepth(11);
     // the sand track with a white line between the lanes; the hero's lane is lit
@@ -326,7 +329,7 @@ MODES.race = {
     tg.fillStyle(0xffffff, 0.85); for (let i = 0; i < 2; i++) for (let x = 0; x < W; x += 80) tg.fillRect(x, RC_LANE[i] - RC_LW + 10, 46, 5);
     R.laneHi = sc.add.rectangle(0, 0, 10, RC_LW - 6, 0xfff2a8, 0.35).setOrigin(0, 1).setDepth(1.6);
     R.whip = sc.add.graphics().setDepth(12);
-    rcReset(sc); MODES.race.pin(sc);
+    rcReset(sc); MODES.race.pin!(sc);
   },
   pin(sc: LvScene) {
     const R = sc.rc, p = sc.player, d = rcDepth(R.y), cam = sc.cameras.main;
@@ -355,7 +358,7 @@ MODES.race = {
   update(sc, dt, time) {
     const R = sc.rc, p = sc.player; if (!R) return;
     const s = dt / 1000, inCones = (x: number) => R.cones.some(([a, b]: number[]) => x > a && x < b);
-    if (R.waitT > 0) { R.waitT -= dt; if (R.waitT <= 0) { sc.banner(tr('Руш!'), 40); SFX.play('ready'); } MODES.race.pin(sc); return; }
+    if (R.waitT > 0) { R.waitT -= dt; if (R.waitT <= 0) { sc.banner(tr('Руш!'), 40); SFX.play('ready'); } MODES.race.pin!(sc); return; }
     R.boostT -= dt; R.cd -= dt; R.skidT -= dt; R.slowT -= dt;
     if (R.boostT > 0 && inCones(R.x) && R.skidT <= 0) { R.skidT = 1000; R.boostT = 0; SFX.noise(0.4, 0.1, 1200); sc.cameras.main.shake(200, 0.006); }
     const want = R.done ? 0 : R.skidT > 0 ? 130 : R.slowT > 0 ? 190 : R.boostT > 0 ? RC_FAST : RC_V;
@@ -378,9 +381,9 @@ MODES.race = {
         else { r.slowT = 800; r.x = Math.min(r.x, R.x - 252); r.v = Math.min(r.v, R.v - 30); }
       }
     }
-    MODES.race.pin(sc);
+    MODES.race.pin!(sc);
     if (!R.done && R.x >= R.end) {
-      R.done = true; const place = 1 + R.riv.filter((r: any) => r.x > R.x).length;
+      R.done = true; const place = 1 + R.riv.filter((r) => r.x > R.x).length;
       if (place === 1) { R.wreath = rmSpr(sc, p.x, p.y - 150, 'w18_laurel').setDepth(14); sc.tweens.add({ targets: R.wreath, y: p.y - 130, scale: CS * 1.2, duration: 500, ease: 'Back.out' }); SFX.play('check'); sc.time.delayedCall(700, () => { sc.endX = p.x; }); }
       else { sc.banner(tr('Спробуй ще раз!'), 30); SFX.play('hurt'); sc.time.delayedCall(1500, () => { if (sc.rc) rcReset(sc); }); }
     }
@@ -408,13 +411,13 @@ EXT_ENTS.colossus = (sc, x, y) => {
   k.bossReset = () => { csShut(sc); rmClearFx(sc); k.state = 'sleep'; k.cyc = 0; k.harmless = false; k.setPosition(k.homeX, k.homeY); k.setFrame(0).setFlipX(false); k.hatchT = 2000; };
 };
 function csShut(sc: LvScene) { for (const h of sc.csHatch || []) { h.st = 'shut'; h.t = 0; h.im.setTexture('w18_hatch').setDisplaySize(TILE, TILE).setY(RM_GY + TILE / 2); } }
-function csHatches(sc: LvScene, k: any, dt: number, time: number) {
+function csHatches(sc: LvScene, k: GameMob, dt: number, time: number) {
   const H = sc.csHatch || [], p = sc.player;
   k.hatchT = (k.hatchT == null ? 2000 : k.hatchT) - dt;
-  if (k.hatchT <= 0 && !H.some((h: any) => h.st !== 'shut')) {
+  if (k.hatchT <= 0 && !H.some((h) => h.st !== 'shut')) {
     // pick the hatch where the Colossus will be in about two seconds: he walks at the hero
-    const dir = Math.sign(p.x - k.x) || 1, aim = k.x + dir * 150, ahead = H.filter((h: any) => (h.x - k.x) * dir > 60);
-    const h = (ahead.length ? ahead : H).slice().sort((a: any, b: any) => Math.abs(a.x - aim) - Math.abs(b.x - aim))[0];
+    const dir = Math.sign(p.x - k.x) || 1, aim = k.x + dir * 150, ahead = H.filter((h) => (h.x - k.x) * dir > 60);
+    const h = (ahead.length ? ahead : H).slice().sort((a, b) => Math.abs(a.x - aim) - Math.abs(b.x - aim))[0];
     if (h) { h.st = 'warn'; h.t = 1100; }
   }
   for (const h of H) {
@@ -427,8 +430,8 @@ function csHatches(sc: LvScene, k: any, dt: number, time: number) {
     }
   }
 }
-function csUpdate(sc: LvScene, k: any, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 70, x1 = A.x1 * TILE - 70;
+function csUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 70, x1 = A.x1 * TILE - 70;
   k.t -= dt; csHatches(sc, k, dt, time);
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'walk'; k.t = 1800; k.cyc = 0; }
   if (k.state === 'stuck') {
@@ -453,7 +456,7 @@ function csUpdate(sc: LvScene, k: any, dt: number, time: number) {
     k.setFrame(Math.floor(time / 300) % 2);
     if (time - (k.stepT || 0) > 600) { k.stepT = time; sc.cameras.main.shake(80, 0.003); }
     // he keeps walking while a hatch in front of him is about to open or is open
-    const lure = sc.csHatch.some((h: any) => h.st !== 'shut' && (h.x - k.x) * face > 0 && Math.abs(h.x - k.x) < 300);
+    const lure = sc.csHatch.some((h) => h.st !== 'shut' && (h.x - k.x) * face > 0 && Math.abs(h.x - k.x) < 300);
     if (k.t <= 0 && !lure) { k.state = k.cyc++ % 2 ? 'stomp' : 'throw'; k.t = 650; }
   } else if (k.state === 'throw') {
     k.setFrame(2);
@@ -563,9 +566,55 @@ function buildLevel90() {
 
 // ================= registry: world 18 =================
 const ROOF_T = { ...ROME, '#': ['w18_road', 'w18_stone'], D: 'w18_rooftop', C: 'w18_tufa', G: 'w18_grate' };
-const romeLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W18, tiles: ROME, bg: [['w18_sky', 0, 0.05], ['w18_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: ROME_LOOK, mode: 'rome', ...o });
+const romeLevel = (o: Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>): LvLevel => ({ medal: [120, 170, 230], lazy: W18, tiles: ROME, bg: [['w18_sky', 0, 0.05], ['w18_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: ROME_LOOK, mode: 'rome', ...o });
 defLevel(86, romeLevel({ name: tr('Акведук'), build: buildLevel86, mode: 'aqueduct', music: 'music_level1', winText: tr('Вода тече!') }));
 defLevel(87, romeLevel({ name: tr('Стрій «Черепаха»'), build: buildLevel87, mode: 'testudo', tiles: { ...ROME, '#': ['w18_road', 'w18_stone'] }, music: 'music_level2', winText: tr('Стрій пройшов!') }));
 defLevel(88, romeLevel({ name: tr('Перегони колісниць'), build: buildLevel88, mode: 'race', medal: [45, 60, 90], tiles: { ...ROME, '#': ['w18_track', 'w18_stone'] }, bg: [['w18_circus', 0, 0.3]], makeGoal: makeFinish, music: 'music_level3', winText: tr('Перше місце!') }));
 defLevel(89, romeLevel({ name: tr('Дахи й підземні ходи'), build: buildLevel89, tiles: ROOF_T, music: 'music_level4', winText: tr('Рим пройдено!') }));
 defLevel(90, romeLevel({ name: tr('Бронзовий Колос'), build: buildLevel90, tiles: { ...ROME, '#': ['w18_asandtop', 'w18_asand'] }, bg: [['w18_sky', 0, 0.05], ['w18_arena', 0, 0.3]], music: 'music_level5', medal: [150, 210, 290], goal: 'portal', winText: tr('Рим врятовано!') }));
+
+type AqId = NonNullable<LvEntSpec['id']>;
+// physics.add.existing(c) gives the lift a dynamic body
+type AqLift = Phaser.GameObjects.Rectangle & { body: Phaser.Physics.Arcade.Body; yLow: number; yTop: number; im: Phaser.GameObjects.Sprite; rope: Phaser.GameObjects.Graphics };
+type Aqueduct = {
+  open: { [id: string]: boolean }; flow?: { [id: string]: number };
+  sl: { id: AqId; x: number; y: number; im: Phaser.GameObjects.Sprite; cd?: number }[];
+  wheels: { id: AqId; im: Phaser.GameObjects.Sprite }[];
+  lifts: { id: AqId; c: AqLift; wait?: number; goUp?: boolean; run?: boolean; atEnd?: boolean }[];
+  falls: { id: AqId; inv: boolean; push: number; x: number; top: number; bot: number; im: Phaser.GameObjects.Sprite; snd?: number }[];
+  chans: { id: AqId; a: number; b: number; r: number }[];
+};
+type Testudo = {
+  up: boolean; hist: { x: number; y: number; f: number }[]; legs: Phaser.GameObjects.Sprite[];
+  arrows: { im: Phaser.GameObjects.Sprite; vx: number; vy: number; st: string; life: number; dead?: boolean }[];
+  towers: LvScene['ts0']; rams: LvScene['ts1']; shield?: Phaser.GameObjects.Sprite; keys?: { DOWN: Phaser.Input.Keyboard.Key; S: Phaser.Input.Keyboard.Key };
+};
+type Race = {
+  x0: number; end: number; cones: number[][]; car: Phaser.GameObjects.Sprite; laneHi: Phaser.GameObjects.Rectangle; whip: Phaser.GameObjects.Graphics;
+  riv: (LvScene['rcRiv'][number] & { x: number; lane: number; y: number; v: number; cd: number; shakeT: number; slowT: number })[];
+  x: number; v: number; lane: number; y: number; boostT: number; cd: number; skidT: number; slowT: number; waitT: number; done: boolean;
+  wreath?: Phaser.GameObjects.Sprite | null; upHeld?: boolean; downHeld?: boolean; bumps?: number;
+};
+type RmFx = { kind: 'melon'; im: Phaser.GameObjects.Sprite; sh: Phaser.GameObjects.Rectangle; vx: number; vy: number; G: number; tx: number; gy: number; life: number; dead?: boolean }
+  | { kind: 'disc' | 'wave'; im: Phaser.GameObjects.Sprite; sh?: undefined; vx: number; x0: number; x1: number; life: number; dead?: boolean };
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    aq: Aqueduct;
+    csHatch: { x: number; im: Phaser.GameObjects.Image; st: string; t: number; puffT?: number }[];
+    rc: Race;
+    rcCones: number[][];
+    rcRiv: { im: Phaser.GameObjects.Sprite; x0: number; lane0: number; v0: number; ph: number; }[];
+    rmAmph: { im: Phaser.GameObjects.Sprite; x: number; y: number; hit: boolean }[];
+    rmFx: RmFx[];
+    ts: Testudo;
+    ts0: { x: number; y: number; im: Phaser.GameObjects.Sprite; t: number; }[];
+    ts1: { x0: number; im: Phaser.GameObjects.Sprite; st: string; dead: boolean; }[];
+  }
+  interface GameMob {
+    hatchT: number;
+    stepT: number;
+    stuckHp: number;
+  }
+}

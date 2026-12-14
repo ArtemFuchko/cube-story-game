@@ -7,6 +7,8 @@ import { bgLayers, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { AR, AR_GOLD, AR_INK, AR_PANEL, MINI, arAvatar, arBtn, arGround, arPanel, arToast, ballIcon, botReward, fitText, myName, winnerCrown } from './kit';
 import { NET } from './net';
 import { ArenaMatch, Fighter, RemoteFighter, botHero } from './arena';
+import type { ArenaInput } from './arena';
+import type { UiObj } from '../ui/ui';
 const FB: { [k: string]: number } = { W: 960, G: AR.G, R: 22, GOAL_W: 96, BAR_H: 8, MATCH: 120000, GO: 1600, GOAL_MS: 2400, GRAV: 1300, KICK_VX: 620, KICK_VY: 380,
   SUP_VX: 1100, REACH: 80, BLOCK_MS: 6000, BLOCK_MAX: 3, RELOAD_MS: 8000, GOAL_COLS: 3, TRAP_FROM: 20000, COLS: 20, STEP: 10 };
 FB.BAR_Y = FB.G - 144;
@@ -212,12 +214,15 @@ const footArt = (hero: string): string[] => FB_OWN.includes(hero) ? ['idle', 'ru
 // ---------------- the match ----------------
 // data: { mode: 'bot'|'net', lvl, slot, me: {name, hero, pre, id}, opp: {...}, room, quick }
 // The screen is the LOCAL frame: my goal is on the left. Online, slot 1 sees the field mirrored (x -> W - x).
+// football input: the arena moves plus build (a block wall); held keeps last frame's keys for edge presses
+type FootInput = { [k in 'left' | 'right' | 'jump' | 'attack' | 'super' | 'build']: boolean | null };
+type FootHeld = { super?: boolean; build?: boolean };
 class FootMatch extends Phaser.Scene {
   declare d: MatchData; declare mode: string; declare lvl: number; declare slot: number; declare op: number; declare mir: boolean;
   declare phase: string; declare score: number[]; declare sup: number[]; declare left: number; declare gold: boolean; declare ended: boolean;
-  declare sendT: number; declare ballS: (BallMsg & { at: number }) | null; declare blockSpr: FbBlockSpr[]; declare blkUsed: number[]; declare reloadEnd: number[]; declare waitOv: any[] | null; declare held: any; declare laughT: number; declare spin: number;
-  declare bot: { kickCd: number; buildCd: number; jumpCd: number }; declare botHeld: any;
-  declare bg: any[]; declare me: any; declare opp: any; declare F: any[]; declare rings: Phaser.GameObjects.Ellipse[]; declare keys: Record<string, Phaser.Input.Keyboard.Key> | null;
+  declare sendT: number; declare ballS: (BallMsg & { at: number }) | null; declare blockSpr: FbBlockSpr[]; declare blkUsed: number[]; declare reloadEnd: number[]; declare waitOv: UiObj[] | null; declare held: FootHeld; declare laughT: number; declare spin: number;
+  declare bot: { kickCd: number; buildCd: number; jumpCd: number }; declare botHeld: FootHeld;
+  declare bg: ReturnType<typeof bgLayers>; declare me: Fighter; declare opp: Fighter | RemoteFighter; declare F: (Fighter | RemoteFighter)[]; declare rings: Phaser.GameObjects.Ellipse[]; declare keys: Record<string, Phaser.Input.Keyboard.Key> | null;
   declare ref: FootRef; declare send: (m: FootClientMsg) => void;
   declare solids: Phaser.Physics.Arcade.StaticGroup; declare blockG: Phaser.Physics.Arcade.StaticGroup; declare goals: Phaser.GameObjects.Image[];
   declare ghost: Phaser.GameObjects.Graphics; declare reloadG: Phaser.GameObjects.Graphics; declare trapG: Phaser.GameObjects.Graphics;
@@ -248,7 +253,7 @@ class FootMatch extends Phaser.Scene {
     this.physics.world.gravity.y = GRAV; this.physics.world.setBounds(-300, 0, FB.W + 600, WORLD_H + 400);
     this.bg = bgLayers(this, this.lvl);
     this.buildField();
-    this.me = this.fighter(Fighter, 200, me.hero, 1); this.me.s.setDepth(10);
+    this.me = this.fighter(Fighter, 200, me.hero, 1) as Fighter; this.me.s.setDepth(10);
     this.opp = this.fighter(this.mode === 'bot' ? Fighter : RemoteFighter, FB.W - 200, op.hero, -1);
     for (const F of this.mode === 'bot' ? [this.me, this.opp] : [this.me]) for (const g of [this.solids, this.blockG]) this.physics.add.collider(F.s, g);
     this.F = []; this.F[this.slot] = this.me; this.F[this.op] = this.opp;
@@ -259,7 +264,7 @@ class FootMatch extends Phaser.Scene {
     this.cameras.main.fadeIn(250); this.camTo(true);
     SFX.playMusic(this, (LVL[this.lvl] && LVL[this.lvl].music) || 'music_menu');
     if (this.mode === 'bot') {
-      this.ref = new FootRef((to, m) => { if (m.t === 'o') return; if (to < 0 || to === this.slot) this.onMsg(m); else if (m.t === 'pop') this.opp.s.setVelocityY(-JUMP * 0.9); });
+      this.ref = new FootRef((to, m) => { if (m.t === 'o') return; if (to < 0 || to === this.slot) this.onMsg(m); else if (m.t === 'pop') (this.opp as Fighter).s.setVelocityY(-JUMP * 0.9); });
       this.send = m => this.ref.onMsg(this.slot, m);
       this.ref.start();
       this.game.events.on('hidden', this.autoPause, this);
@@ -376,11 +381,11 @@ class FootMatch extends Phaser.Scene {
     const dt = Math.min(delta, 100), locked = this.phase === 'go' || this.ended || !!this.waitOv;
     this.drive(this.me, this.readTouch(), dt, locked, this.slot, (m: FootClientMsg) => this.send(m), this.held);
     if (this.mode === 'bot') {
-      this.drive(this.opp, this.botThink(dt), dt, locked, this.op, (m: FootClientMsg) => this.ref.onMsg(this.op, this.toC(m)), this.botHeld || (this.botHeld = {}));
-      this.ref.onMsg(this.slot, this.me.state()); this.ref.onMsg(this.op, this.opp.state());
+      this.drive(this.opp as Fighter, this.botThink(dt), dt, locked, this.op, (m: FootClientMsg) => this.ref.onMsg(this.op, this.toC(m)), this.botHeld || (this.botHeld = {}));
+      this.ref.onMsg(this.slot, this.me.state()); this.ref.onMsg(this.op, (this.opp as Fighter).state());
       this.ref.tick(dt);
     } else {
-      this.opp.update(this.time.now, dt);
+      (this.opp as RemoteFighter).update(this.time.now, dt);
       this.sendT -= delta; if (this.sendT <= 0) { this.sendT = 50; this.send(this.me.state()); }
     }
     if (this.phase === 'play' && !this.gold && !this.waitOv) { this.left -= dt; }
@@ -388,10 +393,10 @@ class FootMatch extends Phaser.Scene {
     this.drawBall(dt); this.drawGhost(); this.drawReload(); this.blinkBlocks(); this.board(); this.camTo(false);
   }
   // inp from touch or the bot; the kick is the attack swing, the super a kick with the full meter, build a tap
-  drive(F: any, inp: any, dt: number, locked: boolean, slot: number, send: (m: FootClientMsg) => void, held: any) {
-    const edge = (k: string) => inp[k] && !held[k];
+  drive(F: Fighter, inp: FootInput, dt: number, locked: boolean, slot: number, send: (m: FootClientMsg) => void, held: FootHeld) {
+    const edge = (k: 'super' | 'build') => inp[k] && !held[k];
     const sup = edge('super') && this.sup[slot] >= SUPER_MAX && !locked;
-    const ev = F.update({ ...inp, attack: inp.attack || sup, down: false, super: false }, dt, locked, false);
+    const ev = F.update({ ...inp, attack: inp.attack || sup, down: false, super: false } as ArenaInput, dt, locked, false);
     if (ev === 'swing') { send({ t: 'k', x: Math.round(F.x), y: Math.round(F.y), f: F.facing, k: sup ? 'sup' : '' }); if (sup) this.superFx(F, slot); }
     if (edge('build') && !locked && F.hurtT <= 0) { send({ t: 'bld', x: Math.round(F.x), y: Math.round(F.y), f: F.facing }); SFX.play('check'); }
     Object.assign(held, { super: inp.super, build: inp.build });
@@ -401,7 +406,7 @@ class FootMatch extends Phaser.Scene {
     let tx = FB.W / 2 - w / 2;
     if (w < FB.W + 40) { const fx = this.me ? this.me.x * 0.6 + this.ball.x * 0.4 : FB.W / 2; tx = Phaser.Math.Clamp(fx - w / 2, -20, FB.W + 20 - w); }
     cam.scrollX = snap ? tx : cam.scrollX + (tx - cam.scrollX) * 0.12;
-    this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par);
+    this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par!);
   }
   // the ball is drawn ahead of the last snapshot along its flight, then eased in: no jumps at 20 updates a second
   drawBall(dt: number) {
@@ -437,7 +442,7 @@ class FootMatch extends Phaser.Scene {
   // over the head while a hero reloads: a block with a gold ring that runs down
   drawReload() {
     const g = this.reloadG; g.clear(); if (this.ended) return;
-    for (const [s, F] of [[this.slot, this.me], [this.op, this.opp]]) {
+    for (const [s, F] of [[this.slot, this.me], [this.op, this.opp]] as [number, Fighter | RemoteFighter][]) {
       const left = this.reloadLeft(s); if (left <= 0) continue;
       const x = F.x, y = F.y - 150;
       g.fillStyle(AR_INK, 0.85); g.fillCircle(x, y, 19);
@@ -489,7 +494,7 @@ class FootMatch extends Phaser.Scene {
         this.tweens.add({ targets: p, x: m.x + (Math.random() - 0.5) * 140, y: m.y - TILE / 2 - 40 - Math.random() * 60, angle: Math.random() * 360, alpha: 0, duration: 500, ease: 'Quad.out', onComplete: () => p.destroy() }); }
     }
   }
-  superFx(F: any, slot: number) { this.pulse(F.x + F.facing * 30, F.y - 40, FB_TEAM[slot === this.slot ? 0 : 1]); this.cameras.main.shake(120, 0.004); }
+  superFx(F: Fighter, slot: number) { this.pulse(F.x + F.facing * 30, F.y - 40, FB_TEAM[slot === this.slot ? 0 : 1]); this.cameras.main.shake(120, 0.004); }
   goalFx(m: FootGoalMsg) {
     this.phase = 'goal'; this.score = m.sc; const mine = m.s === this.slot, net = this.goals[mine ? 1 : 0], col = FB_TEAM[mine ? 0 : 1];
     SFX.play(mine ? 'win' : 'kill'); this.cameras.main.shake(200, 0.006);
@@ -517,7 +522,7 @@ class FootMatch extends Phaser.Scene {
   pulse(x: number, y: number, col: number) { const r = this.add.circle(x, y, 20).setStrokeStyle(6, col, 0.9).setDepth(25); this.tweens.add({ targets: r, scale: 4, alpha: 0, duration: 500, onComplete: () => r.destroy() }); }
   netMsg(m: FootNetMsg) {
     switch (m.t) {
-      case 'o': this.opp.push(m, this.time.now); break;
+      case 'o': (this.opp as RemoteFighter).push(m, this.time.now); break;
       case 'wait': this.showWait(tr('Чекаємо суперника…'), m.left); break;
       case 'resume': this.hideWait(); break;
       case 'net':
@@ -545,7 +550,7 @@ class FootMatch extends Phaser.Scene {
   }
   // ---------- the bot: gets behind the ball and kicks it toward my goal; sometimes walls its own goal ----------
   botThink(dt: number) {
-    const b = this.opp, B = this.bot, inp = { left: false, right: false, jump: false, attack: false, super: false, build: false };
+    const b = this.opp as Fighter, B = this.bot, inp = { left: false, right: false, jump: false, attack: false, super: false, build: false };
     if (this.phase !== 'play') return inp;
     B.kickCd -= dt; B.buildCd -= dt; B.jumpCd -= dt;
     const bx = this.ball.x, by = this.ball.y - FB.R, behind = bx + 34, dx = behind - b.x, go = (d: number) => { if (d > 0) inp.right = true; else inp.left = true; };
@@ -559,11 +564,11 @@ class FootMatch extends Phaser.Scene {
     return inp;
   }
 }
-for (const k of ['showWait', 'hideWait', 'spark', 'cleanup', 'autoPause']) (FootMatch.prototype as Record<string, any>)[k] = (ArenaMatch.prototype as Record<string, any>)[k];
+for (const k of ['showWait', 'hideWait', 'spark', 'cleanup', 'autoPause'] as const) (FootMatch.prototype as Record<typeof k, unknown>)[k] = (ArenaMatch.prototype as Record<typeof k, unknown>)[k];
 
 // ---------------- result ----------------
 class FootResult extends Phaser.Scene {
-  declare d: MatchResultData & { sc: number[] }; declare meRematch: boolean; declare oppRematch: boolean; declare bg: any[]; declare rem: any;
+  declare d: MatchResultData & { sc: number[] }; declare meRematch: boolean; declare oppRematch: boolean; declare bg: ReturnType<typeof bgLayers>; declare rem: ReturnType<typeof arBtn>;
   constructor() { super('footResult'); }
   init(d: MatchResultData & { sc: number[] }) { this.d = d; this.meRematch = false; }
   create() {

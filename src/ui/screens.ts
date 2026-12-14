@@ -11,7 +11,7 @@ export class Records extends Phaser.Scene {
   declare listCam: Phaser.Cameras.Scene2D.Camera | null; declare listObjs: Phaser.GameObjects.GameObject[] | null; declare level: number; declare heroId: string; declare scope: string;
   declare bg: Phaser.GameObjects.TileSprite[]; declare hsw: { x: number; y: number } | null; declare listTop: number; declare status: Phaser.GameObjects.Text;
   constructor() { super('records'); }
-  init(d: any) { this.listCam = null; this.listObjs = null; this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || 'all'; }
+  init(d: { level?: number; hero?: string; scope?: string }) { this.listCam = null; this.listObjs = null; this.level = (d && d.level) || 1; this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.scope = (d && d.scope) || 'all'; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');
@@ -53,7 +53,7 @@ export class Records extends Phaser.Scene {
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart({ level: this.level, hero: this.heroId, scope: this.scope }));
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
-  show(entries: any[]) {
+  show(entries: BoardEntry[]) {
     if (!this.sys || !this.sys.isActive()) return;
     const w = this.scale.width, rowH = 40, maxRows = Math.floor((H - 76 - this.listTop) / rowH);
     if (!entries.length) {
@@ -91,7 +91,7 @@ export class Records extends Phaser.Scene {
       this.input.on('wheel', (p: Phaser.Input.Pointer, o: Phaser.GameObjects.GameObject[], dx: number, dy: number) => { sc = Phaser.Math.Clamp(sc + dy, 0, max); cam.setScroll(0, this.listTop + sc); });
     }
   }
-  loadAvatar(e: any, x: number, y: number, placeholder: { setVisible(v: boolean): unknown }[]) {
+  loadAvatar(e: BoardEntry, x: number, y: number, placeholder: { setVisible(v: boolean): unknown }[]) {
     const url = API.abs(e.avatar) || API.abs(e.photo); if (!url) return;
     const key = 'av_' + e.id;
     const place = () => {
@@ -116,9 +116,9 @@ const FW_COLS = [0xff3d5a, 0xffd23f, 0x3fd27a, 0x4aa8f0, 0xb06aff, 0xff7fd0, 0xf
 export class Finale extends Phaser.Scene {
   // «Світ N пройдено!»: shown after the last level of every world (and on a tap of the Castle's skin badges);
   // the very last world says «Кінець пригоди»
-  declare heroId: string; declare world: number; declare giftPre: string; declare bd: any; declare heroes: any[];
+  declare heroId: string; declare world: number; declare giftPre: string | undefined; declare bd: ReturnType<typeof drawLevelBackdrop>; declare heroes: (Phaser.GameObjects.Sprite & { heroPre?: string; baseY?: number })[];
   constructor() { super('finale'); }
-  init(d: any) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.world = Math.max(1, Math.min(WORLDS.length, (d && d.world) || 1)); this.giftPre = d && d.gift; }
+  init(d: { hero?: string; world?: number; gift?: string }) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.world = Math.max(1, Math.min(WORLDS.length, (d && d.world) || 1)); this.giftPre = d && d.gift; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20), wi = this.world - 1, lv = LEVELS.slice(wi * 5, wi * 5 + 5), boss = lv[lv.length - 1] || LEVELS[4];
     const last = this.world >= WORLDS.length || !LEVELS[(wi + 1) * 5] || !LEVELS[(wi + 1) * 5].ready;
@@ -140,12 +140,12 @@ export class Finale extends Phaser.Scene {
     this.heroes = team.map((h, i) => {
       const pre = gift ? SECRET_PRE[h.id as keyof typeof SECRET_PRE] : skinPre(h.id), x = w / 2 + (i - (team.length - 1) / 2) * slot;
       const s: Phaser.GameObjects.Sprite & { heroPre?: string; baseY?: number } = heroSprite(this, x, gy, h.id, pre, CS * (gift ? 1.4 : 1.2));
-      const nm = gift ? SKINS[h.id].find(k => k.pre === pre).name : h.name;
+      const nm = gift ? SKINS[h.id].find(k => k.pre === pre)!.name : h.name;
       fitW(txt(this, x, gy + 32, nm, 18, h.col, 5), slot - 12);
       if (h.id === this.heroId) this.add.ellipse(x, gy, 140, 26, 0xffd23f, 0.45).setDepth(-1);
       s.baseY = gy; return s;
     });
-    this.time.addEvent({ delay: 900, loop: true, callback: () => { const s = Phaser.Utils.Array.GetRandom(this.heroes), id = s.heroPre || s.texture.key.replace(/_idle$/, ''); s.play(id + (Math.random() < 0.5 ? '_attack' : '_super')); s.once('animationcomplete', () => s.play(id + '_idle')); this.tweens.add({ targets: s, y: s.baseY - 46, yoyo: true, duration: 260, ease: 'Quad.out' }); } });
+    this.time.addEvent({ delay: 900, loop: true, callback: () => { const s = Phaser.Utils.Array.GetRandom(this.heroes), id = s.heroPre || s.texture.key.replace(/_idle$/, ''); s.play(id + (Math.random() < 0.5 ? '_attack' : '_super')); s.once('animationcomplete', () => s.play(id + '_idle')); this.tweens.add({ targets: s, y: s.baseY! - 46, yoyo: true, duration: 260, ease: 'Quad.out' }); } });
     this.time.addEvent({ delay: 520, loop: true, callback: () => this.firework() }); this.firework(); this.time.delayedCall(250, () => this.firework());
     const bw = Math.min(240, (w - 60) / 2), by = (prize ? 222 : 200) + top;
     button(this, w / 2 - bw / 2 - 10, by, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); this.scene.start('map', { hero: this.heroId, page: wi }); }, bw).setDepth(50);
@@ -198,7 +198,7 @@ export class Pause extends Phaser.Scene {
     const conf = [pg, txt(this, w / 2, 235, tr('Вийти?'), 44, '#ffd23f', 10),
       button(this, w / 2 - 110, 330, tr('✓ Так'), () => { this.scene.stop(); (this.scene.get('game') as Game).toMenu(); }, 190),
       button(this, w / 2 + 110, 330, tr('✕ Ні'), () => page('main'), 190)];
-    const vis = (o: any, on: boolean) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
+    const vis = (o: Phaser.GameObjects.Components.Visible & { list?: Phaser.GameObjects.GameObject[] }, on: boolean) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
     const page = (n: string, quiet?: boolean) => { if (!quiet) SFX.play('click'); this.pg = n; main.forEach(o => vis(o, n === 'main')); set.forEach(o => vis(o, n === 'set')); conf.forEach(o => vis(o, n === 'conf')); this.confirm = n === 'conf'; };
     page('main', true);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pg !== 'main' ? page('main') : resume());

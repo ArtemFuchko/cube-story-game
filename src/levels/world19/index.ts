@@ -7,12 +7,14 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/halloweenlevel.js → assets/w19_*).
 import { CS, H, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvInput, LvScene } from '../shared/types';
+import type { LvEntSpec, LvInput, LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { W_LIGHT, bossBase, bossDown, clearShots, lightTexture, shoot, updateShots } from '../shared/combat';
 import { txt } from '../../ui/ui';
 import { COOP } from '../../online/coop';
 import { makeTreasure } from '../world2/index';
+import type { LevelBuilder } from '../shared/builder';
+import type { GameMob } from '../../engine/game';
 
 WORLDS.push({ name: tr('Хелоуін') });
 const W19 = ['w19_sky', 'w19_house', 'w19_soiltop', 'w19_soil', 'w19_ledge', 'w19_hay', 'w19_pbox', 'w19_stone', 'w19_boardtop', 'w19_board', 'w19_bricktop', 'w19_brick', 'w19_beam',
@@ -59,7 +61,7 @@ MOBS.hbat = { tex: 'w19_bat', body: [110, 110, 90, 70], hp: 1, speed: 0, rate: 6
 MOBS.hspid = { tex: 'w19_spider', body: [110, 60, 80, 80], hp: 1, speed: 0, rate: 6,
   init(sc, m) {
     m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop();
-    const e = sc.spawnEnt || {}; m.topY = e.topY != null ? e.topY : m.y - TILE * 6; m.lowY = m.y; m.highY = m.topY + TILE * 2; m.y = m.highY; m.drop = 0;
+    const e = sc.spawnEnt || ({} as Partial<LvEntSpec>); m.topY = e.topY != null ? e.topY : m.y - TILE * 6; m.lowY = m.y; m.highY = m.topY + TILE * 2; m.y = m.highY; m.drop = 0;
     m.thread = sc.add.graphics().setDepth(7);
   },
   upd(sc, m, dt) {
@@ -67,12 +69,12 @@ MOBS.hspid = { tex: 'w19_spider', body: [110, 60, 80, 80], hp: 1, speed: 0, rate
     m.drop = Phaser.Math.Clamp(m.drop + (under ? 1 : -0.5) * dt / 600, 0, 1);
     m.setVelocity(0, (m.highY + (m.lowY - m.highY) * m.drop - m.y) * 6);
     m.setFrame(under ? 2 : Math.floor(sc.time.now / 200) % 2);
-    m.thread.clear(); m.thread.lineStyle(2, 0xe8e8ff, 0.8); m.thread.lineBetween(m.x, m.topY, m.x, m.y - 70);
+    m.thread!.clear(); m.thread!.lineStyle(2, 0xe8e8ff, 0.8); m.thread!.lineBetween(m.x, m.topY, m.x, m.y - 70);
   } };
 // dancing skeleton: dances toward the hero; the first hit drops it into a pile of bones, it gets up again
 MOBS.skel = { tex: 'w19_skel', body: [125, 150, 50, 170], hp: 2, speed: 0, rate: 8,
   init(sc, m) { m.anims.stop(); m.pileT = 0; },
-  onHit(sc: LvScene, m: any) { if (m.hp > 0) { m.pileT = 1600; m.harmless = true; } },
+  onHit(sc: LvScene, m: GameMob) { if (m.hp > 0) { m.pileT = 1600; m.harmless = true; } },
   upd(sc, m, dt) {
     if (m.pileT > 0) { m.pileT -= dt; m.setVelocityX(0); m.setFrame(4); if (m.pileT <= 0) { m.harmless = false; sc.puff(m.x, m.y); } return; }
     const p = sc.player, near = !sc.ghostOn && Math.abs(p.x - m.x) < 380 && Math.abs(p.y - m.y) < 140;
@@ -84,10 +86,10 @@ MOBS.skel = { tex: 'w19_skel', body: [125, 150, 50, 170], hp: 2, speed: 0, rate:
 // ---------- 91: trick or treat. A door is a mob that can't be hurt: a hit knocks, the door opens: candies or a spider ----------
 MOBS.hdoor = { tex: 'w19_door', body: [108, 250, 124, 200], hp: 99, speed: 0,
   init(sc, m) {
-    const e = sc.spawnEnt || {}; m.v = e.v || 0; m.trick = !!e.trick; m.open = false; m.knockT = 0;
+    const e = sc.spawnEnt || ({} as Partial<LvEntSpec>); m.v = e.v || 0; m.trick = !!e.trick; m.open = false; m.knockT = 0;
     m.body.setAllowGravity(false); m.noCollide = true; m.harmless = true; m.anims.stop(); m.setScale(HWS).setOrigin(0.5, 450 / 460).setDepth(3); m.homeY = m.y + 4; m.setFrame(m.v * 4);
   },
-  onHit(sc: LvScene, m: any) {
+  onHit(sc: LvScene, m: GameMob) {
     m.hp = 99; if (m.open || m.knockT > 0) return;
     m.knockT = 500; SFX.tone(220, 160, 0.08, 'square', 0.06); sc.time.delayedCall(170, () => SFX.tone(220, 160, 0.08, 'square', 0.06));
   },
@@ -99,7 +101,7 @@ MOBS.hdoor = { tex: 'w19_door', body: [108, 250, 124, 200], hp: 99, speed: 0,
     if (m.knockT > 0) return;
     m.open = true; m.body.enable = false; SFX.play('check');
     if (m.trick) {
-      sc.spawnEnt = { topY: m.y - 210 * HWS * 2 }; const s = sc.spawnMob('hspid', m.x + 10, m.y - 8); sc.spawnEnt = null; s.drop = 1;
+      sc.spawnEnt = { topY: m.y - 210 * HWS * 2 } as LvEntSpec; const s = sc.spawnMob('hspid', m.x + 10, m.y - 8); sc.spawnEnt = null; s.drop = 1;
     } else for (let i = 0; i < 4; i++) {
       // a static body doesn't follow a tween: move it once the candy has landed
       const d = sc.dias.create(m.x, m.y - 90, 'w19_candy', i).setScale(0.42); d.body.setCircle(30, 20, 0);
@@ -166,7 +168,7 @@ EXT_ENTS.gstep = (sc, x, y, e) => {
   const z = sc.add.zone(x0 + TILE, y0 + 10, TILE * 2, 20); sc.physics.add.existing(z, true);
   (sc.gsteps = sc.gsteps || []).push({ x0, y0, im, z, litT: 0 });
 };
-const onStep = (sc: LvScene, s: any) => { const b = sc.player.body; return b.touching.down && Math.abs(b.bottom - s.y0) < 6 && b.right > s.x0 && b.x < s.x0 + TILE * 2; };
+const onStep = (sc: LvScene, s: LvScene['gsteps'][number]) => { const b = sc.player.body; return b.touching.down && Math.abs(b.bottom - s.y0) < 6 && b.right > s.x0 && b.x < s.x0 + TILE * 2; };
 function stepsUpdate(sc: LvScene, dt: number, time: number) {
   for (const s of sc.gsteps || []) {
     if (inBeam(sc, s.x0 + TILE * 0.2, s.y0 + 12) || inBeam(sc, s.x0 + TILE, s.y0 + 12) || inBeam(sc, s.x0 + TILE * 1.8, s.y0 + 12)) {
@@ -190,7 +192,7 @@ EXT_ENTS.hgate = (sc, x, y, e) => {
   const x0 = e.x * TILE, im = sc.add.image(x0, y, 'w19_gate').setOrigin(0, 330 / 340).setScale(HWS).setDepth(4);
   const z = sc.add.zone(x0 + TILE / 2, y - TILE * 1.5, TILE, TILE * 3); sc.physics.add.existing(z, true);
   const gt = { im, z, id: e.id || 1, open: false };
-  sc.physics.add.collider(sc.mobs, z, null!, (m: any) => !m.noCollide && !gt.open);
+  sc.physics.add.collider(sc.mobs, z, null!, m => !(m as GameMob).noCollide && !gt.open);
   (sc.hgates = sc.hgates || []).push(gt);
 };
 function ghostOut(sc: LvScene) {
@@ -205,7 +207,7 @@ function ghostOut(sc: LvScene) {
   p.setTint(0x9fd0ff); SFX.tone(300, 900, 0.35, 'sine', 0.06); sc.cameras.main.flash(120, 140, 200, 255);
 }
 function ghostIn(sc: LvScene) {
-  const p = sc.player, b = sc.ghostBody; if (!sc.ghostOn || sc.ghostBack) return;
+  const p = sc.player, b = sc.ghostBody!; if (!sc.ghostOn || sc.ghostBack) return;
   sc.ghostBack = true; p.setVelocity(0, 0); SFX.tone(900, 300, 0.3, 'sine', 0.05);
   sc.tweens.add({ targets: p, x: b.x, y: b.y, duration: 350, ease: 'Sine.inOut', onComplete: () => ghostDone(sc) });
 }
@@ -214,7 +216,7 @@ function ghostDone(sc: LvScene) {
   if (sc.ghostBody) p.setPosition(sc.ghostBody.x, sc.ghostBody.y);
   sc.ghostOn = false; sc.ghostBack = false;
   p.body.setAllowGravity(true); p.body.checkCollision.none = false; p.clearTint(); p.setCrop(); p.setAlpha(1); p.setVelocity(0, 0);
-  for (const k of ['ghostBody', 'ghostCandle', 'ghostZ']) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
+  for (const k of ['ghostBody', 'ghostCandle', 'ghostZ'] as const) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
   if (sc.ghostTail) sc.ghostTail.clear(); if (sc.ghostG) sc.ghostG.clear();
 }
 // the ghost may not sink below the ground of its column (stone and gates it passes, the earth it doesn't)
@@ -255,10 +257,10 @@ function ghostUpdate(sc: LvScene, dt: number, time: number) {
   tg.beginPath(); tg.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) tg.lineTo(q[0], q[1]); tg.closePath(); tg.fillPath(); tg.strokePath();
   if (!sc.ghostBack) sc.ghostT -= dt;
   const k = Math.max(0, sc.ghostT / GHOST_MS);
-  sc.ghostCandle.setFrame(Math.min(4, Math.floor((1 - k) * 5))).setAlpha(k < 0.2 && Math.floor(time / 120) % 2 ? 0.5 : 1);
-  sc.ghostZ.y = sc.ghostBody.y - 70 + Math.sin(time / 300) * 6;
+  sc.ghostCandle!.setFrame(Math.min(4, Math.floor((1 - k) * 5))).setAlpha(k < 0.2 && Math.floor(time / 120) % 2 ? 0.5 : 1);
+  sc.ghostZ!.y = sc.ghostBody!.y - 70 + Math.sin(time / 300) * 6;
   const g = sc.ghostG; g.clear(); g.lineStyle(4, 0x8ac8ff, 0.5);
-  const bx = sc.ghostBody.x, by = sc.ghostBody.y - 50, gx = p.x, gy = p.y - 60, mx = (bx + gx) / 2, my = Math.max(by, gy) + 40;
+  const bx = sc.ghostBody!.x, by = sc.ghostBody!.y - 50, gx = p.x, gy = p.y - 60, mx = (bx + gx) / 2, my = Math.max(by, gy) + 40;
   g.beginPath(); g.moveTo(bx, by);
   for (let i = 1; i <= 16; i++) { const t = i / 16, x = (1 - t) * (1 - t) * bx + 2 * (1 - t) * t * mx + t * t * gx, y = (1 - t) * (1 - t) * by + 2 * (1 - t) * t * my + t * t * gy; g.lineTo(x, y); }
   g.strokePath();
@@ -268,7 +270,7 @@ function ghostUpdate(sc: LvScene, dt: number, time: number) {
 // ---------- the world mode: plain, lantern, ghost or both (LV.lantern, LV.ghost); dark for the boss ----------
 MODES.hallow = {
   create(sc) {
-    sc.ghostOn = false; sc.beamA = null;
+    sc.ghostOn = false; sc.beamA = null!;   // no aim yet: the first lantern frame sets it
     // the player is made after the entities, so its colliders with steps and gates are added here
     for (const st of sc.gsteps || []) sc.physics.add.collider(sc.player, st.z, null!, () => st.litT > 0 && !sc.ghostOn && sc.player.body.velocity.y >= -10 && sc.player.body.bottom <= st.y0 + 16);
     for (const gt of sc.hgates || []) sc.physics.add.collider(sc.player, gt.z, null!, () => !sc.ghostOn && !gt.open);
@@ -348,7 +350,7 @@ function buildLevel92() {
 
 // ---------- 93: Вийди з тіла (gates of bars: the ghost flies past and presses the blue button) ----------
 // a gate: bars on rows G-3..G-1 with stone above them up to the top, so the body can't jump over
-function gateAt(b: any, x: number, id: any) { b.col(x, 0, b.G - 4, 'S'); b.ent('hgate', x, b.G, { id }); }
+function gateAt(b: LevelBuilder, x: number, id: number) { b.col(x, 0, b.G - 4, 'S'); b.ent('hgate', x, b.G, { id }); }
 function buildLevel93() {
   const b = mk(200), G = b.G;
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
@@ -417,9 +419,9 @@ EXT_ENTS.pking = (sc, x, y) => {
   k.bossReset = () => { pkingClear(sc); clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.cyc = 0; k.dizzy = 0; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); };
 };
 function pkingClear(sc: LvScene) { for (const o of sc.hwFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.hwFx = []; }
-function hwFx(sc: LvScene, o: any) { (sc.hwFx = sc.hwFx || []).push(o); return o; }
-function pkingUpdate(sc: LvScene, k: any, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, gy = 9 * TILE;
+function hwFx(sc: LvScene, o: Phaser.GameObjects.Sprite) { (sc.hwFx = sc.hwFx || []).push(o); return o; }
+function pkingUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
+  const p = sc.player, A = sc.L.arena!, gy = 9 * TILE;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'walk'; k.t = 1600; k.cyc = 0; }
@@ -462,7 +464,7 @@ function pkingUpdate(sc: LvScene, k: any, dt: number, time: number) {
   for (const s of sc.shots || []) if (s.img.x < A.x0 * TILE + 10 || s.img.x > A.x1 * TILE - 10) s.life = 0;
 }
 // a sprout warns, then a vine whips up out of the floor
-function pkingVine(sc: LvScene, k: any, x: number, delay = 0) {
+function pkingVine(sc: LvScene, k: GameMob, x: number, delay = 0) {
   const gy = 9 * TILE;
   sc.time.delayedCall(delay, () => {
     if (!k.alive) return;
@@ -481,7 +483,7 @@ function pkingVine(sc: LvScene, k: any, x: number, delay = 0) {
 }
 
 // ================= registry: world 19 =================
-const hwLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W19, tiles: PUMPKIN, bg: [['w19_sky', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: HW_LOOK, mode: 'hallow', ...o });
+const hwLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W19, tiles: PUMPKIN, bg: [['w19_sky', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: HW_LOOK, mode: 'hallow', ...o });
 defLevel(91, hwLevel({ name: tr('Цукерка чи капость'), build: buildLevel91, music: 'music_level1', winText: tr('Цукерок повне відерце!') }));
 defLevel(92, hwLevel({ name: tr('Ліхтар-гарбуз'), build: buildLevel92, lantern: true, music: 'music_level2', winText: tr('Привиди допомогли!') }));
 defLevel(93, hwLevel({ name: tr('Вийди з тіла'), build: buildLevel93, ghost: true, music: 'music_level3', winText: tr('Усі грати відкрито!') }));
@@ -491,16 +493,32 @@ defLevel(95, hwLevel({ name: tr('Гарбузовий Король'), build: bui
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    beamA: number;
+    beamG: Phaser.GameObjects.Graphics;
+    beamO: { x: number; y: number; };
+    gbtns: { x: number; y: number; im: Phaser.GameObjects.Sprite; id: string | number; on: boolean; }[];
+    ghostBody: Phaser.GameObjects.Sprite | null;
+    ghostCandle: Phaser.GameObjects.Sprite | null;
+    ghostG: Phaser.GameObjects.Graphics;
+    ghostTail: Phaser.GameObjects.Graphics;
+    ghostZ: Phaser.GameObjects.Text | null;
+    gsteps: { x0: number; y0: number; im: Phaser.GameObjects.Sprite; z: Phaser.GameObjects.Zone; litT: number; }[];
+    hgates: { im: Phaser.GameObjects.Image; z: Phaser.GameObjects.Zone; id: string | number; open: boolean; }[];
+    hwFx: Phaser.GameObjects.Sprite[];
+    lanImg: Phaser.GameObjects.Sprite;
     gDownHeld: boolean;
     ghostBack: boolean;
     ghostOn: boolean;
     ghostT: number;
   }
   interface GameMob {
+    dizzy: number;
+    dizzyHp: number;
     drop: number;
     knockT: number;
     lowY: number;
     pileT: number;
+    thrown: boolean;
     trick: boolean;
   }
 }

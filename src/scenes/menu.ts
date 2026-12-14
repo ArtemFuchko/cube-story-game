@@ -6,6 +6,7 @@ import type { LevelBackdrop } from '../ui/ui';
 import { MINI, arBtn, fitText, friendsIcon, miniOrder, padIcon, swordsIcon } from '../online/kit';
 import type { ArDrag } from '../online/net';
 import { COOP, FRIENDS } from '../online/coop';
+import type { Skin } from '../engine/core';
 
 // ---------------- main screen: your hero + «Продовжити» where you stopped ----------------
 // the furthest open level (the one to continue), or the last level when everything is beaten
@@ -16,7 +17,7 @@ function continueLevel() {
   return L;
 }
 export class Home extends Phaser.Scene {
-  declare going: boolean; declare bd: LevelBackdrop; declare walletTxt: any;
+  declare going: boolean; declare bd: LevelBackdrop; declare walletTxt: GemText;
   constructor() { super('home'); }
   create() {
     this.going = false;   // the scene object is reused: a previous «Продовжити» must not lock the buttons
@@ -62,15 +63,15 @@ export class Home extends Phaser.Scene {
 }
 
 // ---------------- menu: choose a hero ----------------
-interface HeroCard { h: (typeof HEROES)[number]; ring: Phaser.GameObjects.Ellipse; spr: any; nm: any; sup: any; hg?: Phaser.GameObjects.Image; hz?: Phaser.GameObjects.Zone; picking?: boolean }
+interface HeroCard { h: (typeof HEROES)[number]; ring: Phaser.GameObjects.Ellipse; spr: ReturnType<typeof heroSprite>; nm: Phaser.GameObjects.Text; sup: Phaser.GameObjects.Text; hg?: Phaser.GameObjects.Image; hz?: Phaser.GameObjects.Zone; picking?: boolean }
 export class Menu extends Phaser.Scene {
   declare keepIdx: number | null; declare wardrobe: Phaser.GameObjects.GameObject[] | null; declare snapTw: Phaser.Tweens.Tween | null; declare picked: boolean; declare buying: boolean;
   declare drag: { x0: number; y0: number; s0: number; t0: number; moved: boolean; lx: number; lt: number; v: number } | null;
-  declare bg: Phaser.GameObjects.TileSprite[]; declare sp: number; declare idx: number; declare scrollX: number; declare heroSprites: { [id: string]: any }; declare cards: HeroCard[];
-  declare arrows: { t: any; z: Phaser.GameObjects.Zone }[]; declare dots: Phaser.GameObjects.Arc[]; declare walletTxt: any; declare arenaBtn: any; declare wardrobeHero: HeroCard['h'];
+  declare bg: Phaser.GameObjects.TileSprite[]; declare sp: number; declare idx: number; declare scrollX: number; declare heroSprites: { [id: string]: ReturnType<typeof heroSprite> }; declare cards: HeroCard[];
+  declare arrows: { t: Phaser.GameObjects.Text; z: Phaser.GameObjects.Zone }[]; declare dots: Phaser.GameObjects.Arc[]; declare walletTxt: GemText; declare arenaBtn: ReturnType<typeof arBtn>; declare wardrobeHero: HeroCard['h'];
   declare wdScroll: number | null; declare wdTop: Phaser.Cameras.Scene2D.Camera | null; declare topSet: Set<Phaser.GameObjects.GameObject>; declare wdCam: Phaser.Cameras.Scene2D.Camera | null; declare wdCleanup: (() => void) | null;
   constructor() { super('menu'); }
-  init(d: any) { this.keepIdx = d && d.idx != null ? d.idx : null; this.wardrobe = null; this.drag = null; this.snapTw = null; this.picked = false; }
+  init(d: { idx?: number }) { this.keepIdx = d && d.idx != null ? d.idx : null; this.wardrobe = null; this.drag = null; this.snapTw = null; this.picked = false; }
   create() {
     const w = this.scale.width;
     SFX.playMusic(this, 'music_menu');
@@ -194,7 +195,7 @@ export class Menu extends Phaser.Scene {
     this.closeWardrobe(); this.wardrobeHero = h;
     const w = this.scale.width, skins = SKINS[h.id]; if (!skins) return;
     const objs: Phaser.GameObjects.GameObject[] = this.wardrobe = [];
-    const gemCard = (sk: any) => !skinOpen(sk) && SHOP.gemPrice(sk) > 0;   // first skin: Stars or diamonds, two buttons
+    const gemCard = (sk: Skin) => !skinOpen(sk) && SHOP.gemPrice(sk) > 0;   // first skin: Stars or diamonds, two buttons
     const gemRow = skins.some(gemCard);
     const shop = gemRow || skins.some(sk => !skinOpen(sk) && (SHOP.canBuy(sk.pre) || sk.paid));   // a price row is shown on some card
     const secretHint = skins.some(sk => sk.secret && !skinOpen(sk));
@@ -252,7 +253,7 @@ export class Menu extends Phaser.Scene {
     xz.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); if (this.buying) return; SFX.play('click'); this.closeWardrobe(); });
     objs.push(xb, xz);
   }
-  equipSkin(h: HeroCard['h'], sk: any) {
+  equipSkin(h: HeroCard['h'], sk: Skin) {
     setSkin(h.id, sk.id);
     const ms = this.heroSprites[h.id]; const swap = () => { if (ms.active) { ms.heroPre = sk.pre; ms.setTexture(sk.pre + '_idle'); ms.play(sk.pre + '_attack'); ms.once('animationcomplete', () => ms.play(sk.pre + '_idle')); } };
     if (sk.pre === h.id) swap(); else ensureSkin(this, sk.pre, swap);
@@ -267,7 +268,7 @@ export class Menu extends Phaser.Scene {
     t.setPosition(x - bw / 2 + 40, y + 1);
     return [g, st, t];
   }
-  buyButton(x: number, y: number, h: HeroCard['h'], sk: any, spr: Phaser.GameObjects.Sprite, bw = 164) {
+  buyButton(x: number, y: number, h: HeroCard['h'], sk: Skin, spr: Phaser.GameObjects.Sprite, bw = 164) {
     const bh = 44, g = this.add.graphics().setDepth(206);
     const draw = (col: number, dy: number) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(0xffd23f, 0);
@@ -293,7 +294,7 @@ export class Menu extends Phaser.Scene {
     return [g, t, z];
   }
   // «◆ 300 / За діаманти»: unlock a skin for the client-side diamond wallet; dimmed when it is not enough
-  gemButton(x: number, y: number, h: HeroCard['h'], sk: any, bw = 164) {
+  gemButton(x: number, y: number, h: HeroCard['h'], sk: Skin, bw = 164) {
     const price = SHOP.gemPrice(sk), can = PROG.wallet >= price, bh = 48, g = this.add.graphics().setDepth(206);
     const draw = (col: number, dy: number) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(can ? 0x6fe6ff : 0x5d5670, 0);
@@ -315,7 +316,7 @@ export class Menu extends Phaser.Scene {
     });
     return [g, t1, t2, gi, z];
   }
-  gemConfirm(h: HeroCard['h'], sk: any, price: number) {
+  gemConfirm(h: HeroCard['h'], sk: Skin, price: number) {
     const w = this.scale.width, objs: Phaser.GameObjects.GameObject[] = [], D = 230; this.buying = true;
     const close = () => { objs.forEach(o => o.destroy()); this.buying = false; };
     const bl = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive().setDepth(D);
@@ -403,9 +404,9 @@ function gemAmount(scene: Phaser.Scene, x: number, y: number, n: number, size: n
 // ---------------- world map ----------------
 export class WorldMap extends Phaser.Scene {
   declare heroId: string; declare pageReq: number | null; declare selI: number; declare page: number; declare bd: LevelBackdrop; declare sw: { x: number; y: number } | null;
-  declare pts: { x: number; y: number }[]; declare selRing: Phaser.GameObjects.Arc; declare locked: boolean; declare playB: any; declare hero: any; declare heroTw: Phaser.Tweens.Tween; declare going: boolean;
+  declare pts: { x: number; y: number }[]; declare selRing: Phaser.GameObjects.Arc; declare locked: boolean; declare playB: ReturnType<typeof button>; declare hero: ReturnType<typeof heroSprite>; declare heroTw: Phaser.Tweens.Tween; declare going: boolean;
   constructor() { super('map'); }
-  init(d: any) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.pageReq = d && d.page != null ? d.page : null; }
+  init(d: { hero?: string; page?: number }) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.pageReq = d && d.page != null ? d.page : null; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');

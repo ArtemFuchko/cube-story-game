@@ -8,7 +8,7 @@ import { ARENAS, AR_CARD, AR_GOLD, AR_INK, MINI, arBtn, arToast, fitText, miniOr
 
 class MiniMenu extends Phaser.Scene {
   declare lvl: number; declare hero: string; declare bd: LevelBackdrop; declare sel: string; declare busy: boolean;
-  declare cards: { mode: string; x: number; g: Phaser.GameObjects.Graphics; ic: any; nm: any }[]; declare dims: { cw: number; ch: number; cy: number }; declare invB: any; declare quickB: any;
+  declare cards: { mode: string; x: number; g: Phaser.GameObjects.Graphics; ic: ReturnType<(typeof MINI)[string]['icon']>; nm: Phaser.GameObjects.Text }[]; declare dims: { cw: number; ch: number; cy: number }; declare invB: ReturnType<typeof arBtn>; declare quickB: ReturnType<typeof arBtn>;
   constructor() { super('miniMenu'); }
   preload() { this.lvl = +store.get('arenaLvl')! || 1; if (!ARENAS.some(a => a.lvl === this.lvl)) this.lvl = 1; loadWorldArt(this, [this.lvl]); }
   create() {

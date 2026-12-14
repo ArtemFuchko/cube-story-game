@@ -6,11 +6,13 @@
 // Art is baked in the studio (2d-video engine/dreamlevel.js → assets/w17_*).
 import { CS, H, MOBS, ROWS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvLevel, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, updateShots } from '../shared/combat';
 import { makeTreasure } from '../world2/index';
+import type { GameMob } from '../../engine/game';
+import type { GameHero } from '../../engine/game';
 
 WORLDS.push({ name: tr('Країна снів') });
 const W17 = ['w17_dream', 'w17_fall', 'w17_room', 'w17_cloudtop', 'w17_cloud', 'w17_quilttop', 'w17_quilt', 'w17_ledge', 'w17_star', 'w17_floortop', 'w17_floor', 'w17_drawer', 'w17_shelf',
@@ -24,7 +26,7 @@ const ROOM_LOOK = { tint: [0xffffff], haze: [0x1a1030, 0.2], lip: [0xffd8a0, 0.8
 const frameT = (time: number, ms: number, n: number, from = 0) => from + Math.floor(time / ms) % n;
 const solidAt = (sc: LvScene, x: number, y: number) => { const r = sc.L.grid[Math.floor(y / TILE)]; return !!r && isSolid(r[Math.floor(x / TILE)]); };
 // a mob turns back at walls and at the edge of a pit
-function walkTurn(sc: LvScene, m: any) {
+function walkTurn(sc: LvScene, m: GameMob) {
   if (m.body.blocked.left) m.dir = 1; else if (m.body.blocked.right) m.dir = -1;
   else if (m.body.blocked.down && !solidAt(sc, m.x + m.dir * (m.body.width / 2 + 8), m.body.bottom + 8)) m.dir = -m.dir;
 }
@@ -40,7 +42,7 @@ function shotSprite(sc: LvScene, key: string, x: number, y: number, vx: number, 
 // sleepwalking sheep: walks blind with closed eyes and turns at edges; one hit wakes it, then it runs at Sava and butts
 MOBS.sleepw = { tex: 'w17_walker', body: [110, 120, 190, 150], hp: 2, speed: 0, rate: 6,
   init(sc, m) { m.anims.stop(); m.awake = false; },
-  onHit(sc: LvScene, m: any) { if (!m.awake) { m.awake = true; SFX.tone(500, 900, 0.12, 'square', 0.04); } },
+  onHit(sc: LvScene, m: GameMob) { if (!m.awake) { m.awake = true; SFX.tone(500, 900, 0.12, 'square', 0.04); } },
   upd(sc, m) {
     const p = sc.player;
     if (m.awake && Math.abs(p.x - m.x) < 460 && Math.abs(p.y - m.y) < 140) m.dir = Math.sign(p.x - m.x) || m.dir;
@@ -93,22 +95,22 @@ MOBS.dblot = { tex: 'w17_blot', body: [70, 230, 220, 100], hp: 2, speed: 0, rate
 // pillow (boss arena): can't be broken; a hit squashes it and sends the feathers at the Nightmare
 MOBS.dpillow = { tex: 'w17_pillow', body: [30, 90, 220, 70], hp: 999, speed: 0,
   init(sc, m) { m.anims.stop(); m.harmless = true; m.body.setAllowGravity(false); m.body.moves = false; m.squashT = 0; },
-  onHit(sc: LvScene, m: any) { m.hp = 999; m.squashT = 220; nmPillow(sc, m); },
+  onHit(sc: LvScene, m: GameMob) { m.hp = 999; m.squashT = 220; nmPillow(sc, m); },
   upd(sc, m, dt) { m.squashT = Math.max(0, m.squashT - dt); m.setFrame(m.squashT > 0 ? 1 : 0); } };
 
 // ---------- 81: sleepy sheep carry Sava over pits too wide to jump ----------
 // e.to = the column where the sheep stops; e.pits = [[a, b], ...] pit columns it hops over (a fence stands before each)
 EXT_ENTS.sheep = (sc, x, y, e) => {
   if (!sc.sheepG) sc.sheepG = sc.physics.add.group({ allowGravity: false, immovable: true });
-  const s: any = sc.physics.add.sprite(x, y, 'w17_sheep', 0).setScale(CS).setOrigin(140 / 320, 220 / 230).setDepth(6);
+  const s = sc.physics.add.sprite(x, y, 'w17_sheep', 0).setScale(CS).setOrigin(140 / 320, 220 / 230).setDepth(6) as Sheep;
   sc.sheepG.add(s); s.body.setAllowGravity(false); s.body.setImmovable(true); s.body.pushable = false;
   s.body.setSize(170, 30).setOffset(50, 76); s.body.checkCollision.down = s.body.checkCollision.left = s.body.checkCollision.right = false;
-  s.homeX = x; s.gy = y; s.x1 = e.to * TILE + TILE / 2; s.st = 'wait'; s.idle = 0;
+  s.homeX = x; s.gy = y; s.x1 = (e.to as number) * TILE + TILE / 2; s.st = 'wait'; s.idle = 0;
   s.hops = (e.pits || []).map(([a, b]: number[]) => [a * TILE - 130, (b + 1) * TILE + 90]);
   for (const [a] of e.pits || []) sc.add.image((a - 1) * TILE + TILE / 2, y, 'w17_fence').setOrigin(0.5, 135 / 140).setScale(CS).setDepth(2);
   (sc.sheeps = sc.sheeps || []).push(s);
 };
-function sheepReset(s: any) { s.st = 'wait'; s.idle = 0; s.carry = false; s.px = s.homeX; s.setPosition(s.homeX, s.gy); s.body.reset(s.homeX, s.gy); s.setVelocity(0, 0); s.setFlipX(false); }
+function sheepReset(s: Sheep) { s.st = 'wait'; s.idle = 0; s.carry = false; s.px = s.homeX; s.setPosition(s.homeX, s.gy); s.body.reset(s.homeX, s.gy); s.setVelocity(0, 0); s.setFlipX(false); }
 function sheepUpdate(sc: LvScene, dt: number, time: number) {
   const p = sc.player;
   for (const s of sc.sheeps || []) {
@@ -139,7 +141,7 @@ function sheepUpdate(sc: LvScene, dt: number, time: number) {
 MODES.sheep = {
   create(sc) { if (sc.sheepG) sc.physics.add.collider(sc.player, sc.sheepG); },
   update(sc, dt, time) { updateShots(sc, dt); sheepUpdate(sc, dt, time); },
-  anim(sc, want) { if ((sc.sheeps || []).some((s: any) => s.carry) && /_(up|down)$/.test(want)) return sc.ak + '_idle'; },
+  anim(sc, want) { if ((sc.sheeps || []).some((s) => s.carry) && /_(up|down)$/.test(want)) return sc.ak + '_idle'; },
   respawn(sc) { clearShots(sc); for (const s of sc.sheeps || []) if (s.st !== 'done' || sc.spawn.x < s.x1 - TILE) sheepReset(s); },
 };
 
@@ -150,14 +152,14 @@ MODES.dfall = {
   create(sc) {
     const p = sc.player, L = sc.L; p.body.setAllowGravity(false);
     sc.fallD = 0; sc.fallV = FALL_V; sc.fallCk = 0; sc.fallDone = false;
-    sc.fallObjs = L.fall.map((o: any) => {
+    sc.fallObjs = L.fall!.map((o) => {
       const x = o.x * TILE + TILE / 2;
       const im = o.k === 'th' ? sc.add.sprite(x, -400, 'w17_thunder', 0).setScale(CS * 0.9).setDepth(6)
         : o.k === 'pl' ? sc.add.sprite(x, -400, 'w17_pillow', 0).setScale(CS).setOrigin(0.5, 120 / 230).setDepth(6)
         : sc.add.image(x, -400, 'diamond').setScale(0.42).setDepth(6);
       return { ...o, x, im, ph: (o.d * 7) % 2600, hit: 0 };
     });
-    sc.totalGems = sc.fallObjs.filter((o: any) => o.k === 'gem').length;
+    sc.totalGems = sc.fallObjs.filter((o) => o.k === 'gem').length;
     sc.fallBed = sc.add.image(L.W * TILE / 2, -600, 'w17_bed').setOrigin(0.5, 500 / 520).setScale(CS * 1.3).setDepth(6);
     sc.streaks = []; for (let i = 0; i < 16; i++) sc.streaks.push(sc.add.rectangle(Phaser.Math.Between(0, 1400), Phaser.Math.Between(0, H), 5, 60 + (i % 4) * 26, 0xd8d0ff, 0.22).setScrollFactor(0).setDepth(1));
   },
@@ -177,7 +179,7 @@ MODES.dfall = {
     sc.fallD += sc.fallV * dt / 1000;
     p.setVelocityY((FALL_Y + Math.sin(time / 300) * 6 - p.y) * 6);
     for (const s of sc.streaks) { s.y -= sc.fallV * 2.2 * dt / 1000; if (s.y < -80) { s.y = H + 40; s.x = Phaser.Math.Between(0, sc.scale.width); } }
-    if (sc.fallCk < L.depth * 0.33 && sc.fallD > L.depth * 0.33 || sc.fallCk < L.depth * 0.66 && sc.fallD > L.depth * 0.66) { sc.fallCk = sc.fallD; SFX.play('check'); sc.hearts = Math.max(sc.hearts, 3); sc.hud(); sc.sparkle(p.x, p.y - 50); }
+    if (sc.fallCk < L.depth! * 0.33 && sc.fallD > L.depth! * 0.33 || sc.fallCk < L.depth! * 0.66 && sc.fallD > L.depth! * 0.66) { sc.fallCk = sc.fallD; SFX.play('check'); sc.hearts = Math.max(sc.hearts, 3); sc.hud(); sc.sparkle(p.x, p.y - 50); }
     const py = p.y - 50;
     for (const o of sc.fallObjs) {
       if (!o.im.active) continue;
@@ -193,7 +195,7 @@ MODES.dfall = {
       if (zap && Math.abs(o.x - p.x) < 60 && py > y - 50 && py < y + 150) sc.hurt(p.x < o.x ? -1 : 1);
       if (zap && time - (o.snd || 0) > 900 && y > 0 && y < H) { o.snd = time; SFX.noise(0.15, 0.06, 1200); }
     }
-    const by = FALL_Y + L.depth - sc.fallD + 40; sc.fallBed.setPosition(L.W * TILE / 2, by);
+    const by = FALL_Y + L.depth! - sc.fallD + 40; sc.fallBed.setPosition(L.W * TILE / 2, by);
     if (by - 50 < p.y) {
       sc.fallDone = true; p.setVelocity(0, 0); p.y = by - 50; p.x = Phaser.Math.Clamp(p.x, sc.fallBed.x - 120, sc.fallBed.x + 120);
       sc.goal = sc.fallBed; SFX.tone(400, 200, 0.3, 'sine', 0.06); sc.puff(p.x, p.y); sc.time.delayedCall(500, () => !sc.won && sc.win());
@@ -209,7 +211,7 @@ EXT_ENTS.swp = (sc, x, y, e) => {
   if (!sc.swG) { sc.swG = sc.physics.add.staticGroup(); sc.swParts = []; }
   for (let i = 0; i < (e.w || 1); i++) {
     const cx = x + i * TILE, img = sc.add.sprite(cx, e.row * TILE + TILE / 2, e.set === 'r' ? 'w17_rplat' : 'w17_dplat', 0).setDisplaySize(TILE, TILE).setDepth(3);
-    const z: any = sc.add.zone(cx, e.row * TILE + 11, TILE, 20); sc.physics.add.existing(z, true); sc.swG.add(z);
+    const z = sc.add.zone(cx, e.row * TILE + 11, TILE, 20) as SwZone; sc.physics.add.existing(z, true); sc.swG.add(z);
     z.body.checkCollision.down = z.body.checkCollision.left = z.body.checkCollision.right = false;
     sc.swParts.push({ img, z, set: e.set || 'd' });
   }
@@ -249,20 +251,20 @@ MODES.dswap = {
 const ROOM_T = 5200, ROOM_WARN = 1600, ROOM_TURN = 550;
 EXT_ENTS.troom = (sc, x, y, e) => {
   if (!sc.roomG) sc.roomG = sc.physics.add.staticGroup();
-  const n = e.n, x0 = (e.x + 1) * TILE, y0 = e.row * TILE, cx = x0 + n * TILE / 2, cy = y0 + n * TILE / 2;
+  const n = e.n!, x0 = (e.x + 1) * TILE, y0 = e.row * TILE, cx = x0 + n * TILE / 2, cy = y0 + n * TILE / 2;
   const cont = sc.add.container(cx, cy).setDepth(3), arrow = sc.add.sprite(cx, cy, 'w17_turn', 0).setScale(CS * 1.2).setDepth(16).setVisible(false);
-  const room = { n, x0, y0, cx, cy, cont, arrow, cells: e.cells.map((c: any) => [...c]), start: e.cells.map((c: any) => [...c]), t: 0, bodies: [] };
+  const room = { n, x0, y0, cx, cy, cont, arrow, cells: e.cells!.map((c) => [...c]), start: e.cells!.map((c) => [...c]), t: 0, bodies: [] };
   roomBuild(sc, room); (sc.rooms = sc.rooms || []).push(room);
 };
-function roomBuild(sc: LvScene, room: any) {
-  room.cont.removeAll(true); room.bodies.forEach((z: any) => z.destroy()); room.bodies = [];
+function roomBuild(sc: LvScene, room: Room) {
+  room.cont.removeAll(true); room.bodies.forEach((z) => z.destroy()); room.bodies = [];
   const h = room.n * TILE / 2;
   for (const [c, r] of room.cells) {
     room.cont.add(sc.add.image(c * TILE + TILE / 2 - h, r * TILE + TILE / 2 - h, 'w17_drawer').setDisplaySize(TILE, TILE));
     const z = sc.add.zone(room.x0 + c * TILE + TILE / 2, room.y0 + r * TILE + TILE / 2, TILE, TILE); sc.physics.add.existing(z, true); sc.roomG.add(z); room.bodies.push(z);
   }
 }
-function roomTurn(sc: LvScene, room: any) {
+function roomTurn(sc: LvScene, room: Room) {
   const p = sc.player, inside = p.x > room.x0 && p.x < room.x0 + room.n * TILE && p.y > room.y0 && p.y < room.y0 + room.n * TILE + 4;
   const bh = p.body.height, sx = p.x - room.cx, sy = p.y - bh / 2 - room.cy;
   sc.roomBusy = room; room.arrow.setVisible(false); SFX.tone(220, 140, 0.5, 'sawtooth', 0.04); sc.cameras.main.shake(ROOM_TURN, 0.004);
@@ -279,7 +281,7 @@ function roomTurn(sc: LvScene, room: any) {
     } });
 }
 // after the turn Sava may stand inside a block: lift him onto it, keep him inside the walls
-function roomFree(room: any, p: any) {
+function roomFree(room: Room, p: GameHero) {
   const hw = 17, bh = 109, L = room.x0, R = room.x0 + room.n * TILE, T = room.y0;
   p.x = Phaser.Math.Clamp(p.x, L + hw + 1, R - hw - 1);
   for (let k = 0; k < 8; k++) {
@@ -407,13 +409,13 @@ EXT_ENTS.nmare = (sc, x, y) => {
   k.bossKill = () => { nmClear(sc); bossDown(sc, k, tr('Кошмар розвіявся!')); };
   k.bossReset = () => { nmClear(sc); k.state = 'sleep'; k.cyc = 0; k.setAlpha(1).setVisible(true); k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); };
 };
-function nmFx(sc: LvScene, o: any) { (sc.nmFx = sc.nmFx || []).push(o); return o; }
+function nmFx<T extends NmFx>(sc: LvScene, o: T) { (sc.nmFx = sc.nmFx || []).push(o); return o; }
 function nmClear(sc: LvScene) {
   for (const o of sc.nmFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.nmFx = []; clearShots(sc);
   const cam = sc.cameras.main; sc.tweens.killTweensOf(cam); cam.setRotation(0); sc.nmSlide = 0;
   if (sc.swParts) setSwap(sc, 'd', true);
 }
-function nmThrow(sc: LvScene, k: any, n: number, gap: number) {
+function nmThrow(sc: LvScene, k: GameMob, n: number, gap: number) {
   for (let i = 0; i < n; i++) sc.time.delayedCall(i * gap, () => {
     if (!k.alive || !sc.bossOn) return;
     const p = sc.player, T = 1.05, g = 900, x0 = k.x - 60 * (k.flipX ? 1 : -1), y0 = k.y - 230, tx = p.x + Phaser.Math.Between(-40, 40);
@@ -421,7 +423,7 @@ function nmThrow(sc: LvScene, k: any, n: number, gap: number) {
     SFX.tone(1600, 1200, 0.08, 'square', 0.03);
   });
 }
-function nmPillow(sc: LvScene, m: any) {
+function nmPillow(sc: LvScene, m: GameMob) {
   const k = sc.king; SFX.tone(400, 700, 0.12, 'sine', 0.05);
   for (let i = 0; i < 6; i++) {
     const f = nmFx(sc, sc.add.image(m.x + Phaser.Math.Between(-40, 40), m.y - 40, 'w17_feather').setScale(CS * 0.6).setDepth(14).setAngle(Phaser.Math.Between(0, 360)));
@@ -430,9 +432,9 @@ function nmPillow(sc: LvScene, m: any) {
       onComplete: () => { f.destroy(); if (i === 5 && aim && k.alive && k.state !== 'hide' && k.state !== 'sneeze') nmSneeze(sc, k); } });
   }
 }
-function nmSneeze(sc: LvScene, k: any) { k.state = 'sneeze'; k.t = 2600; k.hpMark = k.hp; k.setVelocity(0, 0); SFX.noise(0.3, 0.12, 2500); sc.cameras.main.shake(200, 0.004); }
-function nmUpdate(sc: LvScene, k: any, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 90, x1 = A.x1 * TILE - 90, bob = Math.sin(time / 420) * 12, cam = sc.cameras.main;
+function nmSneeze(sc: LvScene, k: GameMob) { k.state = 'sneeze'; k.t = 2600; k.hpMark = k.hp; k.setVelocity(0, 0); SFX.noise(0.3, 0.12, 2500); sc.cameras.main.shake(200, 0.004); }
+function nmUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 90, x1 = A.x1 * TILE - 90, bob = Math.sin(time / 420) * 12, cam = sc.cameras.main;
   k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'float'; k.t = 1500; k.cyc = 0; }
   if (k.state !== 'sneeze') k.graceUntil = time + 60;
@@ -497,16 +499,37 @@ MODES.dboss = {
 };
 
 // ================= registry: world 17 =================
-const dreamLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W17, tiles: DREAM, bg: [['w17_dream', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DREAM_LOOK, ...o });
+const dreamLevel = (o: Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>): LvLevel => ({ medal: [120, 170, 230], lazy: W17, tiles: DREAM, bg: [['w17_dream', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DREAM_LOOK, ...o });
 defLevel(81, dreamLevel({ name: tr('Рахуємо овечок'), build: buildLevel81, mode: 'sheep', music: 'music_level1', winText: tr('Усіх овечок пораховано!') }));
 defLevel(82, dreamLevel({ name: tr('Падіння крізь сон'), build: buildLevel82, mode: 'dfall', medal: [45, 55, 75], bg: [['w17_fall', 0, 0]], music: 'music_level2', winText: tr('М’яке приземлення!') }));
 defLevel(83, dreamLevel({ name: tr('Сон і ява'), build: buildLevel83, mode: 'dswap', swapBg: true, music: 'music_level3', winText: tr('Прокинувся!') }));
 defLevel(84, dreamLevel({ name: tr('Кімната-обертайка'), build: buildLevel84, mode: 'droom', tiles: BEDROOM, bg: [['w17_room', 0, 0.2]], look: ROOM_LOOK, medal: [130, 180, 250], music: 'music_level4', winText: tr('Кімнату пройдено!') }));
 defLevel(85, dreamLevel({ name: tr('Нічний Кошмар'), build: buildLevel85, mode: 'dboss', tiles: BEDROOM, bg: [['w17_room', 0, 0.2]], look: ROOM_LOOK, medal: [150, 210, 290], goal: 'portal', music: 'music_level5', winText: tr('Сни знову солодкі!') }));
 
+type Sheep = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { homeX: number; gy: number; x1: number; st: string; idle: number; hops: number[][]; carry?: boolean; px?: number };
+// physics.add.existing(z, true) gives the zone a static body
+type SwZone = Phaser.GameObjects.Zone & { body: Phaser.Physics.Arcade.StaticBody };
+type Room = { n: number; x0: number; y0: number; cx: number; cy: number; cont: Phaser.GameObjects.Container; arrow: Phaser.GameObjects.Sprite; cells: number[][]; start: number[][]; t: number; bodies: Phaser.GameObjects.Zone[] };
+type NmFx = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    fallBed: Phaser.GameObjects.Image;
+    fallCk: number;
+    fallD: number;
+    fallObjs: { k: string; x: number; d: number; im: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image; ph: number; hit: number; snd?: number }[];
+    nmFx: NmFx[];
+    nmPeek: Phaser.GameObjects.Sprite | null;
+    roomBusy: Room | null;
+    roomG: Phaser.Physics.Arcade.StaticGroup;
+    rooms: Room[];
+    sheepG: Phaser.Physics.Arcade.Group;
+    sheeps: Sheep[];
+    streaks: Phaser.GameObjects.Rectangle[];
+    swBtns: { im: Phaser.GameObjects.Sprite; armed: boolean; }[];
+    swG: Phaser.Physics.Arcade.StaticGroup;
+    swParts: { img: Phaser.GameObjects.Sprite; z: SwZone; set: string }[];
     fallDone: boolean;
     fallV: number;
     nmSlide: number;
@@ -514,6 +537,7 @@ declare module '../../engine/game' {
   }
   interface GameMob {
     awake: boolean;
+    hpMark: number;
     ring: number;
   }
 }

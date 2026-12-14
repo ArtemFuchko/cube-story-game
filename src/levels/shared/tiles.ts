@@ -1,7 +1,7 @@
 // Solid tiles and their drawing: what the hero stands on, the per-level look and the edge outline.
 import { ROWS, TILE } from '../../engine/core';
 
-export const isSolid = (c: string) => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
+export const isSolid = (c: string | undefined) => c === '#' || c === '=' || c === 'S' || c === 'D' || c === 'H' || c === 'C' || c === 'K' || c === 'I' || c === 'R' || c === 'G';
 
 // readability: the backdrop is pushed back (tint per bg layer + a flat haze over it; levels 1-5 have it baked into the art) and solid tiles get a crisp outline
 // and a light «lip» on every walkable top, so kids can tell at a glance what they can stand on or bump into
@@ -16,7 +16,7 @@ export const LOOK: { [k: number]: { tint: number[]; haze: number[]; lip: number[
 export const EDGE_INK = 0x14101c;
 // one static graphics per scene: dark outline on every exposed tile edge, a bright lip on exposed tops and a soft shadow under
 // overhangs. solidAt(col,row) works in display columns and returns the grid char (falsy = empty); spikes get no lip; drawn once, no per-frame cost beyond one batched draw
-export function solidEdges(scene: Phaser.Scene, lvl: number, solidAt: (c: number, r: number) => any, c0: number, c1: number) {
+export function solidEdges(scene: Phaser.Scene, lvl: number, solidAt: (c: number, r: number) => string | false | undefined, c0: number, c1: number) {
   const lk = LOOK[lvl] || LOOK[0], g = scene.add.graphics().setDepth(0.5), T = TILE;
   for (let r = 0; r < ROWS; r++) for (let c = c0; c <= c1; c++) {
     const ch = solidAt(c, r); if (!ch) continue;

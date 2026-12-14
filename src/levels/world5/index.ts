@@ -5,7 +5,7 @@
 // Art is baked in the studio (2d-video engine/quietcity.js → assets/w5_*).
 import { CS, MOBS, ROWS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvInput, LvScene } from '../shared/types';
+import type { LvInput, LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import type { LevelBuilder } from '../shared/builder';
 import { bossBase, bossDown, clearShots, heroSpin } from '../shared/combat';
@@ -18,7 +18,7 @@ const W5 = ['w5_sky', 'w5_city', 'w5_lake', 'w5_kelp', 'w5_slatetop', 'w5_slate'
 MODE_KEYS.push('waves', 'waveG', 'stepT', 'airVy', 'quietCaught', 'ears', 'roarG');
 // C is the plain slate under moss/rug columns, so the moss top does not get a second «top» tile under it
 const QUIET = { '#': ['w5_slatetop', 'w5_slate'], '=': 'w5_ledge', S: 'w5_brick', D: 'w5_mosstop', H: 'w5_rugtop', C: 'w5_slate' };
-const QUIET_BG = [['w5_sky', 0, 0.03], ['w5_city', 0, 0.3]];
+const QUIET_BG: LvLevel['bg'] = [['w5_sky', 0, 0.03], ['w5_city', 0, 0.3]];
 const QUIET_LOOK = { tint: [0xffffff, 0xe0eef0], haze: [0x1d4048, 0.38], lip: [0x3ff0ff, 0.9] };
 const SILENT: { [k: string]: number } = { D: 1, H: 1 };
 const WAVE = { step: 330, land: 430, v: 620, every: 380 };
@@ -59,7 +59,7 @@ function caughtByNoise(sc: LvScene, who: GameMob) {
   heroSpin(sc);
   sc.time.delayedCall(450, () => { sc.quietCaught = false; if (sc.player.active) sc.fallOut(false); });
 }
-function hearWave(sc: LvScene, m: GameMob, w: any) {
+function hearWave(sc: LvScene, m: GameMob, w: { x: number; y: number; r: number; max: number; heard: Set<unknown>; }) {
   if (!m.alive || w.heard.has(m)) return; w.heard.add(m);
   if (m.type === 'shrieker') { m.shriekT = 1400; shriekFx(sc, m); caughtByNoise(sc, m); return; }
   if (m.type === 'listener') { if (m.warnT > 0) { m.warnT = 1600; caughtByNoise(sc, m); } else { m.warnT = 1500; SFX.tone(900, 1300, 0.12, 'square', 0.05); } }
@@ -84,7 +84,7 @@ function quietWaves(sc: LvScene, dt: number, onGround: boolean) {   // not updat
     g.lineStyle(5, 0x3ff0ff, k); g.strokePath();
     for (const m of sc.mobs.getChildren()) if (m.alive && !m.isBoss && Math.hypot(m.x - w.x, (m.y - 40) - w.y) < w.r + 30) hearWave(sc, m, w);
   }
-  sc.waves = (sc.waves || []).filter((w: any) => w.r < w.max);
+  sc.waves = (sc.waves || []).filter((w) => w.r < w.max);
 }
 // holding ▼ on the ground sneaks: crawling, slow and silent (no slide in this world, a slide would be loud)
 function sneakMove(sc: LvScene, c: LvInput, onGround: boolean) {
@@ -212,12 +212,12 @@ EXT_ENTS.guardian = (sc, x, y) => {
 // frames of w5_guardian: 0-1 walk, 2 listening, 3 angry, 4 jaw half open, 5 roar
 const ROAR = { len: 760, v: 0.95, ms: 1200, mouthX: 111, mouthY: 245 };
 function guardianUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; k.setTint(0xd8f8ff); sc.cameras.main.shake(300, 0.01); }
   k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'wander'; k.t = 1500; k.target = null; }
   if (k.state === 'wander' || k.state === 'go') {
-    const goal = k.state === 'go' ? k.target : k.homeX + Math.sin(time / 1400) * 260, d = goal - k.x;
+    const goal = k.state === 'go' ? k.target! : k.homeX + Math.sin(time / 1400) * 260, d = goal - k.x;
     if (Math.abs(d) > 20) k.setFlipX(d < 0);
     const v = k.state === 'go' ? (k.ph2 ? 210 : 150) : 55;
     k.setVelocityX(Phaser.Math.Clamp(Math.sign(d) * v, (x0 - k.x) * 3, (x1 - k.x) * 3)); k.setFrame(k.ph2 ? 3 : Math.floor(time / 300) % 2);
@@ -240,7 +240,7 @@ function guardianUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 }
 // the roar flies forward at head height: a crouching hero (▼) slips under it
 function roarStep(sc: LvScene, k: GameMob, dt: number) {
-  const R = k.roar, p = sc.player, g = sc.roarG; R.t += dt;
+  const R = k.roar!, p = sc.player, g = sc.roarG; R.t += dt;
   const front = Math.min(ROAR.len, R.t * ROAR.v), fade = Math.min(1, (ROAR.ms - R.t) / 300);
   g.clear();
   for (let i = 0; i < 6; i++) {
@@ -259,7 +259,7 @@ function roarStep(sc: LvScene, k: GameMob, dt: number) {
 }
 
 // ================= registry: world 5 =================
-const quietLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W5, bg: QUIET_BG, tiles: QUIET, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: QUIET_LOOK, ...o });
+const quietLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W5, bg: QUIET_BG, tiles: QUIET, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: QUIET_LOOK, ...o });
 defLevel(21, quietLevel({ name: tr('Сходи вниз'), build: buildLevel21, mode: 'quiet', music: 'music_level1', winText: tr('Спуск пройдено!') }));
 defLevel(22, quietLevel({ name: tr('Сонні сенсори'), build: buildLevel22, mode: 'quiet', music: 'music_level2', winText: tr('Ніхто не прокинувся!') }));
 defLevel(23, quietLevel({ name: tr('Підземне озеро'), build: buildLevel23, mode: 'lake', music: 'music_level3', medal: [120, 170, 230], ckTile: 'w5_ruin',
@@ -271,6 +271,10 @@ defLevel(25, quietLevel({ name: tr('Сліпий Сторож'), build: buildLev
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    ears: GameMob[];
+    roarG: Phaser.GameObjects.Graphics;
+    waveG: Phaser.GameObjects.Graphics;
+    waves: { x: number; y: number; r: number; max: number; heard: Set<unknown>; }[];
     airVy: number;
     quietCaught: boolean;
     stepT: number;

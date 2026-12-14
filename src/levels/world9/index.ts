@@ -5,7 +5,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/spacelevel.js → assets/w9_*).
 import { CS, GRAV, JUMP, MOBS, RUN, SFX, TILE, WORLDS } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvEntSpec, LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, mountUp, shoot, updateShots } from '../shared/combat';
 import type { GameMob } from '../../engine/game';
@@ -83,7 +83,7 @@ MOBS.ray = { tex: 'w9_ray', body: [190, 110, 200, 60], hp: 1, speed: 0, rate: 6,
     } else if (m.st === 'dive') { m.setFrame(2); if (m.t <= 0) { m.st = 'glide'; m.t = 2200; } }
   } };
 // asteroids and junk (level 41): drift left and spin; touching one hurts, they can't be broken
-const rockInit = (sc: LvScene, m: GameMob) => { m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.hp = 999; m.ph = Math.random() * 6; m.spin = (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 60); const e = sc.spawnEnt || {}; if (e.big) m.setScale(CS * e.big); m.v = e.v || 120; };
+const rockInit = (sc: LvScene, m: GameMob) => { m.body.setAllowGravity(false); m.noCollide = true; m.anims.stop(); m.hp = 999; m.ph = Math.random() * 6; m.spin = (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 60); const e = sc.spawnEnt || ({} as Partial<LvEntSpec>); if (e.big) m.setScale(CS * e.big); m.v = e.v || 120; };
 const rockUpd = (sc: LvScene, m: GameMob, dt: number) => { const t = sc.time.now / 1000; m.setVelocity(-m.v, Math.sin(t * 1.5 + m.ph) * 24); m.angle += m.spin * dt / 1000; };
 MOBS.aster = { tex: 'w9_aster', body: [24, 24, 92, 92], hp: 999, speed: 0, init: rockInit, upd: rockUpd };
 MOBS.aster2 = { tex: 'w9_aster2', body: [24, 24, 92, 92], hp: 999, speed: 0, init: rockInit, upd: rockUpd };
@@ -304,9 +304,9 @@ EXT_ENTS.kraken = (sc, x, y) => {
 };
 function krakenClear(sc: LvScene) { if (sc.krG) sc.krG.clear(); for (const o of sc.krFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.krFx = []; }
 const krFrame = (k: GameMob, f: number) => k.setFrame(k.ph2 && f !== KR_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 } as Record<number, number>)[f] : f);
-function krFx(sc: LvScene, o: any) { (sc.krFx = sc.krFx || []).push(o); return o; }
+function krFx<T extends Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | Phaser.GameObjects.Sprite>(sc: LvScene, o: T) { (sc.krFx = sc.krFx || []).push(o); return o; }
 function krakenUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, gy = 9 * TILE;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, gy = 9 * TILE;
   if (!sc.krG) sc.krG = sc.add.graphics().setDepth(7);
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; const g = sc.krG;
@@ -348,13 +348,13 @@ function krakenUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 }
 // phase 2: the slam comes twice in a row before the eye opens
 function krakenAfter(sc: LvScene, k: GameMob, what: string) {
-  if (k.ph2 && what === 'slam' && !k.pair) { k.pair = 1; k.state = 'slam'; k.t = 1500; k.tx = Phaser.Math.Clamp(sc.player.x, sc.L.arena.x0 * TILE + 40, sc.L.arena.x1 * TILE - 40); return; }
+  if (k.ph2 && what === 'slam' && !k.pair) { k.pair = 1; k.state = 'slam'; k.t = 1500; k.tx = Phaser.Math.Clamp(sc.player.x, sc.L.arena!.x0 * TILE + 40, sc.L.arena!.x1 * TILE - 40); return; }
   k.pair = 0; k.state = 'open'; k.t = k.ph2 ? 1800 : 2400; SFX.play('check');
 }
 // a big nebula drifts across the arena over the hero: it hides the view for a moment, it does not hurt
 function krakenCloud(sc: LvScene, k: GameMob) {
   k.state = 'cloud'; k.t = 1600; SFX.tone(200, 120, 0.6, 'sine', 0.05);
-  const A = sc.L.arena, toLeft = sc.player.x < k.x, sx = toLeft ? A.x1 * TILE : A.x0 * TILE, ex = toLeft ? A.x0 * TILE - 300 : A.x1 * TILE + 300;
+  const A = sc.L.arena!, toLeft = sc.player.x < k.x, sx = toLeft ? A.x1 * TILE : A.x0 * TILE, ex = toLeft ? A.x0 * TILE - 300 : A.x1 * TILE + 300;
   for (const [dy, dl] of [[170, 0], [300, 500]].slice(0, k.ph2 ? 2 : 1)) {
     const c = krFx(sc, sc.add.image(sx, dy, 'w9_neb').setScale(CS * 1.3).setDepth(16).setAlpha(0));
     sc.tweens.add({ targets: c, alpha: 0.92, duration: 400, delay: dl });
@@ -364,7 +364,7 @@ function krakenCloud(sc: LvScene, k: GameMob) {
 // stones fall from the sky; a dark shadow on the floor grows first where each one lands
 function krakenStars(sc: LvScene, k: GameMob) {
   k.state = 'stars'; k.t = 2200; SFX.play('ready');
-  const A = sc.L.arena, gy = 9 * TILE, n = k.ph2 ? 6 : 4, xs = [sc.player.x];
+  const A = sc.L.arena!, gy = 9 * TILE, n = k.ph2 ? 6 : 4, xs = [sc.player.x];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 60, A.x1 * TILE - 60));
   xs.forEach((x, i) => {
     const sh = krFx(sc, sc.add.rectangle(x, gy - 7, 44, 14, 0x1a1030, 0.55).setDepth(7));
@@ -381,7 +381,7 @@ function krakenStars(sc: LvScene, k: GameMob) {
 }
 
 // ================= registry: world 9 =================
-const spaceLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W9, tiles: MOON, bg: [['w9_moon', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: SPACE_LOOK, mode: 'moon', ...o });
+const spaceLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W9, tiles: MOON, bg: [['w9_moon', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: SPACE_LOOK, mode: 'moon', ...o });
 defLevel(41, spaceLevel({ name: tr('Астероїдний пояс'), build: buildLevel41, mode: 'rocket', storm: false, flySpeed: 200, medal: [100, 140, 190], tiles: SPACE, bg: [['w9_space', 0, 0.1]], ckTile: 'w9_crate', music: 'music_level2', winText: tr('Долетіли!') }));
 defLevel(42, spaceLevel({ name: tr('Місячна база'), build: buildLevel42, music: 'music_level1', winText: tr('Базу пройдено!') }));
 defLevel(43, spaceLevel({ name: tr('Відкритий космос'), build: buildLevel43, mode: 'jet', tiles: SPACE, bg: [['w9_space', 0, 0.1]], music: 'music_level3', winText: tr('Долетіли!') }));
@@ -391,6 +391,12 @@ defLevel(45, spaceLevel({ name: tr('Зоряний Кракен'), build: buildL
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    fuelIcon: Phaser.GameObjects.Sprite;
+    fuelOrbs: { im: Phaser.GameObjects.Sprite; back: number; }[];
+    gpads: { x: number; y: number; up: boolean; im: Phaser.GameObjects.Sprite; }[];
+    jetImg: Phaser.GameObjects.Sprite;
+    krFx: (Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | Phaser.GameObjects.Sprite)[];
+    krG: Phaser.GameObjects.Graphics;
     flipCd: number;
     flipG: boolean;
     fuel: number;

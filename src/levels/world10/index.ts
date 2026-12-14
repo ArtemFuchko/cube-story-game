@@ -5,7 +5,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/dinolevel.js → assets/w10_*).
 import { CS, JUMP, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, stompCheck, updateShots } from '../shared/combat';
@@ -99,7 +99,7 @@ function updateGeysers(sc: LvScene, time: number) {
   }
   for (const g of sc.geys || []) if (!g.on) g.burst = false;
 }
-const inGeyser = (sc: LvScene) => (sc.geys || []).some((g: any) => g.on && g.lift);
+const inGeyser = (sc: LvScene) => (sc.geys || []).some(g => g.on && g.lift);
 // the ground wave of a stomp: rolls along the floor, hurts the hero if he stands on the ground row; stops at a pit
 function addWave(sc: LvScene, x: number, dir: number, v = 400) {
   const im = sc.add.sprite(x, GROUND_Y + 2, 'w10_wave', 0).setOrigin(0.5, 280 / 300).setScale(CS * 1.3).setFlipX(dir < 0).setDepth(12);
@@ -114,9 +114,9 @@ function updateWaves(sc: LvScene, dt: number, time: number) {
     if (Math.abs(p.x - w.im.x) < 40 && onGround && p.body.bottom > GROUND_Y - 8 && !inGeyser(sc)) sc.hurt(w.dir);
     if (w.life <= 0) { sc.puff(w.im.x, GROUND_Y); w.im.destroy(); }
   }
-  sc.dnWaves = (sc.dnWaves || []).filter((w: any) => w.life > 0);
+  sc.dnWaves = (sc.dnWaves || []).filter((w) => w.life > 0);
 }
-function clearWaves(sc: LvScene) { (sc.dnWaves || []).forEach((w: any) => w.im.destroy()); sc.dnWaves = []; }
+function clearWaves(sc: LvScene) { (sc.dnWaves || []).forEach((w) => w.im.destroy()); sc.dnWaves = []; }
 MODES.geyser = {
   move(sc, c) {
     // jump off the top of a column like off the ground
@@ -143,8 +143,8 @@ MODES.neck = {
     const p = sc.player; sc.neckV = 0.25; sc.dipX = p.x - NECK_TIP[2][0];
     sc.dip = sc.add.sprite(sc.dipX, GROUND_Y, 'w10_diplo', 0).setOrigin(1290 / 1720, 720 / 760).setScale(CS).setDepth(7);
     sc.dipNeck = sc.add.sprite(sc.dipX, GROUND_Y, 'w10_neck', 2).setOrigin(40 / 1300, 1300 / 1340).setScale(CS).setDepth(7);
-    if (sc.input.keyboard) sc.neckKeys = sc.input.keyboard.addKeys('DOWN,S');
-    p.body.moves = false; MODES.neck.pin(sc);
+    if (sc.input.keyboard) sc.neckKeys = sc.input.keyboard.addKeys('DOWN,S') as LvScene['neckKeys'];
+    p.body.moves = false; MODES.neck.pin!(sc);
   },
   pin(sc: LvScene) {
     const p = sc.player, [tx, ty] = neckTipAt(sc.neckV);
@@ -160,7 +160,7 @@ MODES.neck = {
   anim(sc, want) { if (/_(run|up|down|crawl|slide)$/.test(want)) return sc.ak + '_idle'; },
   update(sc, dt) {
     const p = sc.player; if (!sc.won) sc.dipX += DIP_V * dt / 1000;
-    MODES.neck.pin(sc); updateShots(sc, dt);
+    MODES.neck.pin!(sc); updateShots(sc, dt);
     // the head and the body of the hero against the rock arches
     if (p.inv <= 0 && !sc.respawning) {
       const g = sc.L.grid, c0 = Math.floor((p.x - 16) / TILE), c1 = Math.floor((p.x + 16) / TILE), r0 = Math.floor((p.y - 100) / TILE), r1 = Math.floor((p.y - 10) / TILE);
@@ -168,7 +168,7 @@ MODES.neck = {
       if (hit) { sc.hurt(-1); sc.puff(p.x, p.y - 90); }
     }
   },
-  respawn(sc) { clearShots(sc); sc.neckV = 0.25; sc.dipX = sc.spawn.x - NECK_TIP[2][0]; sc.player.body.moves = false; MODES.neck.pin(sc); },
+  respawn(sc) { clearShots(sc); sc.neckV = 0.25; sc.dipX = sc.spawn.x - NECK_TIP[2][0]; sc.player.body.moves = false; MODES.neck.pin!(sc); },
 };
 
 // ---------- 48: T-Rex chase (new mechanic) ----------
@@ -330,7 +330,7 @@ EXT_ENTS.trex = (sc, x, y) => {
 };
 function trexClear(sc: LvScene) { for (const o of sc.kgFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.kgFx = []; }
 function trexUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 80, x1 = A.x1 * TILE - 80;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 80, x1 = A.x1 * TILE - 80;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; k.dizzyCd = Math.max(0, (k.dizzyCd || 0) - dt);
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'walk'; k.t = 1600; k.cyc = 0; k.setFrame(KG_F.roar); }
@@ -362,7 +362,7 @@ function trexUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 // rocks fall from the cave roof; a dark shadow on the floor grows first where each one lands
 function trexRocks(sc: LvScene, k: GameMob) {
   SFX.tone(200, 90, 0.6, 'sawtooth', 0.06); sc.cameras.main.shake(400, 0.006);
-  const A = sc.L.arena, n = k.ph2 ? 6 : 4, xs = [sc.player.x];
+  const A = sc.L.arena!, n = k.ph2 ? 6 : 4, xs = [sc.player.x];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 60, A.x1 * TILE - 60));
   xs.forEach((x, i) => {
     const sh = sc.add.rectangle(x, GROUND_Y - 6, 40, 12, 0x3a1a10, 0.5).setDepth(7); (sc.kgFx = sc.kgFx || []).push(sh);
@@ -379,7 +379,7 @@ function trexRocks(sc: LvScene, k: GameMob) {
 }
 
 // ================= registry: world 10 =================
-const dinoLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W10, tiles: DINO, bg: [['w10_sky', 0, 0.05], ['w10_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DINO_LOOK, mode: 'geyser', ...o });
+const dinoLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W10, tiles: DINO, bg: [['w10_sky', 0, 0.05], ['w10_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DINO_LOOK, mode: 'geyser', ...o });
 defLevel(46, dinoLevel({ name: tr('Долина гейзерів'), build: buildLevel46, music: 'music_level1', winText: tr('Долину пройдено!') }));
 defLevel(47, dinoLevel({ name: tr('Шия диплодока'), build: buildLevel47, mode: 'neck', medal: [95, 105, 130], music: 'music_level2', winText: tr('Доїхали!') }));
 defLevel(48, dinoLevel({ name: tr('Тупіт Ті-Рекса'), build: buildLevel48, mode: 'stomp', medal: [90, 105, 130], chaseSpeed: 150, music: 'music_level3', winText: tr('Ті-Рекс відстав!') }));
@@ -389,6 +389,15 @@ defLevel(50, dinoLevel({ name: tr('Логово Ті-Рекса'), build: buildL
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    dip: Phaser.GameObjects.Sprite;
+    dipNeck: Phaser.GameObjects.Sprite;
+    dnWaves: { im: Phaser.GameObjects.Sprite; dir: number; v: number; life: number; }[];
+    egg: { im: Phaser.GameObjects.Sprite; x: number; y: number; state: string; holder: GameMob | null };
+    geys: { x: number; y: number; h: number; off: number; im: Phaser.GameObjects.Sprite; top: number; on: boolean; snd?: number; burst?: boolean; lift?: boolean }[];
+    kgFx: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image)[];
+    neckKeys: { DOWN: Phaser.Input.Keyboard.Key; S: Phaser.Input.Keyboard.Key };
+    nestImg: Phaser.GameObjects.Sprite;
+    rexImg: Phaser.GameObjects.Sprite;
     dipX: number;
     eggCd: number;
     eggHearts: number;

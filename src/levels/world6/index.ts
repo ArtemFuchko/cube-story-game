@@ -5,7 +5,7 @@
 // Art is baked in the studio (2d-video engine/citylevel.js → assets/w6_*).
 import { CS, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvScene, LvLevel, LvLevelOpts } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import type { LevelBuilder } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, splash, stompCheck, updateShots } from '../shared/combat';
@@ -21,12 +21,12 @@ const W6 = ['w6_street', 'w6_bridge', 'w6_sewerbg', 'w6_flood', 'w6_site', 'w6_t
   'w6_can', 'w6_bag', 'w6_lid', 'w6_ratking'];
 MODE_KEYS.push('puddles', 'slipT', 'slipDir', 'cars', 'lanes', 'bounceT', 'hydrants', 'floods', 'junk', 'surfaces', 'inFlood', 'onHook', 'hookCd', 'hooks');
 const CITY = { '#': ['w6_kerb', 'w6_asphalt'], '=': 'w6_concrete', S: 'w6_brick', D: 'w6_asphalt', H: 'w6_sewer', C: 'w6_sewer', K: 'k5_spikes' };
-const CITY_BG = [['w6_street', 0, 0.25]];
+const CITY_BG: LvLevel['bg'] = [['w6_street', 0, 0.25]];
 const CITY_LOOK = { tint: [0xffffff, 0xe8ecf0], haze: [0x9aaabc, 0.08], lip: [0xe8e8e0, 0.9] };
 const hush6 = (sc: LvScene, fn: () => void) => { const b = sc.banner; sc.banner = () => {}; try { return fn(); } finally { sc.banner = b; } };
 // a backdrop for one stretch of the level: drawn above the level backdrop but below the tiles (same depth 0, display order)
 const zoneImage = (sc: LvScene, key: string, a: number, e: number) => { const im = sc.add.image(a * TILE, 0, key).setOrigin(0).setDisplaySize((e - a + 1) * TILE, WORLD_H).setDepth(0);
-  sc.children.sendToBack(im); ([] as any[]).concat(sc.bg || []).slice().reverse().forEach(l => l && l.active && sc.children.sendToBack(l)); return im; };
+  sc.children.sendToBack(im); ([] as LvScene['bg']).concat(sc.bg || []).slice().reverse().forEach(l => l && l.active && sc.children.sendToBack(l)); return im; };
 
 // ---------- mobs ----------
 MOBS.rat = { tex: 'w6_rat', body: [40, 30, 100, 56], hp: 1, speed: 150, rate: 12 };
@@ -84,8 +84,8 @@ EXT_ENTS.barrier = (sc, x, y) => sc.add.image(x - 20, y + 2, 'w6_barrier', 0).se
 function barrier(b: LevelBuilder, x: number) { b.plat(x, x + 1, 6, 'R'); b.ent('barrier', x); }
 // hydrant: calm, then angry (a tell), then a water jet that pushes the hero back without hurting him
 EXT_ENTS.hydrant = (sc, x, y, e) => {
-  const im = sc.add.sprite(x, y + 2, 'w6_hydrant', 0).setOrigin(0.15, 0.98).setScale(CS).setDepth(4).setFlipX(e.dir < 0);
-  if (e.dir < 0) im.setOrigin(0.85, 0.98);
+  const im = sc.add.sprite(x, y + 2, 'w6_hydrant', 0).setOrigin(0.15, 0.98).setScale(CS).setDepth(4).setFlipX(e.dir! < 0);
+  if (e.dir! < 0) im.setOrigin(0.85, 0.98);
   (sc.hydrants = sc.hydrants || []).push({ im, x, y, dir: e.dir || 1, t: e.delay || 0, st: 0 });
 };
 function updateHydrants(sc: LvScene, dt: number) {
@@ -100,12 +100,12 @@ function updateHydrants(sc: LvScene, dt: number) {
 // manhole down (open, steam, a falling arrow icon) and the spot where it comes out; standing on it moves the hero there
 EXT_ENTS.manhole = (sc, x, y, e) => {
   sc.add.sprite(x, y + 6, 'w6_manhole_open', 0).setOrigin(0.36, 0.87).setScale(CS).setDepth(3);
-  (sc.pads = sc.pads || []).push({ x, y, to: e.to });
+  (sc.pads = sc.pads || []).push({ x, y, to: e.to! });
   const a = sc.add.sprite(x, y - 70, 'w6_exit', 0).setScale(CS * 0.8).setDepth(3).setFlipY(true); sc.tweens.add({ targets: a, y: y - 56, yoyo: true, repeat: -1, duration: 420 });
 };
-EXT_ENTS.manholex = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id] = { x, y }; sc.add.image(x, y + 4, 'w6_manhole').setScale(CS).setDepth(3); };
+EXT_ENTS.manholex = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id!] = { x, y }; sc.add.image(x, y + 4, 'w6_manhole').setScale(CS).setDepth(3); };
 // exit plate under a light shaft: chevrons rise, standing on it climbs out
-EXT_ENTS.exitpad = (sc, x, y, e) => { sc.add.sprite(x, y + 4, 'w6_exit', 0).setOrigin(0.5, 0.97).setScale(CS).setDepth(3).play('w6_exit_up'); (sc.pads = sc.pads || []).push({ x, y, to: e.to }); };
+EXT_ENTS.exitpad = (sc, x, y, e) => { sc.add.sprite(x, y + 4, 'w6_exit', 0).setOrigin(0.5, 0.97).setScale(CS).setDepth(3).play('w6_exit_up'); (sc.pads = sc.pads || []).push({ x, y, to: e.to! }); };
 
 MODES.bridge6 = {
   update(sc, dt) {
@@ -155,9 +155,9 @@ function buildLevel27() {
   b.ent('end', 196);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Зустрічна смуга') };
 }
-EXT_ENTS.lane = (sc, x, y, e) => { (sc.lanes = sc.lanes || []).push({ a: e.a * TILE, e: e.e * TILE, y, gap: e.gap, t: 600 }); };
+EXT_ENTS.lane = (sc, x, y, e) => { (sc.lanes = sc.lanes || []).push({ a: e.a! * TILE, e: e.e! * TILE, y, gap: e.gap!, t: 600 }); };
 const CAR = { half: 125, roof: 104, hood: 70 };
-function spawnCar(sc: LvScene, L: any) {
+function spawnCar(sc: LvScene, L: LvScene['lanes'][number]) {
   const kind = Phaser.Math.Between(0, 2), im = sc.add.sprite(L.e + 160, L.y + 2, 'w6_carlit', kind).setScale(CS).setDepth(9).setFlipX(true);
   im.setOrigin(0.66, 0.97);
   sc.time.delayedCall(900, () => im.active && im.setTexture('w6_car', kind));
@@ -181,10 +181,10 @@ MODES.traffic6 = {
       if (p.body.velocity.y > 0 && p.body.bottom < top + 22) { p.setVelocityY(-760); p.y = top - 1; sc.bounceT = 300; SFX.play('jump'); sc.puff(p.x, top); }
       else if (p.inv <= 0) { sc.hurt(-1); p.setVelocity(-260, -420); }
     }
-    sc.cars = sc.cars.filter((c: any) => !c.dead);
+    sc.cars = sc.cars.filter(c => !c.dead);
     updateHydrants(sc, dt); updateShots(sc, dt); stompCheck(sc, dt);
   },
-  respawn(sc) { (sc.cars || []).forEach((c: any) => c.im.destroy()); sc.cars = []; (sc.lanes || []).forEach((L: any) => L.t = 1200); clearShots(sc); },
+  respawn(sc) { (sc.cars || []).forEach(c => c.im.destroy()); sc.cars = []; (sc.lanes || []).forEach(L => L.t = 1200); clearShots(sc); },
 };
 
 // ---------- 28: Люки (street → sewer → flooded tunnel → sewer → street) ----------
@@ -215,20 +215,20 @@ function buildLevel28() {
   b.ent('rat', 262); b.ent('bigrat', 272); b.ent('chest', 280); b.gems(284, 288, 7); b.ent('end', 294);
   return { W: b.W, grid: b.grid, ents: b.ents, name: tr('Люки') };
 }
-EXT_ENTS.zone = (sc, x, y, e) => zoneImage(sc, e.key, e.a, e.e);
-EXT_ENTS.spot = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id] = { x, y }; };
-EXT_ENTS.flood = (sc, x, y, e) => { (sc.floods = sc.floods || []).push({ a: e.a * TILE, e: (e.e + 1) * TILE }); sc.add.rectangle(e.a * TILE, 0, (e.e - e.a + 1) * TILE, WORLD_H, 0x2a8a90, 0.16).setOrigin(0).setDepth(48); };
+EXT_ENTS.zone = (sc, x, y, e) => zoneImage(sc, e.key!, e.a!, e.e!);
+EXT_ENTS.spot = (sc, x, y, e) => { (sc.padTo = sc.padTo || {})[e.id!] = { x, y }; };
+EXT_ENTS.flood = (sc, x, y, e) => { (sc.floods = sc.floods || []).push({ a: e.a! * TILE, e: (e.e! + 1) * TILE }); sc.add.rectangle(e.a! * TILE, 0, (e.e! - e.a! + 1) * TILE, WORLD_H, 0x2a8a90, 0.16).setOrigin(0).setDepth(48); };
 EXT_ENTS.airpipe = (sc, x, y) => { sc.add.image(x, y + 2, 'w6_airpipe').setOrigin(0.5, 0.96).setScale(CS).setDepth(2); (sc.vents = sc.vents || []).push({ x, y: y - 50, t: 0 }); };
 EXT_ENTS.junk = (sc, x, y, e) => {
-  const yy = e.row * TILE + TILE / 2, im = sc.add.image(x, yy, e.k).setScale(e.k === 'w6_cone' ? CS * 1.2 : CS * 0.7).setDepth(6).setRotation(e.rot || 0);
+  const yy = e.row * TILE + TILE / 2, im = sc.add.image(x, yy, e.k!).setScale(e.k === 'w6_cone' ? CS * 1.2 : CS * 0.7).setDepth(6).setRotation(e.rot || 0);
   (sc.junk = sc.junk || []).push({ im, x, y: yy, ph: Math.random() * 6, r: e.k === 'w6_bag' ? 44 : 34 });
 };
 EXT_ENTS.surface = (sc, x, y, e) => {
-  (sc.surfaces = sc.surfaces || []).push({ x, to: e.to });
+  (sc.surfaces = sc.surfaces || []).push({ x, to: e.to! });
   const g = sc.add.graphics().setDepth(2); g.fillStyle(0xfff6c8, 0.22); g.fillTriangle(x - 40, 0, x + 40, 0, x, 6 * TILE); g.fillStyle(0xfff6c8, 0.5); g.fillRect(x - 46, 0, 92, 10);
   const a = sc.add.sprite(x, 2.4 * TILE, 'w6_exit', 0).setScale(CS).setDepth(3).play('w6_exit_up'); sc.tweens.add({ targets: a, y: a.y - 12, yoyo: true, repeat: -1, duration: 500 });
 };
-const inFlood = (sc: LvScene, x: number) => (sc.floods || []).some((f: any) => x > f.a && x < f.e);
+const inFlood = (sc: LvScene, x: number) => (sc.floods || []).some((f) => x > f.a && x < f.e);
 MODES.sewer = {
   create(sc) {
     sc.air = 100; sc.airHurtT = 0; sc.strokeT = 0; sc.inFlood = false;
@@ -301,11 +301,11 @@ const HOOK = { bar: 88, v: 130 };
 EXT_ENTS.hook = (sc, x, y, e) => {
   const im = sc.add.image(x, e.row * TILE - HOOK.bar, 'w6_hook').setOrigin(0.5, 0).setScale(CS).setDepth(10);
   const cable = sc.add.graphics().setDepth(9);
-  (sc.hooks = sc.hooks || []).push({ im, cable, a: e.a * TILE + TILE / 2, e: e.e * TILE + TILE / 2, dir: 1, wait: 0, y: e.row * TILE });
+  (sc.hooks = sc.hooks || []).push({ im, cable, a: e.a! * TILE + TILE / 2, e: e.e! * TILE + TILE / 2, dir: 1, wait: 0, y: e.row * TILE });
 };
 function updateHooks(sc: LvScene, dt: number) {
   const p = sc.player;
-  for (const h of sc.hooks || []) {
+  for (const h of (sc.hooks || []) as CraneHook[]) {
     const was = h.im.x;
     if (h.wait > 0) h.wait -= dt; else { h.im.x += h.dir * HOOK.v * dt / 1000; if ((h.dir > 0 && h.im.x >= h.e) || (h.dir < 0 && h.im.x <= h.a)) { h.im.x = Phaser.Math.Clamp(h.im.x, h.a, h.e); h.dir *= -1; h.wait = 700; } }
     h.cable.clear(); h.cable.lineStyle(8, 0x1c1420, 1); h.cable.lineBetween(h.im.x, 0, h.im.x, h.im.y + 4); h.cable.lineStyle(3, 0x8a8a96, 1); h.cable.lineBetween(h.im.x, 0, h.im.x, h.im.y + 4);
@@ -331,8 +331,8 @@ EXT_ENTS.ratking = (sc, x, y) => {
   const fh = sc.textures.get('w6_ratking').get(0).height; k.setOrigin(195 / 450, 512 / fh); k.body.setSize(200, 452).setOffset(95, 60); k.setFlipX(true);
   bossBase(sc, k, { kind: 'ratking', name: tr('КОРОЛЬ ЩУРІВ'), intro: tr('Король Щурів!'), hp: 30, noPillars: true, anim: null });
   k.bossUpdate = (dt: number, time: number) => ratKingUpdate(sc, k, dt, time);
-  k.bossKill = () => { (k.stars || []).forEach((s: any) => s.destroy()); bossDown(sc, k, tr('Перемога над Королем Щурів!')); };
-  k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.clearTint(); k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); k.setFlipX(true); (k.stars || []).forEach((s: any) => s.setVisible(false)); };
+  k.bossKill = () => { (k.stars || []).forEach((s: Phaser.GameObjects.Sprite) => s.destroy()); bossDown(sc, k, tr('Перемога над Королем Щурів!')); };
+  k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.clearTint(); k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); k.setFlipX(true); (k.stars || []).forEach((s: Phaser.GameObjects.Sprite) => s.setVisible(false)); };
   k.stars = [0, 1, 2].map(() => txt(sc, x, y, '★', 22, '#ffe14a', 4).setDepth(14).setVisible(false));
 };
 function kingSteam(sc: LvScene, x: number) {
@@ -340,11 +340,11 @@ function kingSteam(sc: LvScene, x: number) {
     sc.tweens.add({ targets: r, y: r.y + 60 + i * 20, scale: 1.8, alpha: 0, delay: i * 140, duration: 700, onComplete: () => r.destroy() }); }
 }
 function ratKingUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
-  const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, gy = 9 * TILE;
+  const p = sc.player, A = sc.L.arena!, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, gy = 9 * TILE;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; k.setTint(0xffd0c8); sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
   k.t -= dt; updateShots(sc, dt);
   const dir = k.flipX ? -1 : 1, face = () => k.setFlipX(p.x < k.x), frame = (n: number) => k.setFrame((k.ph2 ? 2 : 0) + n);
-  k.stars.forEach((s: any, i: number) => { s.setVisible(k.state === 'rest'); const a = time / 300 + i * 2.1; s.setPosition(k.x + Math.cos(a) * 60, k.y - 300 + Math.sin(a) * 16); });
+  (k.stars as Phaser.GameObjects.Text[]).forEach((s, i: number) => { s.setVisible(k.state === 'rest'); const a = time / 300 + i * 2.1; s.setPosition(k.x + Math.cos(a) * 60, k.y - 300 + Math.sin(a) * 16); });
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'walk'; k.t = 2200; k.next = 0; }
   if (k.state === 'walk') {
     face(); const v = k.ph2 ? 115 : 75;
@@ -367,7 +367,7 @@ function ratKingUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
 
 // ================= registry: world 6 =================
 function cityAnims(sc: LvScene) { if (sc.textures.exists('w6_exit') && !sc.anims.exists('w6_exit_up')) sc.anims.create({ key: 'w6_exit_up', frames: sc.anims.generateFrameNumbers('w6_exit', { start: 0, end: 2 }), frameRate: 6, repeat: -1 }); }
-const cityLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W6, bg: CITY_BG, tiles: CITY, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CITY_LOOK, ...o });
+const cityLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W6, bg: CITY_BG, tiles: CITY, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CITY_LOOK, ...o });
 defLevel(26, cityLevel({ name: tr('Під мостом'), build: buildLevel26, mode: 'bridge6', music: 'music_level1', medal: [110, 160, 220], bg: [['w6_bridge', 0, 0.2]],
   tiles: { ...CITY, '#': ['w6_cobble', 'w6_cobble'], '=': 'w6_deck' }, winText: tr('Мости пройдено!') }));
 defLevel(27, cityLevel({ name: tr('Зустрічна смуга'), build: buildLevel27, mode: 'traffic6', music: 'music_level2', tiles: { ...CITY, '#': ['w6_road', 'w6_asphalt'], '=': 'w6_kerb' }, winText: tr('Дорогу перейдено!') }));
@@ -376,11 +376,28 @@ defLevel(29, cityLevel({ name: tr('Скейт містом'), build: buildLevel2
 defLevel(30, cityLevel({ name: tr('Будмайданчик'), build: buildLevel30, mode: 'crane6', music: 'music_level5', medal: [150, 210, 290], goal: 'portal', bg: [['w6_site', 0, 0.1]],
   tiles: { '#': ['w6_concrete', 'w6_concrete'], '=': 'w6_beam', S: 'w6_brick', D: 'w6_concrete', H: 'w6_sewer', C: 'w6_sewer', G: 'w6_grate' }, winText: tr('Місто врятовано!'),
   look: { tint: [0xffffff, 0xf0f4f8], haze: [0xcfe4f2, 0.08], lip: [0xffe8a0, 0.9] } }));
-for (const id of [26, 27, 28, 29, 30]) { const L = LVL[id], prep = L.prepare; L.prepare = (sc: LvScene) => { prep(sc); cityAnims(sc); }; }
+for (const id of [26, 27, 28, 29, 30]) { const L = LVL[id], prep = L.prepare; L.prepare = (sc: LvScene) => { prep!(sc); cityAnims(sc); }; }
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
+type CraneHook = { im: Phaser.GameObjects.Image; cable: Phaser.GameObjects.Graphics; a: number; e: number; dir: number; wait: number; y: number };
 declare module '../../engine/game' {
   interface Game {
+    cars: { im: Phaser.GameObjects.Sprite; L: Game['lanes'][number]; v: number; dead?: boolean }[];
+    floods: { a: number; e: number; }[];
+    // any: world14 keeps other objects under the same name (lasso hooks); one shape for both needs world14 typed first
+    // world 6 crane hooks and world 14 lasso hooks share the field; each world reads only its own kind
+    hooks: (CraneHook | { x: number; y: number; im: Phaser.GameObjects.Image; tx: number; ty: number })[];
+    hydrants: { im: Phaser.GameObjects.Sprite; x: number; y: number; dir: number; t: number; st: number; }[];
+    inFlood: boolean;
+    junk: { im: Phaser.GameObjects.Image; x: number; y: number; ph: number; r: number; }[];
+    lanes: { a: number; e: number; y: number; gap: number; t: number }[];
+    obstacles: { x: number; top: number; w: number; hit: boolean; roof?: boolean }[];
+    onHook: CraneHook | null;
+    padTo: { [id: string]: { x: number; y: number } };
+    pads: { x: number; y: number; to: string | number; im?: Phaser.GameObjects.Image }[];
+    puddles: { x: number; y: number; cool: number; }[];
+    slipDir: number;
+    surfaces: { x: number; to: string | number }[];
     bounceT: number;
     hookCd: number;
     slipT: number;

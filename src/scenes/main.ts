@@ -16,7 +16,7 @@ function deviceLandscape() {
 function applyRot() {
   const w = window.innerWidth, h = window.innerHeight, touch = (navigator.maxTouchPoints || 0) > 0;
   ROT.on = touch && h > w && !deviceLandscape();
-  let T = 0; try { T = ROT.on ? ((tg.safeAreaInset && tg.safeAreaInset.top) || 0) + ((tg.contentSafeAreaInset && tg.contentSafeAreaInset.top) || 0) : 0; } catch (e) {}
+  let T = 0; try { T = ROT.on ? ((tg!.safeAreaInset && tg!.safeAreaInset.top) || 0) + ((tg!.contentSafeAreaInset && tg!.contentSafeAreaInset.top) || 0) : 0; } catch (e) {}
   ROT.T = T;
   const el = document.getElementById('game'); if (!el) return;
   if (ROT.on) Object.assign(el.style, { inset: 'auto', left: '0px', top: '0px', width: (h - T) + 'px', height: w + 'px', transformOrigin: 'top left', transform: `translateY(${T}px) rotate(90deg) translateY(-100%)` });

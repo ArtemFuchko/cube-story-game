@@ -4,31 +4,31 @@ import { isSolid } from '../levels/shared/tiles';
 import { txt } from '../ui/ui';
 import { COOP } from '../online/coop';
 import { Game } from './game';
-import type { GameHero, GameMob } from './game';
+import type { GameChest, GameHero, GameMob } from './game';
 declare module './game' {
 interface Game {
-  swing(): any;
-  hitScan(): any;
-  hitMob(m: GameMob, dir: number, via?: string): any;
-  setLowBody(low: boolean): any;
-  headroomFree(): any;
-  startSlide(): any;
-  endLow(): any;
-  updateLow(dt: number, time: number, left: boolean, right: boolean, onGround: boolean, sup: boolean): any;
-  slideHit(): any;
-  damage(m: GameMob, n: number, dir: number): any;
-  kill(m: GameMob, dir: number): any;
-  graceMob(m: GameMob, ms: number): any;
+  swing(): void;
+  hitScan(): void;
+  hitMob(m: GameMob, dir: number, via?: string): void;
+  setLowBody(low: boolean): void;
+  headroomFree(): boolean;
+  startSlide(): void;
+  endLow(): void;
+  updateLow(dt: number, time: number, left: boolean, right: boolean, onGround: boolean, sup: boolean): void;
+  slideHit(): void;
+  damage(m: GameMob, n: number, dir: number): void;
+  kill(m: GameMob, dir: number): void;
+  graceMob(m: GameMob, ms: number): void;
   graced(m: GameMob): boolean;
-  doSuper(): any;
-  zoroSlash(p: GameHero): any;
-  turboDash(p: GameHero): any;
-  superSweep(): any;
-  saltoRibbon(p: GameHero): any;
-  danceBattle(p: GameHero): any;
-  heartStorm(p: GameHero): any;
-  golKick(p: GameHero): any;
-  openChest(c: any): any;
+  doSuper(): void;
+  zoroSlash(p: GameHero): void;
+  turboDash(p: GameHero): void;
+  superSweep(): void;
+  saltoRibbon(p: GameHero): void;
+  danceBattle(p: GameHero): void;
+  heartStorm(p: GameHero): void;
+  golKick(p: GameHero): void;
+  openChest(c: GameChest): void;
 }
 }
 
@@ -114,7 +114,7 @@ mixin(Game, class {
     if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
     SFX.play('hit');
     if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; if (this.coop && !this.remoteHit) COOP.send({ k: 'bd', n }); this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); }); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
-    m.hp -= n; m.stun = 260; if (MOBS[m.type] && MOBS[m.type].onHit) MOBS[m.type].onHit(this, m, dir); if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'mutant') { m.setVelocityX(0); m.stun = 60; } else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
+    m.hp -= n; m.stun = 260; if (MOBS[m.type] && MOBS[m.type].onHit) MOBS[m.type].onHit!(this, m, dir); if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'mutant') { m.setVelocityX(0); m.stun = 60; } else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
     if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); });
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
     if (m.type === 'brute' && m.raising) m.stun = 0;
@@ -356,7 +356,7 @@ mixin(Game, class {
     this.time.delayedCall(200, () => { ball.setVisible(true).setPosition(p.x + f * 46, p.y - 22); this.cameras.main.shake(120, 0.005); hop(0); });
     this.time.delayedCall(6000, () => { if (ball.active) { targets.forEach(strike); ball.destroy(); } });
   }
-  openChest(this: Game, c: any) {
+  openChest(this: Game, c: GameChest) {
 
     if (this.coop && !this.remoteHit && c.eid != null && !c.opened) COOP.send({ k: 'ch', i: c.eid });
     if (c.opened) return; if (c.secret) return this.openSecret(c); c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');
