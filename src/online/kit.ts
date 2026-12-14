@@ -3,6 +3,7 @@ import { API, API_URL, FONT, H, HEROES, LEVELS, ME, ROWS, SFX, TILE, WORLDS, ass
 import { LVL } from '../levels/shared/types';
 import { isSolid } from '../levels/shared/tiles';
 import { txt } from '../ui/ui';
+import type { LvMap } from '../levels/shared/types';
 export const AR = { HP: 100, HIT: 8, SLIDE: 6, SUP: 25, HZ: 10, INV: 600, ROUND_MS: 60000, WINS: 2, HZ_FROM: 20000, GO_MS: 1600, REND_MS: 3300, G: 9 * TILE, SPAWN: 200,
   BOT_WIN: 2, BOT_LOSS: 1, BOT_CAP: 20 };
 export const ARENAS = [
@@ -22,7 +23,7 @@ const AR_PAL = [0x4aa8f0, 0xff8a2a, 0x3fd27a, 0xb06aff, 0xff7fd0, 0xff5a5a];
 export const ANIM_CODES = ['idle', 'run', 'up', 'down', 'attack', 'hurt', 'super', 'slide'];
 export const arenaOf = (lvl: number) => ARENAS.find(a => a.lvl === lvl) || ARENAS[0];
 export const heroOf = (id: string) => HEROES.find(h => h.id === id) || HEROES[0];
-export interface ArenaGeo { L: any; c0: number; c1: number; X0: number; X1: number; M: number }
+export interface ArenaGeo { L: LvMap; c0: number; c1: number; X0: number; X1: number; M: number }
 const AR_GEO: { [lvl: number]: ArenaGeo } = {};
 export function arenaGeo(lvl: number): ArenaGeo {
   if (AR_GEO[lvl]) return AR_GEO[lvl];
@@ -39,10 +40,11 @@ const palOf = (id: number | string) => AR_PAL[Math.abs(+id || 0) % AR_PAL.length
 // end with «…». Without ellipsis the text is never cut: as a last resort it is scaled down. fmt wraps the (possibly
 // shortened) part into the full line, e.g. name => name + ' перемагає'. Call it again after setText (or pass full).
 interface FitOpts { full?: string; fmt?: (s: string) => string; minSize?: number; ellipsis?: boolean }
-export function fitText(t: any, maxW: number, o: FitOpts = {}) {
+// fitText keeps its state on the text: the full string, the last shown string and the start font size
+export function fitText<T extends Phaser.GameObjects.Text>(t: T & { fullText?: string; fitShown?: string; baseSize?: number }, maxW: number, o: FitOpts = {}) {
   if (!t || !t.style) return t;
   if (o.full != null) t.fullText = o.full; else if (t.fullText == null || t.fitShown !== t.text) t.fullText = t.text;
-  const full = String(t.fullText), fmt = o.fmt || (s => s), base = t.baseSize || (t.baseSize = parseFloat(t.style.fontSize) || 20);
+  const full = String(t.fullText), fmt = o.fmt || (s => s), base = t.baseSize || (t.baseSize = parseFloat(t.style.fontSize as string) || 20);
   const min = Math.min(base, o.minSize || Math.max(10, Math.round(base * (o.ellipsis ? 0.8 : 0.6))));
   let size = base; t.setScale(1); t.setFontSize(size); t.setText(fmt(full));
   while (t.width > maxW && size > min) { size = Math.max(min, size - 1); t.setFontSize(size); }
@@ -54,9 +56,12 @@ export function fitText(t: any, maxW: number, o: FitOpts = {}) {
   t.fitShown = t.text;
   return t;
 }
-interface ArBtnOpts { w?: number; h?: number; fill?: number; size?: number; col?: string; icon?: (scene: Phaser.Scene, x: number, y: number) => any }
+type ArIcon = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform;
+// z holds the tap zone: it shadows the container's numeric z, which a 2D scene does not use
+export type ArBtn = Phaser.GameObjects.Container & { setLabel(s: string): ArBtn; g: Phaser.GameObjects.Graphics; t: Phaser.GameObjects.Text; z: Phaser.GameObjects.Zone; draw(fill: number): void; disabled?: boolean; setEnabled(on: boolean): ArBtn };
+interface ArBtnOpts { w?: number; h?: number; fill?: number; size?: number; col?: string; icon?: (scene: Phaser.Scene, x: number, y: number) => ArIcon }
 export function arBtn(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, o: ArBtnOpts = {}) {
-  const w = o.w || 240, h = o.h || 60, c: any = scene.add.container(x, y), g = scene.add.graphics();
+  const w = o.w || 240, h = o.h || 60, c = scene.add.container(x, y) as ArBtn, g = scene.add.graphics();
   const draw = (fill: number) => {
     g.clear(); g.fillStyle(AR_INK, 1); g.fillRoundedRect(-w / 2 + 4, -h / 2 + 6, w, h, 18); g.fillStyle(fill, 1); g.fillRoundedRect(-w / 2, -h / 2, w, h, 18);
     g.fillStyle(0xffffff, 0.22); g.fillRoundedRect(-w / 2 + 8, -h / 2 + 5, w - 16, 10, 5); g.lineStyle(5, AR_INK, 1); g.strokeRoundedRect(-w / 2, -h / 2, w, h, 18);
@@ -65,13 +70,13 @@ export function arBtn(scene: Phaser.Scene, x: number, y: number, label: string, 
   const t = scene.add.text(o.icon ? 16 : 0, 1, label, { fontFamily: FONT, fontSize: o.size || 26, fontStyle: '900', color: o.col || '#1c1420' }).setOrigin(0.5);
   const maxW = w - 28 - (o.icon ? 44 : 0); fitText(t, maxW, { minSize: 12 });
   const z = scene.add.zone(0, 0, w, h + 6).setInteractive({ useHandCursor: true }); c.add([g, t]);
-  let ic: any = null, icX = 0;
+  let ic: ArIcon | null = null, icX = 0;
   if (o.icon) { icX = -t.width * t.scaleX / 2 - 6; ic = o.icon(scene, icX, 0); c.add(ic); }
   // change the label later (e.g. «Чекаємо…»): fits again and keeps the icon next to it
   c.setLabel = (s: string) => { fitText(t, maxW, { full: s, minSize: 12 }); if (ic) { const nx = -t.width * t.scaleX / 2 - 6; ic.x += nx - icX; icX = nx; } return c; };
-  c.add(z); c.g = g; c.t = t; c.z = z; c.draw = draw;
+  c.add(z); c.g = g; c.t = t; c.z = z as ArBtn['z']; c.draw = draw;
   z.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); if (c.disabled) return; SFX.unlock(); SFX.play('click'); c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
-  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (a: number, b?: number) => { sf(a, b); c.list.forEach((o2: Phaser.GameObjects.Sprite) => o2.setScrollFactor && o2.setScrollFactor(a, b)); return c; };
+  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (a: number, b?: number) => { sf(a, b); c.list.forEach(o2 => (o2 as Phaser.GameObjects.Sprite).setScrollFactor && (o2 as Phaser.GameObjects.Sprite).setScrollFactor(a, b)); return c; };
   // c.disabled, not c.off: off() is the container's EventEmitter method, so c.off was always truthy and every button ignored taps
   c.setEnabled = (on: boolean) => { c.disabled = !on; c.setAlpha(on ? 1 : 0.55); return c; };
   return c;
@@ -248,7 +253,7 @@ export function botReward(win: boolean) {
 }
 
 // MINI[mode] = { name, icon(scene, x, y, s), scene, bot(scene, lvl, hero) } — mode is the server room mode
-interface MiniGame { name: string; icon: (scene: Phaser.Scene, x: number, y: number, s?: number) => any; scene: string; bot: (scene: Phaser.Scene, lvl: number, hero: string) => void; rules?: string }
+interface MiniGame { name: string; icon: (scene: Phaser.Scene, x: number, y: number, s?: number) => ArIcon; scene: string; bot: (scene: Phaser.Scene, lvl: number, hero: string) => void; rules?: string }
 export const MINI: { [mode: string]: MiniGame } = {};
 export const miniOrder = () => Object.keys(MINI);
 

@@ -135,7 +135,7 @@ export class ArenaRef {
 }
 
 // ---------------- a fighter: the same moves as the campaign hero (run, jump, swing, slide, super) ----------------
-interface ArenaInput { left: boolean; right: boolean; jump: boolean; attack: boolean; down: boolean; super: boolean; face?: number }
+export interface ArenaInput { left: boolean; right: boolean; jump: boolean; attack: boolean; down: boolean; super: boolean; face?: number }
 export class Fighter {
   declare sc: Phaser.Scene; declare hero: string; declare ak: string; declare facing: number; declare held: Partial<ArenaInput>; declare s: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
   declare attacking: number; declare atkDur: number; declare hurtT: number; declare superT: number; declare dashT: number; declare low: boolean; declare slideT: number; declare slideCd: number; declare slowT: number; declare swings: number; declare kd: boolean;
@@ -263,7 +263,7 @@ export class ArenaMatch extends Phaser.Scene {
   declare statAid: number; declare statT0: number; declare phase: string; declare hp: number[]; declare sup: number[]; declare wins: number[]; declare round: number; declare left: number; declare gold: boolean;
   declare fx: ArenaFx[]; declare ov: UiObj[] | null; declare ref: ArenaRef | null; declare ended: boolean; declare sendT: number; declare trail: number[]; declare invUntil: number[]; declare bannerN: number;
   declare botAI: { t: number; plan: string; atkCd: number; planT: number; supT: number }; declare waitOv: UiObj[] | null; declare pingMs: number; declare startedAt: number;
-  declare geo: ArenaGeo; declare LV: LvLevel; declare bg: ReturnType<typeof bgLayers>; declare me: Fighter; declare opp: any; declare F: any[]; declare keys: any; declare send: (s: number, m: ArenaClientMsg) => void;
+  declare geo: ArenaGeo; declare LV: LvLevel; declare bg: ReturnType<typeof bgLayers>; declare me: Fighter; declare opp: Fighter | RemoteFighter; declare F: (Fighter | RemoteFighter)[]; declare keys: any; declare send: (s: number, m: ArenaClientMsg) => void;
   declare solids: Phaser.Physics.Arcade.StaticGroup; declare walls: Phaser.Physics.Arcade.StaticGroup; declare dispSolid: (dc: number, r: number) => boolean; declare spawnL: number; declare spawnR: number;
   declare ui: Phaser.GameObjects.Container; declare hudG: Phaser.GameObjects.Graphics; declare hudSide: any[]; declare timerG: Phaser.GameObjects.Graphics; declare timerT: Phaser.GameObjects.Text; declare roundT: Phaser.GameObjects.Text;
   declare pingG: Phaser.GameObjects.Graphics; declare pingT: Phaser.GameObjects.Text; declare pingPos: number[]; declare btn: { [id: string]: ArenaTouchBtn }; declare superRing: Phaser.GameObjects.Graphics;
@@ -447,13 +447,13 @@ export class ArenaMatch extends Phaser.Scene {
     const ev = this.me.update(inp, dt, locked, this.sup[this.slot] >= SUPER_MAX);
     if (ev === 'super') this.castSuper(this.me, this.slot);
     if (this.mode === 'bot') {
-      const bi = this.botThink(dt), ev2 = this.opp.update(bi, dt, locked, this.sup[this.op] >= SUPER_MAX);
-      if (ev2 === 'super') this.castSuper(this.opp, this.op);
-      if (!locked) this.checkHits(this.opp, this.me, this.op);
-      this.ref!.input(this.slot, this.me.state()); this.ref!.input(this.op, this.opp.state());
+      const bi = this.botThink(dt), ev2 = (this.opp as Fighter).update(bi, dt, locked, this.sup[this.op] >= SUPER_MAX);
+      if (ev2 === 'super') this.castSuper(this.opp as Fighter, this.op);
+      if (!locked) this.checkHits(this.opp as Fighter, this.me, this.op);
+      this.ref!.input(this.slot, this.me.state()); this.ref!.input(this.op, (this.opp as Fighter).state());
       this.ref!.tick(dt);
     } else {
-      this.opp.update(now, dt);
+      (this.opp as RemoteFighter).update(now, dt);
       this.sendT -= delta; if (this.sendT <= 0) { this.sendT = 50; this.send(this.slot, this.me.state()); }
     }
     if (!locked) this.checkHits(this.me, this.opp, this.slot);
@@ -748,7 +748,7 @@ export class ArenaMatch extends Phaser.Scene {
   }
   // ---------- the bot: simple, readable, beatable ----------
   botThink(dt: number) {
-    const b = this.opp, me = this.me, B = this.botAI, inp = { left: false, right: false, jump: false, attack: false, down: false, super: false, face: 0 };
+    const b = this.opp as Fighter, me = this.me, B = this.botAI, inp = { left: false, right: false, jump: false, attack: false, down: false, super: false, face: 0 };
     if (this.phase !== 'fight') return inp;
     B.t -= dt; B.atkCd -= dt; B.planT -= dt; B.supT -= dt;
     const dx = me.x - b.x, adx = Math.abs(dx), dir = Math.sign(dx) || 1, onG = b.onGround(), go = (d: number) => { if (d > 0) inp.right = true; else inp.left = true; };
@@ -1040,7 +1040,7 @@ type ArenaStats = typeof STATS & { arenaStart(sc: ArenaMatch): void; arenaEnd(sc
 
 ArenaMatch.prototype.netMsg = function (m) {
   switch (m.t) {
-    case 'o': this.opp.push(m, this.time.now); break;
+    case 'o': (this.opp as RemoteFighter).push(m, this.time.now); break;
     case 'ping': this.pingMs = m.ms; this.drawPing(); break;
     case 'wait': this.showWait(tr('Чекаємо суперника…'), m.left); break;
     case 'resume': this.hideWait(); break;
