@@ -1,4 +1,4 @@
-// Game scene: the generic mob update (walk, rise, hang), webs, arrows and lava fire. The mobs that worlds share are in levels/shared/mobs.ts.
+// Game scene: the generic mob update (walk, rise, hang), webs and arrows. The mobs that worlds share are in levels/shared/mobs.ts.
 import { MOBS, ROWS, SFX, TILE, WORLD_H, mixin } from './core';
 import { isSolid } from '../levels/shared/tiles';
 import { Game } from './game';
@@ -13,7 +13,6 @@ interface Game {
   slowHero(): void;
   updateRiser(m: GameMob): void;
   breakArrow(a: GameArrow): void;
-  updateFire(dt: number, time: number): void;
 }
 }
 
@@ -73,30 +72,6 @@ mixin(Game, class {
   }
   breakArrow(this: Game, a: GameArrow) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
 
-  updateFire(this: Game, dt: number, time: number) {
-    const p = this.player;
-    for (const w of (this.miniShocks || [])) {
-      if (!w.active) continue;
-      const step = w.vx * dt / 1000; w.x += step; w.left -= Math.abs(step);
-      if (time - (w.lastPuff || 0) > 90) { w.lastPuff = time; const c = this.add.image(w.x, w.y - 10, 'pebble', 1).setScale(0.45).setDepth(18); this.tweens.add({ targets: c, y: c.y - 36, alpha: 0, duration: 380, onComplete: () => c.destroy() }); }
-      if (Math.abs(p.x - w.x) < 30 && p.body.bottom > w.y - 34 && !p.low) this.hurt(w.vx > 0 ? 1 : -1);
-      const row = this.L.grid[Math.floor((w.y + 6) / TILE)];
-      if (w.left <= 0 || !row || !isSolid(row[Math.floor(w.x / TILE)])) { w.active = false; this.tweens.add({ targets: w, alpha: 0, duration: 150, onComplete: () => w.destroy() }); }
-    }
-    if (this.miniShocks) this.miniShocks = this.miniShocks.filter(w => w.active);
-    for (const a of this.arrows.getChildren()) if (a.fire && a.active && a.body.velocity.y > 0 && a.y > a.lavaY!) { this.tweens.killTweensOf(a); a.destroy(); }
-    for (const sp of (this.fireSpawners || [])) {
-      if (Math.abs(p.x - sp.x) > 560) { if (sp.bubble) { sp.bubble.destroy(); sp.bubble = null; } sp.state = 'idle'; continue; }
-      sp.t -= dt;
-      if (sp.state === 'idle' && sp.t <= 0) { sp.state = 'tell'; sp.t = 800; sp.bubble = this.add.sprite(sp.x, sp.y - 2, 'n4_bubble').setOrigin(0.5, 90 / 110).setScale(0.9).setDepth(6).play('bubble'); this.tweens.add({ targets: sp.bubble, scale: 1.2, yoyo: true, repeat: 3, duration: 100 }); }
-      else if (sp.state === 'tell' && sp.t <= 0) {
-        sp.bubble && sp.bubble.destroy(); sp.bubble = null; sp.state = 'idle'; sp.t = 2300 + Math.random() * 900;
-        const a = this.arrows.create(sp.x, sp.y - 16, 'n4_fireball').setScale(0.5).setDepth(12).play('fireb'); a.body.setAllowGravity(true); a.body.setSize(70, 70);
-        a.fire = true; a.lavaY = sp.y + 10; a.setVelocity(0, -820); SFX.play('swing');
-        for (let i = 0; i < 6; i++) { const c = this.add.circle(sp.x + Phaser.Math.Between(-20, 20), sp.y - 6, Phaser.Math.Between(4, 7), i % 2 ? 0xffd23f : 0xff7a1a).setDepth(9); this.tweens.add({ targets: c, y: c.y - Phaser.Math.Between(30, 70), x: c.x + Phaser.Math.Between(-30, 30), alpha: 0, duration: 400, onComplete: () => c.destroy() }); }
-      }
-    }
-  }
 });
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)

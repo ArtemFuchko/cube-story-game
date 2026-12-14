@@ -2,11 +2,15 @@
 // The engine keeps the generic walk, rise and hang.
 import { CS, MOBS, SFX, TILE, WORLD_H, mixin, txt } from '../../engine/core';
 import { isSolid } from './tiles';
+import { MODE_KEYS } from './types';
 import type { LvScene } from './types';
 import { Game } from '../../engine/game';
 import type { GameMiniShock, GameMob } from '../../engine/game';
+
+MODE_KEYS.push('miniShocks');
 declare module '../../engine/game' {
 interface Game {
+  miniShocks: GameMiniShock[];
   guardBlock(m: GameMob, side: number): void;
   wakeArmor(m: GameMob): void;
   updateMutant(m: GameMob, dt: number): void;
@@ -192,7 +196,7 @@ mixin(Game, class {
   }
   miniShock(this: Game, x: number, gy: number, dir: number, dist: number) {
     const w = this.add.sprite(x, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.5).setDepth(9).setTint(0xffb070).play('shockwave') as GameMiniShock;
-    w.setFlipX(dir < 0); w.vx = dir * 280; w.left = dist; (this.miniShocks = this.miniShocks || []).push(w);
+    w.setFlipX(dir < 0); w.vx = dir * 280; w.left = dist; (this.miniShocks = this.miniShocks || []).push(w); this.addTicker(tickMiniShocks);
   }
   updateIfrit(this: Game, m: GameMob, dt: number) {
     const p = this.player, t = this.time.now, dx = p.x - m.x, near = Math.abs(dx) < 620;
@@ -275,3 +279,17 @@ mixin(Game, class {
     this.time.delayedCall(600, () => { if (!m.active || !m.alive) return; m.harmless = false; m.play('larmor_walk'); m.atkT = 300; });
   }
 });
+
+// the small shock waves of the brute run along the floor until they reach their distance or a gap
+function tickMiniShocks(sc: LvScene, dt: number, time: number) {
+  const p = sc.player;
+  for (const w of (sc.miniShocks || [])) {
+    if (!w.active) continue;
+    const step = w.vx * dt / 1000; w.x += step; w.left -= Math.abs(step);
+    if (time - (w.lastPuff || 0) > 90) { w.lastPuff = time; const c = sc.add.image(w.x, w.y - 10, 'pebble', 1).setScale(0.45).setDepth(18); sc.tweens.add({ targets: c, y: c.y - 36, alpha: 0, duration: 380, onComplete: () => c.destroy() }); }
+    if (Math.abs(p.x - w.x) < 30 && p.body.bottom > w.y - 34 && !p.low) sc.hurt(w.vx > 0 ? 1 : -1);
+    const row = sc.L.grid[Math.floor((w.y + 6) / TILE)];
+    if (w.left <= 0 || !row || !isSolid(row[Math.floor(w.x / TILE)])) { w.active = false; sc.tweens.add({ targets: w, alpha: 0, duration: 150, onComplete: () => w.destroy() }); }
+  }
+  if (sc.miniShocks) sc.miniShocks = sc.miniShocks.filter(w => w.active);
+}

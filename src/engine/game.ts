@@ -95,7 +95,7 @@ export class Game extends Phaser.Scene {
   declare player: GameHero; declare mobs: GameGroup<GameMob>; declare solids: GameStaticGroup<Phaser.Types.Physics.Arcade.ImageWithStaticBody>; declare hazards: Phaser.Physics.Arcade.StaticGroup; declare dias: GameStaticGroup<GameDia>; declare chests: GameStaticGroup<GameChest>;
   declare arrows: GameGroup<GameArrow>; declare webs: GameGroup<Body>; declare checks: { x: number; y: number; f: { setFrame(n: number): unknown }; on: boolean }[]; declare goal: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | null; declare chicken: Phaser.GameObjects.Sprite | null; declare cannon: Phaser.GameObjects.Sprite; declare bg: ReturnType<typeof bgLayers>; declare ambient: ReturnType<NonNullable<LvLevel['ambient']>>; declare music: Phaser.Sound.BaseSound | null;
   declare bossOn: boolean; declare king: GameMob | null; declare bossUI: Phaser.GameObjects.Container | null; declare bossG: Phaser.GameObjects.Graphics; declare bossName: Phaser.GameObjects.Text; declare arenaWalls: Phaser.Physics.Arcade.StaticGroup | null; declare wallCol: Phaser.Physics.Arcade.Collider[] | null; declare pillars: Phaser.GameObjects.Image[]; declare gift: ReturnType<typeof worldGift>; declare secretWorn: boolean;
-  declare floorTiles: Phaser.GameObjects.Image[]; declare fireSpawners: { x: number; y: number; t: number; state: string; bubble?: Phaser.GameObjects.Sprite | null }[]; declare miniShocks: GameMiniShock[]; declare shocks: GameShock[]; declare summoned: GameMob[]; declare balls: GameBall[]; declare rocks: GameRock[]; declare capFx: (Phaser.GameObjects.Ellipse | Phaser.GameObjects.Image)[]; declare golemFx: (Phaser.GameObjects.Sprite & { splash?: boolean })[]; declare qFx: Phaser.GameObjects.Arc[]; declare lavaSprites: Phaser.GameObjects.Sprite[]; declare tileAt: { [k: string]: Phaser.Types.Physics.Arcade.ImageWithStaticBody };
+  declare floorTiles: Phaser.GameObjects.Image[]; declare tickers: ((sc: Game, dt: number, time: number) => void)[]; declare shocks: GameShock[]; declare summoned: GameMob[]; declare balls: GameBall[]; declare rocks: GameRock[]; declare capFx: (Phaser.GameObjects.Ellipse | Phaser.GameObjects.Image)[]; declare golemFx: (Phaser.GameObjects.Sprite & { splash?: boolean })[]; declare qFx: Phaser.GameObjects.Arc[]; declare lavaSprites: Phaser.GameObjects.Sprite[]; declare tileAt: { [k: string]: Phaser.Types.Physics.Arcade.ImageWithStaticBody };
   declare respawning: boolean; declare endX: number; declare maxX: number; declare bannerN: number; declare spawn: { x: number; y: number }; declare spawnEnt: LvEntSpec | null; declare hearts: number; declare gems: number; declare totalGems: number; declare charge: number; declare elapsed: number; declare clockSec: number; declare deaths: number; declare lost: number; declare won: boolean; declare lavaOn: boolean; declare mobTotal: number; declare mobKills: number; declare lastDust: number;
   declare keys: { [k: string]: Phaser.Input.Keyboard.Key } | null; declare q: { [k: string]: boolean }; declare btn: { [k: string]: GameBtn }; declare attackHeld: boolean; declare jumpHeld: boolean; declare downHeld: boolean; declare superHeld: boolean;
   declare ui: Phaser.GameObjects.Container; declare heartImgs: Phaser.GameObjects.Image[]; declare gemIcon: Phaser.GameObjects.Image; declare gemTxt: Phaser.GameObjects.Text; declare clockTxt: Phaser.GameObjects.Text; declare pauseBtn: Phaser.GameObjects.Text; declare pauseZone: Phaser.GameObjects.Zone; declare shieldRing: Phaser.GameObjects.Arc; declare superRing: Phaser.GameObjects.Graphics; declare webOverlay: Phaser.GameObjects.Image;
@@ -107,7 +107,7 @@ export class Game extends Phaser.Scene {
     // the scene object is reused between runs: clear per-run state so a quit mid-boss or a replay starts clean
     this.bossOn = false; this.king = null; this.bossUI = null; this.arenaWalls = null; this.wallCol = null; this.pillars = []; this.gift = null; this.secretWorn = false;
     if (typeof resetModeState === 'function') resetModeState(this);
-    this.floorTiles = []; this.fireSpawners = []; this.miniShocks = []; this.shocks = []; this.summoned = []; this.respawning = false; this.endX = 0; this.goal = null; this.chicken = null;
+    this.floorTiles = []; this.tickers = []; this.shocks = []; this.summoned = []; this.respawning = false; this.endX = 0; this.goal = null; this.chicken = null;
   }
   preload() { const LV = LVL[this.levelId]; if (LV && LV.preload) LV.preload(this); }
   create() {
@@ -153,12 +153,6 @@ export class Game extends Phaser.Scene {
         else if (LV.goal === 'raft') { this.goal = this.add.sprite(x, y + 4, 'raft').setOrigin(0.5, 400 / 440).setScale(0.75).play('raft').setDepth(3); txt(this, x, y - 190, tr('Пливи додому!'), 18, '#ffd23f', 5).setDepth(3); }
         else { this.goal = this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, tr('Врятуй курочку!'), 18, '#ffd23f', 5).setDepth(3); }
       }
-      else if (e.type === 'fireb') {
-        // the fireball must have open sky above it: move the spout to the nearest lava column with no block overhead
-        const g = L.grid, lr = e.row + 1, clear = (c: number) => c >= 0 && c < L.W && g[lr] && g[lr][c] === 'L' && g.slice(0, lr).every((row: string[]) => !isSolid(row[c]));
-        let fx = x; for (let d = 0; d <= 8; d++) { if (clear(e.x + d)) { fx = (e.x + d) * TILE + TILE / 2; break; } if (clear(e.x - d)) { fx = (e.x - d) * TILE + TILE / 2; break; } }
-        (this.fireSpawners = this.fireSpawners || []).push({ x: fx, y: (e.row + 1) * TILE + 6, t: 1200 + Math.random() * 1200, state: 'idle' });
-      }
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; c.eid = ei; }
       else if (EXT_ENTS[e.type]) EXT_ENTS[e.type](this, x, y, e, ei);
       else if (MOBS[e.type]) { this.spawnEnt = e; const m = this.spawnMob(e.type, x, y); this.spawnEnt = null; if (m) { m.cid = ei; if (MOBS[e.type].hp < 999) this.mobTotal++; } }   // hp 999: traffic, rocks, pillows - obstacles, not foes
@@ -200,6 +194,8 @@ export class Game extends Phaser.Scene {
     this.mode = (LV.mode && MODES[LV.mode]) || null; if (this.mode && this.mode.create) this.mode.create(this);
     if (this.coop && typeof COOP !== 'undefined') COOP.setup(this);
   }
+  // per-frame updates that level parts add (lava spouts, shock waves); the list is new on each create
+  addTicker(fn: (sc: Game, dt: number, time: number) => void) { if (!this.tickers.includes(fn)) this.tickers.push(fn); }
   spawnMob(type: string, x: number, y: number) {
     const M = MOBS[type], m = this.mobs.create(x, y - 4, M.tex).setOrigin(0.5, 1).setScale(CS).setDepth(8);
     const fh = this.textures.get(M.tex).get(0).height; m.setOrigin(0.5, (M.body[1] + M.body[3]) / fh);
@@ -341,7 +337,7 @@ export class Game extends Phaser.Scene {
     const auto = this.rideV || this.riding || (this.mode && this.mode.ahead);
     const ahead = -Math.round(this.scale.width * (auto ? 0.30 : 0.19 * (p.facing || 1))); if (cam.followOffset.x !== ahead) cam.setFollowOffset(ahead, 60);
     this.updateMobs(dt);
-    this.updateFire(dt, time);
+    for (const t of this.tickers) t(this, dt, time);
     this.updateBoss(dt, time);
     if (this.mode && this.mode.update) this.mode.update(this, dt, time);
     if (this.coop) COOP.update(this, time, dt);
