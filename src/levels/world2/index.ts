@@ -256,7 +256,7 @@ MODES.surf = {
     if (sc.spawn.x <= sc.lavaStart && sc.surfRock && !sc.surfRock.alive) { if (sc.riding) endSurf(sc); newSurfRock(sc); }
     if (sc.spawn.x > sc.lavaStart && sc.spawn.x < sc.shore) { sc.player.setPosition(sc.spawn.x, sc.surfY); startSurf(sc); }
     else if (sc.riding) endSurf(sc);
-    (sc.pillars2 || []).forEach((pl: any) => { if (pl.x > sc.player.x) pl.hit = false; });
+    (sc.pillars2 || []).forEach((pl) => { if (pl.x > sc.player.x) pl.hit = false; });
   },
 };
 function newSurfRock(sc: LvScene) {
@@ -361,7 +361,7 @@ MODES.fly = {
       }
       if (b.life <= 0) b.o.destroy();
     }
-    if (sc.orbs) sc.orbs = sc.orbs.filter((b: any) => b.life > 0);
+    if (sc.orbs) sc.orbs = sc.orbs.filter((b) => b.life > 0);
     if (!sc.flying && sc.mount && Math.abs(p.x - sc.mount.x) < 70 && Math.abs(p.y - (sc.mount.y + 30)) < 90) mountUp(sc);
     if (sc.flying) {
       // the hero sits in the Phantom: legs cropped off, the Phantom's body drawn in front of the hips
@@ -416,6 +416,20 @@ defLevel(10, { name: tr('Політ на Фантомі'), build: buildLevel10, 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    air: number;
+    airG: Phaser.GameObjects.Graphics;
+    airIcon: Phaser.GameObjects.Text;
+    airY: number;
+    board: Phaser.GameObjects.Image;
+    dark: Phaser.GameObjects.RenderTexture;
+    doors: any;
+    lightImg: Phaser.GameObjects.Image;
+    lights2: { x: number; y: number; r: number; lit: boolean; }[];
+    orbs: { o: Phaser.GameObjects.Arc; vx: number; life: number; }[];
+    pillars2: { x: number; top: number; h: number; hit: boolean; }[];
+    swarm: any;
+    tclouds: { x: number; y: number; c: Phaser.GameObjects.Container; z: Phaser.GameObjects.Graphics; t: number; }[];
+    vents: { x: number; y: number; t: number; }[];
     boardOn: boolean;
     dawn: boolean;
     flourishUntil: number;

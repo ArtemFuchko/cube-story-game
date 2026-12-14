@@ -563,6 +563,16 @@ defLevel(70, wsLevel({ name: tr('Бандит на паровозі'), build: bu
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    bhFx: any;
+    booths: { kind: string | number | undefined; x: number; gate: number; done: boolean; }[];
+    cacti: { x: number; y: number; im: Phaser.GameObjects.Image; }[];
+    cart: Phaser.GameObjects.Sprite;
+    crateG: any;
+    kegs: any;
+    loco: Phaser.GameObjects.Sprite;
+    mg: any;
+    rope: any;
+    trainOff: any;
     carV: number;
     lassoCd: number;
     pumpPh: number;

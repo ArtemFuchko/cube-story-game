@@ -59,7 +59,7 @@ function caughtByNoise(sc: LvScene, who: GameMob) {
   heroSpin(sc);
   sc.time.delayedCall(450, () => { sc.quietCaught = false; if (sc.player.active) sc.fallOut(false); });
 }
-function hearWave(sc: LvScene, m: GameMob, w: any) {
+function hearWave(sc: LvScene, m: GameMob, w: { x: number; y: number; r: number; max: number; heard: Set<unknown>; }) {
   if (!m.alive || w.heard.has(m)) return; w.heard.add(m);
   if (m.type === 'shrieker') { m.shriekT = 1400; shriekFx(sc, m); caughtByNoise(sc, m); return; }
   if (m.type === 'listener') { if (m.warnT > 0) { m.warnT = 1600; caughtByNoise(sc, m); } else { m.warnT = 1500; SFX.tone(900, 1300, 0.12, 'square', 0.05); } }
@@ -84,7 +84,7 @@ function quietWaves(sc: LvScene, dt: number, onGround: boolean) {   // not updat
     g.lineStyle(5, 0x3ff0ff, k); g.strokePath();
     for (const m of sc.mobs.getChildren()) if (m.alive && !m.isBoss && Math.hypot(m.x - w.x, (m.y - 40) - w.y) < w.r + 30) hearWave(sc, m, w);
   }
-  sc.waves = (sc.waves || []).filter((w: any) => w.r < w.max);
+  sc.waves = (sc.waves || []).filter((w) => w.r < w.max);
 }
 // holding ▼ on the ground sneaks: crawling, slow and silent (no slide in this world, a slide would be loud)
 function sneakMove(sc: LvScene, c: LvInput, onGround: boolean) {
@@ -271,6 +271,10 @@ defLevel(25, quietLevel({ name: tr('Сліпий Сторож'), build: buildLev
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    ears: GameMob[];
+    roarG: Phaser.GameObjects.Graphics;
+    waveG: Phaser.GameObjects.Graphics;
+    waves: { x: number; y: number; r: number; max: number; heard: Set<unknown>; }[];
     airVy: number;
     quietCaught: boolean;
     stepT: number;

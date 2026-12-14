@@ -99,7 +99,7 @@ function updateGeysers(sc: LvScene, time: number) {
   }
   for (const g of sc.geys || []) if (!g.on) g.burst = false;
 }
-const inGeyser = (sc: LvScene) => (sc.geys || []).some((g: LvScene) => g.on && g.lift);
+const inGeyser = (sc: LvScene) => (sc.geys || []).some((g: any) => g.on && g.lift);
 // the ground wave of a stomp: rolls along the floor, hurts the hero if he stands on the ground row; stops at a pit
 function addWave(sc: LvScene, x: number, dir: number, v = 400) {
   const im = sc.add.sprite(x, GROUND_Y + 2, 'w10_wave', 0).setOrigin(0.5, 280 / 300).setScale(CS * 1.3).setFlipX(dir < 0).setDepth(12);
@@ -114,9 +114,9 @@ function updateWaves(sc: LvScene, dt: number, time: number) {
     if (Math.abs(p.x - w.im.x) < 40 && onGround && p.body.bottom > GROUND_Y - 8 && !inGeyser(sc)) sc.hurt(w.dir);
     if (w.life <= 0) { sc.puff(w.im.x, GROUND_Y); w.im.destroy(); }
   }
-  sc.dnWaves = (sc.dnWaves || []).filter((w: any) => w.life > 0);
+  sc.dnWaves = (sc.dnWaves || []).filter((w) => w.life > 0);
 }
-function clearWaves(sc: LvScene) { (sc.dnWaves || []).forEach((w: any) => w.im.destroy()); sc.dnWaves = []; }
+function clearWaves(sc: LvScene) { (sc.dnWaves || []).forEach((w) => w.im.destroy()); sc.dnWaves = []; }
 MODES.geyser = {
   move(sc, c) {
     // jump off the top of a column like off the ground
@@ -389,6 +389,15 @@ defLevel(50, dinoLevel({ name: tr('Логово Ті-Рекса'), build: buildL
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    dip: Phaser.GameObjects.Sprite;
+    dipNeck: Phaser.GameObjects.Sprite;
+    dnWaves: { im: Phaser.GameObjects.Sprite; dir: number; v: number; life: number; }[];
+    egg: any;
+    geys: any;
+    kgFx: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image)[];
+    neckKeys: any;
+    nestImg: Phaser.GameObjects.Sprite;
+    rexImg: Phaser.GameObjects.Sprite;
     dipX: number;
     eggCd: number;
     eggHearts: number;

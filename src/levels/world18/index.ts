@@ -569,3 +569,19 @@ defLevel(87, romeLevel({ name: tr('Стрій «Черепаха»'), build: bui
 defLevel(88, romeLevel({ name: tr('Перегони колісниць'), build: buildLevel88, mode: 'race', medal: [45, 60, 90], tiles: { ...ROME, '#': ['w18_track', 'w18_stone'] }, bg: [['w18_circus', 0, 0.3]], makeGoal: makeFinish, music: 'music_level3', winText: tr('Перше місце!') }));
 defLevel(89, romeLevel({ name: tr('Дахи й підземні ходи'), build: buildLevel89, tiles: ROOF_T, music: 'music_level4', winText: tr('Рим пройдено!') }));
 defLevel(90, romeLevel({ name: tr('Бронзовий Колос'), build: buildLevel90, tiles: { ...ROME, '#': ['w18_asandtop', 'w18_asand'] }, bg: [['w18_sky', 0, 0.05], ['w18_arena', 0, 0.3]], music: 'music_level5', medal: [150, 210, 290], goal: 'portal', winText: tr('Рим врятовано!') }));
+
+// fields this file keeps on the level scene (Game)
+declare module '../../engine/game' {
+  interface Game {
+    aq: any;
+    csHatch: any;
+    rc: any;
+    rcCones: number[][];
+    rcRiv: { im: Phaser.GameObjects.Sprite; x0: number; lane0: number; v0: number; ph: number; }[];
+    rmAmph: any;
+    rmFx: any;
+    ts: any;
+    ts0: { x: number; y: number; im: Phaser.GameObjects.Sprite; t: number; }[];
+    ts1: { x0: number; im: Phaser.GameObjects.Sprite; st: string; dead: boolean; }[];
+  }
+}

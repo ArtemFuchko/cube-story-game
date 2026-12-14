@@ -80,7 +80,7 @@ function arcShotsUpdate(sc: LvScene, dt: number) {
     }
     if (hit || s.life <= 0) { s.life = 0; sc.puff(x, y + 8); s.img.destroy(); }
   }
-  sc.arShots = (sc.arShots || []).filter((s: any) => s.life > 0);
+  sc.arShots = (sc.arShots || []).filter((s) => s.life > 0);
 }
 
 // ---------------- 76 puzzles: plate + gate, seesaw, snowman, icicle bridge, chick in ice ----------------
@@ -456,6 +456,16 @@ defLevel(80, arcLevel({ name: tr('Морж-Велетень'), build: buildLevel
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    arBalls: any;
+    arChicks: { x: number; y: number; spr: Phaser.GameObjects.Sprite; free: boolean; }[];
+    arGates: any;
+    arIcis: { x: number; y: number; spr: Phaser.GameObjects.Sprite; pit: number[] | undefined; down: boolean; }[];
+    arMen: { x: number; spr: Phaser.GameObjects.Sprite; id: string | number | undefined; awake: boolean; }[];
+    arPlates: { x: number; img: Phaser.GameObjects.Image; id: string | number | undefined; on: boolean; }[];
+    arSaws: any;
+    arShots: { img: Phaser.GameObjects.Image; vx: number; vy: number; life: number; }[];
+    belly: Phaser.GameObjects.Sprite;
+    waFx: any;
     airV: number;
     arAtk: boolean;
     slideV: number;

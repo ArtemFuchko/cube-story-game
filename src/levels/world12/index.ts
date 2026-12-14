@@ -404,6 +404,19 @@ defLevel(60, toyLevel({ name: tr('Плюшевий Ведмідь'), build: buil
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    bagBricks: any;
+    bagHud: Phaser.GameObjects.Image;
+    beFx: any;
+    brickC: any;
+    ghost: Phaser.GameObjects.Image;
+    ghostR: Phaser.GameObjects.Rectangle;
+    pogoS: Phaser.GameObjects.Sprite;
+    rcOn: any;
+    rcs: { x: number; y: number; stand: Phaser.GameObjects.Sprite; car: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody; homeX: number; homeY: number; id: string | number | undefined; done: boolean; }[];
+    tbags: { x: number; y: number; spr: Phaser.GameObjects.Sprite; }[];
+    tbooks: any;
+    tbuttons: any;
+    tgates: any;
     brickN: number;
   }
   interface GameMob {

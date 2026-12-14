@@ -207,7 +207,7 @@ function ghostOut(sc: LvScene) {
   p.setTint(0x9fd0ff); SFX.tone(300, 900, 0.35, 'sine', 0.06); sc.cameras.main.flash(120, 140, 200, 255);
 }
 function ghostIn(sc: LvScene) {
-  const p = sc.player, b = sc.ghostBody; if (!sc.ghostOn || sc.ghostBack) return;
+  const p = sc.player, b = sc.ghostBody!; if (!sc.ghostOn || sc.ghostBack) return;
   sc.ghostBack = true; p.setVelocity(0, 0); SFX.tone(900, 300, 0.3, 'sine', 0.05);
   sc.tweens.add({ targets: p, x: b.x, y: b.y, duration: 350, ease: 'Sine.inOut', onComplete: () => ghostDone(sc) });
 }
@@ -216,7 +216,7 @@ function ghostDone(sc: LvScene) {
   if (sc.ghostBody) p.setPosition(sc.ghostBody.x, sc.ghostBody.y);
   sc.ghostOn = false; sc.ghostBack = false;
   p.body.setAllowGravity(true); p.body.checkCollision.none = false; p.clearTint(); p.setCrop(); p.setAlpha(1); p.setVelocity(0, 0);
-  for (const k of ['ghostBody', 'ghostCandle', 'ghostZ']) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
+  for (const k of ['ghostBody', 'ghostCandle', 'ghostZ'] as const) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
   if (sc.ghostTail) sc.ghostTail.clear(); if (sc.ghostG) sc.ghostG.clear();
 }
 // the ghost may not sink below the ground of its column (stone and gates it passes, the earth it doesn't)
@@ -257,10 +257,10 @@ function ghostUpdate(sc: LvScene, dt: number, time: number) {
   tg.beginPath(); tg.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) tg.lineTo(q[0], q[1]); tg.closePath(); tg.fillPath(); tg.strokePath();
   if (!sc.ghostBack) sc.ghostT -= dt;
   const k = Math.max(0, sc.ghostT / GHOST_MS);
-  sc.ghostCandle.setFrame(Math.min(4, Math.floor((1 - k) * 5))).setAlpha(k < 0.2 && Math.floor(time / 120) % 2 ? 0.5 : 1);
-  sc.ghostZ.y = sc.ghostBody.y - 70 + Math.sin(time / 300) * 6;
+  sc.ghostCandle!.setFrame(Math.min(4, Math.floor((1 - k) * 5))).setAlpha(k < 0.2 && Math.floor(time / 120) % 2 ? 0.5 : 1);
+  sc.ghostZ!.y = sc.ghostBody!.y - 70 + Math.sin(time / 300) * 6;
   const g = sc.ghostG; g.clear(); g.lineStyle(4, 0x8ac8ff, 0.5);
-  const bx = sc.ghostBody.x, by = sc.ghostBody.y - 50, gx = p.x, gy = p.y - 60, mx = (bx + gx) / 2, my = Math.max(by, gy) + 40;
+  const bx = sc.ghostBody!.x, by = sc.ghostBody!.y - 50, gx = p.x, gy = p.y - 60, mx = (bx + gx) / 2, my = Math.max(by, gy) + 40;
   g.beginPath(); g.moveTo(bx, by);
   for (let i = 1; i <= 16; i++) { const t = i / 16, x = (1 - t) * (1 - t) * bx + 2 * (1 - t) * t * mx + t * t * gx, y = (1 - t) * (1 - t) * by + 2 * (1 - t) * t * my + t * t * gy; g.lineTo(x, y); }
   g.strokePath();
@@ -493,6 +493,19 @@ defLevel(95, hwLevel({ name: tr('Гарбузовий Король'), build: bui
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    beamA: any;
+    beamG: Phaser.GameObjects.Graphics;
+    beamO: any;
+    gbtns: { x: number; y: number; im: Phaser.GameObjects.Sprite; id: string | number; on: boolean; }[];
+    ghostBody: Phaser.GameObjects.Sprite | null;
+    ghostCandle: Phaser.GameObjects.Sprite | null;
+    ghostG: Phaser.GameObjects.Graphics;
+    ghostTail: Phaser.GameObjects.Graphics;
+    ghostZ: Phaser.GameObjects.Text | null;
+    gsteps: { x0: number; y0: number; im: Phaser.GameObjects.Sprite; z: Phaser.GameObjects.Zone; litT: number; }[];
+    hgates: { im: Phaser.GameObjects.Image; z: Phaser.GameObjects.Zone; id: string | number; open: boolean; }[];
+    hwFx: Phaser.GameObjects.Sprite[];
+    lanImg: Phaser.GameObjects.Sprite;
     gDownHeld: boolean;
     ghostBack: boolean;
     ghostOn: boolean;

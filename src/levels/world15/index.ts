@@ -474,6 +474,17 @@ defLevel(75, forestLevel({ name: tr('Дракон-Чарівник'), build: bui
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    frFx: any;
+    frOrbs: any;
+    frTap: any;
+    frTrap: { x: number; y: number; im: Phaser.GameObjects.Sprite; on: boolean; };
+    fwalls: any;
+    potions: { im: Phaser.GameObjects.Sprite; kind: string | number; back: number; }[];
+    sstones: any;
+    swapHand: Phaser.GameObjects.Image;
+    swapRing: Phaser.GameObjects.Sprite;
+    trees: any;
+    wzVines: Phaser.GameObjects.Sprite[];
     frozenT: number;
     heroSize: string;
     sizeT: number;

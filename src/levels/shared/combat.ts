@@ -97,3 +97,10 @@ export function mountUp(sc: LvScene, quiet?: boolean) {
   sc.cameras.main.stopFollow(); sc.flyX = sc.cameras.main.scrollX; sc.bossSeen = false;
   if (!quiet) { sc.banner(tr('Летимо!'), 30); SFX.play('check'); }
 }
+
+// fields this file keeps on the level scene (Game)
+declare module '../../engine/game' {
+  interface Game {
+    shots: any;
+  }
+}

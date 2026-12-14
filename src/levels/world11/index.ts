@@ -528,6 +528,24 @@ defLevel(55, seaLevel({ name: tr('Капітан Восьминіг'), build: bu
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    airIcon2: Phaser.GameObjects.Image;
+    arcG: Phaser.GameObjects.Graphics;
+    cannons: any;
+    digs: { x: number; y: number; im: Phaser.GameObjects.Sprite; loot: string | undefined; done: boolean; }[];
+    eballs: any;
+    flagSpr: Phaser.GameObjects.Sprite;
+    holdTint: Phaser.GameObjects.Rectangle;
+    inCannon: any;
+    lastCannon: any;
+    ocFx: any;
+    ocG: Phaser.GameObjects.Graphics;
+    pballs: any;
+    pbubs: { im: Phaser.GameObjects.Sprite; back: number; }[];
+    pladders: { x: number; y0: number; room: number | undefined; }[];
+    rings: any;
+    ships: any;
+    sunkIcons: Phaser.GameObjects.Image[];
+    tiltIcon: Phaser.GameObjects.Image;
     aimI: number;
     aimRep: number;
     aimT: number;

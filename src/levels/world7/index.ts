@@ -249,7 +249,7 @@ MODES.volcano7 = {
     sc.lavaEdge = sc.add.rectangle(0, sc.lavaY, sc.L.W * TILE, 8, 0xffd23f).setOrigin(0, 0.5).setDepth(12);
   },
   update(sc, dt, time) {
-    const p = sc.player, s = dt / 1000, z = (sc.zones || []).find((q: any) => p.x > q.x0 && p.x < q.x1);
+    const p = sc.player, s = dt / 1000, z = (sc.zones || []).find((q) => p.x > q.x0 && p.x < q.x1);
     if (z && !sc.respawning) sc.lavaY -= (z.fast ? LAVA.rise2 : LAVA.rise) * s; else sc.lavaY = Math.min(LAVA.rest, sc.lavaY + LAVA.drain * s);
     sc.lavaImg.y = sc.lavaY + Math.sin(time / 300) * 3; sc.lavaImg.tilePositionX = time / 40; sc.lavaEdge.y = sc.lavaImg.y;
     if (p.body.bottom > sc.lavaY + 14 && !sc.respawning) sc.fallOut(true);
@@ -350,6 +350,17 @@ for (let id = 31; id <= 35; id++) { const prep = LVL[id].prepare; LVL[id].prepar
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    crocs: Phaser.GameObjects.Sprite[];
+    grabCd: any;
+    held: any;
+    lavaEdge: Phaser.GameObjects.Rectangle;
+    lavaImg: Phaser.GameObjects.TileSprite;
+    leaves: any;
+    raftX: number;
+    raftY: number;
+    rockfalls: { x: number; t: number; warn: null; }[];
+    vines: { x: number; y: number; len: number; img: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Arc; ang: number; angV: number; }[];
+    zones: { x0: number; x1: number; fast: boolean; }[];
     lavaY: number;
     raftLand: boolean;
     raftShore: boolean;

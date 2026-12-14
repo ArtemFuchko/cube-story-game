@@ -191,7 +191,7 @@ export const COOP = {
   },
   // the partner left for good: back to a plain solo run, so someone (or the same friend) can join again
   solo(sc: LvScene) {
-    for (const k of ['partner', 'pVeh', 'myTag', 'pTag', 'revRing', 'revTxt', 'pArrow']) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
+    for (const k of ['partner', 'pVeh', 'myTag', 'pTag', 'revRing', 'revTxt', 'pArrow'] as const) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
     if (sc.ko) this.reviveMe(sc, false);
     sc.coop = null; sc.coopRoom = null; if (this.sc === sc) this.sc = null; NET.handler = null; NET.close();
   },
@@ -466,6 +466,19 @@ export const ARINV = {
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../engine/game' {
+  interface Game {
+    coopRoom: null;
+    koT: number;
+    koTxt: Phaser.GameObjects.Text | null;
+    myTag: Phaser.GameObjects.Text;
+    pArrow: Phaser.GameObjects.Container;
+    pArrowT: Phaser.GameObjects.Text;
+    pTag: Phaser.GameObjects.Text;
+    pVeh: Phaser.GameObjects.Sprite;
+    partner: any;
+    revRing: Phaser.GameObjects.Arc;
+    revTxt: Phaser.GameObjects.Text;
+  }
   interface GameMob {
     coopHp: boolean;
   }

@@ -228,7 +228,7 @@ EXT_ENTS.surface = (sc, x, y, e) => {
   const g = sc.add.graphics().setDepth(2); g.fillStyle(0xfff6c8, 0.22); g.fillTriangle(x - 40, 0, x + 40, 0, x, 6 * TILE); g.fillStyle(0xfff6c8, 0.5); g.fillRect(x - 46, 0, 92, 10);
   const a = sc.add.sprite(x, 2.4 * TILE, 'w6_exit', 0).setScale(CS).setDepth(3).play('w6_exit_up'); sc.tweens.add({ targets: a, y: a.y - 12, yoyo: true, repeat: -1, duration: 500 });
 };
-const inFlood = (sc: LvScene, x: number) => (sc.floods || []).some((f: any) => x > f.a && x < f.e);
+const inFlood = (sc: LvScene, x: number) => (sc.floods || []).some((f) => x > f.a && x < f.e);
 MODES.sewer = {
   create(sc) {
     sc.air = 100; sc.airHurtT = 0; sc.strokeT = 0; sc.inFlood = false;
@@ -381,6 +381,20 @@ for (const id of [26, 27, 28, 29, 30]) { const L = LVL[id], prep = L.prepare; L.
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    cars: any;
+    floods: { a: number; e: number; }[];
+    hooks: any;
+    hydrants: { im: Phaser.GameObjects.Sprite; x: number; y: number; dir: number; t: number; st: number; }[];
+    inFlood: boolean;
+    junk: { im: Phaser.GameObjects.Image; x: number; y: number; ph: number; r: number; }[];
+    lanes: any;
+    obstacles: any;
+    onHook: null;
+    padTo: any;
+    pads: any;
+    puddles: { x: number; y: number; cool: number; }[];
+    slipDir: number;
+    surfaces: any;
     bounceT: number;
     hookCd: number;
     slipT: number;

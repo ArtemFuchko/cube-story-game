@@ -391,6 +391,12 @@ defLevel(45, spaceLevel({ name: tr('Зоряний Кракен'), build: buildL
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    fuelIcon: Phaser.GameObjects.Sprite;
+    fuelOrbs: { im: Phaser.GameObjects.Sprite; back: number; }[];
+    gpads: { x: number; y: number; up: boolean; im: Phaser.GameObjects.Sprite; }[];
+    jetImg: Phaser.GameObjects.Sprite;
+    krFx: any;
+    krG: Phaser.GameObjects.Graphics;
     flipCd: number;
     flipG: boolean;
     fuel: number;

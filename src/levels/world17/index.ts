@@ -509,6 +509,21 @@ defLevel(85, dreamLevel({ name: tr('Нічний Кошмар'), build: buildLev
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    fallBed: Phaser.GameObjects.Image;
+    fallCk: number;
+    fallD: number;
+    fallObjs: any;
+    nmFx: any;
+    nmPeek: any;
+    roomBusy: null;
+    roomG: Phaser.Physics.Arcade.StaticGroup;
+    rooms: { n: number; x0: number; y0: number; cx: number; cy: number; cont: Phaser.GameObjects.Container; arrow: Phaser.GameObjects.Sprite; cells: number[][]; start: number[][]; t: number; bodies: never[]; }[];
+    sheepG: Phaser.Physics.Arcade.Group;
+    sheeps: any;
+    streaks: Phaser.GameObjects.Rectangle[];
+    swBtns: { im: Phaser.GameObjects.Sprite; armed: boolean; }[];
+    swG: Phaser.Physics.Arcade.StaticGroup;
+    swParts: any;
     fallDone: boolean;
     fallV: number;
     nmSlide: number;

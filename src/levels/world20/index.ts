@@ -80,7 +80,7 @@ function aqJetHit(sc: LvScene, j: any) {
 // one graphics layer draws the hero's jets and the octopus streams
 function aqStreams(sc: LvScene, dt: number) {
   const g = sc.aqFxG || (sc.aqFxG = sc.add.graphics().setDepth(12)), p = sc.player; g.clear();
-  const draw = (x: number, y: number, d: any, len: number, col: number) => {
+  const draw = (x: number, y: number, d: number, len: number, col: number) => {
     const xa = d > 0 ? x - len : x;
     g.fillStyle(0x1c1420, 0.9); g.fillRect(xa - 2, y - 8, len + 4, 16);
     g.fillStyle(col, 1); g.fillRect(xa, y - 6, len, 12);
@@ -114,7 +114,7 @@ EXT_ENTS.shower = (sc, x, y) => {
   g.fillStyle(0x4a9ad0, 1); g.fillRect(x - 21, y - 137, 30, 10);
   (sc.aqShowers = sc.aqShowers || []).push({ x: x - 6, y, fill: 0 });
 };
-function aqShowerFx(sc: LvScene, g: LvScene, time: number) {
+function aqShowerFx(sc: LvScene, g: Phaser.GameObjects.Graphics, time: number) {
   for (const s of sc.aqShowers || []) for (let i = 0; i < 8; i++) {
     const k = ((time / 520 + i / 8) % 1), yy = s.y - 124 + k * 120;
     g.fillStyle(0x8ae8f8, 0.85); g.fillRect(s.x - 12 + (i % 4) * 8, yy, 3, 12);
@@ -343,7 +343,7 @@ EXT_ENTS.fcannon = (sc, x, y, e) => {
 function aqFoamUpdate(sc: LvScene, dt: number) {
   const p = sc.player;
   for (const f of sc.aqFoams || []) {
-    const cn = (sc.aqCannons || []).find((c: any) => f.x > c.x0 && f.x < c.x1);
+    const cn = (sc.aqCannons || []).find((c) => f.x > c.x0 && f.x < c.x1);
     if (f.k < 1 && cn && f.grow > 0) {
       f.grow -= dt;
       if (f.grow <= 0 && Math.hypot(p.x - f.x, p.y - 55 - f.y) < 70) f.grow = 400;
@@ -594,6 +594,21 @@ for (const [id, o] of [
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    aqCannons: { im: Phaser.GameObjects.Sprite; x0: number; x1: number; mx: number; my: number; }[];
+    aqChuteG: Phaser.GameObjects.Graphics;
+    aqFoamGrp: Phaser.Physics.Arcade.StaticGroup;
+    aqFoams: any;
+    aqFxG: any;
+    aqGun: Phaser.GameObjects.Sprite;
+    aqJets: any;
+    aqMachs: Phaser.GameObjects.Sprite[];
+    aqPools: any;
+    aqPushes: any;
+    aqRide: any;
+    aqRides: any;
+    aqRing: Phaser.GameObjects.Sprite;
+    aqShowers: { x: number; y: number; fill: number; }[];
+    aqWaterG: Phaser.GameObjects.Graphics;
     aqFired: boolean;
     aqInRing: boolean;
     aqRingAir: boolean;

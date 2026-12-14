@@ -295,6 +295,15 @@ defLevel(20, { name: tr('Тіньовий Дракон'), build: buildLevel20, m
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
+  interface Game {
+    darts: { x: number; y: number; dir: number; t: number; at: number; }[];
+    gates: any;
+    levers: any;
+    mplatG: Phaser.Physics.Arcade.Group;
+    mplatSync: any;
+    mplats: any;
+    towers: { x: number; top: number; bot: number; hit: boolean; }[];
+  }
   interface GameMob {
     breath: number;
     tpT: number;

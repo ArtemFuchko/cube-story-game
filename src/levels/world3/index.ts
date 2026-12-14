@@ -303,6 +303,13 @@ defLevel(15, { name: tr('Крижаний Голем'), build: buildLevel15, mod
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    coneG: Phaser.GameObjects.Graphics;
+    cracks: any;
+    guards: any;
+    hides: any;
+    snowballs: { x: number; y: number; t: number; }[];
+    stealthG: Phaser.GameObjects.Graphics;
+    wasHidden: any;
     seen: number;
   }
   interface GameMob {

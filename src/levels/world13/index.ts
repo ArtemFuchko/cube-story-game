@@ -410,6 +410,15 @@ for (let id = 61; id <= 65; id++) {
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
+    cakeArrow: any;
+    cakeFx: any;
+    cakeZones: Phaser.GameObjects.Zone[];
+    candles: any;
+    coneIcon: Phaser.GameObjects.Sprite;
+    flyScoops: any;
+    iceCones: { im: Phaser.GameObjects.Sprite; back: number; }[];
+    ices: any;
+    jellies: any;
     cling: number;
     jellyUp: boolean;
     scoops: number;

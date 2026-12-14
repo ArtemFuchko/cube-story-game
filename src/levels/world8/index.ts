@@ -330,6 +330,13 @@ defLevel(40, cyberLevel({ name: tr('Мега-Робот'), build: buildLevel40, 
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
+  interface Game {
+    barriers: { x: number; y: number; top: number; lo: Phaser.GameObjects.Sprite; hi: Phaser.GameObjects.Sprite; beam: Phaser.GameObjects.Image; per: number; ph: number; }[];
+    holos: any;
+    labDoors: any;
+    megaG: Phaser.GameObjects.Graphics;
+    terms: any;
+  }
   interface GameMob {
     angryT: number;
     barkT: number;
