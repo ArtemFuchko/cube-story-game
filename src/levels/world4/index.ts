@@ -3,7 +3,7 @@ import { WORLDS } from '../../engine/core';
 import type { LvScene } from '../shared/types';
 import { defLevel } from '../shared/builder';
 import { txt } from '../../ui/ui';
-import { makeTreasure } from '../world2/mechanics';
+import { makeTreasure } from '../shared/props';
 import './foes';
 import './mechanics';
 import './boss';

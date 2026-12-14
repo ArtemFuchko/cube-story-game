@@ -4,6 +4,7 @@ import { EXT_ENTS, MODES } from '../shared/types';
 import type { LvScene } from '../shared/types';
 import { W_LIGHT, clearShots, lightTexture, lightning, mountUp, stompCheck, updateShots } from '../shared/combat';
 import { topInset, txt } from '../../ui/ui';
+import { bubbleAt } from '../shared/props';
 
 EXT_ENTS.torch = (sc, x, y) => {
   const g = sc.add.graphics().setDepth(2); g.fillStyle(0x1c1420, 1); g.fillRect(x - 7, y - 78, 14, 78); g.fillStyle(0x7a4a2a, 1); g.fillRect(x - 4, y - 76, 8, 74);
@@ -92,16 +93,6 @@ MODES.swim = {
   },
   respawn(sc) { sc.air = 100; },
 };
-export function bubbleAt(sc: LvScene, x: number, y: number, big?: number | boolean) {
-  const c = sc.add.circle(x, y, big ? Phaser.Math.Between(7, 12) : Phaser.Math.Between(4, 7)).setStrokeStyle(3, 0xd8ffff, 0.9).setDepth(9);
-  sc.tweens.add({ targets: c, y: y - (big ? 420 : 160), x: x + Phaser.Math.Between(-20, 20), alpha: 0.2, duration: big ? 1800 : 1100, onComplete: () => c.destroy() });
-}
-export function makeTreasure(sc: LvScene, x: number, y: number) {
-  const c = sc.add.image(x, y - 34, 'chest1').setScale(1.8).setDepth(3);
-  sc.tweens.add({ targets: c, y: c.y - 8, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
-  txt(sc, x, y - 150, tr('Скарб!'), 18, '#ffd23f', 5).setDepth(3);
-  return c;
-}
 
 MODES.chase = {
   create(sc) {
