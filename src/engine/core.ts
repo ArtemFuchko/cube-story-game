@@ -39,7 +39,7 @@ export const HEROES = [
 // the Phaser game: scenes/main.ts creates it; undefined before that
 export let game!: Phaser.Game;
 export function setGame(g: Phaser.Game) { game = g; }
-export type MobSpec = { tex: string; body: number[]; hp: number; speed?: number; rise?: string; riseAnim?: string; rate?: number; split?: string; init?(sc: LvScene, m: GameMob, x: number, y: number): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; onHit?(sc: LvScene, m: GameMob, dir: number): void };
+export type MobSpec = { tex: string; body: number[]; hp: number; speed?: number; rise?: string; riseAnim?: string; wet?: boolean; riseSpeed?: number; rate?: number; split?: string; init?(sc: LvScene, m: GameMob, x: number, y: number): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; onHit?(sc: LvScene, m: GameMob, dir: number): void };
 export const MOBS: { [k: string]: MobSpec } = {};
 export const store = {
   get(k: string) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },

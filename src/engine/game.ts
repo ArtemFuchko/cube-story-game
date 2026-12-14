@@ -209,7 +209,7 @@ export class Game extends Phaser.Scene {
     if (M.rise) {
       m.alive = false; m.hidden = true; m.body.enable = false; m.setTexture(M.rise, 0); m.anims.stop(); m.setVisible(false);
       const gy = y; m.mound = this.add.graphics().setDepth(7);
-      if (type === 'zriser') for (let i = 0; i < 5; i++) { m.mound.fillStyle(i % 2 ? 0x8a522c : 0xa5683c, 1); m.mound.fillRect(x - 40 + i * 16, gy - 6 - (i % 3) * 3, 14, 8 + (i % 3) * 3); }
+      if (!M.wet) for (let i = 0; i < 5; i++) { m.mound.fillStyle(i % 2 ? 0x8a522c : 0xa5683c, 1); m.mound.fillRect(x - 40 + i * 16, gy - 6 - (i % 3) * 3, 14, 8 + (i % 3) * 3); }
       else { m.mound.fillStyle(0x5ac0f0, 0.7); m.mound.fillEllipse(x, gy - 3, 70, 12); m.mound.lineStyle(3, 0xd8f4ff, 0.9); m.mound.strokeEllipse(x, gy - 3, 70, 12); this.tweens.add({ targets: m.mound, alpha: 0.4, yoyo: true, repeat: -1, duration: 600 }); }
     }
     if (M.init) M.init(this, m, x, y);

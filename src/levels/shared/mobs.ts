@@ -29,7 +29,7 @@ Object.assign(MOBS, {
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
   // the big mutant is a tank: hits don't push him back; near the hero he stops for a moment, gets angry (red, flailing arms) and charges 30% faster
   mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45, upd(sc, m, dt) { sc.updateMutant(m, dt); } },
-  zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'zriser_rise', riseAnim: 'zriser_rise' },
+  zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'zriser_rise', riseSpeed: 80, riseAnim: 'zriser_rise' },
   jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 2, speed: 70, init(sc, m) { m.jstate = 'walk'; m.jT = 0; }, upd: (sc, m, dt) => !!sc.updateJumper(m, dt) },
   archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0, init(sc, m) { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }, upd(sc, m, dt) { sc.updateArcher(m, dt); } },
   // the crab walks in dashes: run, stop, run
@@ -37,7 +37,7 @@ Object.assign(MOBS, {
     m.dashT -= dt; if (m.dashT <= 0) { m.dashOn = !m.dashOn; m.dashT = m.dashOn ? 650 : 450; if (m.dashOn) m.anims.resume(); else m.anims.pause(); } m.speed = m.dashOn ? 170 : 0;
     return false;
   } },
-  drowned: { tex: 'i2_drowned_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'i2_drowned_rise', riseAnim: 'drowned_rise' },
+  drowned: { tex: 'i2_drowned_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'i2_drowned_rise', wet: true, riseAnim: 'drowned_rise' },
   gull: { tex: 'i2_gull_fly', body: [80, 90, 90, 55], hp: 1, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'fly'; m.gT = 1500; m.ph = Math.random() * 6; }, upd(sc, m, dt) { sc.updateGull(m, dt); } },
   bat: { tex: 'c3_bat', body: [75, 55, 95, 60], hp: 1, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y; m.bstate = 'fly'; m.bT = 1200 + Math.random() * 800; m.ph = Math.random() * 6; }, upd(sc, m, dt) { sc.updateBat(m, dt); } },
   slime: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 2, speed: 60, init(sc, m) { m.hopT = 600 + Math.random() * 600; m.anims.stop(); m.setFrame(0); }, upd: (sc, m, dt) => !!sc.updateSlime(m, dt) },
