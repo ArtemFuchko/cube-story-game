@@ -278,7 +278,7 @@ EXT_ENTS.icegolem = (sc, x, y) => {
   k.bossName = tr('КРИЖАНИЙ ГОЛЕМ'); k.introName = tr('Крижаний Голем!'); k.lavaText = tr('Лід! Стрибай на острівці!');
   // lava golem art turned to ice: hue shift (WebGL), plain tint as the fallback
   if (k.preFX) { const cm = k.preFX.addColorMatrix(); cm.hue(175); cm.brightness(1.7, true); k.preFX.addGlow(0xbff4ff, 3, 0, false, 0.1, 10); } else { k.baseTint = ICE; k.setTint(ICE); }
-  k.bossUpdate = (dt: number, time: number) => { sc.updateGolem(k, dt, time); if (k.alive && k.baseTint && !k.isTinted) k.setTint(ICE); (sc.lavaSprites || []).forEach((s: any) => s.setTint(0x9fe8ff)); (sc.rocks || []).forEach((r: any) => r.setTint(0xd8f8ff)); };
+  k.bossUpdate = (dt: number, time: number) => { sc.updateGolem(k, dt, time); if (k.alive && k.baseTint && !k.isTinted) k.setTint(ICE); (sc.lavaSprites || []).forEach((s) => s.setTint(0x9fe8ff)); (sc.rocks || []).forEach((r) => r.setTint(0xd8f8ff)); };
 };
 
 // ================= registry =================
@@ -299,3 +299,15 @@ defLevel(14, { name: tr('Тиха фортеця'), build: buildLevel14, mode: '
   look: { tint: [0x6a70a0, 0x4a5080], haze: [0x060a24, 0.42], lip: [0xc8d0ff, 0.9] } });
 defLevel(15, { name: tr('Крижаний Голем'), build: buildLevel15, mode: 'ice', medal: [150, 210, 290], lazy: W3,
   bg: [['w3_sky', 0, 0.03], ['w3_pines', 0, 0.3]], tiles: { ...SNOW, D: 'w3_ice', H: 'w3_snow' }, water: ['tile_water', 'water'], music: 'music_level4', goal: 'portal', winText: tr('Зима переможена!'), look: WINTER_LOOK });
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    seen: number;
+  }
+  interface GameMob {
+    maxX: number;
+    minX: number;
+    waitT: number;
+  }
+}

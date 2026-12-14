@@ -7,7 +7,7 @@
 // No word hints: only colours, arrows and animation. Art is baked in the studio (2d-video engine/aqualevel.js → assets/w20_*).
 import { CS, JUMP, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, LVL, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvInput, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, shoot, updateShots } from '../shared/combat';
@@ -45,7 +45,7 @@ function aqGunUpdate(sc: LvScene, dt: number) {
     if (sc.aqTank === AQ_TANK) sc.sparkle(p.x + d * 30, p.y - 80);
   }
 }
-function aqFire(sc: LvScene, d: any) {
+function aqFire(sc: LvScene, d: number) {
   const p = sc.player;
   if (sc.aqTank <= 0) { SFX.tone(220, 180, 0.05, 'square', 0.04); return; }
   sc.aqTank--; SFX.noise(0.14, 0.05, 2600);
@@ -79,7 +79,7 @@ function aqJetHit(sc: LvScene, j: any) {
 // one graphics layer draws the hero's jets and the octopus streams
 function aqStreams(sc: LvScene, dt: number) {
   const g = sc.aqFxG || (sc.aqFxG = sc.add.graphics().setDepth(12)), p = sc.player; g.clear();
-  const draw = (x: number, y: number, d: any, len: number, col: any) => {
+  const draw = (x: number, y: number, d: any, len: number, col: number) => {
     const xa = d > 0 ? x - len : x;
     g.fillStyle(0x1c1420, 0.9); g.fillRect(xa - 2, y - 8, len + 4, 16);
     g.fillStyle(col, 1); g.fillRect(xa, y - 6, len, 12);
@@ -199,7 +199,7 @@ EXT_ENTS.ride = (sc, x, y, e) => {
 function aqValveFrame(f: any) { const up = f.good === f.goodUp; f.img.setFrame((up ? 0 : 2) + f.spin); }
 function aqDrawChutes(sc: LvScene) {
   const g = sc.aqChuteG = sc.add.graphics().setDepth(5);
-  const line = (pts: any, w: number, col: any, dy = 0) => { g.lineStyle(w, col, 1); g.beginPath(); g.moveTo(pts[0].x, pts[0].y + dy); for (const q of pts.slice(1)) g.lineTo(q.x, q.y + dy); g.strokePath(); };
+  const line = (pts: any, w: number, col: number, dy = 0) => { g.lineStyle(w, col, 1); g.beginPath(); g.moveTo(pts[0].x, pts[0].y + dy); for (const q of pts.slice(1)) g.lineTo(q.x, q.y + dy); g.strokePath(); };
   const chute = (pts: any) => { line(pts, 30, 0x1c1420); line(pts, 22, 0xffd23f); line(pts, 6, 0xd8a420, 6); line(pts, 8, 0x3ac8e8, -3); line(pts, 2, 0xffffff, -8); };
   const poles = (pts: any) => { for (let i = 0; i < pts.length - 1; i += 2) { const q = pts[i], gb = sc.groundBelow(q.x, q.y + 30), gy = gb === q.y + 30 ? WORLD_H : gb; g.fillStyle(0x1c1420, 1); g.fillRect(q.x - 6, q.y + 10, 12, Math.max(0, gy - q.y)); g.fillStyle(0xe8eef2, 1); g.fillRect(q.x - 3, q.y + 12, 6, Math.max(0, gy - q.y - 4)); } };
   for (const R of sc.aqRides || []) {
@@ -220,7 +220,7 @@ function aqRideStart(sc: LvScene, R: any) {
   p.body.setAllowGravity(false); p.body.checkCollision.none = true; p.setVelocity(0, 0);
   SFX.noise(0.3, 0.05, 1400); sc.puff(p.x, p.y);
 }
-function aqRideEnd(sc: LvScene, broken: any) {
+function aqRideEnd(sc: LvScene, broken: boolean) {
   const p = sc.player, r = sc.aqRide; sc.aqRide = null;
   p.body.setAllowGravity(true); p.body.checkCollision.none = false;
   const a = r.path[Math.max(0, r.ti - 2)], b = r.path[Math.min(r.path.length - 1, r.ti - 1)], d = Math.sign(b.x - a.x) || 1;
@@ -271,7 +271,7 @@ function aqRingOn(sc: LvScene) {
   SFX.noise(0.25, 0.06, 900); for (let i = 0; i < 6; i++) { const c = sc.add.circle(p.x + (i - 2.5) * 12, p.y - 6, 6, 0xe8fbff, 0.9).setDepth(12); sc.tweens.add({ targets: c, y: c.y - 30 - (i % 3) * 12, alpha: 0, duration: 420, onComplete: () => c.destroy() }); }
 }
 function aqRingOff(sc: LvScene) { sc.aqInRing = false; sc.aqRingAir = false; sc.player.body.setAllowGravity(true); }
-function aqPoolMove(sc: LvScene, c: any, time: number) {
+function aqPoolMove(sc: LvScene, c: LvInput, time: number) {
   const p = sc.player, P = aqPoolAt(sc, p.x);
   if (!P) { if (sc.aqInRing) aqRingOff(sc); return false; }
   if (!sc.aqInRing) { if (p.body.velocity.y >= 0 && p.y >= aqSurf(P, p.x, time) + AQ_SINK - 4) aqRingOn(sc); else return false; }
@@ -401,7 +401,7 @@ MODES.aqua = {
 // ---------- 96: Вежа гірок (two tiers: a deck tower floor on row 4 over the pool floor; slides bring you down) ----------
 function buildLevel96() {
   const b = mk(200);
-  const tier = (a: any, e: any) => { b.plat(a, e, 4, 'D'); b.plat(a, e, 5, 'C'); };
+  const tier = (a: number, e: number) => { b.plat(a, e, 4, 'D'); b.plat(a, e, 5, 'C'); };
   const slide = (x: number) => b.ent('ride', x, 4, { pts: [[x, 4], [x + 3, 4.8], [x + 7, 6.6], [x + 10, 8.2], [x + 12, 8.8]] });
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7); b.ent('shower', 11);
   b.ent('afrog', 18); b.gems(20, 24, 8);
@@ -426,7 +426,7 @@ function buildLevel97() {
     let k = 0; for (const f of forks) { aqRideGems(b, pts.slice(f.at, f.at + 3), 2.4); k++; }
     if (!k) aqRideGems(b, pts, 3);
   };
-  const pit = (a: any, e: any) => (b.pools = b.pools || []).push({ x0: a, x1: e, base: 11.3, amp: 0, deadly: true });
+  const pit = (a: number, e: number) => (b.pools = b.pools || []).push({ x0: a, x1: e, base: 11.3, amp: 0, deadly: true });
   b.ground(0, 19); b.ent('start', 3); b.gems(6, 9, 7); b.ent('afrog', 12); tower(16);
   ride([[19, 4], [23, 5], [27, 6], [31, 6.5], [35, 5.5], [39, 5], [43, 5.5], [46, 6], [50, 7], [54, 7.6], [58, 8.2], [60, 8.7]],
     [{ at: 3, alt: [[34, 8], [37, 9.2]], good: false }, { at: 7, alt: [[49, 4.5], [52, 4]] }]);
@@ -447,8 +447,8 @@ function buildLevel97() {
 // ---------- 98: Хвильовий басейн (two long pools: low bridges you pass in a trough, mats you reach from a crest) ----------
 function buildLevel98() {
   const b = mk(200), pools: { x0: number; x1: number; base: number; amp: number }[] = [];
-  const pool = (a: any, e: any) => { pools.push({ x0: a, x1: e, base: 9.6, amp: 48 }); b.ent('wmach', a - 1, 9); };
-  const bridge = (a: any, e: any) => b.plat(a, e, 6, 'D');
+  const pool = (a: number, e: number) => { pools.push({ x0: a, x1: e, base: 9.6, amp: 48 }); b.ent('wmach', a - 1, 9); };
+  const bridge = (a: number, e: number) => b.plat(a, e, 6, 'D');
   b.ground(0, 20); b.ent('start', 3); b.gems(6, 9, 7); b.ent('shower', 9); b.ent('afrog', 15);
   pool(21, 80);
   bridge(33, 38); b.gems(33, 38, 9); b.plat(45, 48, 5, '='); b.gems(45, 48, 4); b.ent('aotter', 52, 10);
@@ -464,8 +464,8 @@ function buildLevel98() {
 // ---------- 99: Пінна вечірка (walls and rooms of foam: the jet eats a way, cannons blow the foam back) ----------
 function buildLevel99() {
   const b = mk(200), G = b.G;
-  const foam = (a: any, e: any, r0: number, r1: number) => { for (let x = a; x <= e; x++) for (let r = r0; r <= r1; r++) b.ent('foam', x, r); };
-  const cannon = (x: number, row: any, dir: any, x0: number, x1: number) => b.ent('fcannon', x, row, { dir, x0, x1 });
+  const foam = (a: number, e: number, r0: number, r1: number) => { for (let x = a; x <= e; x++) for (let r = r0; r <= r1; r++) b.ent('foam', x, r); };
+  const cannon = (x: number, row: number, dir: number, x0: number, x1: number) => b.ent('fcannon', x, row, { dir, x0, x1 });
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7); b.ent('shower', 10);
   foam(16, 17, 4, 8); b.ent('afrog', 21); b.gems(22, 25, 8);
   // a room under a deck roof, full of foam: the cannon in the roof keeps filling it
@@ -587,3 +587,20 @@ for (const [id, o] of [
   [99, { name: tr('Пінна вечірка'), build: buildLevel99, tiles: AQ_DECKT, music: 'music_level4', winText: tr('Піну розчищено!') }],
   [100, { name: tr('Акула-Задира'), build: buildLevel100, music: 'music_level5', medal: [150, 210, 290], winText: tr('Аквапарк врятовано!') }],
 ] as [number, any][]) { defLevel(id, aqLevel(o)); const prep = LVL[id].prepare; LVL[id].prepare = (sc: LvScene) => { prep(sc); aqAnims(sc); }; }
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    aqFired: boolean;
+    aqInRing: boolean;
+    aqRingAir: boolean;
+    aqRingFill: number;
+    aqTank: number;
+  }
+  interface GameMob {
+    aim: number;
+    pour: number;
+    toss: number;
+    tossT: number;
+  }
+}

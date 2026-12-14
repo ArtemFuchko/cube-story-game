@@ -330,3 +330,17 @@ mixin(Game, class {
     this.time.delayedCall(600, () => { if (!m.active || !m.alive) return; m.harmless = false; m.play('larmor_walk'); m.atkT = 300; });
   }
 });
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module './game' {
+  interface GameMob {
+    atkCd: number;
+    busy: boolean;
+    calmT: number;
+    hanging: boolean;
+    jdir: number;
+    rage: number;
+    rising: boolean;
+    telling: boolean;
+  }
+}

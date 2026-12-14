@@ -412,3 +412,27 @@ defLevel(10, { name: tr('Політ на Фантомі'), build: buildLevel10, 
   water: ['tile_water', 'water'], music: 'music_level5', goal: 'custom', winText: tr('Гроза минула!'), ckTile: 'k5_stone',
   makeGoal(sc: LvScene, x: number, y: number) { const g = sc.add.sprite(x, 300, 'n4_portal').setOrigin(0.5, 0.5).setScale(0.62).play('portal').setDepth(3).setTint(0xb8f0ff); txt(sc, x, 120, tr('Додому!'), 18, '#9ff6ff', 5).setDepth(3); return g; },
   look: { tint: [0xffffff, 0xc8c8e0], haze: [0x1a1838, 0.12], lip: [0xe4ecff, 0.95] } });
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    boardOn: boolean;
+    dawn: boolean;
+    flourishUntil: number;
+    lavaStart: number;
+    nightAlpha: number;
+    onBoard: boolean;
+    orbCd: number;
+    rockBackT: number;
+    rockHome: { x: number; y: number; };
+    shore: number;
+    stormT: number;
+    surfRock: GameMob;
+    surfV: number;
+    surfVY: number;
+    surfY: number;
+  }
+  interface GameMob {
+    surfY: number;
+  }
+}

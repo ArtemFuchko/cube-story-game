@@ -29,7 +29,7 @@ function walkTurn(sc: LvScene, m: any) {
   else if (m.body.blocked.down && !solidAt(sc, m.x + m.dir * (m.body.width / 2 + 8), m.body.bottom + 8)) m.dir = -m.dir;
 }
 // a flying projectile with its own sprite (the alarm's sound wave): the shared shot list moves it and checks the hit
-function shotSprite(sc: LvScene, key: any, x: number, y: number, vx: number, vy: number, o: { scale?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
+function shotSprite(sc: LvScene, key: string, x: number, y: number, vx: number, vy: number, o: { scale?: number; anim?: string; g?: number; life?: number; hit?: number } = {}) {
   const img = sc.add.sprite(x, y, key, 0).setScale(o.scale || CS).setDepth(15).setFlipX(vx < 0);
   if (o.anim) img.play(o.anim);
   (sc.shots = sc.shots || []).push({ img, vx, vy, g: o.g || 0, life: o.life || 3000, r: o.hit || 26 });
@@ -219,7 +219,7 @@ EXT_ENTS.moonb = (sc, x, y, e) => {
   sc.tweens.add({ targets: im, y: im.y - 6, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.inOut' });
   (sc.swBtns = sc.swBtns || []).push({ im, armed: true });
 };
-function setSwap(sc: LvScene, st: any, quiet?: any) {
+function setSwap(sc: LvScene, st: string, quiet?: boolean) {
   sc.swState = st;
   for (const q of sc.swParts || []) { const on = q.set === st; q.z.body.enable = on; q.img.setFrame(on ? 0 : 1).setAlpha(on ? 1 : 0.85); }
   if (sc.LV.swapBg && sc.bg[0]) sc.bg[0].setTexture(st === 'd' ? 'w17_dream' : 'w17_room');
@@ -268,7 +268,7 @@ function roomTurn(sc: LvScene, room: any) {
   sc.roomBusy = room; room.arrow.setVisible(false); SFX.tone(220, 140, 0.5, 'sawtooth', 0.04); sc.cameras.main.shake(ROOM_TURN, 0.004);
   if (inside) { p.body.enable = false; p.setVelocity(0, 0); }
   sc.tweens.addCounter({ from: 0, to: 1, duration: ROOM_TURN, ease: 'Sine.inOut',
-    onUpdate: (tw: any) => {
+    onUpdate: (tw) => {
       const k = tw.getValue(), a = k * Math.PI / 2; room.cont.setRotation(a);
       if (inside) { p.setPosition(room.cx + sx * Math.cos(a) - sy * Math.sin(a), room.cy + sx * Math.sin(a) + sy * Math.cos(a) + bh / 2); p.setAngle(k * 90); }
     },
@@ -311,10 +311,10 @@ MODES.droom = {
 // ---------- 81-84 layouts ----------
 function buildLevel81() {
   const b = mk(200), G = b.G;
-  const pit = (a: any, e: any) => { for (let x = a; x <= e; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.'); };
-  const tier = (a: any, e: any, top: any) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
+  const pit = (a: number, e: number) => { for (let x = a; x <= e; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.'); };
+  const tier = (a: number, e: number, top: number) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
   // gems over a pit sit on the rider's path: the same arc as the sheep hop (140 px up), centred on Sava riding it
-  const arcGems = (a: any, e: any) => { const h0 = a * TILE - 130, h1 = (e + 1) * TILE + 90; for (let c = a + 1; c < e; c++) b.gems(c, c, Math.round((296 - 140 * Math.sin(Math.PI * (c * TILE + TILE / 2 - h0) / (h1 - h0)) - TILE / 2) / TILE)); };
+  const arcGems = (a: number, e: number) => { const h0 = a * TILE - 130, h1 = (e + 1) * TILE + 90; for (let c = a + 1; c < e; c++) b.gems(c, c, Math.round((296 - 140 * Math.sin(Math.PI * (c * TILE + TILE / 2 - h0) / (h1 - h0)) - TILE / 2) / TILE)); };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('sleepw', 15); tier(18, 23, 5); b.gems(18, 23, 4); b.ent('chest', 22, 5);
   b.ent('sheep', 29, G, { to: 50, pits: [[37, 44]] }); pit(37, 44); arcGems(37, 44);
@@ -339,8 +339,8 @@ function buildLevel82() {
 }
 function buildLevel83() {
   const b = mk(200), G = b.G;
-  const pit = (a: any, e: any) => { for (let x = a; x <= e; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.'); };
-  const dp = (x: number, row: any, w: number) => b.ent('swp', x, row, { set: 'd', w }), rp = (x: number, row: any, w: number) => b.ent('swp', x, row, { set: 'r', w });
+  const pit = (a: number, e: number) => { for (let x = a; x <= e; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.'); };
+  const dp = (x: number, row: number, w: number) => b.ent('swp', x, row, { set: 'd', w }), rp = (x: number, row: number, w: number) => b.ent('swp', x, row, { set: 'r', w });
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   // a pit with a dream bridge
   pit(16, 23); dp(16, 8, 8); b.gems(17, 22, 7); rp(18, 5, 3); b.gems(18, 20, 4);
@@ -363,13 +363,13 @@ function buildLevel83() {
 function buildLevel84() {
   const b = mk(190);
   // the shell: walls of drawers, a low door on the left, a high door on the right (it needs the turned shelf)
-  const room = (xl: number, cells: any) => {
+  const room = (xl: number, cells: number[][]) => {
     const n = 7, xr = xl + n + 1;
     for (let x = xl; x <= xr; x++) b.set(x, 1, 'S');
     b.col(xl, 1, 5, 'S'); b.col(xr, 1, 2, 'S'); b.col(xr, 6, 8, 'S');
     b.ent('troom', xl, 2, { n, cells });
   };
-  const col = (c: any, r0 = 0, r1 = 6) => { const out: number[][] = []; for (let r = r0; r <= r1; r++) out.push([c, r]); return out; };
+  const col = (c: number, r0 = 0, r1 = 6) => { const out: number[][] = []; for (let r = r0; r <= r1; r++) out.push([c, r]); return out; };
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 9, 7); b.ent('sleepw', 14);
   room(20, col(4)); b.gems(30, 32, 7);
   b.ent('check', 34); b.ent('alarmc', 40); b.plat(44, 48, 5, '='); b.gems(44, 48, 4); b.ent('nbat', 52, 4); b.ent('chest', 55);
@@ -503,3 +503,17 @@ defLevel(82, dreamLevel({ name: tr('Падіння крізь сон'), build: b
 defLevel(83, dreamLevel({ name: tr('Сон і ява'), build: buildLevel83, mode: 'dswap', swapBg: true, music: 'music_level3', winText: tr('Прокинувся!') }));
 defLevel(84, dreamLevel({ name: tr('Кімната-обертайка'), build: buildLevel84, mode: 'droom', tiles: BEDROOM, bg: [['w17_room', 0, 0.2]], look: ROOM_LOOK, medal: [130, 180, 250], music: 'music_level4', winText: tr('Кімнату пройдено!') }));
 defLevel(85, dreamLevel({ name: tr('Нічний Кошмар'), build: buildLevel85, mode: 'dboss', tiles: BEDROOM, bg: [['w17_room', 0, 0.2]], look: ROOM_LOOK, medal: [150, 210, 290], goal: 'portal', music: 'music_level5', winText: tr('Сни знову солодкі!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    fallDone: boolean;
+    fallV: number;
+    nmSlide: number;
+    swState: string;
+  }
+  interface GameMob {
+    awake: boolean;
+    ring: number;
+  }
+}

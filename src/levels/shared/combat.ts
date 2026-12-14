@@ -75,7 +75,7 @@ export function lightning(sc: LvScene, x: number, warn = 900) {
   });
 }
 // boss helpers
-export function bossBase(sc: LvScene, k: GameMob, o: any) {
+export function bossBase(sc: LvScene, k: GameMob, o: { kind: string; name: string; intro: string; hp: number; noPillars: boolean; anim: string | null }) {
   sc.king = k; k.isBoss = true; k.alive = true; k.kind = o.kind; k.type = o.kind; k.bossName = o.name; k.introName = o.intro;
   k.maxHp = k.hp = o.hp; k.stun = 0; k.state = 'sleep'; k.t = 0; k.dir = -1; k.noPillars = !!o.noPillars; k.walkAnim = o.anim; k.homeX = k.x; k.homeY = k.y;
   sc.shocks = sc.shocks || []; sc.summoned = sc.summoned || [];

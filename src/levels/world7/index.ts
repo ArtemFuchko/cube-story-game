@@ -346,3 +346,21 @@ defLevel(34, jungleLevel({ name: tr('Вулкан прокидається'), bu
 defLevel(35, jungleLevel({ name: tr('Кам’яний Тотем'), build: buildLevel35, mode: 'temple7', music: 'music_level5', medal: [150, 210, 290], goal: 'portal',
   tiles: { ...JUNGLE, '#': ['w7_templetop', 'w7_temple'] }, winText: tr('Джунглі врятовано!') }));
 for (let id = 31; id <= 35; id++) { const prep = LVL[id].prepare; LVL[id].prepare = (sc: LvScene) => { prep(sc); w7Anims(sc); }; }
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    lavaY: number;
+    raftLand: boolean;
+    raftShore: boolean;
+  }
+  interface GameMob {
+    lastHeads: number;
+    pdir: number;
+    ps: string;
+    second: boolean;
+    shotN: number;
+    spitT: number;
+    stomped: boolean;
+  }
+}

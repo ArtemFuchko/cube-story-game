@@ -267,3 +267,15 @@ defLevel(23, quietLevel({ name: tr('Підземне озеро'), build: buildL
   look: { tint: [0xffffff, 0xe8f8ff], haze: [0x1a4450, 0.32], lip: [0xc8d8c0, 0.9] } }));
 defLevel(24, quietLevel({ name: tr('Бібліотека тиші'), build: buildLevel24, mode: 'quiet', music: 'music_level4', winText: tr('Тихо, як миша!') }));
 defLevel(25, quietLevel({ name: tr('Сліпий Сторож'), build: buildLevel25, mode: 'quiet', music: 'music_level5', medal: [150, 210, 290], goal: 'portal', winText: tr('Тихе місто врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    airVy: number;
+    quietCaught: boolean;
+    stepT: number;
+  }
+  interface GameMob {
+    shriekT: number;
+  }
+}

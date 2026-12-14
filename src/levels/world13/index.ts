@@ -118,7 +118,7 @@ function throwScoop(sc: LvScene) {
   (sc.flyScoops = sc.flyScoops || []).push({ im, vx: f * SCOOP_VX, vy: SCOOP_VY });
 }
 // the river is W from row G+1 down; the ice is laid on row G, level with the banks
-function freezeAt(sc: LvScene, col: any) {
+function freezeAt(sc: LvScene, col: number) {
   const g = sc.L.grid, r = sc.L.G || 9;
   for (let c = col - 1; c <= col + 2; c++) {
     if (!g[r + 1] || g[r + 1][c] !== 'W' || g[r][c] !== '.') continue;
@@ -160,9 +160,9 @@ function updateIce(sc: LvScene, dt: number, time: number) {
 function stickyAt(sc: LvScene, x: number, y: number) {
   const row = sc.L.grid[Math.floor(y / TILE)];
   if (row && row[Math.floor(x / TILE)] === 'H') return true;
-  return (sc.stickRects || []).some((r: any) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+  return (sc.stickRects || []).some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
 }
-function caramelSide(sc: LvScene, side: any) {
+function caramelSide(sc: LvScene, side: number) {
   const b = sc.player.body, x = side > 0 ? b.right + 3 : b.x - 3;
   return [b.y + 12, b.y + b.height / 2, b.bottom - 12].some(y => stickyAt(sc, x, y));
 }
@@ -230,7 +230,7 @@ function buildLevel61() {
 
 // ---------- 62: Морозиво-міст (chocolate rivers too wide to jump: freeze them with ice cream) ----------
 function buildLevel62() {
-  const b = mk(210), G = b.G, river = (a: any, e: any) => b.pool(a, e, 'W', G + 1);
+  const b = mk(210), G = b.G, river = (a: number, e: number) => b.pool(a, e, 'W', G + 1);
   b.ground(0, 24); b.ent('start', 3); b.gems(6, 9, 7); b.ent('icecone', 20); river(25, 34); b.gems(27, 32, 7);
   b.ground(35, 60); b.ent('check', 38); b.ent('csnake', 44); b.ent('jbear', 52); b.ent('icecone', 57); river(61, 72);
   b.ground(73, 110); b.ent('check', 76); b.ent('jbear', 80); b.plat(84, 89, 5, '='); b.gems(84, 89, 4); b.ent('cupcake', 96); b.ent('csnake', 102); b.ent('icecone', 107);
@@ -264,7 +264,7 @@ function buildLevel63() {
 // ---------- 64: Пряниковий замок (two paths: the icing gallery on top, gingerbread and chocolate below) ----------
 // the gallery is on row 4, so the lower path keeps rows 5-8 free under it
 function buildLevel64() {
-  const b = mk(220), G = b.G, river = (a: any, e: any) => b.pool(a, e, 'W', G + 1);
+  const b = mk(220), G = b.G, river = (a: number, e: number) => b.pool(a, e, 'W', G + 1);
   b.ground(0, 30); b.ent('start', 3); b.gems(6, 9, 7);
   b.ground(14, 16, '#', 4); b.col(14, 4, 8, 'H');
   b.plat(17, 34, 4, '='); b.plat(38, 60, 4, '='); b.gems(18, 33, 3); b.ent('cupcake', 26, 4); b.ent('jbear', 45, 4); b.ent('chest', 56, 4);
@@ -405,4 +405,23 @@ defLevel(65, candyLevel({ name: tr('Торт-фортеця'), build: buildLevel
 for (let id = 61; id <= 65; id++) {
   const prep = LVL[id].prepare;
   LVL[id].prepare = (sc: LvScene) => { prep(sc); if (sc.textures.exists('w13_river') && !sc.anims.exists('w13_river_a')) sc.anims.create({ key: 'w13_river_a', frames: sc.anims.generateFrameNumbers('w13_river', {}), frameRate: 4, repeat: -1 }); };
+}
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    cling: number;
+    jellyUp: boolean;
+    scoops: number;
+    stickRects: ({ x: number; y: number; w: number; h: number; })[];
+    wjDir: number;
+    wjT: number;
+  }
+  interface GameMob {
+    candleHit: boolean;
+    crouch: number;
+    fireT: number;
+    hurtT: number;
+    mouthT: number;
+  }
 }

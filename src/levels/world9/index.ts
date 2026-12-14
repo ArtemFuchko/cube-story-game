@@ -23,7 +23,7 @@ const STATION = { '#': ['w9_floor', 'w9_hull'], C: 'w9_hull', D: 'w9_ceil', H: '
 const SPACE_LOOK = { tint: [0xffffff, 0xeef0ff], haze: [0x1a1840, 0.25], lip: [0x9fe6ff, 0.9] };
 const SP_PINK = 0xff6fb0;
 // baked cells are half size; world offset of a point drawn at (dx, dy) in the studio cell = d * 0.5 * CS
-const spOff = (d: any) => d * 0.5 * CS;
+const spOff = (d: number) => d * 0.5 * CS;
 
 // ---------- mobs ----------
 // baby saucer: hovers around its home; when the hero is below, the eye turns red and it drops a pink light ball
@@ -174,7 +174,7 @@ EXT_ENTS.gpad = (sc, x, y, e) => {
   (sc.gpads = sc.gpads || []).push({ x, y: py, up, im });
 };
 const P_OFF = [175, 140], P_FLIP_OFF = [175, 335];
-function setFlip(sc: LvScene, on: any) {
+function setFlip(sc: LvScene, on: boolean) {
   const p = sc.player; sc.flipG = on; sc.flipCd = 600;
   p.body.setGravityY(on ? -2 * sc.physics.world.gravity.y : 0);
   p.setAngle(on ? 180 : 0); p.body.setOffset(...(on ? P_FLIP_OFF : P_OFF) as [number, number]);
@@ -231,7 +231,7 @@ function buildLevel41() {
 // ---------- 42: Місячна база (low gravity, three tiers: moon dust, rock shelves, the base on top) ----------
 function buildLevel42() {
   const b = mk(200), G = b.G;
-  const base = (a: any, e: any, top: number) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
+  const base = (a: number, e: number, top: number) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   b.ent('mcrab', 16); b.plat(20, 24, 5, '#'); b.gems(20, 24, 4); b.ent('check', 28);
   base(30, 40, 3); b.ent('chest', 38, 3); b.gems(31, 37, 2); b.ent('meteor', 34); b.ent('ufo', 46, 3);
@@ -247,7 +247,7 @@ function buildLevel42() {
 // ---------- 43: Відкритий космос (islands over the void, fly between them on the jetpack) ----------
 function buildLevel43() {
   const b = mk(210), G = b.G;
-  const isle = (a: any, e: any, top = G) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
+  const isle = (a: number, e: number, top = G) => { b.plat(a, e, top, 'D'); b.plat(a, e, top + 1, 'S'); };
   isle(0, 10); b.ent('start', 3); b.gems(5, 8, 7);
   b.gems(13, 16, 6); isle(19, 24, 8); b.ent('orb', 22, 8); b.gems(27, 30, 5);
   isle(33, 38, 7); b.ent('check', 35, 7); b.ent('ray', 44, 4); b.gems(41, 46, 5); b.ent('orb', 48, 5);
@@ -264,7 +264,7 @@ function buildLevel43() {
 // rows: 0 hull, 1 ceiling deck, 2..8 the corridor (7 rows), 9 floor. The beam sits on row 5: 3 free rows on both sides.
 function buildLevel44() {
   const b = mk(200), G = b.G;
-  const deck = (a: any, e: any) => b.ground(a, e), roof = (a: any, e: any) => { b.ceil(a, e, 0, 'C'); b.plat(a, e, 1, 'D'); };
+  const deck = (a: number, e: number) => b.ground(a, e), roof = (a: number, e: number) => { b.ceil(a, e, 0, 'C'); b.plat(a, e, 1, 'D'); };
   const up = (x: number) => b.ent('gpad', x, G), down = (x: number) => b.ent('gpad', x, 2, { ceil: 1 });
   roof(0, 199);
   deck(0, 22); b.ent('start', 3); b.gems(6, 9, 7); up(16); b.gems(18, 30, 3);
@@ -303,7 +303,7 @@ EXT_ENTS.kraken = (sc, x, y) => {
   k.bossReset = () => { krakenClear(sc); clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.cyc = 0; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); };
 };
 function krakenClear(sc: LvScene) { if (sc.krG) sc.krG.clear(); for (const o of sc.krFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.krFx = []; }
-const krFrame = (k: GameMob, f: any) => k.setFrame(k.ph2 && f !== KR_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 } as Record<number, number>)[f] : f);
+const krFrame = (k: GameMob, f: number) => k.setFrame(k.ph2 && f !== KR_F.open ? ({ 0: 5, 1: 5, 2: 6, 3: 7 } as Record<number, number>)[f] : f);
 function krFx(sc: LvScene, o: any) { (sc.krFx = sc.krFx || []).push(o); return o; }
 function krakenUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena, x0 = A.x0 * TILE + 120, x1 = A.x1 * TILE - 120, gy = 9 * TILE;
@@ -347,7 +347,7 @@ function krakenUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   if (k.state !== 'open') k.graceUntil = time + 60;
 }
 // phase 2: the slam comes twice in a row before the eye opens
-function krakenAfter(sc: LvScene, k: GameMob, what: any) {
+function krakenAfter(sc: LvScene, k: GameMob, what: string) {
   if (k.ph2 && what === 'slam' && !k.pair) { k.pair = 1; k.state = 'slam'; k.t = 1500; k.tx = Phaser.Math.Clamp(sc.player.x, sc.L.arena.x0 * TILE + 40, sc.L.arena.x1 * TILE - 40); return; }
   k.pair = 0; k.state = 'open'; k.t = k.ph2 ? 1800 : 2400; SFX.play('check');
 }
@@ -387,3 +387,19 @@ defLevel(42, spaceLevel({ name: tr('Місячна база'), build: buildLevel
 defLevel(43, spaceLevel({ name: tr('Відкритий космос'), build: buildLevel43, mode: 'jet', tiles: SPACE, bg: [['w9_space', 0, 0.1]], music: 'music_level3', winText: tr('Долетіли!') }));
 defLevel(44, spaceLevel({ name: tr('Орбітальна станція'), build: buildLevel44, mode: 'station', tiles: STATION, bg: [['w9_station', 0, 0.3]], music: 'music_level4', winText: tr('Станцію пройдено!') }));
 defLevel(45, spaceLevel({ name: tr('Зоряний Кракен'), build: buildLevel45, tiles: SPACE, mode: 'moon', grav: 1, music: 'music_level5', medal: [150, 210, 290], goal: 'portal', winText: tr('Космос врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    flipCd: number;
+    flipG: boolean;
+    fuel: number;
+    jetOn: boolean;
+    jetSnd: number;
+  }
+  interface GameMob {
+    hid: boolean;
+    snapT: number;
+    spin: number;
+  }
+}

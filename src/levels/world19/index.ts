@@ -7,7 +7,7 @@
 // No word hints: only colours, icons and animation. Art is baked in the studio (2d-video engine/halloweenlevel.js → assets/w19_*).
 import { CS, H, MOBS, ROWS, RUN, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvInput, LvScene } from '../shared/types';
 import { defLevel, mk } from '../shared/builder';
 import { W_LIGHT, bossBase, bossDown, clearShots, lightTexture, shoot, updateShots } from '../shared/combat';
 import { txt } from '../../ui/ui';
@@ -122,7 +122,7 @@ function aimPointer(sc: LvScene) {
   return null;
 }
 // without a hand aim the lantern turns by itself: to a bat that swoops, else to the next sleeping ghost ahead, else to any bat near
-function autoAim(sc: LvScene, ox: number, oy: number, d: any) {
+function autoAim(sc: LvScene, ox: number, oy: number, d: number) {
   let step: number[] | null = null, bat: number[] | null = null, sd = 1e9, bd = 1e9;
   for (const m of sc.mobs.getChildren()) if (m.type === 'hbat' && m.alive && m.st !== 'sleep') {
     const dx = m.x - ox, k = Math.hypot(dx, m.y - 30 - oy);
@@ -223,7 +223,7 @@ function groundTop(sc: LvScene, x: number) {
   for (let r = 1; r < ROWS; r++) if (sc.L.grid[r][c] === '#') return r * TILE;
   return WORLD_H - TILE;
 }
-function ghostMove(sc: LvScene, c: any, dt: number) {
+function ghostMove(sc: LvScene, c: LvInput, dt: number) {
   const p = sc.player; if (sc.ghostBack) return;
   const vx = (c.right ? 1 : 0) - (c.left ? 1 : 0);
   p.setVelocityX(vx * RUN * 0.95); if (vx) { p.facing = vx; p.setFlipX(vx < 0); }
@@ -289,7 +289,7 @@ MODES.hallow = {
     if (sc.LV.lantern) { lanternUpdate(sc, time); stepsUpdate(sc, dt, time); }
     if (sc.LV.ghost) ghostUpdate(sc, dt, time);
     if (sc.dark) {
-      const cam = sc.cameras.main, rt = sc.dark, p = sc.player, put = (x: number, y: number, r: any) => { sc.lightImg.setScale(r * 2 / 256); rt.erase(sc.lightImg, x - cam.scrollX, y - cam.scrollY); };
+      const cam = sc.cameras.main, rt = sc.dark, p = sc.player, put = (x: number, y: number, r: number) => { sc.lightImg.setScale(r * 2 / 256); rt.erase(sc.lightImg, x - cam.scrollX, y - cam.scrollY); };
       rt.clear(); rt.fill(0x080616, sc.won ? 0 : 0.8);
       put(p.x, p.y - 60, 120); if (sc.ghostBody) put(sc.ghostBody.x, sc.ghostBody.y - 60, 90);
       if (sc.beamO) {
@@ -309,7 +309,7 @@ MODES.hallow = {
 // ---------- 91: Цукерка чи капость (a street of little houses: hit the doors to knock) ----------
 function buildLevel91() {
   const b = mk(190), G = b.G;
-  const door = (x: number, v: any, trick?: any) => b.ent('hdoor', x, G, { v, trick });
+  const door = (x: number, v: number, trick?: number) => b.ent('hdoor', x, G, { v, trick });
   b.ground(0, 40); b.ent('start', 3); b.gems(6, 9, 7); door(12, 0);
   b.ent('scare', 20); b.plat(22, 25, 5); b.gems(22, 25, 4); door(30, 1, 1); b.ent('check', 35); b.ent('hbat', 38, 4);
   b.ground(44, 96); door(48, 2); b.plat(52, 53, 8, 'H'); b.plat(53, 53, 7, 'H'); b.ent('chest', 56); door(62, 0, 1); b.ent('scare', 68); b.ent('check', 72);
@@ -323,7 +323,7 @@ function buildLevel91() {
 // ---------- 92: Ліхтар-гарбуз (wide pits and tall walls: only lit ghosts make a way) ----------
 function buildLevel92() {
   const b = mk(200), G = b.G;
-  const step = (x: number, row: any) => b.ent('gstep', x, row);
+  const step = (x: number, row: number) => b.ent('gstep', x, row);
   b.ground(0, 18); b.ent('start', 3); b.gems(6, 9, 7);
   // pit 1: two steps at the same height, just aim ahead
   step(21, 8); step(25, 8); b.gems(21, 26, 7);
@@ -376,7 +376,7 @@ function buildLevel93() {
 function buildLevel94() {
   const b = mk(200), G = b.G, A = 4;
   // the attic floor (rows 4-5) is right above the cellar gates, so they need no stone over them
-  const attic = (a: any, e: any) => { b.plat(a, e, A, 'D'); b.plat(a, e, A + 1, 'C'); };
+  const attic = (a: number, e: number) => { b.plat(a, e, A, 'D'); b.plat(a, e, A + 1, 'C'); };
   b.ground(0, 199); b.ent('start', 3); b.gems(6, 9, 7);
   attic(10, 40); b.plat(6, 8, 7); b.ent('skel', 20); b.ent('hspid', 30, G, { topY: (A + 2) * TILE }); b.gems(22, 26, 7);
   b.ent('scare', 24, A); b.gems(14, 18, A - 1); b.ent('chest', 36, A);
@@ -444,7 +444,7 @@ function pkingUpdate(sc: LvScene, k: any, dt: number, time: number) {
       k.setVelocityX(0); const a = k.cyc++ % 3;
       if (a === 0 || a === 2) { k.state = 'throw'; k.t = 900; k.thrown = false; }
       else { k.state = 'vine'; k.t = k.ph2 ? 1700 : 1500; pkingVine(sc, k, p.x); if (k.ph2) pkingVine(sc, k, Phaser.Math.Clamp(p.x + face * 160, A.x0 * TILE + 40, A.x1 * TILE - 40), 300); }
-      if (k.ph2 && a === 2 && sc.summoned.filter((m: any) => m.active && m.alive).length < 2) for (const d of [-1, 1]) { const m = sc.spawnMob('hbat', k.x + d * 120, gy - 5 * TILE); sc.summoned.push(m); }
+      if (k.ph2 && a === 2 && sc.summoned.filter((m) => m.active && m.alive).length < 2) for (const d of [-1, 1]) { const m = sc.spawnMob('hbat', k.x + d * 120, gy - 5 * TILE); sc.summoned.push(m); }
     }
   } else if (k.state === 'throw') {
     k.setFrame(2); k.setVelocityX(0);
@@ -487,3 +487,20 @@ defLevel(92, hwLevel({ name: tr('Ліхтар-гарбуз'), build: buildLevel9
 defLevel(93, hwLevel({ name: tr('Вийди з тіла'), build: buildLevel93, ghost: true, music: 'music_level3', winText: tr('Усі грати відкрито!') }));
 defLevel(94, hwLevel({ name: tr('Горище і підвал'), build: buildLevel94, lantern: true, ghost: true, tiles: HOUSE, bg: [['w19_house', 0, 0.3]], music: 'music_level4', winText: tr('Будинок пройдено!') }));
 defLevel(95, hwLevel({ name: tr('Гарбузовий Король'), build: buildLevel95, lantern: true, ghost: true, dark: true, music: 'music_level5', medal: [150, 210, 290], goal: 'portal', winText: tr('Хелоуін врятовано!') }));
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface Game {
+    gDownHeld: boolean;
+    ghostBack: boolean;
+    ghostOn: boolean;
+    ghostT: number;
+  }
+  interface GameMob {
+    drop: number;
+    knockT: number;
+    lowY: number;
+    pileT: number;
+    trick: boolean;
+  }
+}

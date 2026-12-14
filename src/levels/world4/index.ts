@@ -292,3 +292,12 @@ defLevel(19, { name: tr('Політ на крилах'), build: buildLevel19, mo
 defLevel(20, { name: tr('Тіньовий Дракон'), build: buildLevel20, mode: 'lowgrav', grav: 0.85, modeText: tr('Енд! Тут живе Тіньовий Дракон'), medal: [150, 210, 290], lazy: W4, platTex: 'w4_end',
   bg: [['w4_void', 0, 0.05]], tiles: { '#': ['w4_endtop', 'w4_end'], '=': 'w4_end', S: 'w4_obsidian', D: 'w4_endtop', H: 'w4_end' },
   water: ['tile_water', 'water'], music: 'music_level5', goal: 'portal', winText: tr('Енд звільнено!'), look: { tint: [0xffffff], haze: [0x8a6ab8, 0.32], lip: [0xfffbd0, 0.95] } });   // a lighter violet haze: the void was too dark for the enders
+
+// fields this file keeps on the level scene (Game) and on mobs (GameMob)
+declare module '../../engine/game' {
+  interface GameMob {
+    breath: number;
+    tpT: number;
+    vx: number;
+  }
+}
