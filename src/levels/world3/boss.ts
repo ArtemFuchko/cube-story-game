@@ -1,4 +1,5 @@
 // World 3 boss: the Ice Golem (the lava golem in ice colours).
+import '../shared/golem';
 import { EXT_ENTS } from '../shared/types';
 
 EXT_ENTS.icegolem = (sc, x, y) => {
