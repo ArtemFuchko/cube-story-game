@@ -23,7 +23,7 @@ function updateSnowRolls(sc: LvScene, dt: number) {
 
 // ---------- 11: Санчата з гори (mode ride) ----------
 function buildLevel11() {
-  const b = mk(230), G = b.G;
+  const b = mk(230);
   b.ground(0, 30); b.ent('start', 3); b.gems(8, 10, 7);
   b.ent('tree', 24); b.gems(23, 25, 5);
   b.ground(34, 60); b.ent('tree', 40); b.ent('stray', 47); b.ground(52, 55, '#', 8); b.gems(52, 55, 6); b.ent('snowroll', 58);

@@ -292,7 +292,7 @@ export class ArenaMatch extends Phaser.Scene {
     return o as T;
   }
   create() {
-    const w = this.scale.width, geo = this.geo = arenaGeo(this.lvl), LV = this.LV = LVL[this.lvl];
+    const w = this.scale.width, geo = this.geo = arenaGeo(this.lvl); this.LV = LVL[this.lvl];
     this.physics.world.gravity.y = GRAV;
     this.physics.world.setBounds(geo.X0 - 30 * TILE, 0, geo.X1 - geo.X0 + 60 * TILE, WORLD_H + 400);
     this.bg = bgLayers(this, this.lvl);
@@ -900,7 +900,7 @@ class ArenaMenu extends Phaser.Scene {
     // the backdrop is the selected arena's own world, crossfading when another arena is picked
     this.bd = levelBackdrop(this, this.sel, { ground: 1, shade: 0.3 });
     swordsIcon(this, w / 2 - 118, 44 + top, 0.62); txt(this, w / 2 + 14, 44 + top, tr('АРЕНА'), 48, '#ffd23f', 11);
-    const back = txt(this, 30, 44 + top, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
+    txt(this, 30, 44 + top, '◀︎', 34, '#ffffff', 7).setOrigin(0, 0.5);
     this.add.zone(44, 44 + top, 80, 70).setInteractive({ useHandCursor: true }).on('pointerdown', () => { SFX.play('click'); this.scene.start('home'); });
     this.add.image(w - 205, 44 + top, 'trophy').setScale(0.42); txt(this, w - 184, 44 + top, String(PROG.arenaWins || 0), 24, '#ffffff', 6).setOrigin(0, 0.5);
     this.add.image(w - 106, 44 + top, 'diamond').setScale(0.34); txt(this, w - 88, 44 + top, String(PROG.wallet), 24, '#ffffff', 6).setOrigin(0, 0.5);
@@ -1181,7 +1181,7 @@ class ArenaLobby extends Phaser.Scene {
     const sw = 200, sy = cy + ch - 30, state = this.info && this.info.state;
     if (mine && !ready && state === 'lobby') {   // pick another hero, then «Готовий»
       for (const dir of [-1, 1]) {
-        const ax = cx + dir * (cw / 2 - 30), t = add(txt(this, ax, cy + 170, dir < 0 ? '‹' : '›', 60, '#ffd23f', 9));
+        const ax = cx + dir * (cw / 2 - 30); add(txt(this, ax, cy + 170, dir < 0 ? '‹' : '›', 60, '#ffd23f', 9));
         const z = add(this.add.zone(ax, cy + 170, 60, 110).setInteractive({ useHandCursor: true }));
         z.on('pointerdown', () => { SFX.play('click'); const i = HEROES.findIndex(x => x.id === pl.hero), nh = HEROES[(i + dir + HEROES.length) % HEROES.length].id; this.hero = nh; store.set('hero', nh); NET.send({ t: 'hero', hero: nh, pre: skinPre(nh) }); });
       }

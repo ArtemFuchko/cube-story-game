@@ -138,7 +138,7 @@ MODES.swing7 = {
   respawn(sc) { letGo(sc, false); clearShots(sc); sc.grabCd = null; for (const v of sc.vines || []) { v.ang = 0; v.angV = 0; } },
 };
 function buildLevel31() {
-  const b = mk(184), G = b.G;
+  const b = mk(184);
   const swamp = (a: number, e: number, vines: number[]) => { b.pool(a, e, 'W'); for (const x of vines) b.ent('liana', x, 0, { len: 6 }); };
   b.ground(0, 14); b.ent('start', 3); b.gems(6, 9, 7); b.ent('chest', 12);
   swamp(15, 23, [18]); b.gems(17, 20, 5);

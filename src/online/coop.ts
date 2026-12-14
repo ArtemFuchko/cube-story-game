@@ -107,7 +107,7 @@ export const COOP = {
   // (joined late, respawned at a flag) could never catch up. Far behind: hop next to the partner; a bit behind: 1.6x speed.
   auto(sc: LvScene) { const m = sc.LV && sc.LV.mode; return (m === 'fly' || m === 'glide') ? !!sc.flying : m === 'surf' ? !!sc.riding : m === 'ride'; },
   catchUp(sc: LvScene, dt: number) {
-    const c = sc.coop!, p = sc.player, P = sc.partner; sc.catchK = 1;
+    const c = sc.coop!, p = sc.player; sc.catchK = 1;
     if (!c.tgt || c.gone || c.tgt.ko || sc.won || sc.ko || sc.bossOn || !this.autoLevel(sc)) return;
     const gap = c.tgt.x - p.x;
     if (gap > 1100 || (gap > 300 && !this.auto(sc))) this.hopTo(sc);

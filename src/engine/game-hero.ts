@@ -250,7 +250,7 @@ mixin(Game, class {
   // Кіра «Сальто»: she flips up in the air and painted ribbons burst out of her in every direction (like Іра's hearts);
   // a ribbon homes in on every enemy in view for 3, like the other supers
   saltoRibbon(this: Game, p: GameHero) {
-    const cam = this.cameras.main, vw = this.scale.width, gy = p.y; ribbonTex(this);
+    const cam = this.cameras.main, vw = this.scale.width; ribbonTex(this);
     if (p.body.blocked.down) p.setVelocityY(-560);   // the hop for the somersault (the frames show the tucked spin and the landing)
     const targets = this.mobs.getChildren().filter(m => m.alive && !this.graced(m) && m.x > cam.scrollX - 20 && m.x < cam.scrollX + vw + 20), hit = new Set();
     const strike = (m: GameMob) => { if (hit.has(m) || !m.alive || this.graced(m)) return; hit.add(m); this.damage(m, 3, m.x > p.x ? 1 : -1); this.sparkle(m.x, m.y - 40); };
