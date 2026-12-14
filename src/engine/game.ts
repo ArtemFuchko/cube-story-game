@@ -153,7 +153,6 @@ export class Game extends Phaser.Scene {
         else if (LV.goal === 'raft') { this.goal = this.add.sprite(x, y + 4, 'raft').setOrigin(0.5, 400 / 440).setScale(0.75).play('raft').setDepth(3); txt(this, x, y - 190, tr('Пливи додому!'), 18, '#ffd23f', 5).setDepth(3); }
         else { this.goal = this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, tr('Врятуй курочку!'), 18, '#ffd23f', 5).setDepth(3); }
       }
-      else if (e.type === 'mast') this.add.image(x, y, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1);
       else if (e.type === 'fireb') {
         // the fireball must have open sky above it: move the spout to the nearest lava column with no block overhead
         const g = L.grid, lr = e.row + 1, clear = (c: number) => c >= 0 && c < L.W && g[lr] && g[lr][c] === 'L' && g.slice(0, lr).every((row: string[]) => !isSolid(row[c]));
