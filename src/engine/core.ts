@@ -188,7 +188,7 @@ export const skinOpen = (sk: { pre: string; paid?: boolean; secret?: boolean }) 
 export function skinPre(hero: string) { const sk = (SKINS[hero] || []).find(k => k.id === (PROG.skins[hero] || 'base')); return sk && skinOpen(sk) ? sk.pre : hero; }
 export function setSkin(hero: string, id: string) { PROG.skins[hero] = id; PROG.skinsT = Date.now(); saveProg(); }
 // beating the boss of `world` gives the hero the skin of the next world, once; the skin is put on at once (equip)
-export function worldGift(hero: string, world: number, equip: boolean, after = Promise.resolve()) {
+export function worldGift(hero: string, world: number, equip: boolean, after: Promise<unknown> = Promise.resolve()) {
   const sk = (SKINS[hero] || []).find(k => k.world === world + 1);
   if (!sk || skinOpen(sk)) return null;
   PROG.giftSkins[sk.pre] = 1;
@@ -272,7 +272,7 @@ export const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataU
 // the real player's first name from Telegram, shown over the heroes in the menu («Гравець» in a plain browser)
 export const API = {
   on: () => !!API_URL,
-  async call(path: string, opts: RequestInit = {}) {
+  async call<P extends keyof ApiRes>(path: P | `${P}?${string}`, opts: RequestInit = {}): Promise<ApiRes[P]> {
     const r = await fetch(API_URL + path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Init-Data': (tg && tg.initData) || '', ...(opts.headers || {}) } });
     if (!r.ok) throw new Error('api ' + r.status);
     return r.json();
@@ -284,15 +284,14 @@ export const API = {
     if (!this.on()) return Promise.resolve(null);
     return this.call('/api/score', { method: 'POST', body: JSON.stringify({ level, time_ms: Math.round(timeMS), diamonds, stars }) }).then(r => { setWallet(r && r.wallet); return r; }).catch(() => null);
   },
-  board(level: number | string, scope: string) { return this.call(`/api/leaderboard?level=${level}&scope=${scope}`); },
+  board(level: number | string, scope: string) { return this.call<'/api/leaderboard'>(`/api/leaderboard?level=${level}&scope=${scope}`); },
   abs(u: string | undefined) { return !u ? '' : /^https?:/.test(u) ? u : API_URL + u; },
 };
 function setWallet(w: unknown) { if (typeof w === 'number' && w !== PROG.wallet) { PROG.wallet = w; saveProg(); } }
 // ---------------- skin shop for Telegram Stars (server/shop.go: catalog, prices, purchases) ----------------
 // The server is the source of truth: `owned` is replaced on every sync (refunds revoke), the local copy is only a cache.
 export const SHOP = {
-  // the catalog from server/shop.go: id is a skin pre, price in Telegram Stars, gems in diamonds, world for a boss gift
-  items: {} as { [id: string]: { id: string; price?: number; gems?: number; world?: number } },
+  items: {} as { [id: string]: ShopItem },
   owned: new Set((() => { try { return JSON.parse(store.get('bought') || '[]'); } catch (e) { return []; } })()),
   on() { try { return API.on() && !!ME && !!tg!.openInvoice && tg!.isVersionAtLeast!('6.1'); } catch (e) { return false; } },
   price(id: string) { const it = this.items[id]; return (it && it.price) || 0; },
@@ -302,7 +301,7 @@ export const SHOP = {
   gemUnlock(id: string) { return this.unlock('/api/shop/gems', id); },
   // boss gifts: recorded on the server so a reinstall or another device keeps them
   gift(id: string) { return this.unlock('/api/shop/gift', id); },
-  unlock(path: string, id: string) {
+  unlock(path: '/api/shop/gems' | '/api/shop/gift', id: string) {
     if (!API.on() || !ME) return Promise.resolve(false);
     return API.call(path, { method: 'POST', body: JSON.stringify({ item: id }) })
       .then(r => { if (r && r.owned) { this.owned = new Set(r.owned); store.set('bought', JSON.stringify([...this.owned])); } return true; })

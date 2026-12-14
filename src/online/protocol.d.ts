@@ -128,3 +128,26 @@ interface FriendInfo { id: number; name: string; online: boolean; w?: string; lv
 interface MatchPlayer { name: string; hero: string; pre: string; id?: number; bot?: boolean }
 interface MatchData { mode: 'bot' | 'net'; lvl: number; slot: number; mir?: boolean; me: MatchPlayer; opp: MatchPlayer; room?: string; quick?: boolean }
 interface MatchResultData extends MatchData { win: boolean; reward: Reward | null; left: boolean }
+
+// ---------------- HTTP: answers of the server (server/*.go) by path, for API.call ----------------
+// id is a skin pre, price in Telegram Stars, gems in diamonds, world: a boss gift of that world
+interface ShopItem { id: string; title: string; price: number; gems?: number; world?: number }
+interface ShopUnlock { ok: boolean; item: string; new: boolean; owned: string[] }
+interface ApiRes {
+  '/api/hello': { id: number; name: string; wallet?: number };
+  '/api/score': { best: { time_ms: number; diamonds: number; stars: number; at: string }; wallet?: number };
+  '/api/leaderboard': { level: number; scope: string; entries: BoardEntry[] };
+  '/api/shop/owned': { owned: string[]; items: ShopItem[]; currency: string };
+  '/api/shop/invoice': { link: string; item: string; price: number };
+  '/api/shop/gems': ShopUnlock;
+  '/api/shop/gift': ShopUnlock;
+  '/api/arena/room': { room: string };
+  '/api/arena/invite': { sent: string };
+  '/api/presence': { invites: Invite[] };
+  '/api/join': { ok: boolean; at: number };
+  '/api/players': { players: FriendInfo[] };
+  '/api/friends': { friends: FriendInfo[]; code: string };
+  '/api/friends/add': { ok: boolean; name: string };
+  '/api/friends/request': { ok: boolean };
+  '/api/friends/accept': { ok: boolean };
+}
