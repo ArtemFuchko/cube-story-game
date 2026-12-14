@@ -194,7 +194,7 @@ export class Game extends Phaser.Scene {
     this.mode = (LV.mode && MODES[LV.mode]) || null; if (this.mode && this.mode.create) this.mode.create(this);
     if (this.coop && typeof COOP !== 'undefined') COOP.setup(this);
   }
-  // per-frame updates that level parts add (lava spouts, shock waves); the list is new on each create
+  // per-frame updates that level parts add (lava spouts, shock waves); the list is new on each init
   addTicker(fn: (sc: Game, dt: number, time: number) => void) { if (!this.tickers.includes(fn)) this.tickers.push(fn); }
   spawnMob(type: string, x: number, y: number) {
     const M = MOBS[type], m = this.mobs.create(x, y - 4, M.tex).setOrigin(0.5, 1).setScale(CS).setDepth(8);

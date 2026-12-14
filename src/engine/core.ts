@@ -36,8 +36,8 @@ export const HEROES = [
   { id: 'kira', name: tr('Кіра'), col: '#ff6ac0', superName: tr('Сальто'), tall: 36 },
 ];
 // texture-space bodies: [x, y, w, h] inside one frame. upd runs each frame instead of the walk; it returns false when the mob walks after it too
-// hit hooks, in the order they run: block (true = the hit does not land), immune (true = no damage), onStruck, onHit, knock (replaces the
-// default knockback), afterHit. wet: a riser comes out of water, not earth; riseSpeed: its speed after it rises; sureDrop: always drops a diamond;
+// hit hooks, in the order they run. A melee hit (hitMob): block (true = the hit does not land), onStruck, then damage. damage: immune
+// (true = no damage), onStruck, onHit, knock (replaces the default knockback), afterHit. wet: a riser comes out of water, not earth; riseSpeed: its speed after it rises; sureDrop: always drops a diamond;
 // chaseSpeed: walk speed while it chases a near hero
 // the Phaser game: scenes/main.ts creates it; undefined before that
 export let game!: Phaser.Game;
