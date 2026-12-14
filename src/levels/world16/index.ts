@@ -6,14 +6,14 @@
 // No word hints: only icons and animation. Art is baked in the studio (2d-video engine/arcticlevel.js → assets/w16_*).
 import { CS, JUMP, MOBS, ROWS, SFX, TILE, WORLDS, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
-import type { LvScene } from '../shared/types';
+import type { LvEntSpec, LvLevel, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, stompCheck } from '../shared/combat';
 import { updatePlats } from '../world4/index';
 import { dropSolid, innerEdges, pit, toySolid, wallUp } from '../world12/index';
 import type { LevelBuilder } from '../shared/builder';
-import type { GameMob } from '../../engine/game';
+import type { GameHero, GameMob } from '../../engine/game';
 
 WORLDS.push({ name: tr('Арктика') });
 const W16 = ['w16_bg', 'w16_lair', 'w16_snowtop', 'w16_snow', 'w16_icetop', 'w16_ice', 'w16_bergtop', 'w16_berg', 'w16_shelf', 'w16_plate', 'w16_platep',
@@ -24,22 +24,27 @@ const ARC = { '#': ['w16_snowtop', 'w16_snow'], I: 'w16_icetop', H: 'w16_ice', S
 const ARC_LOOK = { tint: [0xffffff], haze: [0x24345a, 0.1], lip: [0xffffff, 0.9] };
 const GY16 = 9 * TILE;
 const BALL_BIG = 40;
+type ArcBall = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & { r: number; r0: number; rMax: number; home: [number, number]; pushT: number; pushDir: number; dist: number; used: boolean };
+type Gate = { spr: Phaser.GameObjects.Sprite; cells: ReturnType<typeof toySolid>[]; open: boolean };
+type Saw = { x: number; c: number; row: number; spr: Phaser.GameObjects.Sprite; cells: ReturnType<typeof toySolid>[] | null };
+type WaFx = Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle;
 const cellAt = (sc: LvScene, x: number, y: number) => { const r = sc.L.grid[Math.floor(y / TILE)]; return r ? r[Math.floor(x / TILE)] : undefined; };
 
 // ---------------- snowballs the hero pushes ----------------
 // radius in world px; the baked ball has radius 100, so scale = r / 100
 EXT_ENTS.aball = (sc, x, y, e) => {
-  const b: any = sc.physics.add.sprite(x, y - 4, 'w16_ball', 0).setOrigin(0.5, 215 / 220).setDepth(7);
+  const b = sc.physics.add.sprite(x, y - 4, 'w16_ball', 0).setOrigin(0.5, 215 / 220).setDepth(7) as ArcBall;
   b.body.setSize(170, 170).setOffset(25, 45); b.body.pushable = false; b.setDragX(0);
   b.r0 = e.r || 14; b.rMax = e.max || 48; b.home = [x, y - 4]; b.pushT = 0; b.dist = 0;
   arcBallSize(b, b.r0); sc.physics.add.collider(b, sc.solids);
   (sc.arBalls = sc.arBalls || []).push(b);
 };
-function arcBallSize(b: any, r: number) { b.r = r; b.setScale(r / 100); }
-function arcBallReset(sc: LvScene, b: any) { b.setPosition(b.home[0], b.home[1]).setVelocity(0, 0).setVisible(true).setActive(true); b.body.enable = true; b.dist = 0; b.used = false; arcBallSize(b, b.r0); sc.puff(b.x, b.y); }
+function arcBallSize(b: ArcBall, r: number) { b.r = r; b.setScale(r / 100); }
+function arcBallReset(sc: LvScene, b: ArcBall) { b.setPosition(b.home[0], b.home[1]).setVelocity(0, 0).setVisible(true).setActive(true); b.body.enable = true; b.dist = 0; b.used = false; arcBallSize(b, b.r0); sc.puff(b.x, b.y); }
 function arcBallsCreate(sc: LvScene) {
-  for (const b of sc.arBalls || []) sc.physics.add.collider(sc.player, b, (p: any, ball: any) => {
-    if (p.body.touching.right && p.facing > 0) { ball.pushDir = 1; ball.pushT = 140; } else if (p.body.touching.left && p.facing < 0) { ball.pushDir = -1; ball.pushT = 140; }
+  // the pair is always (hero, this ball); the callback type only knows generic bodies
+  for (const b of sc.arBalls || []) sc.physics.add.collider(sc.player, b, (p, ball) => {
+    if ((p as GameHero).body.touching.right && (p as GameHero).facing > 0) { (ball as ArcBall).pushDir = 1; (ball as ArcBall).pushT = 140; } else if ((p as GameHero).body.touching.left && (p as GameHero).facing < 0) { (ball as ArcBall).pushDir = -1; (ball as ArcBall).pushT = 140; }
   });
 }
 function arcBallsUpdate(sc: LvScene, dt: number) {
@@ -56,7 +61,7 @@ function arcBallsUpdate(sc: LvScene, dt: number) {
     if (b.y > WORLD_H + 40 || cellAt(sc, b.x, b.y - 4) === 'W') { b.body.enable = false; b.setVisible(false); sc.time.delayedCall(700, () => b.active && arcBallReset(sc, b)); }
   }
 }
-const bigBallNear = (sc: LvScene, x: number, dx: number) => (sc.arBalls || []).find((b: any) => b.body.enable && b.r >= BALL_BIG && b.body.blocked.down && Math.abs(b.x - x) < dx);
+const bigBallNear = (sc: LvScene, x: number, dx: number) => (sc.arBalls || []).find(b => b.body.enable && b.r >= BALL_BIG && b.body.blocked.down && Math.abs(b.x - x) < dx);
 
 // ---------------- thrown snowballs: every sword swing throws one ----------------
 function arcThrow(sc: LvScene) {
@@ -91,12 +96,12 @@ EXT_ENTS.aplate = (sc, x, y, e) => {
 // the gate is 3 rows; the column above it is built into the level (S)
 EXT_ENTS.agate = (sc, x, y, e) => {
   const spr = sc.add.sprite(x - TILE / 2, y, 'w16_gate', 0).setOrigin(30 / 170, 325 / 340).setScale(CS * 0.9).setDepth(4);
-  const cells: any[] = []; for (let r = e.row - 3; r < e.row; r++) cells.push(toySolid(sc, e.x, r, null));
+  const cells: Gate['cells'] = []; for (let r = e.row - 3; r < e.row; r++) cells.push(toySolid(sc, e.x, r, null));
   (sc.arGates = sc.arGates || {})[e.id!] = { spr, cells, open: false };
 };
-function arcOpenGate(sc: LvScene, id: any) {
-  const gt = sc.arGates && sc.arGates[id]; if (!gt || gt.open) return;
-  gt.open = true; gt.cells.forEach((t: number) => dropSolid(sc, t)); [1, 2, 3].forEach((f, i) => sc.time.delayedCall(i * 120, () => gt.spr.active && gt.spr.setFrame(f)));
+function arcOpenGate(sc: LvScene, id: LvEntSpec['id']) {
+  const gt = sc.arGates && sc.arGates[id!]; if (!gt || gt.open) return;
+  gt.open = true; gt.cells.forEach(t => dropSolid(sc, t)); [1, 2, 3].forEach((f, i) => sc.time.delayedCall(i * 120, () => gt.spr.active && gt.spr.setFrame(f)));
   SFX.play('check'); sc.cameras.main.shake(200, 0.004);
 }
 // seesaw 4 tiles wide: a big ball on its left half lifts the right end (2 rows up), the hero climbs it to a high ledge
@@ -106,9 +111,9 @@ EXT_ENTS.asaw = (sc, x, y, e) => {
 };
 function arcSawsUpdate(sc: LvScene) {
   for (const s of sc.arSaws || []) {
-    const ball = (sc.arBalls || []).find((b: any) => b.body.enable && b.r >= BALL_BIG && b.x > s.x - TILE * 2.3 && b.x < s.x - TILE * 0.2 && b.body.bottom > (s.row - 1) * TILE);
+    const ball = (sc.arBalls || []).find(b => b.body.enable && b.r >= BALL_BIG && b.x > s.x - TILE * 2.3 && b.x < s.x - TILE * 0.2 && b.body.bottom > (s.row - 1) * TILE);
     if (ball && !s.cells) { s.spr.setFrame(1); s.cells = [toySolid(sc, s.c + 1, s.row - 2, null), toySolid(sc, s.c + 2, s.row - 2, null)]; SFX.tone(300, 700, 0.15, 'sine', 0.05); }
-    else if (!ball && s.cells) { s.spr.setFrame(0); s.cells.forEach((t: number) => dropSolid(sc, t)); s.cells = null; }
+    else if (!ball && s.cells) { s.spr.setFrame(0); s.cells.forEach(t => dropSolid(sc, t)); s.cells = null; }
   }
 }
 // snowman of two balls: push a third ball into him, he wakes up and holds the gate open
@@ -119,7 +124,7 @@ EXT_ENTS.asnowman = (sc, x, y, e) => {
 function arcMenUpdate(sc: LvScene, time: number) {
   for (const s of sc.arMen || []) {
     if (s.awake) { s.spr.setFrame(Math.floor(time / 500) % 2 ? 2 : 1); continue; }
-    const b = (sc.arBalls || []).find((ball: any) => ball.body.enable && Math.abs(ball.x - s.x) < 50 && Math.abs(ball.body.bottom - s.spr.y) < 30);
+    const b = (sc.arBalls || []).find(ball => ball.body.enable && Math.abs(ball.x - s.x) < 50 && Math.abs(ball.body.bottom - s.spr.y) < 30);
     if (!b) continue;
     b.body.enable = false; b.setVisible(false); s.awake = true; sc.sparkle(s.x, s.spr.y - 120); SFX.play('gem');
     sc.time.delayedCall(400, () => arcOpenGate(sc, s.id));
@@ -131,10 +136,10 @@ EXT_ENTS.aicicle = (sc, x, y, e) => {
   sc.tweens.add({ targets: spr, angle: 2, yoyo: true, repeat: -1, duration: 700 });
   (sc.arIcis = sc.arIcis || []).push({ x, y: iy, spr, pit: e.pit, down: false });
 };
-function arcIcicleFall(sc: LvScene, ic: any) {
+function arcIcicleFall(sc: LvScene, ic: LvScene['arIcis'][number]) {
   ic.down = true; sc.tweens.killTweensOf(ic.spr); ic.spr.setFrame(1); SFX.noise(0.12, 0.08, 2400);
   sc.tweens.add({ targets: ic.spr, y: GY16 - 40, angle: 70, duration: 380, ease: 'Quad.in', onComplete: () => {
-    ic.spr.destroy(); const [a, z] = ic.pit;
+    ic.spr.destroy(); const [a, z] = ic.pit!;
     sc.add.image(a * TILE - 6, GY16, 'w16_bridge').setOrigin(5 / 320, 10 / 50).setDisplaySize((z - a + 1) * TILE + 12, 30).setDepth(4);
     for (let c = a; c <= z; c++) toySolid(sc, c, 9, null);
     sc.cameras.main.shake(180, 0.005); sc.puff(ic.x, GY16);
@@ -145,7 +150,7 @@ EXT_ENTS.achick = (sc, x, y) => {
   const spr = sc.add.sprite(x, y, 'w16_chick', 0).setOrigin(0.5, 230 / 240).setScale(CS * 0.8).setDepth(4);
   (sc.arChicks = sc.arChicks || []).push({ x, y, spr, free: false });
 };
-function arcChickFree(sc: LvScene, c: any) {
+function arcChickFree(sc: LvScene, c: LvScene['arChicks'][number]) {
   c.free = true; c.spr.setFrame(1); SFX.noise(0.12, 0.1, 2600);
   sc.time.delayedCall(250, () => { if (!c.spr.active) return; c.spr.setFrame(2); sc.sparkle(c.x, c.y - 60); SFX.play('gem'); sc.tweens.add({ targets: c.spr, y: c.y - 20, yoyo: true, repeat: 2, duration: 160 }); });
   for (let i = 0; i < 4; i++) { const d = sc.dias.create(c.x + (i - 1.5) * 26, c.y - 90 - (i % 2) * 20, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
@@ -385,7 +390,7 @@ EXT_ENTS.awalrus = (sc, x, y) => {
   k.bossKill = () => { walrusClear(sc); bossDown(sc, k, tr('Моржа переможено!')); };
   k.bossReset = () => { walrusClear(sc); k.state = 'sleep'; k.cyc = 0; k.setPosition(k.homeX, k.homeY); k.setFrame(0); };
 };
-const waFx = (sc: LvScene, o: any) => { (sc.waFx = sc.waFx || []).push(o); return o; };
+const waFx = <T extends WaFx>(sc: LvScene, o: T) => { (sc.waFx = sc.waFx || []).push(o); return o; };
 function walrusClear(sc: LvScene) { for (const o of sc.waFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.waFx = []; }
 function walrusUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const fast = k.hp <= 4 ? 0.75 : 1; k.t -= dt;
@@ -446,7 +451,7 @@ function walrusRain(sc: LvScene, k: GameMob) {
 
 // ================= registry: world 16 =================
 const arcGoal = (sc: LvScene, x: number, y: number) => sc.add.sprite(x, y + 2, 'w16_chick', 2).setOrigin(0.5, 230 / 240).setScale(CS * 0.9).setDepth(3);
-const arcLevel = (o: any) => ({ medal: [120, 170, 230], lazy: W16, tiles: ARC, bg: [['w16_bg', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: arcGoal, look: ARC_LOOK, ckTile: 'w16_bergtop', platTex: 'w16_icetop', ...o });
+const arcLevel = (o: Pick<LvLevel, 'build' | 'music'> & Partial<LvLevel>): LvLevel => ({ medal: [120, 170, 230], lazy: W16, tiles: ARC, bg: [['w16_bg', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: arcGoal, look: ARC_LOOK, ckTile: 'w16_bergtop', platTex: 'w16_icetop', ...o });
 defLevel(76, arcLevel({ name: tr('Сніжна куля'), build: buildLevel76, mode: 'snowball', medal: [150, 210, 290], music: 'music_level1', winText: tr('Загадки розгадано!') }));
 defLevel(77, arcLevel({ name: tr('Крижаний лабіринт'), build: buildLevel77, mode: 'icemaze', music: 'music_level2', winText: tr('Лабіринт пройдено!') }));
 defLevel(78, arcLevel({ name: tr('Айсберг угору'), build: buildLevel78, mode: 'snowball', music: 'music_level3', winText: tr('На вершині!') }));
@@ -456,16 +461,16 @@ defLevel(80, arcLevel({ name: tr('Морж-Велетень'), build: buildLevel
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module '../../engine/game' {
   interface Game {
-    arBalls: any;
+    arBalls: ArcBall[];
     arChicks: { x: number; y: number; spr: Phaser.GameObjects.Sprite; free: boolean; }[];
-    arGates: any;
+    arGates: { [id: string]: Gate };
     arIcis: { x: number; y: number; spr: Phaser.GameObjects.Sprite; pit: number[] | undefined; down: boolean; }[];
     arMen: { x: number; spr: Phaser.GameObjects.Sprite; id: string | number | undefined; awake: boolean; }[];
     arPlates: { x: number; img: Phaser.GameObjects.Image; id: string | number | undefined; on: boolean; }[];
-    arSaws: any;
+    arSaws: Saw[];
     arShots: { img: Phaser.GameObjects.Image; vx: number; vy: number; life: number; }[];
     belly: Phaser.GameObjects.Sprite;
-    waFx: any;
+    waFx: WaFx[];
     airV: number;
     arAtk: boolean;
     slideV: number;
