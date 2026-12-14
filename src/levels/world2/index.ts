@@ -4,7 +4,8 @@ import type { LvScene } from '../shared/types';
 import { defLevel } from '../shared/builder';
 import { txt } from '../../ui/ui';
 import './foes';
-import { makeBonfire, makeTreasure } from './mechanics';
+import { makeBonfire } from './mechanics';
+import { makeTreasure } from '../shared/props';
 import './boss';
 import { buildLevel6, buildLevel7, buildLevel8, buildLevel9, buildLevel10 } from './levels';
 

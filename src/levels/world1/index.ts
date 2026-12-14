@@ -1,7 +1,11 @@
 // World 1: level registry (background layers [texture, y offset, parallax], tiles per grid char, music, goal).
-import { LVL } from '../shared/types';
+import { EXT_ENTS, LVL } from '../shared/types';
+import './boss';
 import { buildLevel1, buildLevel2, buildLevel3, buildLevel4, buildLevel5 } from './maps';
 import { w1Bats, w1Chickens, w1Crabs, w1LavaFx, w1Torches } from './ambient';
+
+// level 2: the ship mast behind the hero (decor)
+EXT_ENTS.mast = (sc, x, y) => sc.add.image(x, y, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1);
 
 Object.assign(LVL, {
   1: { build: buildLevel1, bg: [['l1_sky', 0, 0.05], ['l1_far', 0, 0.2], ['l1_near', -38, 0.45]], ambient: w1Chickens, tiles: { '#': ['tile_grass', 'tile_dirt'], '=': 'tile_plank', S: 'tile_stone', D: 'tile_plank', H: 'tile_dirt' },

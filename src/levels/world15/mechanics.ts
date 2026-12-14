@@ -4,7 +4,7 @@ import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
 import type { LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { clearShots, stompCheck, updateShots } from '../shared/combat';
-import { updatePlats } from '../world4/mechanics';
+import { updatePlats } from '../shared/platforms';
 import type { GameMob } from '../../engine/game';
 
 MODE_KEYS.push('heroSize', 'sizeT', 'frozenT', 'potions', 'fwalls', 'sstones', 'swapCd', 'swapRing', 'frFx', 'trees', 'frOrbs', 'frTrap', 'frTap', 'tinkT', 'swapHand', 'swapDone');

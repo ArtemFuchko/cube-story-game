@@ -59,9 +59,8 @@ function makeChestTextures(scene: Phaser.Scene) {
     g.generateTexture('chest' + open, W, Hh); g.destroy();
   }
 }
-export function txt(scene: Phaser.Scene, x: number, y: number, s: string | undefined, size: number | string, color = '#ffffff', stroke = 8) {   // s may be undefined: Phaser shows it as empty text
-  return scene.add.text(x, y, s as string, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
-}
+// txt lives in the engine, so levels/shared can use it too (levels/shared may not import ui)
+export { txt } from '../engine/core';
 // left/right safe area (the camera notch of a phone held sideways), in game units; phones get a small margin even if Telegram reports none
 export function sideInset() {
   try {

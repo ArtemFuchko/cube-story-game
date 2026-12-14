@@ -1,7 +1,6 @@
 // World 16 levels 76-80: layouts.
 import { ROWS } from '../../engine/core';
-import { mk } from '../shared/builder';
-import { pit, wallUp } from '../world12/levels';
+import { mk, pit, wallUp } from '../shared/builder';
 import type { LevelBuilder } from '../shared/builder';
 
 // ---------------- 76: snowball puzzles (mode snowball) ----------------

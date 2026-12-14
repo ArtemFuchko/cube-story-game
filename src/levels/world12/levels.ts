@@ -1,10 +1,8 @@
 // World 12 levels 56-60: layouts.
 import { ROWS } from '../../engine/core';
-import { mk } from '../shared/builder';
-import type { LevelBuilder } from '../shared/builder';
+import { mk, pit, wallUp } from '../shared/builder';
 
 // ---------------- 56: the big book (mode books) ----------------
-export const pit = (b: LevelBuilder, a: number, z: number) => { for (let x = a; x <= z; x++) for (let y = b.G; y < ROWS; y++) b.set(x, y, '.'); };
 export function buildLevel56() {
   const b = mk(190), G = b.G;
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 8, 7);
@@ -22,7 +20,6 @@ export function buildLevel56() {
 }
 
 // ---------------- 57: bricks (mode bricks) ----------------
-export const wallUp = (b: LevelBuilder, x: number, h: number, w = 1) => { for (let c = x; c < x + w; c++) b.col(c, b.G - h, b.G - 1, 'S'); };
 export function buildLevel57() {
   const b = mk(190);
   b.ground(0, 189); b.ent('start', 3); b.gems(6, 8, 7); b.ent('tbag', 10);

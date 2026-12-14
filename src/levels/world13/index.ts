@@ -8,7 +8,7 @@ import { WORLDS } from '../../engine/core';
 import { LVL } from '../shared/types';
 import type { LvLevel, LvScene } from '../shared/types';
 import { defLevel } from '../shared/builder';
-import { makeTreasure } from '../world2/mechanics';
+import { makeTreasure } from '../shared/props';
 import './foes';
 import './mechanics';
 import './boss';

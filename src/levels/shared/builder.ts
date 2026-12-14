@@ -34,3 +34,6 @@ export function defLevel(id: number, o: LvLevel) {
   LVL[id] = { ...o, art: true, preload(sc: Phaser.Scene) { loadArt(sc, o.lazy || W2); }, prepare(sc: Phaser.Scene) { worldAnims(sc); } };
   if (o.look) LOOK[id] = o.look;
 }
+// a pit from column a to z, and a wall of h blocks (w wide) standing on the ground: worlds 12 and 16 use them
+export const pit = (b: LevelBuilder, a: number, z: number) => { for (let x = a; x <= z; x++) for (let y = b.G; y < ROWS; y++) b.set(x, y, '.'); };
+export const wallUp = (b: LevelBuilder, x: number, h: number, w = 1) => { for (let c = x; c < x + w; c++) b.col(c, b.G - h, b.G - 1, 'S'); };

@@ -4,7 +4,7 @@ import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
 import type { LvScene } from '../shared/types';
 import { clearShots, splash, stompCheck, updateShots } from '../shared/combat';
 import { topInset, txt } from '../../ui/ui';
-import { updatePads } from '../world4/mechanics';
+import { updatePads } from '../shared/traps';
 
 MODE_KEYS.push('puddles', 'slipT', 'slipDir', 'cars', 'lanes', 'bounceT', 'hydrants', 'floods', 'junk', 'surfaces', 'inFlood', 'onHook', 'hookCd', 'hooks');
 
@@ -191,8 +191,6 @@ declare module '../../engine/game' {
     lanes: { a: number; e: number; y: number; gap: number; t: number }[];
     obstacles: { x: number; top: number; w: number; hit: boolean; roof?: boolean }[];
     onHook: CraneHook | null;
-    padTo: { [id: string]: { x: number; y: number } };
-    pads: { x: number; y: number; to: string | number; im?: Phaser.GameObjects.Image }[];
     puddles: { x: number; y: number; cool: number; }[];
     slipDir: number;
     surfaces: { x: number; to: string | number }[];

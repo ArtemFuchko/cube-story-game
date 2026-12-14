@@ -5,7 +5,7 @@ import type { LvScene } from '../shared/types';
 import { splash, stompCheck } from '../shared/combat';
 import { camUp, topInset } from '../../ui/ui';
 import type { GameHero } from '../../engine/game';
-import { bubbleAt } from '../world2/mechanics';
+import { bubbleAt } from '../shared/props';
 
 MODE_KEYS.push('tiltS', 'tiltT', 'tiltDir', 'inHold', 'pbubs', 'pladders', 'holdTint', 'tiltIcon', 'airIcon2', 'cannon', 'aimI', 'aimRep', 'power', 'charging',
   'pballs', 'ships', 'eballs', 'sunk', 'sunkIcons', 'wind', 'windT', 'flagSpr', 'arcG', 'shipT', 'fireCd', 'shotCd', 'inCannon', 'flyBall', 'canCd', 'cannons',

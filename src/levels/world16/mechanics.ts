@@ -4,8 +4,8 @@ import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
 import type { LvEntSpec, LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { stompCheck } from '../shared/combat';
-import { updatePlats } from '../world4/mechanics';
-import { dropSolid, innerEdges, toySolid } from '../world12/mechanics';
+import { updatePlats } from '../shared/platforms';
+import { dropSolid, innerEdges, toySolid } from '../shared/solids';
 import type { GameHero } from '../../engine/game';
 
 MODE_KEYS.push('arBalls', 'arShots', 'arPlates', 'arGates', 'arSaws', 'arMen', 'arChicks', 'arIcis', 'arAtk', 'slideV', 'airV', 'belly', 'waFx');
