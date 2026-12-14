@@ -17,6 +17,9 @@ const assetUrls = (f: string) => {
 export const assetUrl = (f: string) => { const u = assetUrls(f); return u.length > 1 && window.WEBP_OK ? u[0] : u[u.length - 1]; };
 export const H = 540, TILE = 48, ROWS = 12, WORLD_H = ROWS * TILE;
 export const FONT = 'Rubik, "Arial Black", Arial, sans-serif';
+export function txt(scene: Phaser.Scene, x: number, y: number, s: string | undefined, size: number | string, color = '#ffffff', stroke = 8) {   // s may be undefined: Phaser shows it as empty text
+  return scene.add.text(x, y, s as string, { fontFamily: FONT, fontSize: size, fontStyle: '900', color, stroke: '#1c1420', strokeThickness: stroke, align: 'center' }).setOrigin(0.5);
+}
 export const CS = 0.56;                       // character scale (baked texture -> world)
 export const GRAV = 1500, JUMP = 820, RUN = 270;
 export const LOW_H = 105, SLIDE_MS = 450, SLIDE_V = 520, SLIDE_V2 = 260, CRAWL_V = 110;
