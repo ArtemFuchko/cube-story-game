@@ -564,7 +564,7 @@ class FootMatch extends Phaser.Scene {
     return inp;
   }
 }
-for (const k of ['showWait', 'hideWait', 'spark', 'cleanup', 'autoPause']) (FootMatch.prototype as Record<string, any>)[k] = (ArenaMatch.prototype as Record<string, any>)[k];
+for (const k of ['showWait', 'hideWait', 'spark', 'cleanup', 'autoPause'] as const) (FootMatch.prototype as Record<typeof k, unknown>)[k] = (ArenaMatch.prototype as Record<typeof k, unknown>)[k];
 
 // ---------------- result ----------------
 class FootResult extends Phaser.Scene {

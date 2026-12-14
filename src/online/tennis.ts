@@ -377,6 +377,6 @@ function tennisIcon(scene: Phaser.Scene, x: number, y: number, s = 1) {
 }
 MINI.tennis = {
   name: tr('Теніс'), rules: tr('до 5 очок'), icon: tennisIcon, scene: 'tennisMatch',
-  bot: (scene, lvl, hero) => { const o: any = ({ mode: 'bot', lvl, slot: 0, me: { name: myName(), hero, pre: skinPre(hero), id: ME && ME.id }, opp: { name: tr('Бот'), hero: botHero(hero), bot: true } }); o.opp.pre = o.opp.hero; scene.scene.start('tennisMatch', o); },
+  bot: (scene, lvl, hero) => { const o = ({ mode: 'bot', lvl, slot: 0, me: { name: myName(), hero, pre: skinPre(hero), id: ME && ME.id }, opp: { name: tr('Бот'), hero: botHero(hero), bot: true } }) as MatchData; o.opp.pre = o.opp.hero; scene.scene.start('tennisMatch', o); },
 };
 game.scene.add('tennisMatch', TennisMatch); game.scene.add('tennisResult', TennisResult);

@@ -19,7 +19,7 @@ interface ArenaSuper { s: number; h: string; x: number; y: number; f: number; at
 export class ArenaRef {
   declare lvl: number; declare geo: ArenaGeo; declare heroes: string[]; declare emit: (m: ArenaServerMsg) => void; declare hzKind: string;
   declare clock: number; declare wins: number[]; declare round: number; declare sup: number[]; declare st: (StateOut | null)[]; declare phase: string; declare hzId: number;
-  declare hp: number[]; declare inv: number[]; declare phaseT: number; declare t: number; declare left: number; declare gold: boolean; declare hz: any[]; declare sups: ArenaSuper[]; declare hzNext: number; declare tmT: number;
+  declare hp: number[]; declare inv: number[]; declare phaseT: number; declare t: number; declare left: number; declare gold: boolean; declare hz: ArenaHz[]; declare sups: ArenaSuper[]; declare hzNext: number; declare tmT: number;
   constructor(lvl: number, heroes: string[], emit: (m: ArenaServerMsg) => void) {
     this.lvl = lvl; this.geo = arenaGeo(lvl); this.heroes = heroes; this.emit = emit; this.hzKind = arenaOf(lvl).hz;
     this.clock = 0; this.wins = [0, 0]; this.round = 0; this.sup = [0, 0]; this.st = [null, null]; this.phase = 'idle'; this.hzId = 0;
@@ -255,6 +255,14 @@ export class RemoteFighter {
 // data: { mode: 'bot'|'net', lvl, slot, mir, me: {name, hero, pre, id}, opp: {name, hero, pre, id, bot}, room, quick }
 // Everything on screen is in the LOCAL frame: the local player always starts on the left. Online, slot 1 sees the
 // arena mirrored (x -> M - x); toC/fromC convert to/from the server's canonical frame.
+// a hazard the bot referee tracks: a rolling one crosses the arena, a point one hits once where it was announced
+type ArenaHz = { id: number; at: number; done?: boolean } & ({ roll: true; dir: number; x0: number; hit: boolean[] } | { roll?: undefined; x: number; web: boolean });
+// one side of the match HUD: avatar, name, super label and stars; the positions are set by the layout
+type ArenaHudSide = { pl: MatchPlayer; left: boolean; nm: Phaser.GameObjects.Text; supT: Phaser.GameObjects.Text; stars: Phaser.GameObjects.Star[]; av: Phaser.GameObjects.Container; ax: number; ay: number; bx: number; by: number };
+// an arena card of the arena menu; ts are the objects that scroll with the row (baseX: x before the scroll)
+type ArenaCardObj = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform & { baseX?: number; setAlpha?(a: number): unknown };
+type ArenaCard = { a: (typeof ARENAS)[number]; x: number; g: Phaser.GameObjects.Graphics; b: Phaser.GameObjects.Graphics; nm: Phaser.GameObjects.Text; ck: Phaser.GameObjects.Arc; ct: Phaser.GameObjects.Text; th: ReturnType<typeof thumbImg>; z: Phaser.GameObjects.Zone; ts: ArenaCardObj[] };
+type ArenaHeroCard = { h: (typeof HEROES)[number]; x: number; ring: Phaser.GameObjects.Ellipse; s: ReturnType<typeof heroSprite>; nm: Phaser.GameObjects.Text; su: Phaser.GameObjects.Text; z: Phaser.GameObjects.Zone; hk: number; nmS?: number; on?: boolean };
 interface ArenaTouchBtn extends Phaser.GameObjects.Container { r: number; bg: Phaser.GameObjects.Arc }
 // a hazard on the arena floor: upd returns false when it is done; o is its sprite, image or graphics
 type ArenaFx<O = unknown> = { ground?: boolean; zone?: boolean; x: number; xs?: number[] | null; dir?: number; r?: number; y?: number; t: number; hit?: boolean; kill?: () => void; upd(dt: number): boolean; o?: O; w?: Phaser.GameObjects.Sprite[] };
@@ -263,9 +271,9 @@ export class ArenaMatch extends Phaser.Scene {
   declare statAid: number; declare statT0: number; declare phase: string; declare hp: number[]; declare sup: number[]; declare wins: number[]; declare round: number; declare left: number; declare gold: boolean;
   declare fx: ArenaFx[]; declare ov: UiObj[] | null; declare ref: ArenaRef | null; declare ended: boolean; declare sendT: number; declare trail: number[]; declare invUntil: number[]; declare bannerN: number;
   declare botAI: { t: number; plan: string; atkCd: number; planT: number; supT: number }; declare waitOv: UiObj[] | null; declare pingMs: number; declare startedAt: number;
-  declare geo: ArenaGeo; declare LV: LvLevel; declare bg: ReturnType<typeof bgLayers>; declare me: Fighter; declare opp: Fighter | RemoteFighter; declare F: (Fighter | RemoteFighter)[]; declare keys: any; declare send: (s: number, m: ArenaClientMsg) => void;
+  declare geo: ArenaGeo; declare LV: LvLevel; declare bg: ReturnType<typeof bgLayers>; declare me: Fighter; declare opp: Fighter | RemoteFighter; declare F: (Fighter | RemoteFighter)[]; declare keys: { [k: string]: Phaser.Input.Keyboard.Key } | null; declare send: (s: number, m: ArenaClientMsg) => void;
   declare solids: Phaser.Physics.Arcade.StaticGroup; declare walls: Phaser.Physics.Arcade.StaticGroup; declare dispSolid: (dc: number, r: number) => boolean; declare spawnL: number; declare spawnR: number;
-  declare ui: Phaser.GameObjects.Container; declare hudG: Phaser.GameObjects.Graphics; declare hudSide: any[]; declare timerG: Phaser.GameObjects.Graphics; declare timerT: Phaser.GameObjects.Text; declare roundT: Phaser.GameObjects.Text;
+  declare ui: Phaser.GameObjects.Container; declare hudG: Phaser.GameObjects.Graphics; declare hudSide: ArenaHudSide[]; declare timerG: Phaser.GameObjects.Graphics; declare timerT: Phaser.GameObjects.Text; declare roundT: Phaser.GameObjects.Text;
   declare pingG: Phaser.GameObjects.Graphics; declare pingT: Phaser.GameObjects.Text; declare pingPos: number[]; declare btn: { [id: string]: ArenaTouchBtn }; declare superRing: Phaser.GameObjects.Graphics;
   declare menuB: Phaser.GameObjects.Container; declare menuZ: Phaser.GameObjects.Zone; declare top: number; declare bw: number;
   declare netMsg: (m: ArenaNetMsg) => void; declare showWait: (s: string, secs: number) => void; declare hideWait: () => void;
@@ -299,7 +307,7 @@ export class ArenaMatch extends Phaser.Scene {
     this.F = []; this.F[this.slot] = this.me; this.F[this.op] = this.opp;
     const cam = this.cameras.main, bw = Math.max(w, geo.X1 - geo.X0 + 2 * TILE); cam.setBounds(geo.M / 2 - bw / 2, 0, bw, WORLD_H); cam.setScroll(this.keepMe(geo.M / 2 - w / 2), WORLD_H - H);
     this.buildHUD();
-    this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,SPACE,A,D,W,S,J,K,X,C,Z,L') : null;
+    this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,DOWN,SPACE,A,D,W,S,J,K,X,C,Z,L') as ArenaMatch['keys'] : null;
     this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => { this.scale.off('resize', this.layoutUI, this); this.cleanup(); });
     this.cameras.main.fadeIn(250);
     SFX.playMusic(this, (LVL[this.lvl] && LVL[this.lvl].music) || 'music_menu');
@@ -345,7 +353,7 @@ export class ArenaMatch extends Phaser.Scene {
     this.hudG = this.add.graphics(); ui.add(this.hudG);
     const P = [this.d.me, this.d.opp];
     this.hudSide = P.map((pl, i) => {
-      const o = { pl, left: i === 0 } as { pl: MatchPlayer; left: boolean; nm: Phaser.GameObjects.Text; supT: Phaser.GameObjects.Text; stars: Phaser.GameObjects.Star[]; av: Phaser.GameObjects.Container };
+      const o = { pl, left: i === 0 } as ArenaHudSide;
       o.nm = txt(this, 0, 0, pl.name, 19, '#ffffff', 5);
       o.supT = txt(this, 0, 0, tr('★ СУПЕР!'), 15, '#ffb02a', 5).setVisible(false);
       o.stars = [0, 1].map(() => arStar(this, 0, 0, false, 0.72)); ui.add([o.nm, o.supT, ...o.stars]);
@@ -436,7 +444,7 @@ export class ArenaMatch extends Phaser.Scene {
       if (best) st[best as keyof typeof st] = true;
     }
     for (const id in this.btn) this.btn[id].setScale(st[id as keyof typeof st] ? 0.9 : 1);
-    const K = this.keys, kd = (k: string) => K && K[k] && K[k].isDown;
+    const K = this.keys, kd = (k: string) => (K && K[k] && K[k].isDown) as boolean;
     return { left: st.left || kd('LEFT') || kd('A'), right: st.right || kd('RIGHT') || kd('D'), jump: st.jump || kd('UP') || kd('W') || kd('SPACE'),
       attack: st.attack || kd('J') || kd('X') || kd('Z'), super: st.super || kd('K') || kd('C'), down: st.down || kd('DOWN') || kd('S') || kd('L') };
   }
@@ -703,7 +711,7 @@ export class ArenaMatch extends Phaser.Scene {
     if (W instanceof Fighter && W.hurtT <= 0) { W.s.play(W.ak + '_super'); }
     if (Lf) for (let i = 0; i < 4; i++) { const st = arStar(this, Lf.x, Lf.y - 128, true, 0.6).setDepth(21); ov.push(st); const a0 = i / 4 * Math.PI * 2; this.tweens.addCounter({ from: 0, to: 1, duration: 900, repeat: -1, onUpdate: tw => { const a = a0 + tw.getValue() * Math.PI * 2; st.setPosition(Lf.x + Math.cos(a) * 40, Lf.y - 128 + Math.sin(a) * 8); } }); }
     SFX.play(meWon ? 'win' : 'kill');
-    const add = (o: any) => { o.setScrollFactor(0).setDepth(120); ov.push(o); return o; };
+    const add = <T extends UiObj>(o: T) => { o.setScrollFactor(0).setDepth(120); ov.push(o); return o; };
     add(this.add.rectangle(0, 90, w, H - 90, AR_INK, 0.35).setOrigin(0));
     add(this.add.image(w / 2, 128, 'burst').setScale(1.05).setAlpha(0.9));
     const title = add(fitText(txt(this, w / 2, 126, m.why === 'time' ? tr('ЧАС ВИЙШОВ!') : m.why === 'gold' ? tr('ЗОЛОТИЙ УДАР!') : (m.why as string) === 'left' ? tr('СУПЕРНИК ВИЙШОВ') : tr('НОКАУТ!'), m.why === 'ko' ? 76 : 56, '#ffd23f', 16), w - 60).setAngle(-4));
@@ -779,7 +787,7 @@ export class ArenaMatch extends Phaser.Scene {
 class ArenaPause extends Phaser.Scene {
   declare net: boolean; declare host: string; declare confirm: boolean;
   constructor() { super('arenaPause'); }
-  init(d: any) { this.net = !!(d && d.net); this.host = (d && d.host) || 'arenaMatch'; }
+  init(d: { net?: boolean; host?: string }) { this.net = !!(d && d.net); this.host = (d && d.host) || 'arenaMatch'; }
   create() {
     const w = this.scale.width, m = () => this.scene.get(this.host) as Phaser.Scene & { quit(): void };
     this.add.rectangle(0, 0, w, H, AR_INK, 0.6).setOrigin(0).setInteractive();
@@ -792,7 +800,7 @@ class ArenaPause extends Phaser.Scene {
     // «are you sure?» before leaving the fight
     const cg = arPanel(this, w / 2 - 230, 200, 460, 200), ct = txt(this, w / 2, 250, tr('Вийти з бою?'), 34, '#ffd23f', 9);
     const conf = [cg, ct, arBtn(this, w / 2 - 105, 340, tr('Так'), () => m().quit(), { w: 180, fill: 0xc9c0dc }), arBtn(this, w / 2 + 105, 340, tr('Ні'), () => show(false), { w: 180 })];
-    const vis = (o: any, on: boolean) => { o.setVisible(on); if (o.z) o.z.input.enabled = on; };
+    const vis = (o: Phaser.GameObjects.Components.Visible & { z: number | Phaser.GameObjects.Zone }, on: boolean) => { o.setVisible(on); if (o.z) (o.z as Phaser.GameObjects.Zone).input!.enabled = on; };
     const show = (on: boolean) => { main.forEach(o => vis(o, !on)); conf.forEach(o => vis(o, on)); this.confirm = on; };
     show(false);
     if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.confirm ? show(false) : resume());
@@ -882,7 +890,7 @@ export function botHero(not: string) { const o = HEROES.filter(h => h.id !== not
 
 // ---------------- arena menu (mockup 01) ----------------
 class ArenaMenu extends Phaser.Scene {
-  declare sel: number; declare hero: string; declare bd: LevelBackdrop; declare cardG: any[]; declare cardDims: { cw: number; chh: number; cy: number }; declare heroCards: any[];
+  declare sel: number; declare hero: string; declare bd: LevelBackdrop; declare cardG: ArenaCard[]; declare cardDims: { cw: number; chh: number; cy: number }; declare heroCards: ArenaHeroCard[];
   declare invB: ReturnType<typeof arBtn>; declare quickB: ReturnType<typeof arBtn>; declare busy: boolean;
   constructor() { super('arenaMenu'); }
   preload() { loadArenaThumbs(this); this.sel = +store.get('arenaLvl')! || 1; if (!ARENAS.some(a => a.lvl === this.sel)) this.sel = 1; loadWorldArt(this, [this.sel]); }
@@ -925,7 +933,7 @@ class ArenaMenu extends Phaser.Scene {
         for (const c of this.cardG) {
           const cx = c.x + cw / 2 - sc, al = Phaser.Math.Clamp(Math.min(cx - 10, w - 10 - cx) / 60, 0, 1);
           for (const o of c.ts) { if (o.baseX == null) o.baseX = o.x; o.setX(o.baseX - sc); if (o.setAlpha) o.setAlpha(al); }
-          if (c.th.mask) c.th.mask.geometryMask.x = -sc;
+          if (c.th.mask) (c.th.mask as Phaser.Display.Masks.GeometryMask).geometryMask.x = -sc;
           c.g.setX(-sc).setAlpha(al); c.b.setX(-sc).setAlpha(al); if (c.z.input) c.z.input.enabled = al > 0.5;
         }
         chev.clear(); for (const [on, x, dir] of [[sc > 2, 28, -1], [sc < cMax - 2, w - 28, 1]] as [boolean, number, number][]) if (on) {
@@ -1064,7 +1072,7 @@ ArenaMatch.prototype.hideWait = function () { if (this.waitOv) { this.waitOv.for
 // data: {room, lvl, hero, host} | {room, join: true} (in-game invite) | {quick: true, lvl, hero} | {connected: true, first: roomMsg}
 interface ArenaLobbyData { room?: string; lvl?: number; hero?: string; host?: boolean; join?: boolean; quick?: boolean; coop?: boolean; mode?: string; connected?: boolean; first?: RoomMsg | null }
 class ArenaLobby extends Phaser.Scene {
-  declare d: ArenaLobbyData; declare info: RoomMsg | null; declare cards: UiObj[]; declare cdObjs: UiObj[] | null; declare searchT: number; declare offer: UiObj[] | null; declare leaving: boolean; declare started: boolean;
+  declare d: ArenaLobbyData; declare info: RoomMsg | null; declare cards: Phaser.GameObjects.GameObject[]; declare cdObjs: UiObj[] | null; declare searchT: number; declare offer: UiObj[] | null; declare leaving: boolean; declare started: boolean;
   declare lvl: number; declare hero: string; declare bg: ReturnType<typeof bgLayers>; declare vs: Phaser.GameObjects.Text; declare status: Phaser.GameObjects.Text; declare codeT: Phaser.GameObjects.Text; declare slot: number;
   constructor() { super('arenaLobby'); }
   init(d: ArenaLobbyData) { this.d = d || {}; this.info = null; this.cards = []; this.cdObjs = null; this.searchT = 0; this.offer = null; this.leaving = false; this.started = false; }
@@ -1151,7 +1159,7 @@ class ArenaLobby extends Phaser.Scene {
     this.card(w / 2 + (cw / 2 + 105), cw, ch, cy, op, false, q);
   }
   card(cx: number, cw: number, ch: number, cy: number, pl: (Omit<RoomPlayer, 'on'> & { on?: boolean }) | null | undefined, mine: boolean, quick: boolean | undefined) {
-    const add = (o: any) => { this.cards.push(o); return o; }, ready = pl && pl.ready;
+    const add = <T extends Phaser.GameObjects.GameObject>(o: T) => { this.cards.push(o); return o; }, ready = pl && pl.ready;
     add(arPanel(this, cx - cw / 2, cy, cw, ch, ready ? 0x3fd27a : AR_GOLD, AR_PANEL, 0.95, 22));
     if (!pl) {   // the empty seat: waiting for the friend / searching
       add(fitText(txt(this, cx, cy + ch / 2 - 30, quick || this.d.quick ? tr('Шукаємо…') : tr('Чекаємо друга…'), 22, '#c9c0dc', 5), cw - 30));
@@ -1217,5 +1225,5 @@ class ArenaLobby extends Phaser.Scene {
   update() { this.bg.forEach((b, i) => b.tilePositionX = 60 * (i + 1) + this.time.now * 0.004 * (i + 1)); }
 }
 
-for (const [k, C] of [['arenaMenu', ArenaMenu], ['arenaLobby', ArenaLobby], ['arenaMatch', ArenaMatch], ['arenaPause', ArenaPause], ['arenaResult', ArenaResult]] as [string, any][]) game.scene.add(k, C);
+for (const [k, C] of [['arenaMenu', ArenaMenu], ['arenaLobby', ArenaLobby], ['arenaMatch', ArenaMatch], ['arenaPause', ArenaPause], ['arenaResult', ArenaResult]] as [string, typeof Phaser.Scene][]) game.scene.add(k, C);
 
