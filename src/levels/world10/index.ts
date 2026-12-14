@@ -144,7 +144,7 @@ MODES.neck = {
     sc.dip = sc.add.sprite(sc.dipX, GROUND_Y, 'w10_diplo', 0).setOrigin(1290 / 1720, 720 / 760).setScale(CS).setDepth(7);
     sc.dipNeck = sc.add.sprite(sc.dipX, GROUND_Y, 'w10_neck', 2).setOrigin(40 / 1300, 1300 / 1340).setScale(CS).setDepth(7);
     if (sc.input.keyboard) sc.neckKeys = sc.input.keyboard.addKeys('DOWN,S') as LvScene['neckKeys'];
-    p.body.moves = false; MODES.neck.pin(sc);
+    p.body.moves = false; MODES.neck.pin!(sc);
   },
   pin(sc: LvScene) {
     const p = sc.player, [tx, ty] = neckTipAt(sc.neckV);
@@ -160,7 +160,7 @@ MODES.neck = {
   anim(sc, want) { if (/_(run|up|down|crawl|slide)$/.test(want)) return sc.ak + '_idle'; },
   update(sc, dt) {
     const p = sc.player; if (!sc.won) sc.dipX += DIP_V * dt / 1000;
-    MODES.neck.pin(sc); updateShots(sc, dt);
+    MODES.neck.pin!(sc); updateShots(sc, dt);
     // the head and the body of the hero against the rock arches
     if (p.inv <= 0 && !sc.respawning) {
       const g = sc.L.grid, c0 = Math.floor((p.x - 16) / TILE), c1 = Math.floor((p.x + 16) / TILE), r0 = Math.floor((p.y - 100) / TILE), r1 = Math.floor((p.y - 10) / TILE);
@@ -168,7 +168,7 @@ MODES.neck = {
       if (hit) { sc.hurt(-1); sc.puff(p.x, p.y - 90); }
     }
   },
-  respawn(sc) { clearShots(sc); sc.neckV = 0.25; sc.dipX = sc.spawn.x - NECK_TIP[2][0]; sc.player.body.moves = false; MODES.neck.pin(sc); },
+  respawn(sc) { clearShots(sc); sc.neckV = 0.25; sc.dipX = sc.spawn.x - NECK_TIP[2][0]; sc.player.body.moves = false; MODES.neck.pin!(sc); },
 };
 
 // ---------- 48: T-Rex chase (new mechanic) ----------

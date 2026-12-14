@@ -6,6 +6,7 @@ import type { LevelBackdrop } from '../ui/ui';
 import { MINI, arBtn, fitText, friendsIcon, miniOrder, padIcon, swordsIcon } from '../online/kit';
 import type { ArDrag } from '../online/net';
 import { COOP, FRIENDS } from '../online/coop';
+import type { Skin } from '../engine/core';
 
 // ---------------- main screen: your hero + «Продовжити» where you stopped ----------------
 // the furthest open level (the one to continue), or the last level when everything is beaten
@@ -194,7 +195,7 @@ export class Menu extends Phaser.Scene {
     this.closeWardrobe(); this.wardrobeHero = h;
     const w = this.scale.width, skins = SKINS[h.id]; if (!skins) return;
     const objs: Phaser.GameObjects.GameObject[] = this.wardrobe = [];
-    const gemCard = (sk: any) => !skinOpen(sk) && SHOP.gemPrice(sk) > 0;   // first skin: Stars or diamonds, two buttons
+    const gemCard = (sk: Skin) => !skinOpen(sk) && SHOP.gemPrice(sk) > 0;   // first skin: Stars or diamonds, two buttons
     const gemRow = skins.some(gemCard);
     const shop = gemRow || skins.some(sk => !skinOpen(sk) && (SHOP.canBuy(sk.pre) || sk.paid));   // a price row is shown on some card
     const secretHint = skins.some(sk => sk.secret && !skinOpen(sk));
@@ -252,7 +253,7 @@ export class Menu extends Phaser.Scene {
     xz.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); if (this.buying) return; SFX.play('click'); this.closeWardrobe(); });
     objs.push(xb, xz);
   }
-  equipSkin(h: HeroCard['h'], sk: any) {
+  equipSkin(h: HeroCard['h'], sk: Skin) {
     setSkin(h.id, sk.id);
     const ms = this.heroSprites[h.id]; const swap = () => { if (ms.active) { ms.heroPre = sk.pre; ms.setTexture(sk.pre + '_idle'); ms.play(sk.pre + '_attack'); ms.once('animationcomplete', () => ms.play(sk.pre + '_idle')); } };
     if (sk.pre === h.id) swap(); else ensureSkin(this, sk.pre, swap);
@@ -267,7 +268,7 @@ export class Menu extends Phaser.Scene {
     t.setPosition(x - bw / 2 + 40, y + 1);
     return [g, st, t];
   }
-  buyButton(x: number, y: number, h: HeroCard['h'], sk: any, spr: Phaser.GameObjects.Sprite, bw = 164) {
+  buyButton(x: number, y: number, h: HeroCard['h'], sk: Skin, spr: Phaser.GameObjects.Sprite, bw = 164) {
     const bh = 44, g = this.add.graphics().setDepth(206);
     const draw = (col: number, dy: number) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(0xffd23f, 0);
@@ -293,7 +294,7 @@ export class Menu extends Phaser.Scene {
     return [g, t, z];
   }
   // «◆ 300 / За діаманти»: unlock a skin for the client-side diamond wallet; dimmed when it is not enough
-  gemButton(x: number, y: number, h: HeroCard['h'], sk: any, bw = 164) {
+  gemButton(x: number, y: number, h: HeroCard['h'], sk: Skin, bw = 164) {
     const price = SHOP.gemPrice(sk), can = PROG.wallet >= price, bh = 48, g = this.add.graphics().setDepth(206);
     const draw = (col: number, dy: number) => { g.clear(); g.fillStyle(0x1c1420, 1); g.fillRoundedRect(x - bw / 2 + 3, y - bh / 2 + 5, bw, bh, 14); g.fillStyle(col, 1); g.fillRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); g.lineStyle(4, 0x1c1420, 1); g.strokeRoundedRect(x - bw / 2, y - bh / 2 + dy, bw, bh, 14); };
     draw(can ? 0x6fe6ff : 0x5d5670, 0);
@@ -315,7 +316,7 @@ export class Menu extends Phaser.Scene {
     });
     return [g, t1, t2, gi, z];
   }
-  gemConfirm(h: HeroCard['h'], sk: any, price: number) {
+  gemConfirm(h: HeroCard['h'], sk: Skin, price: number) {
     const w = this.scale.width, objs: Phaser.GameObjects.GameObject[] = [], D = 230; this.buying = true;
     const close = () => { objs.forEach(o => o.destroy()); this.buying = false; };
     const bl = this.add.rectangle(0, 0, w, H, 0x1c1420, 0.6).setOrigin(0).setInteractive().setDepth(D);

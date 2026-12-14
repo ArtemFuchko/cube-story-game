@@ -36,7 +36,8 @@ export const HEROES = [
 // the Phaser game: scenes/main.ts creates it; undefined before that
 export let game!: Phaser.Game;
 export function setGame(g: Phaser.Game) { game = g; }
-export const MOBS: { [k: string]: { init?(sc: LvScene, m: GameMob): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; [k: string]: any } } = {
+export type MobSpec = { tex: string; body: number[]; hp: number; speed?: number; rise?: string; riseAnim?: string; rate?: number; split?: string; init?(sc: LvScene, m: GameMob): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; onHit?(sc: LvScene, m: GameMob, dir: number): void };
+export const MOBS: { [k: string]: MobSpec } = {
   zombie: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 3, speed: 45 },
   skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 1, speed: 90 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },

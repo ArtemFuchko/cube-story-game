@@ -329,7 +329,7 @@ MODES.race = {
     tg.fillStyle(0xffffff, 0.85); for (let i = 0; i < 2; i++) for (let x = 0; x < W; x += 80) tg.fillRect(x, RC_LANE[i] - RC_LW + 10, 46, 5);
     R.laneHi = sc.add.rectangle(0, 0, 10, RC_LW - 6, 0xfff2a8, 0.35).setOrigin(0, 1).setDepth(1.6);
     R.whip = sc.add.graphics().setDepth(12);
-    rcReset(sc); MODES.race.pin(sc);
+    rcReset(sc); MODES.race.pin!(sc);
   },
   pin(sc: LvScene) {
     const R = sc.rc, p = sc.player, d = rcDepth(R.y), cam = sc.cameras.main;
@@ -358,7 +358,7 @@ MODES.race = {
   update(sc, dt, time) {
     const R = sc.rc, p = sc.player; if (!R) return;
     const s = dt / 1000, inCones = (x: number) => R.cones.some(([a, b]: number[]) => x > a && x < b);
-    if (R.waitT > 0) { R.waitT -= dt; if (R.waitT <= 0) { sc.banner(tr('Руш!'), 40); SFX.play('ready'); } MODES.race.pin(sc); return; }
+    if (R.waitT > 0) { R.waitT -= dt; if (R.waitT <= 0) { sc.banner(tr('Руш!'), 40); SFX.play('ready'); } MODES.race.pin!(sc); return; }
     R.boostT -= dt; R.cd -= dt; R.skidT -= dt; R.slowT -= dt;
     if (R.boostT > 0 && inCones(R.x) && R.skidT <= 0) { R.skidT = 1000; R.boostT = 0; SFX.noise(0.4, 0.1, 1200); sc.cameras.main.shake(200, 0.006); }
     const want = R.done ? 0 : R.skidT > 0 ? 130 : R.slowT > 0 ? 190 : R.boostT > 0 ? RC_FAST : RC_V;
@@ -381,7 +381,7 @@ MODES.race = {
         else { r.slowT = 800; r.x = Math.min(r.x, R.x - 252); r.v = Math.min(r.v, R.v - 30); }
       }
     }
-    MODES.race.pin(sc);
+    MODES.race.pin!(sc);
     if (!R.done && R.x >= R.end) {
       R.done = true; const place = 1 + R.riv.filter((r) => r.x > R.x).length;
       if (place === 1) { R.wreath = rmSpr(sc, p.x, p.y - 150, 'w18_laurel').setDepth(14); sc.tweens.add({ targets: R.wreath, y: p.y - 130, scale: CS * 1.2, duration: 500, ease: 'Back.out' }); SFX.play('check'); sc.time.delayedCall(700, () => { sc.endX = p.x; }); }

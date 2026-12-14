@@ -5,8 +5,9 @@ import type { Game } from '../../engine/game';
 export type LvScene = Game;
 type LvEnt = (sc: LvScene, x: number, y: number, e: LvEntSpec, ei?: number) => void;
 export type LvInput = { left: boolean; right: boolean; jump: boolean; attack: boolean; sup: boolean; down: boolean };
-// [k] stays any: some modes carry their own helpers (pin, tryLasso) and call them as MODES.neck.pin(sc)
-export type LvMode = { create?(sc: LvScene): void; update?(sc: LvScene, dt: number, time: number): void; move?(sc: LvScene, inp: LvInput, dt: number, time: number, onGround: boolean): boolean | void; anim?(sc: LvScene, want: string, onGround: boolean): string | void; attack?(sc: LvScene): boolean | void; respawn?(sc: LvScene, dead?: boolean): void; ahead?: boolean; [k: string]: any };
+export type LvMode = { create?(sc: LvScene): void; update?(sc: LvScene, dt: number, time: number): void; move?(sc: LvScene, inp: LvInput, dt: number, time: number, onGround: boolean): boolean | void; anim?(sc: LvScene, want: string, onGround: boolean): string | void; attack?(sc: LvScene): boolean | void; respawn?(sc: LvScene, dead?: boolean): void; ahead?: boolean;
+  // helpers of one mode that its own code calls: pin (neck, race) keeps the hero on the mount, tryLasso throws the lasso
+  pin?(sc: LvScene): void; tryLasso?(sc: LvScene): boolean };
 export const EXT_ENTS: { [k: string]: LvEnt } = {}, MODES: { [k: string]: LvMode } = {};
 
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal

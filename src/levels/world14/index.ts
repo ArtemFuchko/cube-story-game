@@ -356,7 +356,7 @@ function wsCrates(sc: LvScene, dt: number) {
 MODES.wsLasso = {
   create(sc) { if (sc.crateG) sc.physics.add.collider(sc.player, sc.crateG); sc.lassoCd = 0; },
   // the game swings the sword on ⚔ unless move() takes the frame: so the lasso is thrown here, and attack() then says «no swing»
-  move(sc, c) { return sc.zipping || (c.attack && !sc.attackHeld && sc.player.attacking <= 0 && MODES.wsLasso.tryLasso(sc)); },
+  move(sc, c) { return sc.zipping || (c.attack && !sc.attackHeld && sc.player.attacking <= 0 && MODES.wsLasso.tryLasso!(sc)); },
   tryLasso(sc: LvScene) {
     if (sc.rope || sc.lassoCd > 0) return false;
     const t = wsLassoTarget(sc); if (!t) return false;
