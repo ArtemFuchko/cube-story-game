@@ -18,6 +18,7 @@ export interface GameMob extends Phaser.Types.Physics.Arcade.SpriteWithDynamicBo
   atkR: number;
   beam: Phaser.GameObjects.Image | null;
   blockTxt: Phaser.GameObjects.Text;
+  barCol?: [number, number];
   bossKill: () => void;
   bossReset: () => void;
   cd: number;
