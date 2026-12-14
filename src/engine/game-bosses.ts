@@ -3,7 +3,7 @@ import { CS, GRAV, SFX, TILE, WORLD_H, mixin } from './core';
 import { isSolid } from '../levels/shared/tiles';
 import { camUp, topInset, txt } from '../ui/ui';
 import { Game } from './game';
-import type { GameFx, GameMob } from './game';
+import type { GameBall, GameMob, GameRock, GameShock } from './game';
 declare module './game' {
 interface Game {
   spawnKing(x: number, y: number): void;
@@ -127,7 +127,7 @@ mixin(Game, class {
     const gy = k.body.bottom;
     const b = this.add.image(k.x + (k.flipX ? -60 : 60), gy - 10, 'burst').setScale(0.4).setDepth(20); this.tweens.add({ targets: b, scale: 0.9, alpha: 0, duration: 350, onComplete: () => b.destroy() });
     for (const d of [-1, 1]) {
-      const w: GameFx<Phaser.GameObjects.Sprite> = this.add.sprite(k.x + d * 70, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.75).setDepth(9).play('shockwave');
+      const w = this.add.sprite(k.x + d * 70, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.75).setDepth(9).play('shockwave') as GameShock;
       w.setFlipX(d < 0); w.vx = d * (k.ph2 ? 300 : 250); w.active = true; this.shocks.push(w);
     }
     if (k.slams % 2 === 0) {
@@ -318,7 +318,7 @@ mixin(Game, class {
       k.setVelocityX(0);
       if (k.t <= 0) {
         this.tweens.killTweensOf(this.cannon); this.cannon.setFrame(0).setScale(0.8);
-        const mx = this.cannon.x - 70, b: GameFx<Phaser.GameObjects.Image> = this.add.image(mx, deckY - 16, 'i2_ball').setScale(0.8).setDepth(12); b.vx = -(ph2 ? 400 : 320); b.bt = 0; this.balls.push(b);
+        const mx = this.cannon.x - 70, b = this.add.image(mx, deckY - 16, 'i2_ball').setScale(0.8).setDepth(12) as GameBall; b.vx = -(ph2 ? 400 : 320); b.bt = 0; this.balls.push(b);
         for (let i = 0; i < 6; i++) { const c = this.add.circle(mx - 10, deckY - 40 + Phaser.Math.Between(-12, 12), Phaser.Math.Between(10, 18), 0xe8e8f0, 0.85).setDepth(13); this.tweens.add({ targets: c, x: c.x - Phaser.Math.Between(20, 60), y: c.y - Phaser.Math.Between(10, 40), alpha: 0, scale: 2, duration: 600, onComplete: () => c.destroy() }); }
         this.cameras.main.shake(200, 0.008); SFX.play('sava');
         k.state = 'walk'; k.t = ph2 ? 1500 : 1900;
@@ -420,7 +420,7 @@ mixin(Game, class {
   // sprite x where the golem fits on the arena floor past the islands in front of him, or null
   golemLandX(this: Game, k: GameMob, dir: number) {
     const g = this.L.grid, A = this.L.arena!, bw = k.body.width, rTop = Math.floor((this.floorTop() - k.body.height) / TILE);
-    const free = (c: number) => c >= A.x0 && c <= A.x1 && g.slice(rTop, 9).every((row: any[]) => !isSolid(row[c]));
+    const free = (c: number) => c >= A.x0 && c <= A.x1 && g.slice(rTop, 9).every((row: string[]) => !isSolid(row[c]));
     let c = Math.floor(k.body.center.x / TILE) + dir;
     while (c >= A.x0 && c <= A.x1 && free(c)) c += dir;
     for (; c >= A.x0 && c <= A.x1; c += dir) {
@@ -504,7 +504,7 @@ mixin(Game, class {
       if (k.t <= 0) {
         k.clearTint(); k.setFrame(1); this.cameras.main.shake(380, 0.012); SFX.play('sava');
         const gy = k.body.bottom, b = this.add.image(k.x, gy - 10, 'burst').setScale(0.4).setDepth(20).setTint(0xffb070); this.tweens.add({ targets: b, scale: 1, alpha: 0, duration: 350, onComplete: () => b.destroy() });
-        for (const d of [-1, 1]) { const w: GameFx<Phaser.GameObjects.Sprite> = this.add.sprite(k.x + d * 80, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.75).setDepth(9).setTint(0xffb070).play('shockwave'); w.setFlipX(d < 0); w.vx = d * (ph2 ? 300 : 250); w.active = true; this.shocks.push(w); }
+        for (const d of [-1, 1]) { const w = this.add.sprite(k.x + d * 80, gy + 4, 'shockwave').setOrigin(0.5, 230 / 240).setScale(0.75).setDepth(9).setTint(0xffb070).play('shockwave') as GameShock; w.setFlipX(d < 0); w.vx = d * (ph2 ? 300 : 250); w.active = true; this.shocks.push(w); }
         k.state = 'recover'; k.t = 750;
       }
     } else if (k.state === 'lavaTell') {
@@ -525,12 +525,12 @@ mixin(Game, class {
   throwRock(this: Game, k: GameMob, lead: number) {
     const p = this.player, x0 = k.x + (k.flipX ? -40 : 40), y0 = k.y - 290, T = 0.95;
     const tx = p.x + lead, ty = p.y - 30;
-    const r: GameFx<Phaser.GameObjects.Image> = this.add.image(x0, y0, 'n4_rock').setScale(0.6).setDepth(12); r.vx = (tx - x0) / T; r.vy = (ty - y0 - 0.5 * 1300 * T * T) / T; this.rocks.push(r);
+    const r = this.add.image(x0, y0, 'n4_rock').setScale(0.6).setDepth(12) as GameRock; r.vx = (tx - x0) / T; r.vy = (ty - y0 - 0.5 * 1300 * T * T) / T; this.rocks.push(r);
   }
   rockSplash(this: Game, x: number, gy: number) {
     SFX.play('hit'); this.cameras.main.shake(100, 0.005);
     for (let i = 0; i < 7; i++) { const c = this.add.rectangle(x + Phaser.Math.Between(-16, 16), gy - 14, Phaser.Math.Between(8, 14), Phaser.Math.Between(8, 14), i % 2 ? 0xff8a2a : 0x4a4048).setDepth(13); this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-60, 60), y: c.y - Phaser.Math.Between(20, 60), angle: 180, alpha: 0, duration: 450, onComplete: () => c.destroy() }); }
-    const f: GameFx<Phaser.GameObjects.Sprite> = this.add.sprite(x, gy - 12, 'n4_fireball').setScale(0.38).setDepth(9).play('fireb'); f.splash = true; this.golemFx.push(f);
+    const f = this.add.sprite(x, gy - 12, 'n4_fireball').setScale(0.38).setDepth(9).play('fireb') as Phaser.GameObjects.Sprite & { splash?: boolean }; f.splash = true; this.golemFx.push(f);
     this.tweens.add({ targets: f, alpha: 0, scale: 0.2, duration: 1000, onComplete: () => f.destroy() });
   }
   killGolem(this: Game, k: GameMob) {
@@ -565,7 +565,7 @@ mixin(Game, class {
     const gy = k.body.bottom; this.cameras.main.shake(300, 0.01); SFX.play('ilya');
     const b = this.add.image(k.x, gy - 30, 'burst').setScale(0.5).setDepth(20).setTint(0xb06aff); this.tweens.add({ targets: b, scale: 1.1, alpha: 0, duration: 380, onComplete: () => b.destroy() });
     for (const d of dirs) {
-      const w: GameFx<Phaser.GameObjects.Sprite> = this.add.sprite(k.x + d * 60, gy + 2, 'k5_wave').setOrigin(0.5, 145 / 150).setScale(1.0, 1.3).setDepth(9).play('k5wave');
+      const w = this.add.sprite(k.x + d * 60, gy + 2, 'k5_wave').setOrigin(0.5, 145 / 150).setScale(1.0, 1.3).setDepth(9).play('k5wave') as GameShock;
       w.setFlipX(d < 0); w.vx = d * (k.ph2 ? 330 : 280); w.active = true; this.shocks.push(w);
     }
   }

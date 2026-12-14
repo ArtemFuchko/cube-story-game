@@ -4,7 +4,7 @@ import { isSolid } from '../levels/shared/tiles';
 import { txt } from '../ui/ui';
 import { COOP } from '../online/coop';
 import { Game } from './game';
-import type { GameHero, GameMob } from './game';
+import type { GameChest, GameHero, GameMob } from './game';
 declare module './game' {
 interface Game {
   swing(): void;
@@ -28,7 +28,7 @@ interface Game {
   danceBattle(p: GameHero): void;
   heartStorm(p: GameHero): void;
   golKick(p: GameHero): void;
-  openChest(c: any): void;
+  openChest(c: GameChest): void;
 }
 }
 
@@ -356,7 +356,7 @@ mixin(Game, class {
     this.time.delayedCall(200, () => { ball.setVisible(true).setPosition(p.x + f * 46, p.y - 22); this.cameras.main.shake(120, 0.005); hop(0); });
     this.time.delayedCall(6000, () => { if (ball.active) { targets.forEach(strike); ball.destroy(); } });
   }
-  openChest(this: Game, c: any) {
+  openChest(this: Game, c: GameChest) {
 
     if (this.coop && !this.remoteHit && c.eid != null && !c.opened) COOP.send({ k: 'ch', i: c.eid });
     if (c.opened) return; if (c.secret) return this.openSecret(c); c.opened = true; c.setTexture('chest1'); SFX.play('check'); SFX.play('gem');

@@ -8,7 +8,7 @@ import { mountUp } from '../levels/shared/combat';
 import { releasePointers, txt } from '../ui/ui';
 import { MINI, arenaOf, fitText, myName } from './kit';
 import { NET } from './net';
-import type { Game, GameMob } from '../engine/game';
+import type { Game, GameCoop, GameMob } from '../engine/game';
 export const COOP = {
   sc: null as LvScene | null,
   send(d: CoopData) { NET.send({ t: 'c', d }); },
@@ -35,11 +35,11 @@ export const COOP = {
 
   // ---------- in the level ----------
   setup(sc: LvScene) {
-    this.sc = sc; const c = sc.coop, p = sc.player;
+    this.sc = sc; const c = sc.coop!, p = sc.player;
     c.gone = false; c.tgt = null; c.last = 0; c.ko = false; c.fin = false; c.revCd = 0;
     // the partner's hero, interpolated
     const pp = c.partner.pre || c.partner.hero;
-    sc.partner = heroSprite(sc, p.x - 60, p.y, c.partner.hero, pp, CS).setDepth(9);
+    sc.partner = heroSprite(sc, p.x - 60, p.y, c.partner.hero, pp, CS).setDepth(9) as Game['partner'];
     sc.partner.pre = skinReady(sc, pp) ? pp : c.partner.hero;
     ensureSkin(sc, pp, () => { sc.partner.pre = pp; });
     // name plates over both heroes (the partner's in their colour, mine in gold)
@@ -89,7 +89,7 @@ export const COOP = {
     }
     // the partner is knocked out: walk up and press attack
     const pko = c.tgt && c.tgt.ko && !c.gone, near = pko && Math.abs(P.x - p.x) < 110 && Math.abs(P.y - p.y) < 120;
-    sc.revRing.setVisible(pko).setPosition(P.x, P.y - 30); sc.revTxt.setVisible(pko).setPosition(P.x, P.y - 160);
+    sc.revRing.setVisible(pko as boolean).setPosition(P.x, P.y - 30); sc.revTxt.setVisible(pko as boolean).setPosition(P.x, P.y - 160);
     if (pko) sc.revRing.setStrokeStyle(5, near ? 0xffd23f : 0x7ddc5a, 0.9).setScale(1 + 0.06 * Math.sin(time / 120));
     c.revCd = Math.max(0, c.revCd - dt);
     if (near && p.attacking > 0 && !c.revCd) { c.revCd = 800; this.send({ k: 'rev' }); sc.sparkle(P.x, P.y - 60); SFX.play('check'); sc.banner(tr('Друга піднято!'), 22); }
@@ -107,7 +107,7 @@ export const COOP = {
   // (joined late, respawned at a flag) could never catch up. Far behind: hop next to the partner; a bit behind: 1.6x speed.
   auto(sc: LvScene) { const m = sc.LV && sc.LV.mode; return (m === 'fly' || m === 'glide') ? !!sc.flying : m === 'surf' ? !!sc.riding : m === 'ride'; },
   catchUp(sc: LvScene, dt: number) {
-    const c = sc.coop, p = sc.player, P = sc.partner; sc.catchK = 1;
+    const c = sc.coop!, p = sc.player, P = sc.partner; sc.catchK = 1;
     if (!c.tgt || c.gone || c.tgt.ko || sc.won || sc.ko || sc.bossOn || !this.autoLevel(sc)) return;
     const gap = c.tgt.x - p.x;
     if (gap > 1100 || (gap > 300 && !this.auto(sc))) this.hopTo(sc);
@@ -129,7 +129,7 @@ export const COOP = {
   },
   autoLevel(sc: LvScene) { const m = sc.LV && sc.LV.mode; return m === 'fly' || m === 'glide' || m === 'surf' || m === 'ride'; },
   hopTo(sc: LvScene) {
-    const c = sc.coop, p = sc.player; if (!c.tgt) return;
+    const c = sc.coop!, p = sc.player; if (!c.tgt) return;
     sc.sparkle(p.x, p.y - 60); p.setPosition(c.tgt.x - 120, Math.min(c.tgt.y, WORLD_H - 80)); p.setVelocity(0, 0); p.inv = Math.max(p.inv, 1500);
     if (sc.mount && !sc.flying && typeof mountUp === 'function') mountUp(sc, true);
     if (sc.flyX != null) sc.flyX = Math.max(0, p.x - 200);
@@ -138,7 +138,7 @@ export const COOP = {
   knockOut(sc: LvScene) {
     const p = sc.player;
     // a self-scrolling level leaves a knocked-out hero behind for good: get back up next to the friend instead
-    if (this.autoLevel(sc) && sc.coop.tgt && !sc.coop.tgt.ko) { sc.hearts = 3; sc.hud(); p.hurtT = 0; this.hopTo(sc); return; }
+    if (this.autoLevel(sc) && sc.coop!.tgt && !sc.coop!.tgt.ko) { sc.hearts = 3; sc.hud(); p.hurtT = 0; this.hopTo(sc); return; }
     sc.ko = true; sc.koT = 15000;
     p.hurtT = 1e9; p.inv = 1e9; p.attacking = 0; p.superT = 0; p.setVelocity(0, 0); p.setAngle(-80); p.setTint(0x9a90ae);
     sc.koTxt = txt(sc, p.x, p.y - 150, '', 18, '#ffd23f', 5).setDepth(30);
@@ -154,7 +154,7 @@ export const COOP = {
   },
   onNet(sc: LvScene, m: NetMsg) {
     if (!sc.sys || !sc.sys.settings || !sc.sys.isActive && !sc.scene.isPaused()) return;
-    const c = sc.coop;
+    const c = sc.coop!;
     switch (m.t) {
       case 'c': this.handle(sc, (m.d || {}) as CoopData); break;
       case 'gone': if (!c.gone) { c.gone = true; if (sc.nextWait) sc.nextWait.setAlpha(1); sc.banner(tr('Друг вийшов, граєш сам'), 22); if (sc.ko) this.reviveMe(sc, false); } break;
@@ -163,7 +163,7 @@ export const COOP = {
     }
   },
   handle(sc: LvScene, d: CoopData) {
-    const c = sc.coop, p = sc.player;
+    const c = sc.coop!, p = sc.player;
     sc.remoteHit = true;
     try {
       switch (d.k) {
@@ -191,7 +191,7 @@ export const COOP = {
   },
   // the partner left for good: back to a plain solo run, so someone (or the same friend) can join again
   solo(sc: LvScene) {
-    for (const k of ['partner', 'pVeh', 'myTag', 'pTag', 'revRing', 'revTxt', 'pArrow'] as const) { if (sc[k]) sc[k].destroy(); sc[k] = null; }
+    for (const k of ['partner', 'pVeh', 'myTag', 'pTag', 'revRing', 'revTxt', 'pArrow'] as const) { if (sc[k]) sc[k].destroy(); sc[k] = null!; }
     if (sc.ko) this.reviveMe(sc, false);
     sc.coop = null; sc.coopRoom = null; if (this.sc === sc) this.sc = null; NET.handler = null; NET.close();
   },
@@ -201,7 +201,7 @@ export const COOP = {
     if (!nx || !nx.ready || solo) { SFX.stopMusic(); this.leave(sc); if (nx && nx.ready && nx.id <= PROG.unlocked) sc.scene.start('game', { hero: sc.heroId, level: nx.id }); else sc.scene.start('map', { hero: sc.heroId }); return; }
     this.send({ k: 'next', l: nx.id }); this.go(sc, nx.id);
   },
-  go(sc: LvScene, lvl: number) { const c = sc.coop; SFX.stopMusic(); store.set('mapSel', lvl); sc.scene.start('game', { hero: sc.heroId, level: lvl, coop: { slot: c.slot, room: c.room, partner: c.partner } }); },
+  go(sc: LvScene, lvl: number) { const c = sc.coop!; SFX.stopMusic(); store.set('mapSel', lvl); sc.scene.start('game', { hero: sc.heroId, level: lvl, coop: { slot: c.slot, room: c.room, partner: c.partner } }); },
   leave(sc: LvScene) { NET.send({ t: 'leave' }); setTimeout(() => NET.close(), 150); },
 };
 
@@ -269,7 +269,7 @@ const JOIN = {
     NET.handler = m => {
       if (!gs.sys || gs.coop) return;
       if (m.t === 'room') { info = m; NET.send({ t: 'ready', on: true }); }
-      if (m.t === 'start' && m.coop && info) { gs.coop = { slot: m.you, room: r.room, partner: info.players[1 - m.you] || { name: tr('Друг'), hero: 'sava' } }; COOP.setup(gs); }
+      if (m.t === 'start' && m.coop && info) { gs.coop = { slot: m.you, room: r.room, partner: info.players[1 - m.you] || { name: tr('Друг'), hero: 'sava' } } as GameCoop; COOP.setup(gs); }
     };
     NET.connect({ room: r.room, hero: gs.heroId, pre: skinPre(gs.heroId) });
     // close only my own waiting room: by now NET may already carry a friend's room I'm joining
@@ -383,7 +383,7 @@ export const FRIENDS = {
     if (!document.getElementById('csg-spin-css')) { const st = document.createElement('style'); st.id = 'csg-spin-css'; st.textContent = '@keyframes csgspin{to{transform:rotate(360deg)}}.csg-spin{display:inline-block;width:12px;height:12px;border:3px solid #1c1420;border-top-color:transparent;border-radius:50%;animation:csgspin .8s linear infinite;vertical-align:-2px;margin-right:6px}'; document.head.appendChild(st); }
     const tick = setInterval(() => {
       if (!d.isConnected) return clearInterval(tick);
-      list.querySelectorAll<HTMLButtonElement>('button[data-cool]').forEach(b => { const ms = JOIN.cool(+b.dataset.cool!); if (ms > 0) b.querySelector('[data-s]')!.textContent = Math.ceil(ms / 1000) as any; else { sig = ''; load(); } });
+      list.querySelectorAll<HTMLButtonElement>('button[data-cool]').forEach(b => { const ms = JOIN.cool(+b.dataset.cool!); if (ms > 0) b.querySelector('[data-s]')!.textContent = Math.ceil(ms / 1000) as unknown as string; else { sig = ''; load(); } });
     }, 500);
     await load();
     timer = setInterval(load, 4000);
@@ -440,7 +440,7 @@ export const ARINV = {
   async ping() {
     if (!API.on() || this.busy || document.visibilityState === 'hidden' || !(tg && tg.initData)) return;
     this.busy = true;
-    const top = this.topScene(), k = top ? top.scene.key : '', gs = k === 'game' || k === 'pause' ? game.scene.getScene('game') as any : null;
+    const top = this.topScene(), k = top ? top.scene.key : '', gs = k === 'game' || k === 'pause' ? game.scene.getScene('game') as Game : null;
     const st = gs ? { w: 'level', lvl: gs.levelId, busy: !!(gs.coop && !gs.coop.gone) || !!JOIN.pending } : /^arena/.test(k) ? { w: 'arena', busy: k === 'arenaMatch' || k === 'arenaPause' } : { w: 'menu' };   // a waiting room is not busy: friends can still call; a partner who dropped out frees me again
     try { const r = await API.call('/api/presence', { method: 'POST', body: JSON.stringify(st) }); for (const iv of (r && r.invites) || []) if (this.show(iv)) break; } catch (e) {}
     this.busy = false;
@@ -475,7 +475,7 @@ declare module '../engine/game' {
     pArrowT: Phaser.GameObjects.Text;
     pTag: Phaser.GameObjects.Text;
     pVeh: Phaser.GameObjects.Sprite;
-    partner: any;
+    partner: ReturnType<typeof heroSprite> & { pre: string };
     revRing: Phaser.GameObjects.Arc;
     revTxt: Phaser.GameObjects.Text;
   }
