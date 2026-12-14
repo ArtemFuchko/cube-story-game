@@ -12,6 +12,7 @@ import { NET } from './net';
 import type { ArDrag } from './net';
 import { ARINV } from './coop';
 import type { UiObj } from '../ui/ui';
+import type { LvLevel } from '../levels/shared/types';
 // ---------------- referee: rules of a match (bot matches; the same rules run on the server) ----------------
 // Canonical coordinates: slot 0 spawns on the left. Messages it emits are the same as the server sends.
 interface ArenaSuper { s: number; h: string; x: number; y: number; f: number; at: number; done: boolean; tx?: number }
@@ -262,7 +263,7 @@ export class ArenaMatch extends Phaser.Scene {
   declare statAid: number; declare statT0: number; declare phase: string; declare hp: number[]; declare sup: number[]; declare wins: number[]; declare round: number; declare left: number; declare gold: boolean;
   declare fx: ArenaFx[]; declare ov: UiObj[] | null; declare ref: ArenaRef | null; declare ended: boolean; declare sendT: number; declare trail: number[]; declare invUntil: number[]; declare bannerN: number;
   declare botAI: { t: number; plan: string; atkCd: number; planT: number; supT: number }; declare waitOv: UiObj[] | null; declare pingMs: number; declare startedAt: number;
-  declare geo: ArenaGeo; declare LV: any; declare bg: ReturnType<typeof bgLayers>; declare me: Fighter; declare opp: any; declare F: any[]; declare keys: any; declare send: (s: number, m: ArenaClientMsg) => void;
+  declare geo: ArenaGeo; declare LV: LvLevel; declare bg: ReturnType<typeof bgLayers>; declare me: Fighter; declare opp: any; declare F: any[]; declare keys: any; declare send: (s: number, m: ArenaClientMsg) => void;
   declare solids: Phaser.Physics.Arcade.StaticGroup; declare walls: Phaser.Physics.Arcade.StaticGroup; declare dispSolid: (dc: number, r: number) => boolean; declare spawnL: number; declare spawnR: number;
   declare ui: Phaser.GameObjects.Container; declare hudG: Phaser.GameObjects.Graphics; declare hudSide: any[]; declare timerG: Phaser.GameObjects.Graphics; declare timerT: Phaser.GameObjects.Text; declare roundT: Phaser.GameObjects.Text;
   declare pingG: Phaser.GameObjects.Graphics; declare pingT: Phaser.GameObjects.Text; declare pingPos: number[]; declare btn: { [id: string]: ArenaTouchBtn }; declare superRing: Phaser.GameObjects.Graphics;
@@ -323,8 +324,8 @@ export class ArenaMatch extends Phaser.Scene {
       for (let y = 0; y < ROWS; y++) {
         const c = L.grid[y][sc], py = y * TILE;
         if (c === '#') { const top = y === 0 || L.grid[y - 1][sc] !== '#'; this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles['#'][top ? 0 : 1]).setDisplaySize(TILE, TILE).refreshBody(); }
-        else if (LV.tiles[c] && c !== '#') this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c]).setDisplaySize(TILE, TILE).refreshBody();
-        else if (c === 'L' || c === 'W') { const lv = c === 'L' ? (LV.lava || ['tile_lava']) : LV.water; this.add.image(px + TILE / 2, py + TILE / 2, lv[0], 0).setDisplaySize(TILE, TILE).setDepth(5); }
+        else if (LV.tiles[c] && c !== '#') this.solids.create(px + TILE / 2, py + TILE / 2, LV.tiles[c] as string).setDisplaySize(TILE, TILE).refreshBody();
+        else if (c === 'L' || c === 'W') { const lv = c === 'L' ? (LV.lava || ['tile_lava']) : LV.water!; this.add.image(px + TILE / 2, py + TILE / 2, lv[0], 0).setDisplaySize(TILE, TILE).setDepth(5); }
       }
     }
     for (const e of L.ents) if (e.type === 'mast') { const x = e.x * TILE + TILE / 2; this.add.image(this.mir ? geo.M - x : x, e.row * TILE, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1).setFlipX(this.mir); }
@@ -801,7 +802,7 @@ class ArenaPause extends Phaser.Scene {
 // ---------------- result (mockup 05) ----------------
 class ArenaResult extends Phaser.Scene {
   declare d: MatchResultData & { wins: number[] }; declare oppRematch: boolean; declare meRematch: boolean; declare bg: ReturnType<typeof bgLayers>; declare winner: Phaser.GameObjects.Sprite; declare loser: Phaser.GameObjects.Sprite;
-  declare bubbleSpr: Phaser.GameObjects.Sprite; declare bubbleUp: number; declare rem: any; declare badgeY: number; declare bx: number;
+  declare bubbleSpr: Phaser.GameObjects.Sprite; declare bubbleUp: number; declare rem: ReturnType<typeof arBtn>; declare badgeY: number; declare bx: number;
   constructor() { super('arenaResult'); }
   init(d: MatchResultData & { wins: number[] }) { this.d = d; this.oppRematch = false; this.meRematch = false; }
   create() {
@@ -882,7 +883,7 @@ export function botHero(not: string) { const o = HEROES.filter(h => h.id !== not
 // ---------------- arena menu (mockup 01) ----------------
 class ArenaMenu extends Phaser.Scene {
   declare sel: number; declare hero: string; declare bd: LevelBackdrop; declare cardG: any[]; declare cardDims: { cw: number; chh: number; cy: number }; declare heroCards: any[];
-  declare invB: any; declare quickB: any; declare busy: boolean;
+  declare invB: ReturnType<typeof arBtn>; declare quickB: ReturnType<typeof arBtn>; declare busy: boolean;
   constructor() { super('arenaMenu'); }
   preload() { loadArenaThumbs(this); this.sel = +store.get('arenaLvl')! || 1; if (!ARENAS.some(a => a.lvl === this.sel)) this.sel = 1; loadWorldArt(this, [this.sel]); }
   create() {

@@ -564,7 +564,7 @@ for (const k of ['showWait', 'hideWait', 'spark', 'cleanup', 'autoPause']) (Foot
 
 // ---------------- result ----------------
 class FootResult extends Phaser.Scene {
-  declare d: MatchResultData & { sc: number[] }; declare meRematch: boolean; declare oppRematch: boolean; declare bg: ReturnType<typeof bgLayers>; declare rem: any;
+  declare d: MatchResultData & { sc: number[] }; declare meRematch: boolean; declare oppRematch: boolean; declare bg: ReturnType<typeof bgLayers>; declare rem: ReturnType<typeof arBtn>;
   constructor() { super('footResult'); }
   init(d: MatchResultData & { sc: number[] }) { this.d = d; this.meRematch = false; }
   create() {
