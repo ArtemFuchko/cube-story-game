@@ -3,7 +3,7 @@ import { CS, JUMP, RUN, SFX, TILE, WORLD_H } from '../../engine/core';
 import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
 import type { LvEntSpec, LvInput, LvScene } from '../shared/types';
 import { stompCheck } from '../shared/combat';
-import { updatePlats } from '../world4/mechanics';
+import { updatePlats } from '../shared/platforms';
 
 MODE_KEYS.push('aq', 'ts', 'rc', 'rcRiv', 'rmFx', 'rmAmph', 'csHatch');
 export const RM_GY = 9 * TILE;

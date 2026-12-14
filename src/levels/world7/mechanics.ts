@@ -4,7 +4,7 @@ import { EXT_ENTS, MODES, MODE_KEYS } from '../shared/types';
 import type { LvScene } from '../shared/types';
 import { isSolid } from '../shared/tiles';
 import { clearShots, updateShots } from '../shared/combat';
-import { updateDarts, updateLevers } from '../world4/mechanics';
+import { updateDarts, updateLevers } from '../shared/traps';
 
 MODE_KEYS.push('vines', 'held', 'grabCd', 'lavaY', 'lavaImg', 'lavaEdge', 'zones', 'rockfalls', 'leaves', 'crocs', 'raftLand', 'raftX', 'raftY', 'raftShore');
 
