@@ -16,7 +16,7 @@ function continueLevel() {
   return L;
 }
 export class Home extends Phaser.Scene {
-  declare going: boolean; declare bd: LevelBackdrop; declare walletTxt: any;
+  declare going: boolean; declare bd: LevelBackdrop; declare walletTxt: GemText;
   constructor() { super('home'); }
   create() {
     this.going = false;   // the scene object is reused: a previous «Продовжити» must not lock the buttons
@@ -62,15 +62,15 @@ export class Home extends Phaser.Scene {
 }
 
 // ---------------- menu: choose a hero ----------------
-interface HeroCard { h: (typeof HEROES)[number]; ring: Phaser.GameObjects.Ellipse; spr: any; nm: any; sup: any; hg?: Phaser.GameObjects.Image; hz?: Phaser.GameObjects.Zone; picking?: boolean }
+interface HeroCard { h: (typeof HEROES)[number]; ring: Phaser.GameObjects.Ellipse; spr: ReturnType<typeof heroSprite>; nm: Phaser.GameObjects.Text; sup: Phaser.GameObjects.Text; hg?: Phaser.GameObjects.Image; hz?: Phaser.GameObjects.Zone; picking?: boolean }
 export class Menu extends Phaser.Scene {
   declare keepIdx: number | null; declare wardrobe: Phaser.GameObjects.GameObject[] | null; declare snapTw: Phaser.Tweens.Tween | null; declare picked: boolean; declare buying: boolean;
   declare drag: { x0: number; y0: number; s0: number; t0: number; moved: boolean; lx: number; lt: number; v: number } | null;
-  declare bg: Phaser.GameObjects.TileSprite[]; declare sp: number; declare idx: number; declare scrollX: number; declare heroSprites: { [id: string]: any }; declare cards: HeroCard[];
-  declare arrows: { t: any; z: Phaser.GameObjects.Zone }[]; declare dots: Phaser.GameObjects.Arc[]; declare walletTxt: any; declare arenaBtn: any; declare wardrobeHero: HeroCard['h'];
+  declare bg: Phaser.GameObjects.TileSprite[]; declare sp: number; declare idx: number; declare scrollX: number; declare heroSprites: { [id: string]: ReturnType<typeof heroSprite> }; declare cards: HeroCard[];
+  declare arrows: { t: Phaser.GameObjects.Text; z: Phaser.GameObjects.Zone }[]; declare dots: Phaser.GameObjects.Arc[]; declare walletTxt: GemText; declare arenaBtn: ReturnType<typeof arBtn>; declare wardrobeHero: HeroCard['h'];
   declare wdScroll: number | null; declare wdTop: Phaser.Cameras.Scene2D.Camera | null; declare topSet: Set<Phaser.GameObjects.GameObject>; declare wdCam: Phaser.Cameras.Scene2D.Camera | null; declare wdCleanup: (() => void) | null;
   constructor() { super('menu'); }
-  init(d: any) { this.keepIdx = d && d.idx != null ? d.idx : null; this.wardrobe = null; this.drag = null; this.snapTw = null; this.picked = false; }
+  init(d: { idx?: number }) { this.keepIdx = d && d.idx != null ? d.idx : null; this.wardrobe = null; this.drag = null; this.snapTw = null; this.picked = false; }
   create() {
     const w = this.scale.width;
     SFX.playMusic(this, 'music_menu');
@@ -403,9 +403,9 @@ function gemAmount(scene: Phaser.Scene, x: number, y: number, n: number, size: n
 // ---------------- world map ----------------
 export class WorldMap extends Phaser.Scene {
   declare heroId: string; declare pageReq: number | null; declare selI: number; declare page: number; declare bd: LevelBackdrop; declare sw: { x: number; y: number } | null;
-  declare pts: { x: number; y: number }[]; declare selRing: Phaser.GameObjects.Arc; declare locked: boolean; declare playB: any; declare hero: any; declare heroTw: Phaser.Tweens.Tween; declare going: boolean;
+  declare pts: { x: number; y: number }[]; declare selRing: Phaser.GameObjects.Arc; declare locked: boolean; declare playB: ReturnType<typeof button>; declare hero: ReturnType<typeof heroSprite>; declare heroTw: Phaser.Tweens.Tween; declare going: boolean;
   constructor() { super('map'); }
-  init(d: any) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.pageReq = d && d.page != null ? d.page : null; }
+  init(d: { hero?: string; page?: number }) { this.heroId = (d && d.hero) || store.get('hero') || 'sava'; this.pageReq = d && d.page != null ? d.page : null; }
   create() {
     const w = this.scale.width, top = Math.max(0, topInset() - 20);
     SFX.playMusic(this, 'music_menu');
