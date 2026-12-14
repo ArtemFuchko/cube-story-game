@@ -117,6 +117,8 @@ export function button(scene: Phaser.Scene, x: number, y: number, label: string,
   const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (x: number, y?: number) => { sf(x, y); z.setScrollFactor(x, y); g.setScrollFactor(x, y); t.setScrollFactor(x, y); return c; };
   return c;
 }
+// any display object kept in an overlay or a HUD list: they all get depth, scroll factor, visibility and destroy
+export type UiObj = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Depth & Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Visible & Phaser.GameObjects.Components.AlphaSingle & Phaser.GameObjects.Components.Transform;
 export function bgLayers(scene: Phaser.Scene, lvl = 1) {
   const w = scene.scale.width;
   const lk = LOOK[lvl] || LOOK[0];

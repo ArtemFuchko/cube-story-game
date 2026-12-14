@@ -5,6 +5,7 @@ import type { LvEntSpec, LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
 import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { COOP } from '../online/coop';
+import type { UiObj } from '../ui/ui';
 // _crop is Phaser's own crop rect (set by setCrop), not in its public types
 export type GameHero = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & {
   _crop: { height: number }; atkDur: number; attacking: number; dash: boolean; extX: number | null; facing: number; hitSet: Set<unknown>; hurtT: number; inv: number;
@@ -357,7 +358,7 @@ export class Game extends Phaser.Scene {
     if (c.opened || this.won) return; c.opened = true; c.setTexture('chest1'); SFX.play('win'); this.cameras.main.flash(300, 255, 240, 160);
     PROG.secretSkins = true; saveProg();
     for (let i = 0; i < 3; i++) this.time.delayedCall(i * 160, () => this.sparkle(c.x + Phaser.Math.Between(-30, 30), c.y - 40));
-    const w = this.scale.width, objs: any[] = [];
+    const w = this.scale.width, objs: UiObj[] = [];
     objs.push(this.add.rectangle(0, 0, w, H, 0x1c1420, 0.7).setOrigin(0));
     objs.push(txt(this, w / 2, 90, tr('Секретні скіни відкрито!'), 38, '#ffd23f', 10));
     const withSecret = HEROES.filter(h => SECRET_PRE[h.id as keyof typeof SECRET_PRE]);

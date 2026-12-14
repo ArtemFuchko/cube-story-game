@@ -7,6 +7,7 @@ import { bgLayers, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { AR, AR_GOLD, AR_INK, AR_PANEL, MINI, arAvatar, arBtn, arGround, arPanel, arToast, ballIcon, botReward, fitText, myName, winnerCrown } from './kit';
 import { NET } from './net';
 import { ArenaMatch, Fighter, RemoteFighter, botHero } from './arena';
+import type { UiObj } from '../ui/ui';
 const FB: { [k: string]: number } = { W: 960, G: AR.G, R: 22, GOAL_W: 96, BAR_H: 8, MATCH: 120000, GO: 1600, GOAL_MS: 2400, GRAV: 1300, KICK_VX: 620, KICK_VY: 380,
   SUP_VX: 1100, REACH: 80, BLOCK_MS: 6000, BLOCK_MAX: 3, RELOAD_MS: 8000, GOAL_COLS: 3, TRAP_FROM: 20000, COLS: 20, STEP: 10 };
 FB.BAR_Y = FB.G - 144;
@@ -215,9 +216,9 @@ const footArt = (hero: string): string[] => FB_OWN.includes(hero) ? ['idle', 'ru
 class FootMatch extends Phaser.Scene {
   declare d: MatchData; declare mode: string; declare lvl: number; declare slot: number; declare op: number; declare mir: boolean;
   declare phase: string; declare score: number[]; declare sup: number[]; declare left: number; declare gold: boolean; declare ended: boolean;
-  declare sendT: number; declare ballS: (BallMsg & { at: number }) | null; declare blockSpr: FbBlockSpr[]; declare blkUsed: number[]; declare reloadEnd: number[]; declare waitOv: any[] | null; declare held: any; declare laughT: number; declare spin: number;
+  declare sendT: number; declare ballS: (BallMsg & { at: number }) | null; declare blockSpr: FbBlockSpr[]; declare blkUsed: number[]; declare reloadEnd: number[]; declare waitOv: UiObj[] | null; declare held: any; declare laughT: number; declare spin: number;
   declare bot: { kickCd: number; buildCd: number; jumpCd: number }; declare botHeld: any;
-  declare bg: any[]; declare me: any; declare opp: any; declare F: any[]; declare rings: Phaser.GameObjects.Ellipse[]; declare keys: Record<string, Phaser.Input.Keyboard.Key> | null;
+  declare bg: ReturnType<typeof bgLayers>; declare me: any; declare opp: any; declare F: any[]; declare rings: Phaser.GameObjects.Ellipse[]; declare keys: Record<string, Phaser.Input.Keyboard.Key> | null;
   declare ref: FootRef; declare send: (m: FootClientMsg) => void;
   declare solids: Phaser.Physics.Arcade.StaticGroup; declare blockG: Phaser.Physics.Arcade.StaticGroup; declare goals: Phaser.GameObjects.Image[];
   declare ghost: Phaser.GameObjects.Graphics; declare reloadG: Phaser.GameObjects.Graphics; declare trapG: Phaser.GameObjects.Graphics;
@@ -401,7 +402,7 @@ class FootMatch extends Phaser.Scene {
     let tx = FB.W / 2 - w / 2;
     if (w < FB.W + 40) { const fx = this.me ? this.me.x * 0.6 + this.ball.x * 0.4 : FB.W / 2; tx = Phaser.Math.Clamp(fx - w / 2, -20, FB.W + 20 - w); }
     cam.scrollX = snap ? tx : cam.scrollX + (tx - cam.scrollX) * 0.12;
-    this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par);
+    this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par!);
   }
   // the ball is drawn ahead of the last snapshot along its flight, then eased in: no jumps at 20 updates a second
   drawBall(dt: number) {
@@ -563,7 +564,7 @@ for (const k of ['showWait', 'hideWait', 'spark', 'cleanup', 'autoPause']) (Foot
 
 // ---------------- result ----------------
 class FootResult extends Phaser.Scene {
-  declare d: MatchResultData & { sc: number[] }; declare meRematch: boolean; declare oppRematch: boolean; declare bg: any[]; declare rem: any;
+  declare d: MatchResultData & { sc: number[] }; declare meRematch: boolean; declare oppRematch: boolean; declare bg: ReturnType<typeof bgLayers>; declare rem: any;
   constructor() { super('footResult'); }
   init(d: MatchResultData & { sc: number[] }) { this.d = d; this.meRematch = false; }
   create() {
