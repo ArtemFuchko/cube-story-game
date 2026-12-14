@@ -99,7 +99,7 @@ function updateGeysers(sc: LvScene, time: number) {
   }
   for (const g of sc.geys || []) if (!g.on) g.burst = false;
 }
-const inGeyser = (sc: LvScene) => (sc.geys || []).some((g: any) => g.on && g.lift);
+const inGeyser = (sc: LvScene) => (sc.geys || []).some((g: LvScene) => g.on && g.lift);
 // the ground wave of a stomp: rolls along the floor, hurts the hero if he stands on the ground row; stops at a pit
 function addWave(sc: LvScene, x: number, dir: number, v = 400) {
   const im = sc.add.sprite(x, GROUND_Y + 2, 'w10_wave', 0).setOrigin(0.5, 280 / 300).setScale(CS * 1.3).setFlipX(dir < 0).setDepth(12);

@@ -54,7 +54,7 @@ export function fitText(t: any, maxW: number, o: FitOpts = {}) {
   t.fitShown = t.text;
   return t;
 }
-interface ArBtnOpts { w?: number; h?: number; fill?: number; size?: number; col?: string; icon?: (scene: any, x: number, y: number) => any }
+interface ArBtnOpts { w?: number; h?: number; fill?: number; size?: number; col?: string; icon?: (scene: Phaser.Scene, x: number, y: number) => any }
 export function arBtn(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, o: ArBtnOpts = {}) {
   const w = o.w || 240, h = o.h || 60, c: any = scene.add.container(x, y), g = scene.add.graphics();
   const draw = (fill: number) => {
@@ -71,7 +71,7 @@ export function arBtn(scene: Phaser.Scene, x: number, y: number, label: string, 
   c.setLabel = (s: string) => { fitText(t, maxW, { full: s, minSize: 12 }); if (ic) { const nx = -t.width * t.scaleX / 2 - 6; ic.x += nx - icX; icX = nx; } return c; };
   c.add(z); c.g = g; c.t = t; c.z = z; c.draw = draw;
   z.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); if (c.disabled) return; SFX.unlock(); SFX.play('click'); c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
-  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (a: number, b?: number) => { sf(a, b); c.list.forEach((o2: any) => o2.setScrollFactor && o2.setScrollFactor(a, b)); return c; };
+  const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (a: number, b?: number) => { sf(a, b); c.list.forEach((o2: Phaser.GameObjects.Sprite) => o2.setScrollFactor && o2.setScrollFactor(a, b)); return c; };
   // c.disabled, not c.off: off() is the container's EventEmitter method, so c.off was always truthy and every button ignored taps
   c.setEnabled = (on: boolean) => { c.disabled = !on; c.setAlpha(on ? 1 : 0.55); return c; };
   return c;
@@ -248,7 +248,7 @@ export function botReward(win: boolean) {
 }
 
 // MINI[mode] = { name, icon(scene, x, y, s), scene, bot(scene, lvl, hero) } — mode is the server room mode
-interface MiniGame { name: string; icon: (scene: any, x: number, y: number, s?: number) => any; scene: string; bot: (scene: any, lvl: number, hero: string) => void; rules?: string }
+interface MiniGame { name: string; icon: (scene: Phaser.Scene, x: number, y: number, s?: number) => any; scene: string; bot: (scene: Phaser.Scene, lvl: number, hero: string) => void; rules?: string }
 export const MINI: { [mode: string]: MiniGame } = {};
 export const miniOrder = () => Object.keys(MINI);
 

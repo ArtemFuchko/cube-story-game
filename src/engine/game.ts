@@ -5,6 +5,7 @@ import type { LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
 import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { COOP } from '../online/coop';
+import type { LvEntSpec } from '../levels/shared/types';
 // _crop is Phaser's own crop rect (set by setCrop), not in its public types
 export type GameHero = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody & {
   _crop: { height: number }; atkDur: number; attacking: number; dash: boolean; extX: number | null; facing: number; hitSet: Set<unknown>; hurtT: number; inv: number;
@@ -118,7 +119,7 @@ export class Game extends Phaser.Scene {
     solidEdges(this, this.levelId, (c: number, r: number) => c >= 0 && c < L.W && isSolid(L.grid[r][c]) && !'IRG'.includes(L.grid[r][c]) && !(L.grid[r][c] === '=' && inArena(c)) && L.grid[r][c], 0, L.W - 1);
     // entities
     this.mobs = this.physics.add.group() as GameGroup<GameMob>; this.dias = this.physics.add.staticGroup() as Game['dias']; this.checks = []; this.chests = this.physics.add.staticGroup() as Game['chests'];
-    this.totalGems = L.ents.filter((e: any) => e.type === 'd').length;
+    this.totalGems = L.ents.filter((e: LvEntSpec) => e.type === 'd').length;
     let start = { x: 3 * TILE, y: 9 * TILE };
     this.mobTotal = 0;
     for (const [ei, e] of L.ents.entries()) {

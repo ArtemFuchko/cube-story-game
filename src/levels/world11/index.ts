@@ -197,7 +197,7 @@ MODES.storm = {
 // The holds sit left of the deck, out of sight, so the finish line never touches them.
 function buildLevel51() {
   const O = 72, b = mk(O + 200), G = b.G, holes = [[40, 42], [96, 98], [152, 154]], rooms: { x0: number; exitX: number }[] = [];
-  const ent = (t: string, x: number, row?: number, ex?: any) => b.ent(t, x + O, row, ex), gems = (a: number, e: number, row: number) => b.gems(a + O, e + O, row), plat = (a: number, e: number, row: number, ch?: string) => b.plat(a + O, e + O, row, ch);
+  const ent = (t: string, x: number, row?: number, ex?: Phaser.GameObjects.Sprite) => b.ent(t, x + O, row, ex), gems = (a: number, e: number, row: number) => b.gems(a + O, e + O, row), plat = (a: number, e: number, row: number, ch?: string) => b.plat(a + O, e + O, row, ch);
   b.ground(0, O - 1, 'S', 0); b.ground(O, O + 199);
   holes.forEach(([a, e], i) => {
     for (let x = a + O; x <= e + O; x++) for (let y = G; y < ROWS; y++) b.set(x, y, '.');
@@ -222,7 +222,7 @@ function buildLevel51() {
 const LANES = [{ y: 262, k: 0.3, v: 34 }, { y: 334, k: 0.42, v: 50 }, { y: 424, k: 0.56, v: 66 }];
 const BALL_G = 650, SINK_NEED = 6;
 const aimAng = (i: number) => 0.15 + i * 0.2;
-function muzzle(spr: any, i: number) { const a = aimAng(i); return [spr.x + prOff(Math.cos(a) * 322), spr.y + prOff(-154 - Math.sin(a) * 322), a]; }
+function muzzle(spr: Phaser.GameObjects.Sprite, i: number) { const a = aimAng(i); return [spr.x + prOff(Math.cos(a) * 322), spr.y + prOff(-154 - Math.sin(a) * 322), a]; }
 function shipBox(s: any) {
   if (s.raft) return { l: s.spr.x - 70 * s.k, r: s.spr.x + 70 * s.k, t: s.spr.y - 130 * s.k, b: s.spr.y };
   const W = 160 + s.size * 90; return { l: s.spr.x - (W + 40) * 0.45 * s.k, r: s.spr.x + (W + 40) * 0.45 * s.k, t: s.spr.y - (320 + s.size * 30) * 0.45 * s.k, b: s.spr.y };
@@ -408,7 +408,7 @@ MODES.launch = {
       sc.trailT -= dt; if (sc.trailT <= 0) { sc.trailT = 50; const c = sc.add.circle(p.x, p.y - 40, 9, 0xf0eee8, 0.8).setDepth(9); sc.tweens.add({ targets: c, alpha: 0, scale: 1.8, duration: 380, onComplete: () => c.destroy() }); }
       if (p.body.blocked.down) {
         sc.flyBall = false; ballPivot(p, false); p.setVelocityX(0); sc.puff(p.x, p.y); SFX.play('jump');
-        const r = (sc.rings || []).find((r: any) => Math.abs(p.x - r.x) < 70 && Math.abs(p.y - r.y) < 30); if (r) { sc.sparkle(r.x, r.y - 30); SFX.play('check'); }
+        const r = (sc.rings || []).find((r: Phaser.GameObjects.Sprite) => Math.abs(p.x - r.x) < 70 && Math.abs(p.y - r.y) < 30); if (r) { sc.sparkle(r.x, r.y - 30); SFX.play('check'); }
       } else if (p.y > WORLD_H - 30 && !sc.respawning) {
         // a miss: a splash, then back into the last cannon, no heart lost
         splash(sc, p.x, WORLD_H - 40); sc.flyBall = false; ballPivot(p, false);

@@ -114,7 +114,7 @@ EXT_ENTS.shower = (sc, x, y) => {
   g.fillStyle(0x4a9ad0, 1); g.fillRect(x - 21, y - 137, 30, 10);
   (sc.aqShowers = sc.aqShowers || []).push({ x: x - 6, y, fill: 0 });
 };
-function aqShowerFx(sc: LvScene, g: any, time: number) {
+function aqShowerFx(sc: LvScene, g: LvScene, time: number) {
   for (const s of sc.aqShowers || []) for (let i = 0; i < 8; i++) {
     const k = ((time / 520 + i / 8) % 1), yy = s.y - 124 + k * 120;
     g.fillStyle(0x8ae8f8, 0.85); g.fillRect(s.x - 12 + (i % 4) * 8, yy, 3, 12);
@@ -187,7 +187,7 @@ MOBS.apel = { tex: 'w20_pel', body: [130, 80, 180, 100], hp: 2, speed: 0, rate: 
 // goodUp, img and spin are set right after the fork is made
 type AqFork = { at: number; alt: { x: number; y: number }[]; good: boolean; goodUp: boolean; img: Phaser.GameObjects.Sprite; spin: number };
 EXT_ENTS.ride = (sc, x, y, e) => {
-  const px = (q: any) => ({ x: q[0] * TILE, y: q[1] * TILE });
+  const px = (q: number[]) => ({ x: q[0] * TILE, y: q[1] * TILE });
   const R = { pts: e.pts!.map(px), forks: (e.forks || []).map(f => ({ at: f.at, alt: f.alt.map(px), good: f.good !== false }) as AqFork) };
   for (const f of R.forks) {
     const F = R.pts[f.at];
@@ -203,7 +203,7 @@ function aqValveFrame(f: AqFork) { const up = f.good === f.goodUp; f.img.setFram
 function aqDrawChutes(sc: LvScene) {
   const g = sc.aqChuteG = sc.add.graphics().setDepth(5);
   const line = (pts: any, w: number, col: number, dy = 0) => { g.lineStyle(w, col, 1); g.beginPath(); g.moveTo(pts[0].x, pts[0].y + dy); for (const q of pts.slice(1)) g.lineTo(q.x, q.y + dy); g.strokePath(); };
-  const chute = (pts: any) => { line(pts, 30, 0x1c1420); line(pts, 22, 0xffd23f); line(pts, 6, 0xd8a420, 6); line(pts, 8, 0x3ac8e8, -3); line(pts, 2, 0xffffff, -8); };
+  const chute = (pts: number[]) => { line(pts, 30, 0x1c1420); line(pts, 22, 0xffd23f); line(pts, 6, 0xd8a420, 6); line(pts, 8, 0x3ac8e8, -3); line(pts, 2, 0xffffff, -8); };
   const poles = (pts: any) => { for (let i = 0; i < pts.length - 1; i += 2) { const q = pts[i], gb = sc.groundBelow(q.x, q.y + 30), gy = gb === q.y + 30 ? WORLD_H : gb; g.fillStyle(0x1c1420, 1); g.fillRect(q.x - 6, q.y + 10, 12, Math.max(0, gy - q.y)); g.fillStyle(0xe8eef2, 1); g.fillRect(q.x - 3, q.y + 12, 6, Math.max(0, gy - q.y - 4)); } };
   for (const R of sc.aqRides || []) {
     poles(R.pts);
@@ -237,7 +237,7 @@ function aqRideMove(sc: LvScene, dt: number) {
   const step = r.v * dt / 1000;
   if (dist <= step) {
     p.setPosition(T.x, T.y - 4);
-    const f = r.main && r.R.forks.find((q: any) => q.at === r.ti);
+    const f = r.main && r.R.forks.find((q: string) => q.at === r.ti);
     if (f && !f.good) { r.path = [T, ...f.alt]; r.ti = 1; r.main = false; SFX.tone(400, 250, 0.15, 'square', 0.04); }
     else r.ti++;
     if (r.ti >= r.path.length) { aqRideEnd(sc, !r.main); return; }
@@ -252,7 +252,7 @@ function aqRideMove(sc: LvScene, dt: number) {
 // the attack button on a slide turns the tap of the next fork
 function aqTap(sc: LvScene) {
   const r = sc.aqRide; if (!r || !r.main) return;
-  const f = r.R.forks.find((q: any) => q.at >= r.ti); if (!f) return;
+  const f = r.R.forks.find((q: string) => q.at >= r.ti); if (!f) return;
   f.good = !f.good; f.spin = 1 - f.spin; aqValveFrame(f);
   sc.tweens.add({ targets: f.img, scaleX: AQS * 1.5, scaleY: AQS * 1.5, yoyo: true, duration: 110 });
   SFX.tone(700, 1000, 0.08, 'square', 0.04); sc.sparkle(f.img.x, f.img.y - 75);

@@ -335,7 +335,7 @@ function cakeUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   // testers did not see that the candles are the target: an arrow bobs over the nearest lit one until the first hit
   if (!k.candleHit && lit.length) {
     if (!sc.cakeArrow || !sc.cakeArrow.active) { const g = sc.cakeArrow = cakeFx(sc, sc.add.graphics().setDepth(14)); g.fillStyle(0xffe040).lineStyle(4, 0x3a1a2a).fillTriangle(-22, -32, 22, -32, 0, 0).strokeTriangle(-22, -32, 22, -32, 0, 0); }
-    const c = lit.reduce((a: any, b: any) => (Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a));
+    const c = lit.reduce((a: Phaser.GameObjects.Sprite, b: Phaser.GameObjects.Sprite) => (Math.abs(b.x - p.x) < Math.abs(a.x - p.x) ? b : a));
     sc.cakeArrow.setPosition(c.x, c.y - 72 - Math.abs(Math.sin(time / 180)) * 18);
   } else if (sc.cakeArrow && sc.cakeArrow.active) sc.cakeArrow.destroy();
   // fireballs from a lit candle (it flares up first)

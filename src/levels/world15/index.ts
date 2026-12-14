@@ -11,6 +11,7 @@ import { bossBase, bossDown, clearShots, shoot, stompCheck, updateShots } from '
 import { makeTreasure } from '../world2/index';
 import { updatePlats } from '../world4/index';
 import type { LevelBuilder } from '../shared/builder';
+import type { GameMob } from '../../engine/game';
 
 WORLDS.push({ name: tr('Зачарований ліс') });
 const W15 = ['w15_far', 'w15_mid', 'w15_mosstop', 'w15_soil', 'w15_root', 'w15_crack', 'w15_rune', 'w15_stonetop', 'w15_mushcap', 'w15_branch',
@@ -163,7 +164,7 @@ function frStonesHome(sc: LvScene, dt: number, all?: boolean) {
   for (const s of sc.sstones || []) {
     if (s.x === s.hx && s.y === s.hy) { s.awayT = 0; continue; }
     const heroAtHome = Math.abs(p.x - s.hx) < 70 && Math.abs(p.body.bottom - s.hy) < 120, heroOnIt = Math.abs(p.x - s.x) < 50 && Math.abs(p.body.bottom - (s.y - TILE)) < 10;
-    const taken = (sc.sstones || []).some((o: any) => o !== s && Math.abs(o.x - s.hx) < 30 && Math.abs(o.y - s.hy) < 30);
+    const taken = (sc.sstones || []).some((o: Phaser.GameObjects.Sprite) => o !== s && Math.abs(o.x - s.hx) < 30 && Math.abs(o.y - s.hy) < 30);
     s.awayT = heroAtHome || heroOnIt || taken ? 0 : s.awayT + dt;
     if (all || s.awayT > 4000) { sc.sparkle(s.x, s.y - 24); frStoneTo(s, s.hx, s.hy); sc.sparkle(s.x, s.y - 24); s.awayT = 0; if (!all) SFX.tone(900, 1300, 0.12, 'sine', 0.04); }
   }
@@ -368,13 +369,13 @@ EXT_ENTS.wizard = (sc, x, y) => {
 };
 function wzClear(sc: LvScene) {
   for (const o of sc.frOrbs || []) o.img.destroy(); sc.frOrbs = [];
-  for (const w of sc.fwalls || []) if (!w.broken && w.boss) { w.broken = true; w.tiles.forEach((t: any) => t.destroy()); }
+  for (const w of sc.fwalls || []) if (!w.broken && w.boss) { w.broken = true; w.tiles.forEach((t: Phaser.GameObjects.Sprite) => t.destroy()); }
   if (sc.frTrap) { sc.frTrap.on = false; sc.frTrap.im.setAlpha(0.35); }
   for (const v of sc.wzVines || []) v.destroy(); sc.wzVines = [];
 }
-const wzFace = (sc: LvScene, k: any) => k.setFlipX(sc.player.x < k.x);
-const wzIdleF = (k: any, time: number) => k.ph2 ? WZ_F.angry : (Math.floor(time / 450) % 2 ? WZ_F.idle2 : WZ_F.idle);
-function wzOpen(sc: LvScene, k: any, why: string) {
+const wzFace = (sc: LvScene, k: GameMob) => k.setFlipX(sc.player.x < k.x);
+const wzIdleF = (k: GameMob, time: number) => k.ph2 ? WZ_F.angry : (Math.floor(time / 450) % 2 ? WZ_F.idle2 : WZ_F.idle);
+function wzOpen(sc: LvScene, k: GameMob, why: string) {
   k.state = why; k.t = why === 'trapped' ? 3200 : 2800; SFX.play('check'); sc.cameras.main.shake(200, 0.008);
   if (why === 'trapped') { if (sc.frTrap) { sc.frTrap.on = false; sc.frTrap.im.setAlpha(0.35); }
     sc.wzVines = [-1, 1].map(d => sc.add.sprite(k.x + d * 40, k.y + 4, 'w15_vine', 2).setOrigin(110 / 380, 350 / 360).setScale(CS).setFlipX(d > 0).setDepth(9)); }
@@ -442,7 +443,7 @@ function wzOrbs(sc: LvScene, dt: number) {
   sc.frOrbs = (sc.frOrbs || []).filter((o: any) => o.life > 0 && o.img.active);
 }
 // teleport: he fades into a rune circle and comes out of another one on the far side of the hero
-function wzTele(sc: LvScene, k: any) {
+function wzTele(sc: LvScene, k: GameMob) {
   const p = sc.player, A = sc.L.arena!, lo = A.x0 * TILE + 120, hi = A.x1 * TILE - 120;
   let nx = p.x < (lo + hi) / 2 ? Phaser.Math.Between(p.x + 300, hi) : Phaser.Math.Between(lo, p.x - 300);
   nx = Phaser.Math.Clamp(nx, lo, hi); if (sc.frTrap && Math.abs(nx - sc.frTrap.x) < 60) nx += nx < sc.frTrap.x ? -80 : 80;
@@ -458,7 +459,7 @@ function wzWall(sc: LvScene, k: any) {
   if (Math.abs(p.x - x) < 70) { k.state = 'orb'; k.n = 2; k.t = 300; return; }
   k.state = 'wall'; k.t = 7000; k.castT = 900; SFX.noise(0.3, 0.1, 300); sc.cameras.main.shake(200, 0.006);
   EXT_ENTS.fwall(sc, x, gy, { h: 3 } as LvEntSpec); const w = sc.fwalls[sc.fwalls.length - 1]; w.boss = true;
-  w.tiles.forEach((t: any, i: number) => { t.setAlpha(0); sc.tweens.add({ targets: t, alpha: 1, delay: i * 90, duration: 200 }); });
+  w.tiles.forEach((t: Phaser.GameObjects.Sprite, i: number) => { t.setAlpha(0); sc.tweens.add({ targets: t, alpha: 1, delay: i * 90, duration: 200 }); });
   w.onBreak = () => { if (k.alive && k.state === 'wall') wzOpen(sc, k, 'dizzy'); };
 }
 

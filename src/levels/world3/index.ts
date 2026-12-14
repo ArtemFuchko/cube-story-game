@@ -195,7 +195,7 @@ MODES.stealth = {
   },
   update(sc, dt, time) {
     const p = sc.player, cam = sc.cameras.main, rt = sc.dark, w = sc.scale.width, G = sc.stealthG; sc.seen = Math.max(0, sc.seen - dt);
-    const hidden = (sc.hides || []).some((h: any) => Math.abs(p.x - h.x) < h.w - 6) && (p.body.blocked.down || p.body.touching.down);
+    const hidden = (sc.hides || []).some((h: Phaser.GameObjects.Sprite) => Math.abs(p.x - h.x) < h.w - 6) && (p.body.blocked.down || p.body.touching.down);
     p.setAlpha(hidden ? 0.45 : p.alpha);
     if (hidden && !sc.wasHidden) SFX.tone(500, 800, 0.08, 'sine', 0.04);
     sc.wasHidden = hidden;

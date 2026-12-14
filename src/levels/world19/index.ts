@@ -14,6 +14,7 @@ import { txt } from '../../ui/ui';
 import { COOP } from '../../online/coop';
 import { makeTreasure } from '../world2/index';
 import type { LevelBuilder } from '../shared/builder';
+import type { GameMob } from '../../engine/game';
 
 WORLDS.push({ name: tr('Хелоуін') });
 const W19 = ['w19_sky', 'w19_house', 'w19_soiltop', 'w19_soil', 'w19_ledge', 'w19_hay', 'w19_pbox', 'w19_stone', 'w19_boardtop', 'w19_board', 'w19_bricktop', 'w19_brick', 'w19_beam',
@@ -73,7 +74,7 @@ MOBS.hspid = { tex: 'w19_spider', body: [110, 60, 80, 80], hp: 1, speed: 0, rate
 // dancing skeleton: dances toward the hero; the first hit drops it into a pile of bones, it gets up again
 MOBS.skel = { tex: 'w19_skel', body: [125, 150, 50, 170], hp: 2, speed: 0, rate: 8,
   init(sc, m) { m.anims.stop(); m.pileT = 0; },
-  onHit(sc: LvScene, m: any) { if (m.hp > 0) { m.pileT = 1600; m.harmless = true; } },
+  onHit(sc: LvScene, m: GameMob) { if (m.hp > 0) { m.pileT = 1600; m.harmless = true; } },
   upd(sc, m, dt) {
     if (m.pileT > 0) { m.pileT -= dt; m.setVelocityX(0); m.setFrame(4); if (m.pileT <= 0) { m.harmless = false; sc.puff(m.x, m.y); } return; }
     const p = sc.player, near = !sc.ghostOn && Math.abs(p.x - m.x) < 380 && Math.abs(p.y - m.y) < 140;
@@ -88,7 +89,7 @@ MOBS.hdoor = { tex: 'w19_door', body: [108, 250, 124, 200], hp: 99, speed: 0,
     const e = sc.spawnEnt || {}; m.v = e.v || 0; m.trick = !!e.trick; m.open = false; m.knockT = 0;
     m.body.setAllowGravity(false); m.noCollide = true; m.harmless = true; m.anims.stop(); m.setScale(HWS).setOrigin(0.5, 450 / 460).setDepth(3); m.homeY = m.y + 4; m.setFrame(m.v * 4);
   },
-  onHit(sc: LvScene, m: any) {
+  onHit(sc: LvScene, m: GameMob) {
     m.hp = 99; if (m.open || m.knockT > 0) return;
     m.knockT = 500; SFX.tone(220, 160, 0.08, 'square', 0.06); sc.time.delayedCall(170, () => SFX.tone(220, 160, 0.08, 'square', 0.06));
   },
@@ -418,7 +419,7 @@ EXT_ENTS.pking = (sc, x, y) => {
   k.bossReset = () => { pkingClear(sc); clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.cyc = 0; k.dizzy = 0; k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); };
 };
 function pkingClear(sc: LvScene) { for (const o of sc.hwFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.hwFx = []; }
-function hwFx(sc: LvScene, o: any) { (sc.hwFx = sc.hwFx || []).push(o); return o; }
+function hwFx(sc: LvScene, o: Phaser.GameObjects.Sprite) { (sc.hwFx = sc.hwFx || []).push(o); return o; }
 function pkingUpdate(sc: LvScene, k: any, dt: number, time: number) {
   const p = sc.player, A = sc.L.arena!, gy = 9 * TILE;
   if (k.hp <= k.maxHp / 2 && !k.ph2) { k.ph2 = true; sc.cameras.main.shake(300, 0.01); SFX.play('ready'); }
@@ -463,7 +464,7 @@ function pkingUpdate(sc: LvScene, k: any, dt: number, time: number) {
   for (const s of sc.shots || []) if (s.img.x < A.x0 * TILE + 10 || s.img.x > A.x1 * TILE - 10) s.life = 0;
 }
 // a sprout warns, then a vine whips up out of the floor
-function pkingVine(sc: LvScene, k: any, x: number, delay = 0) {
+function pkingVine(sc: LvScene, k: GameMob, x: number, delay = 0) {
   const gy = 9 * TILE;
   sc.time.delayedCall(delay, () => {
     if (!k.alive) return;

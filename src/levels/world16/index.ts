@@ -13,6 +13,7 @@ import { bossBase, bossDown, stompCheck } from '../shared/combat';
 import { updatePlats } from '../world4/index';
 import { dropSolid, innerEdges, pit, toySolid, wallUp } from '../world12/index';
 import type { LevelBuilder } from '../shared/builder';
+import type { GameMob } from '../../engine/game';
 
 WORLDS.push({ name: tr('Арктика') });
 const W16 = ['w16_bg', 'w16_lair', 'w16_snowtop', 'w16_snow', 'w16_icetop', 'w16_ice', 'w16_bergtop', 'w16_berg', 'w16_shelf', 'w16_plate', 'w16_platep',
@@ -203,7 +204,7 @@ MOBS.aowl = { tex: 'w16_owl', body: [140, 150, 110, 100], hp: 1, speed: 0, rate:
       }
     }
   },
-  onHit(sc: LvScene, m: any) { sc.tweens.killTweensOf(m); m.st = 'fly'; m.t = 1500; m.homeY = Math.min(m.homeY, m.y); } };
+  onHit(sc: LvScene, m: GameMob) { sc.tweens.killTweensOf(m); m.st = 'fly'; m.t = 1500; m.homeY = Math.min(m.homeY, m.y); } };
 
 // ---------------- 76: snowball puzzles (mode snowball) ----------------
 MODES.snowball = {
@@ -386,7 +387,7 @@ EXT_ENTS.awalrus = (sc, x, y) => {
 };
 const waFx = (sc: LvScene, o: any) => { (sc.waFx = sc.waFx || []).push(o); return o; };
 function walrusClear(sc: LvScene) { for (const o of sc.waFx || []) { sc.tweens.killTweensOf(o); o.destroy(); } sc.waFx = []; }
-function walrusUpdate(sc: LvScene, k: any, dt: number, time: number) {
+function walrusUpdate(sc: LvScene, k: GameMob, dt: number, time: number) {
   const fast = k.hp <= 4 ? 0.75 : 1; k.t -= dt;
   if (k.state === 'sleep' || k.state === 'intro') { k.state = 'idle'; k.t = 1400; k.cyc = 0; }
   if (k.state === 'idle') {
@@ -411,7 +412,7 @@ function walrusUpdate(sc: LvScene, k: any, dt: number, time: number) {
   }
 }
 // tusk slam: ice spikes pop up one after another along the floor toward the hero
-function walrusWave(sc: LvScene, k: any) {
+function walrusWave(sc: LvScene, k: GameMob) {
   SFX.noise(0.3, 0.12, 400); sc.cameras.main.shake(300, 0.008);
   const A = sc.L.arena!, x0 = k.x - 150;
   for (let i = 0; x0 - i * TILE > A.x0 * TILE; i++) {
@@ -425,7 +426,7 @@ function walrusWave(sc: LvScene, k: any) {
   }
 }
 // icicles fall from above: the first over the hero, the rest at random spots; a shadow grows first
-function walrusRain(sc: LvScene, k: any) {
+function walrusRain(sc: LvScene, k: GameMob) {
   const A = sc.L.arena!, n = k.hp <= 4 ? 4 : 3, xs = [sc.player.x];
   while (xs.length < n) xs.push(Phaser.Math.Between(A.x0 * TILE + 80, (A.x1 - 8) * TILE));
   xs.forEach((x, i) => {

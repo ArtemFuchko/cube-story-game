@@ -171,7 +171,7 @@ MODES.chase = {
   update(sc, dt, time) {
     const cam = sc.cameras.main, p = sc.player, w = sc.scale.width, maxX = sc.L.W * TILE - w;
     if (!sc.won) { if (sc.chaseWait > 0) sc.chaseWait -= dt; else sc.chaseX = Math.min(maxX, sc.chaseX + sc.chaseV * dt / 1000); }
-    cam.scrollX = sc.chaseX; sc.swarm.x = sc.chaseX; sc.swarm.list.forEach((s: any, i: number) => { if (s.y != null && i) s.y = 60 + (i - 1) * 78 + Math.sin(time / 200 + i) * 8; });
+    cam.scrollX = sc.chaseX; sc.swarm.x = sc.chaseX; sc.swarm.list.forEach((s: Phaser.GameObjects.Sprite, i: number) => { if (s.y != null && i) s.y = 60 + (i - 1) * 78 + Math.sin(time / 200 + i) * 8; });
     if (sc.won) return;
     if (p.x < sc.chaseX + 100 && !sc.respawning) { sc.hurt(1); p.x = sc.chaseX + 150; p.setVelocityX(320); }
     if (p.x > sc.chaseX + w - 50) p.x = sc.chaseX + w - 50;

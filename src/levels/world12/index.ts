@@ -157,7 +157,7 @@ function brickHud(sc: LvScene) {
     sc.bagHud = sc.add.image(52, 150, 'w12_bag', 0).setScale(CS * 0.7).setScrollFactor(0).setDepth(100);
     sc.bagBricks = [0, 1, 2].map(i => sc.add.image(30 + i * 22, 112, BRICKS[i]).setDisplaySize(20, 20).setScrollFactor(0).setDepth(101));
   }
-  sc.bagBricks.forEach((im: any, i: number) => im.setVisible(i < sc.brickN));
+  sc.bagBricks.forEach((im: Phaser.GameObjects.Sprite, i: number) => im.setVisible(i < sc.brickN));
 }
 // the cell where the next brick goes: in front of the hero, on the floor or on top of other blocks; over a hole it
 // sticks to the block beside it (a bridge)

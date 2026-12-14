@@ -27,7 +27,7 @@ function rmSpr(sc: LvScene, x: number, y: number, key: string, f = 0, k = 1) {
   return sc.add.sprite(x, y, key, f).setOrigin(m.ox, m.oy).setScale(CS * k);
 }
 // one swing of the sword hits a thing at (x, y) once
-function rmHit(sc: LvScene, obj: any, x: number, y: number, rx = 64, ry = 90) {
+function rmHit(sc: LvScene, obj: Phaser.GameObjects.Sprite, x: number, y: number, rx = 64, ry = 90) {
   const p = sc.player; if (p.attacking <= 0 || !p.hitSet || p.hitSet.has(obj)) return false;
   if (Math.abs(p.x + (p.facing || 1) * 50 - x) < rx && Math.abs(p.y - 65 - y) < ry) { p.hitSet.add(obj); return true; }
   return false;
@@ -240,7 +240,7 @@ MODES.testudo = {
     // the squad walks in the hero's footsteps
     const last = T.hist[T.hist.length - 1]; let moved = false;
     if (Math.abs(last.x - p.x) > 2 || Math.abs(last.y - p.y) > 2) { T.hist.push({ x: p.x, y: p.y, f: p.facing || 1 }); if (T.hist.length > 80) T.hist.shift(); moved = true; }
-    T.legs.forEach((l: any, i: number) => {
+    T.legs.forEach((l: Phaser.GameObjects.Sprite, i: number) => {
       const h = T.hist[Math.max(0, T.hist.length - 1 - (i + 1) * 12)];
       l.setPosition(h.x, h.y).setFlipX(h.f < 0).setFrame((T.up ? 4 : 0) + (moved ? (Math.floor(time / 120) + i) % 4 : 0));
     });
@@ -380,7 +380,7 @@ MODES.race = {
     }
     MODES.race.pin(sc);
     if (!R.done && R.x >= R.end) {
-      R.done = true; const place = 1 + R.riv.filter((r: any) => r.x > R.x).length;
+      R.done = true; const place = 1 + R.riv.filter((r: Phaser.GameObjects.Sprite) => r.x > R.x).length;
       if (place === 1) { R.wreath = rmSpr(sc, p.x, p.y - 150, 'w18_laurel').setDepth(14); sc.tweens.add({ targets: R.wreath, y: p.y - 130, scale: CS * 1.2, duration: 500, ease: 'Back.out' }); SFX.play('check'); sc.time.delayedCall(700, () => { sc.endX = p.x; }); }
       else { sc.banner(tr('Спробуй ще раз!'), 30); SFX.play('hurt'); sc.time.delayedCall(1500, () => { if (sc.rc) rcReset(sc); }); }
     }
@@ -413,8 +413,8 @@ function csHatches(sc: LvScene, k: any, dt: number, time: number) {
   k.hatchT = (k.hatchT == null ? 2000 : k.hatchT) - dt;
   if (k.hatchT <= 0 && !H.some((h: any) => h.st !== 'shut')) {
     // pick the hatch where the Colossus will be in about two seconds: he walks at the hero
-    const dir = Math.sign(p.x - k.x) || 1, aim = k.x + dir * 150, ahead = H.filter((h: any) => (h.x - k.x) * dir > 60);
-    const h = (ahead.length ? ahead : H).slice().sort((a: any, b: any) => Math.abs(a.x - aim) - Math.abs(b.x - aim))[0];
+    const dir = Math.sign(p.x - k.x) || 1, aim = k.x + dir * 150, ahead = H.filter((h: Phaser.GameObjects.Sprite) => (h.x - k.x) * dir > 60);
+    const h = (ahead.length ? ahead : H).slice().sort((a: Phaser.GameObjects.Sprite, b: Phaser.GameObjects.Sprite) => Math.abs(a.x - aim) - Math.abs(b.x - aim))[0];
     if (h) { h.st = 'warn'; h.t = 1100; }
   }
   for (const h of H) {

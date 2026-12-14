@@ -331,8 +331,8 @@ EXT_ENTS.ratking = (sc, x, y) => {
   const fh = sc.textures.get('w6_ratking').get(0).height; k.setOrigin(195 / 450, 512 / fh); k.body.setSize(200, 452).setOffset(95, 60); k.setFlipX(true);
   bossBase(sc, k, { kind: 'ratking', name: tr('КОРОЛЬ ЩУРІВ'), intro: tr('Король Щурів!'), hp: 30, noPillars: true, anim: null });
   k.bossUpdate = (dt: number, time: number) => ratKingUpdate(sc, k, dt, time);
-  k.bossKill = () => { (k.stars || []).forEach((s: any) => s.destroy()); bossDown(sc, k, tr('Перемога над Королем Щурів!')); };
-  k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.clearTint(); k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); k.setFlipX(true); (k.stars || []).forEach((s: any) => s.setVisible(false)); };
+  k.bossKill = () => { (k.stars || []).forEach((s: Phaser.GameObjects.Sprite) => s.destroy()); bossDown(sc, k, tr('Перемога над Королем Щурів!')); };
+  k.bossReset = () => { clearShots(sc); k.state = 'sleep'; k.ph2 = false; k.clearTint(); k.setPosition(k.homeX, k.homeY); k.setVelocity(0, 0); k.setFrame(0); k.setFlipX(true); (k.stars || []).forEach((s: Phaser.GameObjects.Sprite) => s.setVisible(false)); };
   k.stars = [0, 1, 2].map(() => txt(sc, x, y, '★', 22, '#ffe14a', 4).setDepth(14).setVisible(false));
 };
 function kingSteam(sc: LvScene, x: number) {

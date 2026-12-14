@@ -11,6 +11,8 @@ import { isSolid } from '../shared/tiles';
 import { defLevel, mk } from '../shared/builder';
 import { bossBase, bossDown, clearShots, updateShots } from '../shared/combat';
 import { makeTreasure } from '../world2/index';
+import type { GameMob } from '../../engine/game';
+import type { GameHero } from '../../engine/game';
 
 WORLDS.push({ name: tr('Країна снів') });
 const W17 = ['w17_dream', 'w17_fall', 'w17_room', 'w17_cloudtop', 'w17_cloud', 'w17_quilttop', 'w17_quilt', 'w17_ledge', 'w17_star', 'w17_floortop', 'w17_floor', 'w17_drawer', 'w17_shelf',
@@ -24,7 +26,7 @@ const ROOM_LOOK = { tint: [0xffffff], haze: [0x1a1030, 0.2], lip: [0xffd8a0, 0.8
 const frameT = (time: number, ms: number, n: number, from = 0) => from + Math.floor(time / ms) % n;
 const solidAt = (sc: LvScene, x: number, y: number) => { const r = sc.L.grid[Math.floor(y / TILE)]; return !!r && isSolid(r[Math.floor(x / TILE)]); };
 // a mob turns back at walls and at the edge of a pit
-function walkTurn(sc: LvScene, m: any) {
+function walkTurn(sc: LvScene, m: GameMob) {
   if (m.body.blocked.left) m.dir = 1; else if (m.body.blocked.right) m.dir = -1;
   else if (m.body.blocked.down && !solidAt(sc, m.x + m.dir * (m.body.width / 2 + 8), m.body.bottom + 8)) m.dir = -m.dir;
 }
@@ -40,7 +42,7 @@ function shotSprite(sc: LvScene, key: string, x: number, y: number, vx: number, 
 // sleepwalking sheep: walks blind with closed eyes and turns at edges; one hit wakes it, then it runs at Sava and butts
 MOBS.sleepw = { tex: 'w17_walker', body: [110, 120, 190, 150], hp: 2, speed: 0, rate: 6,
   init(sc, m) { m.anims.stop(); m.awake = false; },
-  onHit(sc: LvScene, m: any) { if (!m.awake) { m.awake = true; SFX.tone(500, 900, 0.12, 'square', 0.04); } },
+  onHit(sc: LvScene, m: GameMob) { if (!m.awake) { m.awake = true; SFX.tone(500, 900, 0.12, 'square', 0.04); } },
   upd(sc, m) {
     const p = sc.player;
     if (m.awake && Math.abs(p.x - m.x) < 460 && Math.abs(p.y - m.y) < 140) m.dir = Math.sign(p.x - m.x) || m.dir;
@@ -93,7 +95,7 @@ MOBS.dblot = { tex: 'w17_blot', body: [70, 230, 220, 100], hp: 2, speed: 0, rate
 // pillow (boss arena): can't be broken; a hit squashes it and sends the feathers at the Nightmare
 MOBS.dpillow = { tex: 'w17_pillow', body: [30, 90, 220, 70], hp: 999, speed: 0,
   init(sc, m) { m.anims.stop(); m.harmless = true; m.body.setAllowGravity(false); m.body.moves = false; m.squashT = 0; },
-  onHit(sc: LvScene, m: any) { m.hp = 999; m.squashT = 220; nmPillow(sc, m); },
+  onHit(sc: LvScene, m: GameMob) { m.hp = 999; m.squashT = 220; nmPillow(sc, m); },
   upd(sc, m, dt) { m.squashT = Math.max(0, m.squashT - dt); m.setFrame(m.squashT > 0 ? 1 : 0); } };
 
 // ---------- 81: sleepy sheep carry Sava over pits too wide to jump ----------
@@ -255,7 +257,7 @@ EXT_ENTS.troom = (sc, x, y, e) => {
   roomBuild(sc, room); (sc.rooms = sc.rooms || []).push(room);
 };
 function roomBuild(sc: LvScene, room: any) {
-  room.cont.removeAll(true); room.bodies.forEach((z: any) => z.destroy()); room.bodies = [];
+  room.cont.removeAll(true); room.bodies.forEach((z: Phaser.GameObjects.Sprite) => z.destroy()); room.bodies = [];
   const h = room.n * TILE / 2;
   for (const [c, r] of room.cells) {
     room.cont.add(sc.add.image(c * TILE + TILE / 2 - h, r * TILE + TILE / 2 - h, 'w17_drawer').setDisplaySize(TILE, TILE));
@@ -279,7 +281,7 @@ function roomTurn(sc: LvScene, room: any) {
     } });
 }
 // after the turn Sava may stand inside a block: lift him onto it, keep him inside the walls
-function roomFree(room: any, p: any) {
+function roomFree(room: any, p: GameHero) {
   const hw = 17, bh = 109, L = room.x0, R = room.x0 + room.n * TILE, T = room.y0;
   p.x = Phaser.Math.Clamp(p.x, L + hw + 1, R - hw - 1);
   for (let k = 0; k < 8; k++) {
@@ -413,7 +415,7 @@ function nmClear(sc: LvScene) {
   const cam = sc.cameras.main; sc.tweens.killTweensOf(cam); cam.setRotation(0); sc.nmSlide = 0;
   if (sc.swParts) setSwap(sc, 'd', true);
 }
-function nmThrow(sc: LvScene, k: any, n: number, gap: number) {
+function nmThrow(sc: LvScene, k: GameMob, n: number, gap: number) {
   for (let i = 0; i < n; i++) sc.time.delayedCall(i * gap, () => {
     if (!k.alive || !sc.bossOn) return;
     const p = sc.player, T = 1.05, g = 900, x0 = k.x - 60 * (k.flipX ? 1 : -1), y0 = k.y - 230, tx = p.x + Phaser.Math.Between(-40, 40);
@@ -421,7 +423,7 @@ function nmThrow(sc: LvScene, k: any, n: number, gap: number) {
     SFX.tone(1600, 1200, 0.08, 'square', 0.03);
   });
 }
-function nmPillow(sc: LvScene, m: any) {
+function nmPillow(sc: LvScene, m: GameMob) {
   const k = sc.king; SFX.tone(400, 700, 0.12, 'sine', 0.05);
   for (let i = 0; i < 6; i++) {
     const f = nmFx(sc, sc.add.image(m.x + Phaser.Math.Between(-40, 40), m.y - 40, 'w17_feather').setScale(CS * 0.6).setDepth(14).setAngle(Phaser.Math.Between(0, 360)));
