@@ -7,6 +7,8 @@ import { Game } from '../../engine/game';
 import type { GameMiniShock, GameMob } from '../../engine/game';
 declare module '../../engine/game' {
 interface Game {
+  guardBlock(m: GameMob, side: number): void;
+  wakeArmor(m: GameMob): void;
   updateMutant(m: GameMob, dt: number): void;
   updateBat(m: GameMob, dt: number): void;
   updateSlime(m: GameMob, dt: number): boolean;
@@ -28,33 +30,33 @@ Object.assign(MOBS, {
   skeleton: { tex: 'skeleton_walk', body: [70, 170, 75, 175], hp: 1, speed: 90 },
   spider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 110 },
   // the big mutant is a tank: hits don't push him back; near the hero he stops for a moment, gets angry (red, flailing arms) and charges 30% faster
-  mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45, upd(sc, m, dt) { sc.updateMutant(m, dt); } },
+  mutant: { tex: 'mutant_walk', body: [140, 140, 105, 308], hp: 5, speed: 45, upd(sc, m, dt) { sc.updateMutant(m, dt); }, sureDrop: true, knock(sc, m) { m.setVelocityX(0); m.stun = 60; } },
   zriser: { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'zriser_rise', riseSpeed: 80, riseAnim: 'zriser_rise' },
   jspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 2, speed: 70, init(sc, m) { m.jstate = 'walk'; m.jT = 0; }, upd: (sc, m, dt) => !!sc.updateJumper(m, dt) },
-  archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0, init(sc, m) { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }, upd(sc, m, dt) { sc.updateArcher(m, dt); } },
+  archer: { tex: 'archer_shoot', body: [118, 170, 70, 175], hp: 2, speed: 0, init(sc, m) { m.shootT = 1200 + Math.random() * 800; m.body.setAllowGravity(true); }, upd(sc, m, dt) { sc.updateArcher(m, dt); }, knock(sc, m) { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } },
   // the crab walks in dashes: run, stop, run
   crab: { tex: 'i2_crab_walk', body: [45, 45, 120, 75], hp: 1, speed: 170, init(sc, m) { m.dashT = Math.random() * 500; m.dashOn = true; }, upd(sc, m, dt) {
     m.dashT -= dt; if (m.dashT <= 0) { m.dashOn = !m.dashOn; m.dashT = m.dashOn ? 650 : 450; if (m.dashOn) m.anims.resume(); else m.anims.pause(); } m.speed = m.dashOn ? 170 : 0;
     return false;
   } },
   drowned: { tex: 'i2_drowned_walk', body: [120, 140, 75, 205], hp: 2, speed: 55, rise: 'i2_drowned_rise', wet: true, riseAnim: 'drowned_rise' },
-  gull: { tex: 'i2_gull_fly', body: [80, 90, 90, 55], hp: 1, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'fly'; m.gT = 1500; m.ph = Math.random() * 6; }, upd(sc, m, dt) { sc.updateGull(m, dt); } },
-  bat: { tex: 'c3_bat', body: [75, 55, 95, 60], hp: 1, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y; m.bstate = 'fly'; m.bT = 1200 + Math.random() * 800; m.ph = Math.random() * 6; }, upd(sc, m, dt) { sc.updateBat(m, dt); } },
-  slime: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 2, speed: 60, init(sc, m) { m.hopT = 600 + Math.random() * 600; m.anims.stop(); m.setFrame(0); }, upd: (sc, m, dt) => !!sc.updateSlime(m, dt) },
+  gull: { tex: 'i2_gull_fly', body: [80, 90, 90, 55], hp: 1, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'fly'; m.gT = 1500; m.ph = Math.random() * 6; }, upd(sc, m, dt) { sc.updateGull(m, dt); }, knock(sc, m, dir) { m.setVelocity(0, 0); m.x += dir * 16; } },
+  bat: { tex: 'c3_bat', body: [75, 55, 95, 60], hp: 1, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y; m.bstate = 'fly'; m.bT = 1200 + Math.random() * 800; m.ph = Math.random() * 6; }, upd(sc, m, dt) { sc.updateBat(m, dt); }, knock(sc, m, dir) { sc.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } },
+  slime: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 2, speed: 60, init(sc, m) { m.hopT = 600 + Math.random() * 600; m.anims.stop(); m.setFrame(0); }, upd: (sc, m, dt) => !!sc.updateSlime(m, dt), split: 'slimeS' },
   slimeS: { tex: 'c3_slime', body: [45, 50, 125, 110], hp: 1, speed: 80, init(sc, m) { m.hopT = 600 + Math.random() * 600; m.anims.stop(); m.setFrame(0); m.setScale(CS * 0.6); m.hopT = 300; }, upd: (sc, m, dt) => !!sc.updateSlime(m, dt) },
-  golem: { tex: 'c3_golem', body: [60, 45, 100, 165], hp: 4, speed: 35, init(sc, m) { m.anims.timeScale = 0.6; } },
+  golem: { tex: 'c3_golem', body: [60, 45, 100, 165], hp: 4, speed: 35, init(sc, m) { m.anims.timeScale = 0.6; }, knock(sc, m, dir) { m.setVelocity(dir * 60, -80); } },
   hspider: { tex: 'spider_walk', body: [95, 90, 150, 82], hp: 1, speed: 130, init(sc, m, x, y) { const cy = sc.ceilBelow(x); m.hanging = true; m.alive = false; m.body.enable = false; m.anims.stop(); m.setTexture('c3_hspider'); m.setOrigin(0.5, 10 / 210); m.setPosition(x, cy + 70); m.ceilY = cy; m.thread = sc.add.graphics().setDepth(7); m.sway = Math.random() * 6; } },
   pirate: { tex: 'i2_pirate_walk', body: [118, 165, 70, 175], hp: 2, speed: 65, init(sc, m) { m.atkT = 600; m.swingTex = 'i2_pirate_swing'; m.walkKey = 'pirate_walk'; m.tellMs = 400; }, upd: (sc, m, dt) => !!sc.updatePirate(m, dt) },
   pigw: { tex: 'n4_pigw_walk', body: [135, 215, 70, 180], hp: 2, speed: 62, init(sc, m) { m.atkT = 600; m.swingTex = 'n4_pigw_swing'; m.walkKey = 'pigw_walk'; m.tellMs = 300; m.atkR = 163; m.atkCd = 1000; }, upd: (sc, m, dt) => !!sc.updatePirate(m, dt) },
-  brute: { tex: 'n4_brute_walk', body: [165, 270, 80, 215], hp: 5, speed: 34, init(sc, m) { m.atkT = 900; }, upd: (sc, m, dt) => !!sc.updateBrute(m, dt) },
-  ifrit: { tex: 'n4_ifrit', body: [110, 130, 80, 140], hp: 2, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.shootT = 1500 + Math.random() * 800; m.ph = Math.random() * 6; }, upd(sc, m, dt) { sc.updateIfrit(m, dt); } },
-  guard: { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 3, speed: 40, init(sc, m) { m.atkT = 900; }, upd: (sc, m, dt) => !!sc.updateGuard(m, dt) },
+  brute: { tex: 'n4_brute_walk', body: [165, 270, 80, 215], hp: 5, speed: 34, init(sc, m) { m.atkT = 900; }, upd: (sc, m, dt) => !!sc.updateBrute(m, dt), afterHit(m) { if (m.raising) m.stun = 0; } },
+  ifrit: { tex: 'n4_ifrit', body: [110, 130, 80, 140], hp: 2, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.shootT = 1500 + Math.random() * 800; m.ph = Math.random() * 6; }, upd(sc, m, dt) { sc.updateIfrit(m, dt); }, knock(sc, m, dir) { m.setVelocity(0, 0); m.x += dir * 16; m.homeX += dir * 16; } },
+  guard: { tex: 'k5_guard_walk', body: [185, 175, 70, 205], hp: 3, speed: 40, init(sc, m) { m.atkT = 900; }, upd: (sc, m, dt) => !!sc.updateGuard(m, dt), block(sc, m, via) { if (via === 'slide' || m.recover) return false; const p = sc.player, side = Math.sign(p.x - m.x) || 1, fromAbove = p.body.bottom < m.body.y + 26; if (side === (m.dir || 1) && !fromAbove) { sc.guardBlock(m, side); return true; } return false; }, knock(sc, m, dir) { m.setVelocity(dir * 60, -80); } },
   sknight: { tex: 'k5_sknight_walk', body: [125, 180, 70, 185], hp: 4, speed: 60, init(sc, m) { m.atkT = 600; m.swingTex = 'k5_sknight_swing'; m.walkKey = 'sknight_walk'; m.tellMs = 600; m.atkCd = 1800; }, upd: (sc, m, dt) => !!sc.updatePirate(m, dt) },
-  ghost: { tex: 'k5_ghost', body: [170, 150, 100, 170], hp: 2, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'float'; m.gT = 1600 + Math.random() * 800; m.atkCd = 1200; m.ph = Math.random() * 6; m.setAlpha(0.85); }, upd(sc, m, dt) { sc.updateGhost(m, dt); } },
+  ghost: { tex: 'k5_ghost', body: [170, 150, 100, 170], hp: 2, speed: 0, init(sc, m, x, y) { m.body.setAllowGravity(false); m.noCollide = true; m.homeX = x; m.homeY = y - 4; m.gstate = 'float'; m.gT = 1600 + Math.random() * 800; m.atkCd = 1200; m.ph = Math.random() * 6; m.setAlpha(0.85); }, upd(sc, m, dt) { sc.updateGhost(m, dt); }, immune: (m) => !!m.faded, block(sc, m) { if (!m.faded) return false; SFX.tone(300, 600, 0.12, 'sine', 0.06); return true; }, knock(sc, m, dir) { sc.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } },
   larmor: { tex: 'k5_armor_walk', body: [180, 175, 75, 205], hp: 3, speed: 55, init(sc, m) { m.atkT = 500; m.swingTex = 'k5_armor_swing'; m.walkKey = 'larmor_walk'; m.tellMs = 450; m.asleep = true; m.harmless = true; m.anims.stop(); m.setTexture('k5_armor_stand', 0); m.setFlipX(true); }, upd(sc, m, dt) {
     if (!m.asleep) return !!sc.updatePirate(m, dt);
     sc.updateArmorSleep(m);
-  } },
+  }, onStruck(sc, m) { if (m.asleep) sc.wakeArmor(m); } },
 } satisfies typeof MOBS);
 
 mixin(Game, class {
@@ -256,5 +258,20 @@ mixin(Game, class {
   updateArmorSleep(this: Game, m: GameMob) {
     const p = this.player; m.setVelocityX(0);
     if (Math.abs(p.x - m.x) < 200 && Math.abs(p.y - m.y) < 150) this.wakeArmor(m);
+  }
+  // ---------- level 5 foes ----------
+  guardBlock(this: Game, m: GameMob, side: number) {
+    const p = this.player; SFX.tone(1400, 900, 0.09, 'square', 0.08); SFX.noise(0.06, 0.15, 6000);
+    const sx = m.x + side * 34, sy = m.body.y + m.body.height * 0.45;
+    for (let i = 0; i < 7; i++) { const c = this.add.star(sx, sy, 4, 2, 7, 0xffffff).setDepth(20); const a = (side > 0 ? 0 : Math.PI) + Phaser.Math.FloatBetween(-0.9, 0.9); this.tweens.add({ targets: c, x: sx + Math.cos(a) * 46, y: sy + Math.sin(a) * 46, alpha: 0, duration: 260, onComplete: () => c.destroy() }); }
+    p.setVelocityX(side * 240); p.attacking = 0;
+    if (!m.blockTxt || !m.blockTxt.active) { m.blockTxt = txt(this, m.x, m.body.y - 18, tr('Бий ззаду!'), 16, '#bfe8ff', 5).setDepth(20); this.tweens.add({ targets: m.blockTxt, y: m.blockTxt.y - 26, alpha: 0, delay: 500, duration: 500, onComplete: () => m.blockTxt && m.blockTxt.destroy() }); }
+  }
+  wakeArmor(this: Game, m: GameMob) {
+    if (!m.asleep) return; m.asleep = false; m.dir = Math.sign(this.player.x - m.x) || 1; m.setFlipX(m.dir < 0);
+    m.setTexture('k5_armor_wake', 0); SFX.play('ready'); m.stun = 600;
+    const ex = txt(this, m.x, m.body.y - 30, '!', 40, '#ff3a3a', 7).setDepth(20);
+    this.tweens.add({ targets: ex, scale: 1.4, yoyo: true, duration: 150, repeat: 1, onComplete: () => this.tweens.add({ targets: ex, alpha: 0, duration: 200, onComplete: () => ex.destroy() }) });
+    this.time.delayedCall(600, () => { if (!m.active || !m.alive) return; m.harmless = false; m.play('larmor_walk'); m.atkT = 300; });
   }
 });

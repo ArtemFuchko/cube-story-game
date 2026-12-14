@@ -1,7 +1,6 @@
 // Game scene: the generic mob update (walk, rise, hang), webs, arrows and lava fire. The mobs that worlds share are in levels/shared/mobs.ts.
 import { MOBS, ROWS, SFX, TILE, WORLD_H, mixin } from './core';
 import { isSolid } from '../levels/shared/tiles';
-import { txt } from '../ui/ui';
 import { Game } from './game';
 import type { GameArrow, GameMob } from './game';
 declare module './game' {
@@ -15,8 +14,6 @@ interface Game {
   updateRiser(m: GameMob): void;
   breakArrow(a: GameArrow): void;
   updateFire(dt: number, time: number): void;
-  guardBlock(m: GameMob, side: number): void;
-  wakeArmor(m: GameMob): void;
 }
 }
 
@@ -99,22 +96,6 @@ mixin(Game, class {
         for (let i = 0; i < 6; i++) { const c = this.add.circle(sp.x + Phaser.Math.Between(-20, 20), sp.y - 6, Phaser.Math.Between(4, 7), i % 2 ? 0xffd23f : 0xff7a1a).setDepth(9); this.tweens.add({ targets: c, y: c.y - Phaser.Math.Between(30, 70), x: c.x + Phaser.Math.Between(-30, 30), alpha: 0, duration: 400, onComplete: () => c.destroy() }); }
       }
     }
-  }
-
-  // ---------- level 5 foes ----------
-  guardBlock(this: Game, m: GameMob, side: number) {
-    const p = this.player; SFX.tone(1400, 900, 0.09, 'square', 0.08); SFX.noise(0.06, 0.15, 6000);
-    const sx = m.x + side * 34, sy = m.body.y + m.body.height * 0.45;
-    for (let i = 0; i < 7; i++) { const c = this.add.star(sx, sy, 4, 2, 7, 0xffffff).setDepth(20); const a = (side > 0 ? 0 : Math.PI) + Phaser.Math.FloatBetween(-0.9, 0.9); this.tweens.add({ targets: c, x: sx + Math.cos(a) * 46, y: sy + Math.sin(a) * 46, alpha: 0, duration: 260, onComplete: () => c.destroy() }); }
-    p.setVelocityX(side * 240); p.attacking = 0;
-    if (!m.blockTxt || !m.blockTxt.active) { m.blockTxt = txt(this, m.x, m.body.y - 18, tr('Бий ззаду!'), 16, '#bfe8ff', 5).setDepth(20); this.tweens.add({ targets: m.blockTxt, y: m.blockTxt.y - 26, alpha: 0, delay: 500, duration: 500, onComplete: () => m.blockTxt && m.blockTxt.destroy() }); }
-  }
-  wakeArmor(this: Game, m: GameMob) {
-    if (!m.asleep) return; m.asleep = false; m.dir = Math.sign(this.player.x - m.x) || 1; m.setFlipX(m.dir < 0);
-    m.setTexture('k5_armor_wake', 0); SFX.play('ready'); m.stun = 600;
-    const ex = txt(this, m.x, m.body.y - 30, '!', 40, '#ff3a3a', 7).setDepth(20);
-    this.tweens.add({ targets: ex, scale: 1.4, yoyo: true, duration: 150, repeat: 1, onComplete: () => this.tweens.add({ targets: ex, alpha: 0, duration: 200, onComplete: () => ex.destroy() }) });
-    this.time.delayedCall(600, () => { if (!m.active || !m.alive) return; m.harmless = false; m.play('larmor_walk'); m.atkT = 300; });
   }
 });
 
