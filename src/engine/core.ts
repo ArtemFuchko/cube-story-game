@@ -83,29 +83,34 @@ export const WORLDS = [{ name: tr('Пригода') }];
 // copies the methods of a class body onto C.prototype, as class methods (not enumerable): lets one scene live in several files
 export function mixin(C: { prototype: object }, M: { prototype: object }) { for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(C.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k)!); }
 export const fitW = <T extends { width: number; setScale(s: number): unknown }>(t: T, maxW: number): T => { if (t.width > maxW) t.setScale(maxW / t.width); return t; };
-export const PROG: { [k: string]: any } = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {}, giftSkins: {} };
+// saved progress; gemSkins and giftSkins hold 1 for each skin pre the player has
+export type Prog = { unlocked: number; stars: Record<string, number>; wallet: number; times: Record<string, number>; medals: Record<string, number>; secretSkins: boolean; skins: Record<string, string>; skinsT: number; gemsSpent: number; gemSkins: Record<string, number>; giftSkins: Record<string, number>; arenaWins?: number };
+export const PROG: Prog = { unlocked: 1, stars: {}, wallet: 0, times: {}, medals: {}, secretSkins: false, skins: {}, skinsT: 0, gemsSpent: 0, gemSkins: {}, giftSkins: {} };
 // medal tiers: 3 = gold, 2 = silver, 1 = bronze (seconds, per-level override via LEVELS[].medalTimes)
 export const MEDAL_TIMES = [120, 180, 240];
 export const MEDALS = { 3: { key: 'medal_gold', name: tr('Золотий годинник!') }, 2: { key: 'medal_silver', name: tr('Срібний годинник!') }, 1: { key: 'medal_bronze', name: tr('Бронзовий годинник!') } };
 export const medalTier = (ms: number, mt = MEDAL_TIMES) => ms <= mt[0] * 1000 ? 3 : ms <= mt[1] * 1000 ? 2 : ms <= mt[2] * 1000 ? 1 : 0;
-function mergeProg(o: any) {
+// o comes from local storage or Telegram cloud storage, so nothing in it is trusted: Number() and the object checks clean it
+function mergeProg(o: unknown) {
   if (!o || typeof o !== 'object') return;
-  PROG.unlocked = Math.max(PROG.unlocked, +o.unlocked || 1);
+  const sv = o as { [K in keyof Prog]?: unknown }, rec = (v: unknown) => (v && typeof v === 'object' ? v as Record<string, unknown> : {});
+  PROG.unlocked = Math.max(PROG.unlocked, Number(sv.unlocked) || 1);
   // wallet = balance; merge by «earned» (balance + spent) so an older copy with more diamonds cannot undo a purchase
-  const inSpent = Math.max(0, +o.gemsSpent || 0), spent = Math.max(PROG.gemsSpent || 0, inSpent);
-  PROG.wallet = Math.max(0, Math.max(PROG.wallet + (PROG.gemsSpent || 0), (+o.wallet || 0) + inSpent) - spent); PROG.gemsSpent = spent;
-  if (o.gemSkins && typeof o.gemSkins === 'object') for (const k in o.gemSkins) if (o.gemSkins[k]) PROG.gemSkins[k] = 1;
-  if (o.giftSkins && typeof o.giftSkins === 'object') for (const k in o.giftSkins) if (o.giftSkins[k]) PROG.giftSkins[k] = 1;
-  PROG.secretSkins = PROG.secretSkins || !!o.secretSkins;
-  PROG.arenaWins = Math.max(PROG.arenaWins || 0, +o.arenaWins || 0);
-  if (o.skins && typeof o.skins === 'object' && (+o.skinsT || 0) >= (PROG.skinsT || 0)) { PROG.skins = { ...o.skins }; PROG.skinsT = +o.skinsT || 0; }
-  for (const k in (o.stars || {})) PROG.stars[k] = Math.max(PROG.stars[k] || 0, +o.stars[k] || 0);
-  for (const k in (o.times || {})) { const v = +o.times[k] || 0; if (v > 0 && (!PROG.times[k] || v < PROG.times[k])) PROG.times[k] = v; }
-  for (const k in (o.medals || {})) {
-    let v = o.medals[k];
+  const inSpent = Math.max(0, Number(sv.gemsSpent) || 0), spent = Math.max(PROG.gemsSpent || 0, inSpent);
+  PROG.wallet = Math.max(0, Math.max(PROG.wallet + (PROG.gemsSpent || 0), (Number(sv.wallet) || 0) + inSpent) - spent); PROG.gemsSpent = spent;
+  for (const [k, v] of Object.entries(rec(sv.gemSkins))) if (v) PROG.gemSkins[k] = 1;
+  for (const [k, v] of Object.entries(rec(sv.giftSkins))) if (v) PROG.giftSkins[k] = 1;
+  PROG.secretSkins = PROG.secretSkins || !!sv.secretSkins;
+  PROG.arenaWins = Math.max(PROG.arenaWins || 0, Number(sv.arenaWins) || 0);
+  if (sv.skins && typeof sv.skins === 'object' && (Number(sv.skinsT) || 0) >= (PROG.skinsT || 0)) { PROG.skins = { ...(sv.skins as Record<string, string>) }; PROG.skinsT = Number(sv.skinsT) || 0; }
+  const times = rec(sv.times);
+  for (const [k, v] of Object.entries(rec(sv.stars))) PROG.stars[k] = Math.max(PROG.stars[k] || 0, Number(v) || 0);
+  for (const [k, tv] of Object.entries(times)) { const v = Number(tv) || 0; if (v > 0 && (!PROG.times[k] || v < PROG.times[k])) PROG.times[k] = v; }
+  for (const [k, mv] of Object.entries(rec(sv.medals))) {
+    let v = mv;
     // old saves stored a boolean/1 medal: keep it as gold only if the best time really is under 2:00, else recompute from time
-    if (v === true || v === 1) { const t = +((o.times || {})[k] || PROG.times[k] || 0); v = t ? medalTier(t) : 0; }
-    PROG.medals[k] = Math.max(PROG.medals[k] || 0, +v || 0);
+    if (v === true || v === 1) { const t = Number(times[k] || PROG.times[k] || 0); v = t ? medalTier(t) : 0; }
+    PROG.medals[k] = Math.max(PROG.medals[k] || 0, Number(v) || 0);
   }
   for (const k in PROG.times) PROG.medals[k] = Math.max(PROG.medals[k] || 0, medalTier(PROG.times[k]));
 }
@@ -164,7 +169,8 @@ export function saveProg() { store.set('progress', JSON.stringify(PROG)); }
 // order = wardrobe order = ascending price (server/shop.go shopCatalog). secret: also free after the finale; paid: shop only
 // world: the skin of that world; the hero who first beats the boss of the world before gets it as a gift (worldGift)
 // gems: diamond price (Stars x 60), used until the server catalog loads; generated from server/shop.go and 2d-video engine/skins4.js
-export const SKINS: { [hero: string]: any[] } = {
+export type Skin = { id: string; pre: string; name: string; paid?: boolean; world?: number; gems?: number; secret?: boolean };
+export const SKINS: { [hero: string]: Skin[] } = {
   sava: [{ id: 'base', pre: 'sava', name: tr('Звичайний') }, { id: 'night', pre: 'sava_night', name: tr('Сава-Нічний вартовий'), paid: true, world: 2, gems: 300 }, { id: 'winter', pre: 'sava_winter', name: tr('Сава-Сніжок'), paid: true, world: 3, gems: 300 }, { id: 'end', pre: 'sava_end', name: tr('Сава-Ендер'), paid: true, world: 4, gems: 300 }, { id: 'quiet', pre: 'sava_quiet', name: tr('Сава-Сторож тиші'), paid: true, world: 5, gems: 300 }, { id: 'city', pre: 'sava_city', name: tr('Сава-Графіті'), paid: true, world: 6, gems: 300 }, { id: 'lava', pre: 'sava_lava', name: tr('Сава-Вождь вулкана'), paid: true, world: 7, gems: 300 }, { id: 'home', pre: 'sava_home', name: tr('Сава-Єнот'), paid: true, gems: 600 }, { id: 'anime', pre: 'sava_anime', name: tr('Сава-Самурай'), paid: true, gems: 600 }, { id: 'dino', pre: 'sava_dino', name: tr('Сава з печери'), paid: true, world: 10, gems: 600 }, { id: 'pirate', pre: 'sava_pirate', name: tr('Сава-Пірат'), paid: true, world: 11, gems: 600 }, { id: 'toy', pre: 'sava_toy', name: tr('Сава-Іграшка'), paid: true, world: 12, gems: 600 }, { id: 'candy', pre: 'sava_candy', name: tr('Сава-Цукерка'), paid: true, world: 13, gems: 600 }, { id: 'west', pre: 'sava_west', name: tr('Сава-Шериф'), paid: true, world: 14, gems: 600 }, { id: 'forest', pre: 'sava_forest', name: tr('Сава-Лісовик'), paid: true, world: 15, gems: 600 }, { id: 'arctic', pre: 'sava_arctic', name: tr('Сава-Полярник'), paid: true, world: 16, gems: 600 }, { id: 'dream', pre: 'sava_dream', name: tr('Сава-Сонько'), paid: true, world: 17, gems: 600 }, { id: 'techno', pre: 'sava_techno', name: tr('Кібер-Сава'), paid: true, world: 8, gems: 900 }, { id: 'space', pre: 'sava_space', name: tr('Сава-Астронавт'), paid: true, world: 9, gems: 900 }, { id: 'halloween', pre: 'sava_halloween', name: tr('Сава-Чарівник'), paid: true, world: 19, gems: 900 }, { id: 'gold', pre: 'sava_gold', name: tr('Золотий лицар'), secret: true, gems: 1200 }, { id: 'rome', pre: 'sava_rome', name: tr('Сава-Легіонер'), paid: true, world: 18, gems: 1200 }, { id: 'aquapark', pre: 'sava_aquapark', name: tr('Сава-Плавець'), paid: true, world: 20, gems: 1200 }],
   ilya: [{ id: 'base', pre: 'ilya', name: tr('Звичайний') }, { id: 'night', pre: 'ilya_night', name: tr('Ілюша-Нічний вартовий'), paid: true, world: 2, gems: 300 }, { id: 'winter', pre: 'ilya_winter', name: tr('Ілюша-Сніжок'), paid: true, world: 3, gems: 300 }, { id: 'end', pre: 'ilya_end', name: tr('Ілюша-Ендер'), paid: true, world: 4, gems: 300 }, { id: 'quiet', pre: 'ilya_quiet', name: tr('Ілюша-Тінь глибин'), paid: true, world: 5, gems: 300 }, { id: 'city', pre: 'ilya_city', name: tr('Ілюша-Графіті'), paid: true, world: 6, gems: 300 }, { id: 'jungle', pre: 'ilya_jungle', name: tr('Ілюша-Дослідник'), paid: true, world: 7, gems: 300 }, { id: 'anime', pre: 'ilya_anime', name: tr('Ілюша-Шінобі'), paid: true, gems: 600 }, { id: 'techno', pre: 'ilya_techno', name: tr('Кібер-Ілюша'), paid: true, gems: 600 }, { id: 'dino', pre: 'ilya_dino', name: tr('Ілюша з печери'), paid: true, world: 10, gems: 600 }, { id: 'pirate', pre: 'ilya_pirate', name: tr('Ілюша-Пірат'), paid: true, world: 11, gems: 600 }, { id: 'toy', pre: 'ilya_toy', name: tr('Ілюша-Іграшка'), paid: true, world: 12, gems: 600 }, { id: 'candy', pre: 'ilya_candy', name: tr('Ілюша-Цукерка'), paid: true, world: 13, gems: 600 }, { id: 'west', pre: 'ilya_west', name: tr('Ілюша-Шериф'), paid: true, world: 14, gems: 600 }, { id: 'forest', pre: 'ilya_forest', name: tr('Ілюша-Лісовик'), paid: true, world: 15, gems: 600 }, { id: 'arctic', pre: 'ilya_arctic', name: tr('Ілюша-Полярник'), paid: true, world: 16, gems: 600 }, { id: 'dream', pre: 'ilya_dream', name: tr('Ілюша-Сонько'), paid: true, world: 17, gems: 600 }, { id: 'holo', pre: 'ilya_holo', name: tr('Голо-Ілюша'), paid: true, world: 8, gems: 900 }, { id: 'space', pre: 'ilya_space', name: tr('Ілюша-Комета'), paid: true, world: 9, gems: 900 }, { id: 'halloween', pre: 'ilya_halloween', name: tr('Ілюша-Чарівник'), paid: true, world: 19, gems: 900 }, { id: 'light', pre: 'ilya_light', name: tr('Світлий плащ'), secret: true, gems: 1200 }, { id: 'rome', pre: 'ilya_rome', name: tr('Ілюша-Легіонер'), paid: true, world: 18, gems: 1200 }, { id: 'aquapark', pre: 'ilya_aquapark', name: tr('Ілюша-Плавець'), paid: true, world: 20, gems: 1200 }],
   alisa: [{ id: 'base', pre: 'alisa', name: tr('Звичайний') }, { id: 'night', pre: 'alisa_night', name: tr('Аліса-Нічна вартова'), paid: true, world: 2, gems: 300 }, { id: 'winter', pre: 'alisa_winter', name: tr('Аліса-Сніжинка'), paid: true, world: 3, gems: 300 }, { id: 'end', pre: 'alisa_end', name: tr('Аліса-Ендер'), paid: true, world: 4, gems: 300 }, { id: 'quiet', pre: 'alisa_quiet', name: tr('Аліса-Тиха нота'), paid: true, world: 5, gems: 300 }, { id: 'city', pre: 'alisa_city', name: tr('Аліса-Графіті'), paid: true, world: 6, gems: 300 }, { id: 'jungle', pre: 'alisa_jungle', name: tr('Аліса-Дослідниця'), paid: true, world: 7, gems: 300 }, { id: 'anime', pre: 'alisa_anime', name: tr('Аліса-Чарівниця'), paid: true, gems: 600 }, { id: 'techno', pre: 'alisa_techno', name: tr('Неон-Аліса'), paid: true, gems: 600 }, { id: 'dino', pre: 'alisa_dino', name: tr('Аліса з печери'), paid: true, world: 10, gems: 600 }, { id: 'pirate', pre: 'alisa_pirate', name: tr('Аліса-Піратка'), paid: true, world: 11, gems: 600 }, { id: 'toy', pre: 'alisa_toy', name: tr('Аліса-Іграшка'), paid: true, world: 12, gems: 600 }, { id: 'candy', pre: 'alisa_candy', name: tr('Аліса-Цукерка'), paid: true, world: 13, gems: 600 }, { id: 'west', pre: 'alisa_west', name: tr('Аліса-Шериф'), paid: true, world: 14, gems: 600 }, { id: 'forest', pre: 'alisa_forest', name: tr('Аліса-Лісовичка'), paid: true, world: 15, gems: 600 }, { id: 'arctic', pre: 'alisa_arctic', name: tr('Аліса-Полярниця'), paid: true, world: 16, gems: 600 }, { id: 'dream', pre: 'alisa_dream', name: tr('Аліса-Сонька'), paid: true, world: 17, gems: 600 }, { id: 'holo', pre: 'alisa_holo', name: tr('Голо-Аліса'), paid: true, world: 8, gems: 900 }, { id: 'space', pre: 'alisa_space', name: tr('Аліса-Астронавт'), paid: true, world: 9, gems: 900 }, { id: 'halloween', pre: 'alisa_halloween', name: tr('Аліса-Відьмочка'), paid: true, world: 19, gems: 900 }, { id: 'star', pre: 'alisa_star', name: tr('Зоряна сцена'), secret: true, gems: 1200 }, { id: 'rome', pre: 'alisa_rome', name: tr('Аліса-Легіонерка'), paid: true, world: 18, gems: 1200 }, { id: 'aquapark', pre: 'alisa_aquapark', name: tr('Аліса-Плавчиня'), paid: true, world: 20, gems: 1200 }],
@@ -200,7 +206,7 @@ export function makeHeroAnims(scene: Phaser.Scene, pre: string) {
 }
 export const skinReady = (scene: Phaser.Scene, pre: string) => HERO_ANIMS.every(a => scene.textures.exists(pre + '_' + a));
 // lazily stream a skin's sheets after start (first load stays small); cb runs once the textures + anims exist
-const SKIN_WAIT: { [pre: string]: any } = {};
+const SKIN_WAIT: { [pre: string]: ((pre: string) => void)[] & { loading?: boolean } } = {};
 export function ensureSkin(scene: Phaser.Scene, pre: string, cb?: (pre: string) => void) {
   if (skinReady(scene, pre)) { makeHeroAnims(scene, pre); cb && cb(pre); return true; }
   (SKIN_WAIT[pre] = SKIN_WAIT[pre] || []).push(cb || (() => {}));
@@ -285,7 +291,8 @@ function setWallet(w: unknown) { if (typeof w === 'number' && w !== PROG.wallet)
 // ---------------- skin shop for Telegram Stars (server/shop.go: catalog, prices, purchases) ----------------
 // The server is the source of truth: `owned` is replaced on every sync (refunds revoke), the local copy is only a cache.
 export const SHOP = {
-  items: {} as { [id: string]: any },
+  // the catalog from server/shop.go: id is a skin pre, price in Telegram Stars, gems in diamonds, world for a boss gift
+  items: {} as { [id: string]: { id: string; price?: number; gems?: number; world?: number } },
   owned: new Set((() => { try { return JSON.parse(store.get('bought') || '[]'); } catch (e) { return []; } })()),
   on() { try { return API.on() && !!ME && !!tg.openInvoice && tg.isVersionAtLeast('6.1'); } catch (e) { return false; } },
   price(id: string) { const it = this.items[id]; return (it && it.price) || 0; },
@@ -322,16 +329,18 @@ export const SHOP = {
 };
 SHOP.sync().then(changed => {   // refresh the menu if purchases or prices arrived after it was drawn
   // before scenes/main.ts runs, game is not set yet
-  const m: any = typeof game !== 'undefined' && game instanceof Phaser.Game && game.scene.getScene('menu');
+  const m = (typeof game !== 'undefined' && game instanceof Phaser.Game && game.scene.getScene('menu')) as false | (Phaser.Scene & { wardrobe?: unknown; buying?: boolean; openWardrobe(hero: string): void; wardrobeHero: string; idx: number });
   if (!m || !m.scene.isActive()) return;
   if (m.wardrobe) { if (!m.buying) m.openWardrobe(m.wardrobeHero); } else if (changed) m.scene.restart({ idx: m.idx });
 });
 // ---------------- own analytics (server/events.go, page /stats) ----------------
+// an analytics event for server/events.go; push adds sid and sms
+type StatEvent = { type: string; sid?: string; sms?: number; [k: string]: unknown };
 export const STATS = {
-  sid: (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24), aid: 0, cur: null as any, q: [] as any[],
+  sid: (Math.random().toString(36).slice(2, 10) + Date.now().toString(36)).slice(0, 24), aid: 0, cur: null as LvScene | null, q: [] as StatEvent[],
   active: 0, mark: Date.now(), visible: true,
   sms() { return Math.round(this.active + (this.visible ? Date.now() - this.mark : 0)); },
-  push(e: any, beacon?: boolean) { if (!API.on()) return; e.sid = this.sid; e.sms = this.sms(); this.q.push(e); this.flush(beacon); },
+  push(e: StatEvent, beacon?: boolean) { if (!API.on()) return; e.sid = this.sid; e.sms = this.sms(); this.q.push(e); this.flush(beacon); },
   flush(beacon?: boolean) {
     if (!this.q.length) return;
     const body = JSON.stringify({ init: (tg && tg.initData) || '', events: this.q.splice(0, 30) }), url = API_URL + '/api/event';
@@ -397,7 +406,7 @@ export const SFX = {
     }
   },
   // music is streamed lazily after the game has started, so it never slows down the first load
-  failed: {} as { [k: string]: boolean }, loading: {} as { [k: string]: any }, wanted: null as string | null, cur: null as string | null,
+  failed: {} as { [k: string]: boolean }, loading: {} as { [k: string]: Phaser.Scene | null }, wanted: null as string | null, cur: null as string | null,
   playMusic(scene: Phaser.Scene, key: string) {
     this.wanted = key; if (!this.on) return;
     if (this.cur === key && this.music && this.music.isPlaying) return;

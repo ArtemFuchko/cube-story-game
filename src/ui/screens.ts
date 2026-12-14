@@ -140,7 +140,7 @@ export class Finale extends Phaser.Scene {
     this.heroes = team.map((h, i) => {
       const pre = gift ? SECRET_PRE[h.id as keyof typeof SECRET_PRE] : skinPre(h.id), x = w / 2 + (i - (team.length - 1) / 2) * slot;
       const s: Phaser.GameObjects.Sprite & { heroPre?: string; baseY?: number } = heroSprite(this, x, gy, h.id, pre, CS * (gift ? 1.4 : 1.2));
-      const nm = gift ? SKINS[h.id].find(k => k.pre === pre).name : h.name;
+      const nm = gift ? SKINS[h.id].find(k => k.pre === pre)!.name : h.name;
       fitW(txt(this, x, gy + 32, nm, 18, h.col, 5), slot - 12);
       if (h.id === this.heroId) this.add.ellipse(x, gy, 140, 26, 0xffd23f, 0.45).setDepth(-1);
       s.baseY = gy; return s;
