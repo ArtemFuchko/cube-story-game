@@ -29,7 +29,7 @@ const makeFinish = (sc: LvScene, x: number, y: number) => {
 
 // ================= registry: world 18 =================
 const ROOF_T = { ...ROME, '#': ['w18_road', 'w18_stone'], D: 'w18_rooftop', C: 'w18_tufa', G: 'w18_grate' };
-const romeLevel = (o: Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>): LvLevel => ({ medal: [120, 170, 230], lazy: W18, tiles: ROME, bg: [['w18_sky', 0, 0.05], ['w18_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: ROME_LOOK, mode: 'rome', ...o });
+const romeLevel = (o: Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>): LvLevel => ({ medal: [120, 170, 230], lazy: W18, tiles: ROME, bg: [['w18_sky', 0, 0.05], ['w18_mid', 0, 0.3]], water: ['tile_water', 'water'], makeGoal: makeTreasure, look: ROME_LOOK, mode: 'rome', ...o });
 defLevel(86, romeLevel({ name: tr('Акведук'), build: buildLevel86, mode: 'aqueduct', music: 'music_level1', winText: tr('Вода тече!') }));
 defLevel(87, romeLevel({ name: tr('Стрій «Черепаха»'), build: buildLevel87, mode: 'testudo', tiles: { ...ROME, '#': ['w18_road', 'w18_stone'] }, music: 'music_level2', winText: tr('Стрій пройшов!') }));
 defLevel(88, romeLevel({ name: tr('Перегони колісниць'), build: buildLevel88, mode: 'race', medal: [45, 60, 90], tiles: { ...ROME, '#': ['w18_track', 'w18_stone'] }, bg: [['w18_circus', 0, 0.3]], makeGoal: makeFinish, music: 'music_level3', winText: tr('Перше місце!') }));

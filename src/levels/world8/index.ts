@@ -24,7 +24,7 @@ const CYBER_BG: LvLevel['bg'] = [['w8_city', 0, 0.25]];
 const CYBER_LOOK = { tint: [0xffffff, 0xeef0ff], haze: [0x2a1e5a, 0.3], lip: [0x3ef0ff, 0.95] };
 
 // ================= registry: world 8 =================
-const cyberLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W8, bg: CYBER_BG, tiles: CYBER, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CYBER_LOOK, mode: 'cyber', ...o });
+const cyberLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W8, bg: CYBER_BG, tiles: CYBER, water: ['tile_water', 'water'], makeGoal: makeTreasure, look: CYBER_LOOK, mode: 'cyber', ...o });
 defLevel(36, cyberLevel({ name: tr('Вулиці майбутнього'), build: buildLevel36, music: 'music_level1', winText: tr('Вулиці пройдено!') }));
 defLevel(37, cyberLevel({ name: tr('Летюча машина'), build: buildLevel37, mode: 'carfly', storm: false, flySpeed: 200, medal: [100, 140, 190], ckTile: 'w8_crate', music: 'music_level2', winText: tr('Долетіли!') }));
 defLevel(38, cyberLevel({ name: tr('Голо-мости'), build: buildLevel38, music: 'music_level3', winText: tr('Голо-мости пройдено!') }));

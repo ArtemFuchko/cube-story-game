@@ -24,7 +24,7 @@ const w7Anims = (sc: LvScene) => {
 };
 
 // ================= registry: world 7 =================
-const jungleLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W7, bg: [['w7_jungle', 0, 0.1]], tiles: JUNGLE, water: ['w7_mud', 'w7_mud_a'], goal: 'custom', makeGoal: makeTreasure, look: JUNGLE_LOOK, ...o });
+const jungleLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W7, bg: [['w7_jungle', 0, 0.1]], tiles: JUNGLE, water: ['w7_mud', 'w7_mud_a'], makeGoal: makeTreasure, look: JUNGLE_LOOK, ...o });
 defLevel(31, jungleLevel({ name: tr('Ліани над болотом'), build: buildLevel31, mode: 'swing7', music: 'music_level1', winText: tr('Болото позаду!') }));
 defLevel(32, jungleLevel({ name: tr('Пліт по річці'), build: buildLevel32, mode: 'raft7', music: 'music_level2', medal: [70, 90, 120], vehicle: 'w7_raft', vehicleScale: 0.5, vehicleDy: 2, rideSpeed: 280, rideText: '🌊',
   tiles: { ...JUNGLE, '#': ['w7_river', 'w7_riverdeep'], H: 'w7_grasstop' }, winText: tr('Річку подолано!') }));

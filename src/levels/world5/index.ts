@@ -21,7 +21,7 @@ const QUIET_BG: LvLevel['bg'] = [['w5_sky', 0, 0.03], ['w5_city', 0, 0.3]];
 const QUIET_LOOK = { tint: [0xffffff, 0xe0eef0], haze: [0x1d4048, 0.38], lip: [0x3ff0ff, 0.9] };
 
 // ================= registry: world 5 =================
-const quietLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W5, bg: QUIET_BG, tiles: QUIET, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: QUIET_LOOK, ...o });
+const quietLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W5, bg: QUIET_BG, tiles: QUIET, water: ['tile_water', 'water'], makeGoal: makeTreasure, look: QUIET_LOOK, ...o });
 defLevel(21, quietLevel({ name: tr('Сходи вниз'), build: buildLevel21, mode: 'quiet', music: 'music_level1', winText: tr('Спуск пройдено!') }));
 defLevel(22, quietLevel({ name: tr('Сонні сенсори'), build: buildLevel22, mode: 'quiet', music: 'music_level2', winText: tr('Ніхто не прокинувся!') }));
 defLevel(23, quietLevel({ name: tr('Підземне озеро'), build: buildLevel23, mode: 'lake', music: 'music_level3', medal: [120, 170, 230], ckTile: 'w5_ruin',

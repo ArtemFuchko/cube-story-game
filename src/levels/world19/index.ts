@@ -23,7 +23,7 @@ const HOUSE = { '#': ['w19_bricktop', 'w19_brick'], '=': 'w19_beam', S: 'w19_bri
 const HW_LOOK = { tint: [0xffffff, 0xe8e0ff], haze: [0x1a1030, 0.22], lip: [0xffc870, 0.85] };
 
 // ================= registry: world 19 =================
-const hwLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W19, tiles: PUMPKIN, bg: [['w19_sky', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: HW_LOOK, mode: 'hallow', ...o });
+const hwLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W19, tiles: PUMPKIN, bg: [['w19_sky', 0, 0.25]], water: ['tile_water', 'water'], makeGoal: makeTreasure, look: HW_LOOK, mode: 'hallow', ...o });
 defLevel(91, hwLevel({ name: tr('Цукерка чи капость'), build: buildLevel91, music: 'music_level1', winText: tr('Цукерок повне відерце!') }));
 defLevel(92, hwLevel({ name: tr('Ліхтар-гарбуз'), build: buildLevel92, lantern: true, music: 'music_level2', winText: tr('Привиди допомогли!') }));
 defLevel(93, hwLevel({ name: tr('Вийди з тіла'), build: buildLevel93, ghost: true, music: 'music_level3', winText: tr('Усі грати відкрито!') }));

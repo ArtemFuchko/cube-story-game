@@ -25,7 +25,7 @@ const CITY_LOOK = { tint: [0xffffff, 0xe8ecf0], haze: [0x9aaabc, 0.08], lip: [0x
 
 // ================= registry: world 6 =================
 function cityAnims(sc: LvScene) { if (sc.textures.exists('w6_exit') && !sc.anims.exists('w6_exit_up')) sc.anims.create({ key: 'w6_exit_up', frames: sc.anims.generateFrameNumbers('w6_exit', { start: 0, end: 2 }), frameRate: 6, repeat: -1 }); }
-const cityLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W6, bg: CITY_BG, tiles: CITY, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CITY_LOOK, ...o });
+const cityLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W6, bg: CITY_BG, tiles: CITY, water: ['tile_water', 'water'], makeGoal: makeTreasure, look: CITY_LOOK, ...o });
 defLevel(26, cityLevel({ name: tr('Під мостом'), build: buildLevel26, mode: 'bridge6', music: 'music_level1', medal: [110, 160, 220], bg: [['w6_bridge', 0, 0.2]],
   tiles: { ...CITY, '#': ['w6_cobble', 'w6_cobble'], '=': 'w6_deck' }, winText: tr('Мости пройдено!') }));
 defLevel(27, cityLevel({ name: tr('Зустрічна смуга'), build: buildLevel27, mode: 'traffic6', music: 'music_level2', tiles: { ...CITY, '#': ['w6_road', 'w6_asphalt'], '=': 'w6_kerb' }, winText: tr('Дорогу перейдено!') }));

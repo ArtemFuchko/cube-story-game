@@ -23,7 +23,7 @@ const DREAM_LOOK = { tint: [0xffffff], haze: [0x1a1440, 0.22], lip: [0xd8c8ff, 0
 const ROOM_LOOK = { tint: [0xffffff], haze: [0x1a1030, 0.2], lip: [0xffd8a0, 0.85] };
 
 // ================= registry: world 17 =================
-const dreamLevel = (o: Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>): LvLevel => ({ medal: [120, 170, 230], lazy: W17, tiles: DREAM, bg: [['w17_dream', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DREAM_LOOK, ...o });
+const dreamLevel = (o: Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>): LvLevel => ({ medal: [120, 170, 230], lazy: W17, tiles: DREAM, bg: [['w17_dream', 0, 0.25]], water: ['tile_water', 'water'], makeGoal: makeTreasure, look: DREAM_LOOK, ...o });
 defLevel(81, dreamLevel({ name: tr('Рахуємо овечок'), build: buildLevel81, mode: 'sheep', music: 'music_level1', winText: tr('Усіх овечок пораховано!') }));
 defLevel(82, dreamLevel({ name: tr('Падіння крізь сон'), build: buildLevel82, mode: 'dfall', medal: [45, 55, 75], bg: [['w17_fall', 0, 0]], music: 'music_level2', winText: tr('М’яке приземлення!') }));
 defLevel(83, dreamLevel({ name: tr('Сон і ява'), build: buildLevel83, mode: 'dswap', swapBg: true, music: 'music_level3', winText: tr('Прокинувся!') }));

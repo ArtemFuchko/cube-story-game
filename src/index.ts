@@ -2,6 +2,7 @@
 import { game, LEVELS, HEROES } from './engine/core';
 import './engine/core';
 import './levels/shared/types';
+import './levels/shared/goals';
 import './levels/shared/tiles';
 import './levels/shared/layers';
 import './levels/shared/art';

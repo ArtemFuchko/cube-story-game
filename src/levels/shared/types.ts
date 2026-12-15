@@ -8,7 +8,10 @@ export type LvInput = { left: boolean; right: boolean; jump: boolean; attack: bo
 export type LvMode = { create?(sc: LvScene): void; update?(sc: LvScene, dt: number, time: number): void; move?(sc: LvScene, inp: LvInput, dt: number, time: number, onGround: boolean): boolean | void; anim?(sc: LvScene, want: string, onGround: boolean): string | void; attack?(sc: LvScene): boolean | void; respawn?(sc: LvScene, dead?: boolean): void; ahead?: boolean;
   // helpers of one mode that its own code calls: pin (neck, race) keeps the hero on the mount, tryLasso throws the lasso
   pin?(sc: LvScene): void; tryLasso?(sc: LvScene): boolean };
+export type LvGoal = (sc: LvScene, x: number, y: number) => Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
 export const EXT_ENTS: { [k: string]: LvEnt } = {}, MODES: { [k: string]: LvMode } = {};
+// level end markers by LvLevel.goal (an unknown or missing goal gets the chicken); a level with its own makeGoal skips this table
+export const GOALS: { [k: string]: LvGoal } = {};
 
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
 export type LvLevel = {
@@ -18,7 +21,7 @@ export type LvLevel = {
   water?: string[]; lava?: string[]; ckTile?: string; platTex?: string; dark?: boolean; ghost?: boolean; lantern?: boolean; storm?: boolean;
   swapBg?: boolean; swapMobs?: boolean; grav?: number; chaseSpeed?: number; flySpeed?: number; rideSpeed?: number; rideText?: string;
   chaseText?: string; vehicle?: string; vehicleAnim?: string; vehicleDx?: number; vehicleDy?: number; vehicleScale?: number; swarmTex?: string; swarmAnim?: string; swarmTint?: number;
-  makeGoal?(sc: LvScene, x: number, y: number): Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
+  makeGoal?: LvGoal;
   ambient?(sc: LvScene): ((dt: number) => void) | null; preload?(sc: Phaser.Scene): void; prepare?(sc: Phaser.Scene): void;
 };
 // what a world's level factory (cityLevel...) takes: the world fills in the rest

@@ -25,7 +25,7 @@ const CANDY_LOOK = { tint: [0xffffff, 0xfff0f8], haze: [0x5a2a5a, 0.14], lip: [0
 const CASTLE_LOOK = { tint: [0xffffff, 0xf4e4e0], haze: [0x3a1828, 0.2], lip: [0xffe8f4, 0.9] };
 
 // ================= registry: world 13 =================
-const candyLevel = (o: Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>): LvLevel => ({ medal: [120, 170, 230], lazy: W13, tiles: CANDY, bg: [['w13_land', 0, 0.25]], water: ['w13_river', 'w13_river_a'], goal: 'custom', makeGoal: makeTreasure, look: CANDY_LOOK, mode: 'candy', ...o });
+const candyLevel = (o: Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>): LvLevel => ({ medal: [120, 170, 230], lazy: W13, tiles: CANDY, bg: [['w13_land', 0, 0.25]], water: ['w13_river', 'w13_river_a'], makeGoal: makeTreasure, look: CANDY_LOOK, mode: 'candy', ...o });
 defLevel(61, candyLevel({ name: tr('Желейні батути'), build: buildLevel61, music: 'music_level1', winText: tr('Стрибнули аж до хмар!') }));
 defLevel(62, candyLevel({ name: tr('Морозиво-міст'), build: buildLevel62, music: 'music_level2', winText: tr('Річку перейдено!') }));
 defLevel(63, candyLevel({ name: tr('Карамельні стіни'), build: buildLevel63, music: 'music_level3', winText: tr('Стіни підкорено!') }));

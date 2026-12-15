@@ -20,7 +20,7 @@ const DINO = { '#': ['w10_sandtop', 'w10_sand'], '=': 'w10_ledge', S: 'w10_sprin
 const DINO_LOOK = { tint: [0xffffff, 0xffffff], haze: [0xe8a070, 0.06], lip: [0xffe6a8, 0.9] };
 
 // ================= registry: world 10 =================
-const dinoLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W10, tiles: DINO, bg: [['w10_sky', 0, 0.05], ['w10_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: DINO_LOOK, mode: 'geyser', ...o });
+const dinoLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W10, tiles: DINO, bg: [['w10_sky', 0, 0.05], ['w10_mid', 0, 0.3]], water: ['tile_water', 'water'], makeGoal: makeTreasure, look: DINO_LOOK, mode: 'geyser', ...o });
 defLevel(46, dinoLevel({ name: tr('Долина гейзерів'), build: buildLevel46, music: 'music_level1', winText: tr('Долину пройдено!') }));
 defLevel(47, dinoLevel({ name: tr('Шия диплодока'), build: buildLevel47, mode: 'neck', medal: [95, 105, 130], music: 'music_level2', winText: tr('Доїхали!') }));
 defLevel(48, dinoLevel({ name: tr('Тупіт Ті-Рекса'), build: buildLevel48, mode: 'stomp', medal: [90, 105, 130], chaseSpeed: 150, music: 'music_level3', winText: tr('Ті-Рекс відстав!') }));
