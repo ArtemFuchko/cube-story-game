@@ -336,7 +336,7 @@ export class ArenaMatch extends Phaser.Scene {
         else if (c === 'L' || c === 'W') { const lv = c === 'L' ? (LV.lava || ['tile_lava']) : LV.water!; this.add.image(px + TILE / 2, py + TILE / 2, lv[0], 0).setDisplaySize(TILE, TILE).setDepth(5); }
       }
     }
-    for (const e of L.ents) if (e.type === 'mast') { const x = e.x * TILE + TILE / 2; this.add.image(this.mir ? geo.M - x : x, e.row * TILE, 'i2_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1).setFlipX(this.mir); }
+    for (const e of L.ents) if (e.type === 'mast') { const x = e.x * TILE + TILE / 2; this.add.image(this.mir ? geo.M - x : x, e.row * TILE, 'isle_mast').setOrigin(60 / 320, 990 / 1000).setScale(0.62).setDepth(1).setFlipX(this.mir); }
     this.dispSolid = (dc, r) => { const sc = Phaser.Math.Clamp(this.mir ? M - dc : dc, 0, L.W - 1), c = L.grid[r] && L.grid[r][sc]; return isSolid(c); };
     solidEdges(this, this.lvl, (dc, r) => dc >= geo.c0 - 15 && dc <= geo.c1 + 15 && this.dispSolid(dc, r) && L.grid[r][Phaser.Math.Clamp(this.mir ? M - dc : dc, 0, L.W - 1)], geo.c0 - 15, geo.c1 + 15);
     // spawn points: on the floor, away from low platforms (a hero standing under one would be stuck in it)
@@ -473,7 +473,7 @@ export class ArenaMatch extends Phaser.Scene {
     const cam = this.cameras.main, mid = (this.me.x + this.opp.x) / 2, tx = this.keepMe(mid - this.scale.width / 2);
     cam.scrollX += (tx - cam.scrollX) * Math.min(1, dt / 120); cam.scrollY = WORLD_H - H;
     this.bg.forEach(b => b.tilePositionX = cam.scrollX * b.par!);
-    for (const F of [this.me, this.opp]) if (F.slowT > 0) { if (!F.web) F.web = this.add.image(0, 0, 'c3_web').setScale(1.4).setAlpha(0.8).setDepth(11); F.web.setVisible(true).setPosition(F.x, F.y - 55).setAngle(time / 20); } else if (F.web) F.web.setVisible(false);
+    for (const F of [this.me, this.opp]) if (F.slowT > 0) { if (!F.web) F.web = this.add.image(0, 0, 'cave_web').setScale(1.4).setAlpha(0.8).setDepth(11); F.web.setVisible(true).setPosition(F.x, F.y - 55).setAngle(time / 20); } else if (F.web) F.web.setVisible(false);
   }
   // narrow screens (iPad 4:3) can't show the whole arena: the camera always keeps my own hero in view
   keepMe(x: number) { const w = this.scale.width, m = Math.min(170, w * 0.22), mx = this.me ? this.me.x : x + w / 2; return Phaser.Math.Clamp(x, mx - w + m, mx - m); }
@@ -549,7 +549,7 @@ export class ArenaMatch extends Phaser.Scene {
       this.tweens.add({ targets: [ex, ar], alpha: 0.3, yoyo: true, repeat: -1, duration: 150 });
       const f: ArenaFx<Phaser.GameObjects.Sprite | Phaser.GameObjects.Image> = { ground: true, dir: m.dir, x: x0, t: -(m.d || 1000), kill, upd: (dt: number) => {
         f.t += dt; if (f.t < 0) return true;
-        if (!f.o) { ex.destroy(); ar.destroy(); f.o = kind === 'wave' || kind === 'swave' ? this.add.sprite(x0, gy + 2, 'k5_wave').setOrigin(0.5, 145 / 150).setScale(0.75, 0.9).setDepth(9).play('k5wave').setFlipX(m.dir < 0) : kind === 'boulder' ? this.add.image(x0, gy - 34, 'n4_rock').setScale(1.1).setDepth(12).setTint(0x9a9080) : this.add.image(x0, gy - 30, 'i2_barrel').setScale(0.8).setDepth(12); if (kind === 'swave') f.o.setTint(0xb48cff); objs.push(f.o); }
+        if (!f.o) { ex.destroy(); ar.destroy(); f.o = kind === 'wave' || kind === 'swave' ? this.add.sprite(x0, gy + 2, 'castle_wave').setOrigin(0.5, 145 / 150).setScale(0.75, 0.9).setDepth(9).play('k5wave').setFlipX(m.dir < 0) : kind === 'boulder' ? this.add.image(x0, gy - 34, 'lava_rock').setScale(1.1).setDepth(12).setTint(0x9a9080) : this.add.image(x0, gy - 30, 'isle_barrel').setScale(0.8).setDepth(12); if (kind === 'swave') f.o.setTint(0xb48cff); objs.push(f.o); }
         f.x = x0 + m.dir * f.t * 0.33; f.o.x = f.x; if (kind !== 'wave' && kind !== 'swave') f.o.angle += m.dir * dt * 0.5;
         if (f.x < geo.X0 - 30 || f.x > geo.X1 + 30) { kill(); return false; }
         return true;
@@ -562,10 +562,10 @@ export class ArenaMatch extends Phaser.Scene {
       if (kind !== 'hands') {   // falling from the sky, lands exactly at the strike
         if (f.t > -320 && !f.o) {
           const top = this.cameras.main.scrollY - 60;
-          if (m.web) f.o = this.add.image(x, top, 'c3_web').setScale(1.6).setDepth(19);
-          else if (kind === 'fire' || kind === 'dfire' || kind === 'meteor') { f.o = this.add.sprite(x, top, 'n4_fireball').setScale(kind === 'meteor' ? 0.75 : 0.6).setDepth(19).play('fireb'); if (kind !== 'fire') f.o.setTint(kind === 'dfire' ? 0xb06aff : 0x9ff6ff); }
+          if (m.web) f.o = this.add.image(x, top, 'cave_web').setScale(1.6).setDepth(19);
+          else if (kind === 'fire' || kind === 'dfire' || kind === 'meteor') { f.o = this.add.sprite(x, top, 'lava_fireball').setScale(kind === 'meteor' ? 0.75 : 0.6).setDepth(19).play('fireb'); if (kind !== 'fire') f.o.setTint(kind === 'dfire' ? 0xb06aff : 0x9ff6ff); }
           else if (kind === 'bolt' || kind === 'laser') { f.o = this.add.sprite(x, top, 'bolt').setScale(0.9).setDepth(19).play('bolt'); if (kind === 'laser') f.o.setTint(0xff4a4a); }
-          else if (kind === 'brick') f.o = this.add.image(x, top, 'n4_rock').setScale(0.8).setDepth(19).setTint(0xd0704a);
+          else if (kind === 'brick') f.o = this.add.image(x, top, 'lava_rock').setScale(0.8).setDepth(19).setTint(0xd0704a);
           else if (kind === 'icicle') { f.o = this.add.graphics().setDepth(19); f.o.fillStyle(AR_INK, 1); f.o.fillTriangle(-20, -60, 20, -60, 0, 24); f.o.fillStyle(0x9fe8ff, 1); f.o.fillTriangle(-14, -56, 14, -56, 0, 14); f.o.fillStyle(0xe8fbff, 1); f.o.fillTriangle(-8, -56, 0, -56, -1, 4); f.o.setPosition(x, top); }
           else { f.o = this.add.graphics().setDepth(19); f.o.fillStyle(AR_INK, 1); f.o.fillTriangle(-20, -60, 20, -60, 0, 24); f.o.fillStyle(0x8a8296, 1); f.o.fillTriangle(-14, -56, 14, -56, 0, 14); f.o.fillStyle(0xb8b0c4, 1); f.o.fillTriangle(-8, -56, 0, -56, -1, 4); f.o.setPosition(x, top); }
           objs.push(f.o); this.tweens.add({ targets: f.o, y: gy - 30, duration: 320, ease: 'Quad.in' });

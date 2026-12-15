@@ -19,13 +19,13 @@ const W6 = ['w6_street', 'w6_bridge', 'w6_sewerbg', 'w6_flood', 'w6_site', 'w6_t
   'w6_hydrant', 'w6_car', 'w6_carlit', 'w6_skate', 'w6_hook', 'w6_barrier', 'w6_cone', 'w6_manhole', 'w6_manhole_open', 'w6_exit', 'w6_airpipe',
   'w6_can', 'w6_bag', 'w6_lid', 'w6_ratking'];
 
-const CITY = { '#': ['w6_kerb', 'w6_asphalt'], '=': 'w6_concrete', S: 'w6_brick', D: 'w6_asphalt', H: 'w6_sewer', C: 'w6_sewer', K: 'k5_spikes' };
+const CITY = { '#': ['w6_kerb', 'w6_asphalt'], '=': 'w6_concrete', S: 'w6_brick', D: 'w6_asphalt', H: 'w6_sewer', C: 'w6_sewer', K: 'castle_spikes' };
 const CITY_BG: LvLevel['bg'] = [['w6_street', 0, 0.25]];
 const CITY_LOOK = { tint: [0xffffff, 0xe8ecf0], haze: [0x9aaabc, 0.08], lip: [0xe8e8e0, 0.9] };
 
 // ================= registry: world 6 =================
 function cityAnims(sc: LvScene) { if (sc.textures.exists('w6_exit') && !sc.anims.exists('w6_exit_up')) sc.anims.create({ key: 'w6_exit_up', frames: sc.anims.generateFrameNumbers('w6_exit', { start: 0, end: 2 }), frameRate: 6, repeat: -1 }); }
-const cityLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W6, bg: CITY_BG, tiles: CITY, water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: CITY_LOOK, ...o });
+const cityLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W6, bg: CITY_BG, tiles: CITY, water: ['tile_water', 'water'], makeGoal: makeTreasure, look: CITY_LOOK, ...o });
 defLevel(26, cityLevel({ name: tr('Під мостом'), build: buildLevel26, mode: 'bridge6', music: 'music_level1', medal: [110, 160, 220], bg: [['w6_bridge', 0, 0.2]],
   tiles: { ...CITY, '#': ['w6_cobble', 'w6_cobble'], '=': 'w6_deck' }, winText: tr('Мости пройдено!') }));
 defLevel(27, cityLevel({ name: tr('Зустрічна смуга'), build: buildLevel27, mode: 'traffic6', music: 'music_level2', tiles: { ...CITY, '#': ['w6_road', 'w6_asphalt'], '=': 'w6_kerb' }, winText: tr('Дорогу перейдено!') }));

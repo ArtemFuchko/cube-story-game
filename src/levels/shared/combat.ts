@@ -22,7 +22,7 @@ export function lightTexture(scene: Phaser.Scene) {
 // a floating checkpoint (no ground under it): a flag on a small block, used by the swim/fly/surf levels
 EXT_ENTS.airck = (sc, x, y, e) => {
   const yy = (e.row) * TILE;
-  sc.add.image(x, yy + TILE / 2, sc.LV.ckTile || 'n4_basalt').setDisplaySize(TILE, TILE).setDepth(2);
+  sc.add.image(x, yy + TILE / 2, sc.LV.ckTile || 'lava_basalt').setDisplaySize(TILE, TILE).setDepth(2);
   const f = sc.add.sprite(x, yy, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2);
   sc.checks.push({ x, y: yy, f, on: false });
 };
@@ -75,7 +75,7 @@ export function lightning(sc: LvScene, x: number, warn = 900) {
     if (Math.abs(sc.player.x - x) < 46) sc.hurt(sc.player.x < x ? -1 : 1);
   });
 }
-// boss helpers
+// boss helpers: bossBase sets the fields that every boss has, from its data (kind, name, intro, hp, pillars, walk animation)
 export function bossBase(sc: LvScene, k: GameMob, o: { kind: string; name: string; intro: string; hp: number; noPillars: boolean; anim: string | null }) {
   sc.king = k; k.isBoss = true; k.alive = true; k.kind = o.kind; k.type = o.kind; k.bossName = o.name; k.introName = o.intro;
   k.maxHp = k.hp = o.hp; k.stun = 0; k.state = 'sleep'; k.t = 0; k.dir = -1; k.noPillars = !!o.noPillars; k.walkAnim = o.anim; k.homeX = k.x; k.homeY = k.y;

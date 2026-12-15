@@ -22,7 +22,7 @@ const SEA_LOOK = { tint: [0xffffff], haze: [0x204060, 0.1], lip: [0xfff0c0, 0.9]
 function pirateChest(sc: LvScene, x: number, y: number) { return sc.add.image(x, y, 'w11_chest', 0).setOrigin(0.5, 440 / 460).setScale(CS).setDepth(3); }
 
 // ================= registry: world 11 =================
-const seaLevel = (o: Pick<LvLevel, 'build' | 'music'> & Partial<LvLevel>): LvLevel => ({ medal: [120, 170, 230], lazy: W11, tiles: DECK, bg: [['w11_deck', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: pirateChest, look: SEA_LOOK, ckTile: 'w11_crate', ...o });
+const seaLevel = (o: Pick<LvLevel, 'build' | 'music'> & Partial<LvLevel>): LvLevel => ({ medal: [120, 170, 230], lazy: W11, tiles: DECK, bg: [['w11_deck', 0, 0.25]], water: ['tile_water', 'water'], makeGoal: pirateChest, look: SEA_LOOK, ckTile: 'w11_crate', ...o });
 defLevel(51, seaLevel({ name: tr('Палуба в шторм'), build: buildLevel51, mode: 'storm', music: 'music_level1', winText: tr('Шторм минув!') }));
 defLevel(52, seaLevel({ name: tr('Морський бій'), build: buildLevel52, mode: 'battle', bg: [['w11_bsea', 0, 0]], medal: [70, 100, 140], music: 'music_level2', winText: tr('Флот потоплено!') }));
 defLevel(53, seaLevel({ name: tr('Острів скарбів'), build: buildLevel53, mode: 'isle', tiles: ISLE, bg: [['w11_isle', 0, 0.25]], music: 'music_level3', winText: tr('Скарб знайдено!') }));

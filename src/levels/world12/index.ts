@@ -20,7 +20,7 @@ const TOY = { '#': ['w12_floor', 'w12_floord'], '=': 'w12_book', S: 'w12_block',
 const TOY_LOOK = { tint: [0xffffff], haze: [0x2e2846, 0.12], lip: [0xfff0c8, 0.9] };
 
 // ================= registry: world 12 =================
-const toyLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W12, tiles: TOY, bg: [['w12_room', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: TOY_LOOK, ckTile: 'w12_block', ...o });
+const toyLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W12, tiles: TOY, bg: [['w12_room', 0, 0.25]], water: ['tile_water', 'water'], makeGoal: makeTreasure, look: TOY_LOOK, ckTile: 'w12_block', ...o });
 defLevel(56, toyLevel({ name: tr('Книжкова полиця'), build: buildLevel56, mode: 'books', music: 'music_level1', winText: tr('Полицю пройдено!') }));
 defLevel(57, toyLevel({ name: tr('Конструктор'), build: buildLevel57, mode: 'bricks', music: 'music_level2', winText: tr('Збудовано!') }));
 defLevel(58, toyLevel({ name: tr('Машинка на пульті'), build: buildLevel58, mode: 'rc', music: 'music_level3', winText: tr('Приїхали!') }));

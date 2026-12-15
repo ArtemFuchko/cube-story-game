@@ -1,6 +1,6 @@
 // The level scene: create, update loop, UI, death and win. Its other methods are in game-*.ts (mixin).
 import { API, CS, GRAV, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
-import { EXT_ENTS, LVL, MODES, resetModeState } from '../levels/shared/types';
+import { EXT_ENTS, GOALS, LVL, MODES, resetModeState } from '../levels/shared/types';
 import type { LvEntSpec, LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
 import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
@@ -147,11 +147,7 @@ export class Game extends Phaser.Scene {
         const f = this.add.sprite(x, y, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2); this.checks.push({ x, y, f, on: false }); }
       else if (e.type === 'end') {
         this.endX = x;
-        if (LV.goal === 'exit') { this.goal = this.add.sprite(x, y + 4, 'c3_exit').setOrigin(0.5, 630 / 640).setScale(0.9).play('exit').setDepth(1); txt(this, x, y - 300, tr('Вихід на поверхню!'), 18, '#ffd23f', 5).setDepth(3); }
-        else if (LV.goal === 'portal') { this.goal = this.add.sprite(x, y + 4, 'n4_portal').setOrigin(0.5, 740 / 760).setScale(0.62).play('portal').setDepth(3); txt(this, x, y - 270, tr('Портал додому!'), 18, '#e0b8ff', 5).setDepth(3); }
-        else if (LV.goal === 'custom') this.goal = LV.makeGoal!(this, x, y);
-        else if (LV.goal === 'raft') { this.goal = this.add.sprite(x, y + 4, 'raft').setOrigin(0.5, 400 / 440).setScale(0.75).play('raft').setDepth(3); txt(this, x, y - 190, tr('Пливи додому!'), 18, '#ffd23f', 5).setDepth(3); }
-        else { this.goal = this.chicken = this.add.sprite(x, y + 2, 'chicken').setOrigin(0.5, 280 / 300).setScale(0.55).play('chicken').setDepth(3); txt(this, x, y - 100, tr('Врятуй курочку!'), 18, '#ffd23f', 5).setDepth(3); }
+        this.goal = (GOALS[LV.goal!] || LV.makeGoal || GOALS.chicken)(this, x, y);
       }
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; c.eid = ei; }
       else if (EXT_ENTS[e.type]) EXT_ENTS[e.type](this, x, y, e, ei);
@@ -173,7 +169,7 @@ export class Game extends Phaser.Scene {
     this.webs = this.physics.add.group({ allowGravity: false }) as Game['webs'];
     this.physics.add.overlap(p, this.webs, (pl, w: Body) => { if (!w.active) return; this.splatWeb(w); this.slowHero(); });
     this.physics.add.collider(this.webs, this.solids, (w: Body) => this.splatWeb(w));
-    p.slowT = 0; this.webOverlay = this.add.image(0, 0, 'c3_web').setScale(1.4).setAlpha(0.8).setDepth(11).setVisible(false);
+    p.slowT = 0; this.webOverlay = this.add.image(0, 0, 'cave_web').setScale(1.4).setAlpha(0.8).setDepth(11).setVisible(false);
     this.arrows = this.physics.add.group({ allowGravity: false }) as Game['arrows'];
     this.physics.add.overlap(p, this.arrows, (pl, a: GameArrow) => { if (!a.active) return; const d = a.body.velocity.x > 0 ? 1 : -1; a.destroy(); this.hurt(d); });
     this.physics.add.collider(this.arrows, this.solids, (a: GameArrow) => this.breakArrow(a), (a: GameArrow) => !a.fire);   // lava fireballs fly through blocks

@@ -52,7 +52,7 @@ function enderTp(sc: LvScene, m: GameMob, side: number) {
   });
 }
 MOBS.mummy = { tex: 'zombie_walk', body: [120, 140, 75, 205], hp: 3, speed: 40, init(sc, m) { m.baseTint = 0xf2e2b8; m.setTint(m.baseTint); } };
-MOBS.scorp = { tex: 'i2_crab_walk', body: [45, 45, 120, 75], hp: 2, speed: 120, init(sc, m) { m.baseTint = 0x7a5a2a; m.setTint(m.baseTint); m.dashT = 0; m.dashOn = true; },
+MOBS.scorp = { tex: 'isle_crab_walk', body: [45, 45, 120, 75], hp: 2, speed: 120, init(sc, m) { m.baseTint = 0x7a5a2a; m.setTint(m.baseTint); m.dashT = 0; m.dashOn = true; },
   upd(sc, m, dt) { m.dashT -= dt; if (m.dashT <= 0) { m.dashOn = !m.dashOn; m.dashT = m.dashOn ? 700 : 500; } const dx = sc.player.x - m.x; if (Math.abs(dx) < 300) m.dir = Math.sign(dx) || m.dir; if (m.body.blocked.left || m.body.blocked.right) m.dir *= -1; m.setVelocityX(m.dashOn ? m.dir * m.speed : 0); m.setFlipX(m.dir < 0); } };
 
 declare module '../../engine/game' {

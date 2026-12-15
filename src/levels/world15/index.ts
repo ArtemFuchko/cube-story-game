@@ -20,7 +20,7 @@ const TOWER = { '#': ['w15_stonetop', 'w15_soil'], '=': 'w15_branch', S: 'w15_ru
 const FOREST_LOOK = { tint: [0xffffff, 0xffffff], haze: [0x1a1830, 0.16], lip: [0x8ade5c, 0.9] };
 
 // ================= registry: world 15 =================
-const forestLevel = (o: Pick<LvLevel, 'build' | 'music'> & Partial<LvLevel>): LvLevel => ({ medal: [120, 170, 230], lazy: W15, tiles: FOREST, bg: [['w15_far', 0, 0.05], ['w15_mid', 0, 0.3]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: FOREST_LOOK, mode: 'forest', ...o });
+const forestLevel = (o: Pick<LvLevel, 'build' | 'music'> & Partial<LvLevel>): LvLevel => ({ medal: [120, 170, 230], lazy: W15, tiles: FOREST, bg: [['w15_far', 0, 0.05], ['w15_mid', 0, 0.3]], water: ['tile_water', 'water'], makeGoal: makeTreasure, look: FOREST_LOOK, mode: 'forest', ...o });
 defLevel(71, forestLevel({ name: tr('Ходячі дерева'), build: buildLevel71, music: 'music_level1', winText: tr('Ліс пройдено!') }));
 defLevel(72, forestLevel({ name: tr('Зілля росту'), build: buildLevel72, music: 'music_level2', winText: tr('Ліс пройдено!') }));
 defLevel(73, forestLevel({ name: tr('Чари обміну'), build: buildLevel73, swapMobs: true, music: 'music_level3', winText: tr('Ліс пройдено!') }));

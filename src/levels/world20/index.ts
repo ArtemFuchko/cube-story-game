@@ -27,7 +27,7 @@ function aqAnims(sc: LvScene) {
   if (sc.textures.exists('w20_water') && !sc.anims.exists('w20_water')) sc.anims.create({ key: 'w20_water', frames: sc.anims.generateFrameNumbers('w20_water', {}), frameRate: 6, repeat: -1 });
 }
 type AqLevelOpts = Partial<LvLevel> & Pick<LvLevel, 'build' | 'music'>;
-const aqLevel = (o: AqLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W20, tiles: AQ_POOLT, bg: [['w20_sky', 0, 0.25]], water: ['w20_water', 'w20_water'], goal: 'custom', makeGoal: makeTreasure, look: AQ_LOOK, mode: 'aqua', ...o });
+const aqLevel = (o: AqLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W20, tiles: AQ_POOLT, bg: [['w20_sky', 0, 0.25]], water: ['w20_water', 'w20_water'], makeGoal: makeTreasure, look: AQ_LOOK, mode: 'aqua', ...o });
 for (const [id, o] of [
   [96, { name: tr('Вежа гірок'), build: buildLevel96, tiles: AQ_DECKT, music: 'music_level1', winText: tr('Вежу пройдено!') }],
   [97, { name: tr('Гірка з кранами'), build: buildLevel97, tiles: AQ_DECKT, music: 'music_level2', winText: tr('Усі крани правильно!') }],

@@ -1,6 +1,7 @@
 // Lava golem boss: level 4 of world 1, and world 3 turns him into the ice golem.
 import { CS, GRAV, SFX, TILE, mixin } from '../../engine/core';
 import { isSolid } from './tiles';
+import { bossBase } from './combat';
 import { Game } from '../../engine/game';
 import type { GameMob, GameRock, GameShock } from '../../engine/game';
 declare module '../../engine/game' {
@@ -24,12 +25,11 @@ interface Game {
 mixin(Game, class {
   // ---------- boss: Лавовий голем ----------
   spawnGolem(this: Game, x: number, y: number) {
-    const k = this.king = this.mobs.create(x, y - 4, 'n4_golem_walk').setScale(CS * 1.3).setDepth(8);
-    const fh = this.textures.get('n4_golem_walk').get(0).height, B = [235, 260, 130, 380];
+    const k = this.mobs.create(x, y - 4, 'lava_golem_walk').setScale(CS * 1.3).setDepth(8);
+    const fh = this.textures.get('lava_golem_walk').get(0).height, B = [235, 260, 130, 380];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.kind = 'lavagolem'; k.bossName = tr('ЛАВОВИЙ ГОЛЕМ'); k.introName = tr('Лавовий голем!'); k.walkAnim = 'lgolem_walk'; k.type = 'lavagolem'; k.isBoss = true; k.alive = true;
-    k.maxHp = k.hp = 30; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.dir = -1;
-    k.play('lgolem_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
+    bossBase(this, k, { kind: 'lavagolem', name: tr('ЛАВОВИЙ ГОЛЕМ'), intro: tr('Лавовий голем!'), hp: 30, noPillars: false, anim: 'lgolem_walk' }); k.cycles = 0;
+    k.play('lgolem_walk'); k.anims.pause(); k.setFlipX(true);
     k.bossUpdate = (dt: number, time: number) => this.updateGolem(k, dt, time); k.bossKill = () => this.killGolem(k);
     // a golem caught mid-jump flies through blocks: without noCollide = false he falls under the map
     k.bossReset = () => { this.clearGolemFx(); if (k.alive) { k.noCollide = false; k.setScale(CS * 1.3); this.resetBossHome(k); } };
@@ -95,7 +95,7 @@ mixin(Game, class {
     if (k.state === 'intro') { k.setVelocityX(0); if (k.t <= 0) { k.state = 'walk'; k.t = 2000; } }
     else if (k.state === 'walk' && (k.smashCd = Math.max(0, (k.smashCd || 0) - dt)) <= 0 && this.onIslandNear(k)) {
       // the hero hides on an island next to the golem: he winds up and smashes it (it grows back in 6 s)
-      k.state = 'smashTell'; k.t = ph2 ? 600 : 750; k.setVelocityX(0); k.anims.stop(); k.setTexture('n4_golem_slam', 0); k.dir = face; k.setFlipX(face < 0); SFX.play('ready');
+      k.state = 'smashTell'; k.t = ph2 ? 600 : 750; k.setVelocityX(0); k.anims.stop(); k.setTexture('lava_golem_slam', 0); k.dir = face; k.setFlipX(face < 0); SFX.play('ready');
     }
     else if (k.state === 'smashTell') {
       k.setVelocityX(0); flick();
@@ -106,7 +106,7 @@ mixin(Game, class {
       if (k.t <= 0) {
         // islands are lower than the golem is tall, so he flies through them and lands by hand on the floor
         const T = Phaser.Math.Clamp(0.6 + Math.abs(k.jumpX - k.x) / 1400, 0.75, 1.1);
-        this.tweens.killTweensOf(k); k.setScale(CS * 1.3); k.setTexture('n4_golem_walk', 0); k.noCollide = true;
+        this.tweens.killTweensOf(k); k.setScale(CS * 1.3); k.setTexture('lava_golem_walk', 0); k.noCollide = true;
         k.setVelocity((k.jumpX - k.x) / T, -GRAV * T / 2); SFX.play('swing'); this.puff(k.x, k.body.bottom);
         k.state = 'jump';
       }
@@ -114,7 +114,7 @@ mixin(Game, class {
     else if (k.state === 'jump') {
       if (k.body.velocity.y > 0 && k.body.bottom >= this.floorTop()) {
         k.setVelocity(0, 0); k.x = k.jumpX; k.y -= k.body.bottom - this.floorTop(); k.noCollide = false;
-        k.setTexture('n4_golem_slam', 1); this.cameras.main.shake(250, 0.01); SFX.play('hit');
+        k.setTexture('lava_golem_slam', 1); this.cameras.main.shake(250, 0.01); SFX.play('hit');
         this.puff(k.x - 40, this.floorTop()); this.puff(k.x + 40, this.floorTop());
         k.state = 'recover'; k.t = 450;
       }
@@ -124,7 +124,7 @@ mixin(Game, class {
       const far = Math.abs(p.x - k.x) > 110, stuck = k.dir < 0 ? (k.body.blocked.left || k.body.touching.left) : (k.body.blocked.right || k.body.touching.right);
       const jx = far && stuck ? this.golemLandX(k, k.dir) : null;
       if (jx !== null) {
-        k.jumpX = jx; k.state = 'jumpTell'; k.t = 450; k.setVelocityX(0); k.anims.stop(); k.setTexture('n4_golem_slam', 0);
+        k.jumpX = jx; k.state = 'jumpTell'; k.t = 450; k.setVelocityX(0); k.anims.stop(); k.setTexture('lava_golem_slam', 0);
         this.tweens.add({ targets: k, scaleY: CS * 1.3 * 0.85, scaleX: CS * 1.3 * 1.08, duration: 380, ease: 'Quad.easeOut' });
         return;
       }
@@ -132,9 +132,9 @@ mixin(Game, class {
       if (!k.anims.isPlaying || k.anims.currentAnim!.key !== k.walkAnim) k.play(k.walkAnim!);
       if (k.t <= 0) {
         k.cycles++; k.setVelocityX(0); k.anims.stop();
-        if (ph2 && k.cycles % 3 === 0) { k.state = 'lavaTell'; k.t = 1000; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); this.banner(k.lavaText || tr('Лава! Стрибай на острівці!'), 24); }
-        else if (k.cycles % 2 === 1) { k.state = 'throwTell'; k.t = ph2 ? 650 : 800; k.setTexture('n4_golem_throw', 0); SFX.play('ready'); }
-        else { k.state = 'slamTell'; k.t = ph2 ? 600 : 800; k.setTexture('n4_golem_slam', 0); SFX.play('ready'); }
+        if (ph2 && k.cycles % 3 === 0) { k.state = 'lavaTell'; k.t = 1000; k.setTexture('lava_golem_slam', 0); SFX.play('ready'); this.banner(k.lavaText || tr('Лава! Стрибай на острівці!'), 24); }
+        else if (k.cycles % 2 === 1) { k.state = 'throwTell'; k.t = ph2 ? 650 : 800; k.setTexture('lava_golem_throw', 0); SFX.play('ready'); }
+        else { k.state = 'slamTell'; k.t = ph2 ? 600 : 800; k.setTexture('lava_golem_slam', 0); SFX.play('ready'); }
       }
     } else if (k.state === 'throwTell') {
       k.setVelocityX(0); k.setFlipX(face < 0); flick();
@@ -158,7 +158,7 @@ mixin(Game, class {
         k.clearTint(); k.setFrame(1); this.cameras.main.shake(300, 0.01); SFX.play('sava');
         (this.floorTiles || []).forEach(t => t.clearTint());
         this.lavaOn = true; this.lavaSprites = [];
-        for (let x = A.x0; x <= A.x1; x++) { const s = this.add.sprite(x * TILE + TILE / 2, 9 * TILE + TILE / 2 - 6, 'n4_lava').setDisplaySize(TILE, TILE).setDepth(7).play('lava4').setAlpha(0); this.tweens.add({ targets: s, alpha: 1, duration: 200 }); this.lavaSprites.push(s); }
+        for (let x = A.x0; x <= A.x1; x++) { const s = this.add.sprite(x * TILE + TILE / 2, 9 * TILE + TILE / 2 - 6, 'lava_lava').setDisplaySize(TILE, TILE).setDepth(7).play('lava4').setAlpha(0); this.tweens.add({ targets: s, alpha: 1, duration: 200 }); this.lavaSprites.push(s); }
         k.state = 'lavaHold'; k.t = 4000;
       }
     } else if (k.state === 'lavaHold') {
@@ -169,16 +169,16 @@ mixin(Game, class {
   throwRock(this: Game, k: GameMob, lead: number) {
     const p = this.player, x0 = k.x + (k.flipX ? -40 : 40), y0 = k.y - 290, T = 0.95;
     const tx = p.x + lead, ty = p.y - 30;
-    const r = this.add.image(x0, y0, 'n4_rock').setScale(0.6).setDepth(12) as GameRock; r.vx = (tx - x0) / T; r.vy = (ty - y0 - 0.5 * 1300 * T * T) / T; this.rocks.push(r);
+    const r = this.add.image(x0, y0, 'lava_rock').setScale(0.6).setDepth(12) as GameRock; r.vx = (tx - x0) / T; r.vy = (ty - y0 - 0.5 * 1300 * T * T) / T; this.rocks.push(r);
   }
   rockSplash(this: Game, x: number, gy: number) {
     SFX.play('hit'); this.cameras.main.shake(100, 0.005);
     for (let i = 0; i < 7; i++) { const c = this.add.rectangle(x + Phaser.Math.Between(-16, 16), gy - 14, Phaser.Math.Between(8, 14), Phaser.Math.Between(8, 14), i % 2 ? 0xff8a2a : 0x4a4048).setDepth(13); this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-60, 60), y: c.y - Phaser.Math.Between(20, 60), angle: 180, alpha: 0, duration: 450, onComplete: () => c.destroy() }); }
-    const f = this.add.sprite(x, gy - 12, 'n4_fireball').setScale(0.38).setDepth(9).play('fireb') as Phaser.GameObjects.Sprite & { splash?: boolean }; f.splash = true; this.golemFx.push(f);
+    const f = this.add.sprite(x, gy - 12, 'lava_fireball').setScale(0.38).setDepth(9).play('fireb') as Phaser.GameObjects.Sprite & { splash?: boolean }; f.splash = true; this.golemFx.push(f);
     this.tweens.add({ targets: f, alpha: 0, scale: 0.2, duration: 1000, onComplete: () => f.destroy() });
   }
   killGolem(this: Game, k: GameMob) {
-    k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.body.enable = false; k.anims.stop(); k.clearTint(); k.setTexture('n4_golem_crack'); SFX.play('kill');
+    k.alive = false; k.state = 'dead'; this.tweens.killTweensOf(k); k.body.enable = false; k.anims.stop(); k.clearTint(); k.setTexture('lava_golem_crack'); SFX.play('kill');
     this.clearGolemFx(); this.shocks.forEach(w => w.destroy()); this.shocks = [];
     this.cameras.main.shake(500, 0.016);
     this.tweens.add({ targets: k, alpha: 0.6, yoyo: true, repeat: 3, duration: 90 });

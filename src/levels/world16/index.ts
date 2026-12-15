@@ -21,7 +21,7 @@ const ARC_LOOK = { tint: [0xffffff], haze: [0x24345a, 0.1], lip: [0xffffff, 0.9]
 
 // ================= registry: world 16 =================
 const arcGoal = (sc: LvScene, x: number, y: number) => sc.add.sprite(x, y + 2, 'w16_chick', 2).setOrigin(0.5, 230 / 240).setScale(CS * 0.9).setDepth(3);
-const arcLevel = (o: Pick<LvLevel, 'build' | 'music'> & Partial<LvLevel>): LvLevel => ({ medal: [120, 170, 230], lazy: W16, tiles: ARC, bg: [['w16_bg', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: arcGoal, look: ARC_LOOK, ckTile: 'w16_bergtop', platTex: 'w16_icetop', ...o });
+const arcLevel = (o: Pick<LvLevel, 'build' | 'music'> & Partial<LvLevel>): LvLevel => ({ medal: [120, 170, 230], lazy: W16, tiles: ARC, bg: [['w16_bg', 0, 0.25]], water: ['tile_water', 'water'], makeGoal: arcGoal, look: ARC_LOOK, ckTile: 'w16_bergtop', platTex: 'w16_icetop', ...o });
 defLevel(76, arcLevel({ name: tr('Сніжна куля'), build: buildLevel76, mode: 'snowball', medal: [150, 210, 290], music: 'music_level1', winText: tr('Загадки розгадано!') }));
 defLevel(77, arcLevel({ name: tr('Крижаний лабіринт'), build: buildLevel77, mode: 'icemaze', music: 'music_level2', winText: tr('Лабіринт пройдено!') }));
 defLevel(78, arcLevel({ name: tr('Айсберг угору'), build: buildLevel78, mode: 'snowball', music: 'music_level3', winText: tr('На вершині!') }));

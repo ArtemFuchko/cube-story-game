@@ -23,7 +23,7 @@ const STATION = { '#': ['w9_floor', 'w9_hull'], C: 'w9_hull', D: 'w9_ceil', H: '
 const SPACE_LOOK = { tint: [0xffffff, 0xeef0ff], haze: [0x1a1840, 0.25], lip: [0x9fe6ff, 0.9] };
 
 // ================= registry: world 9 =================
-const spaceLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W9, tiles: MOON, bg: [['w9_moon', 0, 0.25]], water: ['tile_water', 'water'], goal: 'custom', makeGoal: makeTreasure, look: SPACE_LOOK, mode: 'moon', ...o });
+const spaceLevel = (o: LvLevelOpts): LvLevel => ({ medal: [120, 170, 230], lazy: W9, tiles: MOON, bg: [['w9_moon', 0, 0.25]], water: ['tile_water', 'water'], makeGoal: makeTreasure, look: SPACE_LOOK, mode: 'moon', ...o });
 defLevel(41, spaceLevel({ name: tr('Астероїдний пояс'), build: buildLevel41, mode: 'rocket', storm: false, flySpeed: 200, medal: [100, 140, 190], tiles: SPACE, bg: [['w9_space', 0, 0.1]], ckTile: 'w9_crate', music: 'music_level2', winText: tr('Долетіли!') }));
 defLevel(42, spaceLevel({ name: tr('Місячна база'), build: buildLevel42, music: 'music_level1', winText: tr('Базу пройдено!') }));
 defLevel(43, spaceLevel({ name: tr('Відкритий космос'), build: buildLevel43, mode: 'jet', tiles: SPACE, bg: [['w9_space', 0, 0.1]], music: 'music_level3', winText: tr('Долетіли!') }));
