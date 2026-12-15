@@ -40,6 +40,8 @@ type ShopItem struct {
 	Gems        int    `json:"gems,omitempty"` // >0: can also be unlocked for this many in-game diamonds (POST /api/shop/gems)
 	// World skins: the hero who first beats the boss of world World-1 gets the skin as a gift (POST /api/shop/gift).
 	World int `json:"world,omitempty"`
+	// Secret skins also open for free with the secret chest after the boss of level 5 (Server.ownsSkin).
+	Secret bool `json:"-"`
 }
 
 // SkinGemPrice is the diamond price of a 5 Star skin; every skin can be unlocked for diamonds, priced in step with Stars
@@ -77,7 +79,7 @@ var shopCatalog = []ShopItem{
 	{ID: "sava_techno", Title: "Кібер-Сава", Description: "Скін «Кібер-Сава» (ТехноПанк) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15, World: 8},
 	{ID: "sava_space", Title: "Сава-Астронавт", Description: "Скін «Сава-Астронавт» (Космічне майбутнє) для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15, World: 9},
 	{ID: "sava_halloween", Title: "Сава-Чарівник", Description: "Скін «Сава-Чарівник» (світ «Хелоуін») для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15, World: 19},
-	{ID: "sava_gold", Title: "Золотий Сава", Description: "Скін «Золотий лицар» для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},
+	{ID: "sava_gold", Title: "Золотий Сава", Description: "Скін «Золотий лицар» для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20, Secret: true},
 	{ID: "sava_rome", Title: "Сава-Легіонер", Description: "Скін «Сава-Легіонер» (світ «Римляни») для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20, World: 18},
 	{ID: "sava_aquapark", Title: "Сава-Плавець", Description: "Скін «Сава-Плавець» (світ «Аквапарк») для Сави в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20, World: 20},
 	{ID: "ilya_night", Title: "Ілюша-Нічний вартовий", Description: "Скін «Ілюша-Нічний вартовий» (світ «Ніч») для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, World: 2},
@@ -99,7 +101,7 @@ var shopCatalog = []ShopItem{
 	{ID: "ilya_holo", Title: "Голо-Ілюша", Description: "Скін «Голо-Ілюша» (світ «Кіберпанк») для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15, World: 8},
 	{ID: "ilya_space", Title: "Ілюша-Комета", Description: "Скін «Ілюша-Комета» (Космічне майбутнє) для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15, World: 9},
 	{ID: "ilya_halloween", Title: "Ілюша-Чарівник", Description: "Скін «Ілюша-Чарівник» (світ «Хелоуін») для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15, World: 19},
-	{ID: "ilya_light", Title: "Світлий Ілюша", Description: "Скін «Світлий плащ» для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},
+	{ID: "ilya_light", Title: "Світлий Ілюша", Description: "Скін «Світлий плащ» для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20, Secret: true},
 	{ID: "ilya_rome", Title: "Ілюша-Легіонер", Description: "Скін «Ілюша-Легіонер» (світ «Римляни») для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20, World: 18},
 	{ID: "ilya_aquapark", Title: "Ілюша-Плавець", Description: "Скін «Ілюша-Плавець» (світ «Аквапарк») для Ілюші в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20, World: 20},
 	{ID: "alisa_night", Title: "Аліса-Нічна вартова", Description: "Скін «Аліса-Нічна вартова» (світ «Ніч») для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, World: 2},
@@ -121,7 +123,7 @@ var shopCatalog = []ShopItem{
 	{ID: "alisa_holo", Title: "Голо-Аліса", Description: "Скін «Голо-Аліса» (світ «Кіберпанк») для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15, World: 8},
 	{ID: "alisa_space", Title: "Аліса-Астронавт", Description: "Скін «Аліса-Астронавт» (Космічне майбутнє) для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15, World: 9},
 	{ID: "alisa_halloween", Title: "Аліса-Відьмочка", Description: "Скін «Аліса-Відьмочка» (світ «Хелоуін») для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 15, World: 19},
-	{ID: "alisa_star", Title: "Зоряна Аліса", Description: "Скін «Зоряна сцена» для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20},
+	{ID: "alisa_star", Title: "Зоряна Аліса", Description: "Скін «Зоряна сцена» для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20, Secret: true},
 	{ID: "alisa_rome", Title: "Аліса-Легіонерка", Description: "Скін «Аліса-Легіонерка» (світ «Римляни») для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20, World: 18},
 	{ID: "alisa_aquapark", Title: "Аліса-Плавчиня", Description: "Скін «Аліса-Плавчиня» (світ «Аквапарк») для Аліси в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 20, World: 20},
 	{ID: "sasha_night", Title: "Саша-Нічний вартовий", Description: "Скін «Саша-Нічний вартовий» (світ «Ніч») для Саші-Зоро в грі «Кубічні історії». Відкривається одразу після оплати.", Price: 5, World: 2},

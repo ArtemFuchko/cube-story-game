@@ -47,7 +47,6 @@ var arenaHazard = map[int]string{1: "hands", 2: "barrel", 3: "stal", 4: "fire", 
 // hazards that roll in from a side of the arena; every other kind strikes one point
 var arenaRollHazard = map[string]bool{"barrel": true, "wave": true, "swave": true, "boulder": true}
 var heroIDs = map[string]bool{"marik": true, "sava": true, "ilya": true, "alisa": true, "sasha": true, "sonya": true, "ira": true, "kira": true, "matvii": true}
-var skinRe = regexp.MustCompile(`^[a-z_]{2,24}$`)
 
 func validHero(h string) bool { return heroIDs[h] }
 
@@ -59,12 +58,14 @@ func validArena(a int, coop bool) bool {
 	return arenaCols[a] != [2]int{}
 }
 
-// skin prefix is cosmetic; it must belong to the hero (sava, sava_gold, ...)
-func validSkin(hero, pre string) string {
-	if pre == hero || (skinRe.MatchString(pre) && strings.HasPrefix(pre, hero+"_")) {
-		return pre
+// ownsSkin: a shop skin the user bought, unlocked for diamonds or got as a boss gift; a secret skin also after the boss
+// of world 1, where the secret chest drops (src/levels/world1/boss.ts killDK)
+func (s *Server) ownsSkin(user int64, pre string) bool {
+	it, ok := shopItem(pre)
+	if !ok {
+		return false
 	}
-	return hero
+	return s.shop.Owns(user, it.ID) || (it.Secret && s.store.HasScore(user, bossLevel(1)))
 }
 
 // inMsg is every message a client may send; unknown fields are ignored.

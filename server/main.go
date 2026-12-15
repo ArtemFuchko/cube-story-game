@@ -80,7 +80,7 @@ type Server struct {
 
 func NewServer(cfg Config, st *Store) *Server {
 	s := &Server{cfg: cfg, store: st, events: &EventLog{path: cfg.EventsPath}, guard: &loginGuard{fail: map[string][]time.Time{}}, now: time.Now, tgAPI: "https://api.telegram.org", http: &http.Client{Timeout: 10 * time.Second}, shop: &ShopStore{db: newShopDB()}}
-	s.hub = NewHub(st, func() time.Time { return s.now() })
+	s.hub = NewHub(st, func() time.Time { return s.now() }, s.ownsSkin)
 	s.presence = NewPresence()
 	s.limiter = newRateLimiter(func() time.Time { return s.now() })
 	return s
