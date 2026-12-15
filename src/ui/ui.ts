@@ -29,14 +29,14 @@ export class Boot extends Phaser.Scene {
     const A = (key: string, tex: string, rate: number, rep = -1, frames?: number[]) => this.anims.create({ key, frames: this.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep });
     for (const h of HEROES) makeHeroAnims(this, h.id);
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' || k === 'hspider' ? 12 : k === 'bat' ? 12 : 8);
-    A('water3', 'c3_water', 6); A('queen_walk', 'c3_queen_walk', 7); A('queen_hang', 'c3_queen_hang', 1, 0, [0]); A('queen_tell', 'c3_queen_hang', 8, -1, [0, 1]); A('exit', 'c3_exit', 2);
+    A('water3', 'cave_water', 6); A('queen_walk', 'cave_queen_walk', 7); A('queen_hang', 'cave_queen_hang', 1, 0, [0]); A('queen_tell', 'cave_queen_hang', 8, -1, [0, 1]); A('exit', 'cave_exit', 2);
     A('lava', 'tile_lava', 6); A('water', 'tile_water', 6); A('bolt', 'bolt', 18); A('waves', 'waves', 12);
     A('chicken', 'chicken', 3); if (this.textures.exists('football_fire')) A('fball', 'football_fire', 10);
     this.anims.remove('archer_walk'); A('archer_walk', 'archer_shoot', 1, 0, [0]); A('archer_draw', 'archer_shoot', 5, 0, [1, 2]);
     A('zriser_rise', 'zriser_rise', 6, 0);
-    A('water2', 'i2_water', 6); A('drowned_rise', 'i2_drowned_rise', 6, 0); A('cap_walk', 'i2_cap_walk', 6); A('cap_tell', 'i2_cap_tell', 8); A('raft', 'i2_raft', 2);
-    if (this.textures.exists('n4_lava')) { A('lava4', 'n4_lava', 6); A('lgolem_walk', 'n4_golem_walk', 5); A('lgolem_angry', 'n4_golem_angry', 7); A('portal', 'n4_portal', 3); A('fireb', 'n4_fireball', 10); A('bubble', 'n4_bubble', 8); A('ifrit_tell', 'n4_ifrit_tell', 8); }
-    if (this.textures.exists('k5_dk_walk')) { A('dk_walk', 'k5_dk_walk', 8); A('dk_aura', 'k5_dk_aura', 8); A('k5wave', 'k5_wave', 10); }
+    A('water2', 'isle_water', 6); A('drowned_rise', 'isle_drowned_rise', 6, 0); A('cap_walk', 'isle_cap_walk', 6); A('cap_tell', 'isle_cap_tell', 8); A('raft', 'isle_raft', 2);
+    if (this.textures.exists('lava_lava')) { A('lava4', 'lava_lava', 6); A('lgolem_walk', 'lava_golem_walk', 5); A('lgolem_angry', 'lava_golem_angry', 7); A('portal', 'lava_portal', 3); A('fireb', 'lava_fireball', 10); A('bubble', 'lava_bubble', 8); A('ifrit_tell', 'lava_ifrit_tell', 8); }
+    if (this.textures.exists('castle_dk_walk')) { A('dk_walk', 'castle_dk_walk', 8); A('dk_aura', 'castle_dk_aura', 8); A('k5wave', 'castle_wave', 10); }
     A('mutant_angry', 'mutant_angry', 10);
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);

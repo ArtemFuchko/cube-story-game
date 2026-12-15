@@ -17,7 +17,7 @@ const W7 = ['w7_jungle', 'w7_volcano', 'w7_grasstop', 'w7_dirt', 'w7_templetop',
   'w7_basalttop', 'w7_basalt', 'w7_ledge', 'w7_crust', 'w7_lava', 'w7_monkey', 'w7_coconut', 'w7_frog', 'w7_snake', 'w7_parrot', 'w7_lizard',
   'w7_fireball', 'w7_croc', 'w7_log', 'w7_raft', 'w7_vine', 'w7_rock', 'w7_leaf', 'w7_totem'];
 
-const JUNGLE = { '#': ['w7_grasstop', 'w7_dirt'], '=': 'w7_branch', S: 'w7_temple', D: 'w7_templetop', H: 'w7_plank', C: 'w7_dirt', G: 'w7_temple', K: 'k5_spikes' };
+const JUNGLE = { '#': ['w7_grasstop', 'w7_dirt'], '=': 'w7_branch', S: 'w7_temple', D: 'w7_templetop', H: 'w7_plank', C: 'w7_dirt', G: 'w7_temple', K: 'castle_spikes' };
 const JUNGLE_LOOK = { tint: [0xffffff], haze: [0x1e3a24, 0.16], lip: [0x9be86a, 0.9] };
 const w7Anims = (sc: LvScene) => {
   for (const [key, tex, rate] of [['w7_mud_a', 'w7_mud', 3], ['w7_lava_a', 'w7_lava', 4]] as [string, string, number][]) if (sc.textures.exists(tex) && !sc.anims.exists(key)) sc.anims.create({ key, frames: sc.anims.generateFrameNumbers(tex, {}), frameRate: rate, repeat: -1 });
@@ -31,7 +31,7 @@ defLevel(32, jungleLevel({ name: tr('Пліт по річці'), build: buildLev
 defLevel(33, jungleLevel({ name: tr('Храм у джунглях'), build: buildLevel33, mode: 'temple7', music: 'music_level3', medal: [130, 180, 250],
   tiles: { ...JUNGLE, '#': ['w7_templetop', 'w7_temple'] }, winText: tr('Храм пройдено!') }));
 defLevel(34, jungleLevel({ name: tr('Вулкан прокидається'), build: buildLevel34, mode: 'volcano7', music: 'music_level4', medal: [130, 180, 250], bg: [['w7_volcano', 0, 0.1]], ckTile: 'w7_basalt',
-  tiles: { '#': ['w7_basalttop', 'w7_basalt'], '=': 'w7_ledge', S: 'w7_crust', D: 'w7_basalttop', H: 'w7_ledge', C: 'w7_basalt', G: 'w7_basalt', K: 'k5_spikes' }, lava: ['w7_lava', 'w7_lava_a'],
+  tiles: { '#': ['w7_basalttop', 'w7_basalt'], '=': 'w7_ledge', S: 'w7_crust', D: 'w7_basalttop', H: 'w7_ledge', C: 'w7_basalt', G: 'w7_basalt', K: 'castle_spikes' }, lava: ['w7_lava', 'w7_lava_a'],
   winText: tr('Вулкан позаду!'), look: { tint: [0xffffff], haze: [0x2a0e10, 0.18], lip: [0xffa040, 0.9] } }));
 defLevel(35, jungleLevel({ name: tr('Кам’яний Тотем'), build: buildLevel35, mode: 'temple7', music: 'music_level5', medal: [150, 210, 290], goal: 'portal',
   tiles: { ...JUNGLE, '#': ['w7_templetop', 'w7_temple'] }, winText: tr('Джунглі врятовано!') }));

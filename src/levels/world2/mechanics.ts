@@ -120,7 +120,7 @@ MODES.chase = {
 
 EXT_ENTS.pillar = (sc, x, y, e) => {
   const h = e.h || 2, top = y - h * TILE;
-  for (let i = 0; i < h + 1; i++) sc.add.image(x, top + i * TILE + TILE / 2, 'n4_basalt').setDisplaySize(TILE, TILE).setDepth(4);
+  for (let i = 0; i < h + 1; i++) sc.add.image(x, top + i * TILE + TILE / 2, 'lava_basalt').setDisplaySize(TILE, TILE).setDepth(4);
   (sc.pillars2 = sc.pillars2 || []).push({ x, top, h, hit: false });
 };
 MODES.surf = {

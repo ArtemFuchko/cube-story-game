@@ -449,8 +449,8 @@
   "oy": 0.5,
   "disp": 0.5
  },
- "i2_sky": {
-  "key": "i2_sky",
+ "isle_sky": {
+  "key": "isle_sky",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -458,8 +458,8 @@
   "oy": 0,
   "disp": 1
  },
- "i2_far": {
-  "key": "i2_far",
+ "isle_far": {
+  "key": "isle_far",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -467,8 +467,8 @@
   "oy": 0,
   "disp": 1
  },
- "i2_palms": {
-  "key": "i2_palms",
+ "isle_palms": {
+  "key": "isle_palms",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -476,8 +476,8 @@
   "oy": 0,
   "disp": 1
  },
- "i2_sandtop": {
-  "key": "i2_sandtop",
+ "isle_sandtop": {
+  "key": "isle_sandtop",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -485,8 +485,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "i2_sand": {
-  "key": "i2_sand",
+ "isle_sand": {
+  "key": "isle_sand",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -494,8 +494,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "i2_pier": {
-  "key": "i2_pier",
+ "isle_pier": {
+  "key": "isle_pier",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -503,8 +503,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "i2_rock": {
-  "key": "i2_rock",
+ "isle_rock": {
+  "key": "isle_rock",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -512,8 +512,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "i2_water": {
-  "key": "i2_water",
+ "isle_water": {
+  "key": "isle_water",
   "fw": 96,
   "fh": 96,
   "frames": 4,
@@ -521,8 +521,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "i2_hull": {
-  "key": "i2_hull",
+ "isle_hull": {
+  "key": "isle_hull",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -530,8 +530,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "i2_crab_walk": {
-  "key": "i2_crab_walk",
+ "isle_crab_walk": {
+  "key": "isle_crab_walk",
   "fw": 210,
   "fh": 130,
   "frames": 4,
@@ -539,8 +539,8 @@
   "oy": 0.9230769230769231,
   "disp": 0.64
  },
- "i2_drowned_walk": {
-  "key": "i2_drowned_walk",
+ "isle_drowned_walk": {
+  "key": "isle_drowned_walk",
   "fw": 310,
   "fh": 350,
   "frames": 6,
@@ -548,8 +548,8 @@
   "oy": 0.9714285714285714,
   "disp": 0.64
  },
- "i2_drowned_rise": {
-  "key": "i2_drowned_rise",
+ "isle_drowned_rise": {
+  "key": "isle_drowned_rise",
   "fw": 310,
   "fh": 350,
   "frames": 4,
@@ -557,8 +557,8 @@
   "oy": 0.9714285714285714,
   "disp": 0.64
  },
- "i2_gull_fly": {
-  "key": "i2_gull_fly",
+ "isle_gull_fly": {
+  "key": "isle_gull_fly",
   "fw": 230,
   "fh": 210,
   "frames": 4,
@@ -566,8 +566,8 @@
   "oy": 0.6666666666666666,
   "disp": 0.64
  },
- "i2_gull_dive": {
-  "key": "i2_gull_dive",
+ "isle_gull_dive": {
+  "key": "isle_gull_dive",
   "fw": 230,
   "fh": 210,
   "frames": 1,
@@ -575,8 +575,8 @@
   "oy": 0.6666666666666666,
   "disp": 0.64
  },
- "i2_pirate_walk": {
-  "key": "i2_pirate_walk",
+ "isle_pirate_walk": {
+  "key": "isle_pirate_walk",
   "fw": 310,
   "fh": 350,
   "frames": 4,
@@ -584,8 +584,8 @@
   "oy": 0.9714285714285714,
   "disp": 0.64
  },
- "i2_pirate_swing": {
-  "key": "i2_pirate_swing",
+ "isle_pirate_swing": {
+  "key": "isle_pirate_swing",
   "fw": 310,
   "fh": 350,
   "frames": 2,
@@ -593,8 +593,8 @@
   "oy": 0.9714285714285714,
   "disp": 0.64
  },
- "i2_cap_walk": {
-  "key": "i2_cap_walk",
+ "isle_cap_walk": {
+  "key": "isle_cap_walk",
   "fw": 500,
   "fh": 500,
   "frames": 4,
@@ -602,8 +602,8 @@
   "oy": 0.96,
   "disp": 0.64
  },
- "i2_cap_tell": {
-  "key": "i2_cap_tell",
+ "isle_cap_tell": {
+  "key": "isle_cap_tell",
   "fw": 500,
   "fh": 500,
   "frames": 2,
@@ -611,8 +611,8 @@
   "oy": 0.96,
   "disp": 0.64
  },
- "i2_cap_swing": {
-  "key": "i2_cap_swing",
+ "isle_cap_swing": {
+  "key": "isle_cap_swing",
   "fw": 500,
   "fh": 500,
   "frames": 2,
@@ -620,8 +620,8 @@
   "oy": 0.96,
   "disp": 0.64
  },
- "i2_cap_dead": {
-  "key": "i2_cap_dead",
+ "isle_cap_dead": {
+  "key": "isle_cap_dead",
   "fw": 500,
   "fh": 500,
   "frames": 1,
@@ -629,8 +629,8 @@
   "oy": 0.96,
   "disp": 0.64
  },
- "i2_cap_hat": {
-  "key": "i2_cap_hat",
+ "isle_cap_hat": {
+  "key": "isle_cap_hat",
   "fw": 180,
   "fh": 100,
   "frames": 1,
@@ -638,8 +638,8 @@
   "oy": 0.85,
   "disp": 0.64
  },
- "i2_cannon": {
-  "key": "i2_cannon",
+ "isle_cannon": {
+  "key": "isle_cannon",
   "fw": 180,
   "fh": 130,
   "frames": 2,
@@ -647,8 +647,8 @@
   "oy": 0.9076923076923077,
   "disp": 0.64
  },
- "i2_ball": {
-  "key": "i2_ball",
+ "isle_ball": {
+  "key": "isle_ball",
   "fw": 45,
   "fh": 45,
   "frames": 1,
@@ -656,8 +656,8 @@
   "oy": 0.5,
   "disp": 0.64
  },
- "i2_barrel": {
-  "key": "i2_barrel",
+ "isle_barrel": {
+  "key": "isle_barrel",
   "fw": 70,
   "fh": 85,
   "frames": 1,
@@ -665,8 +665,8 @@
   "oy": 0.5,
   "disp": 0.64
  },
- "i2_mast": {
-  "key": "i2_mast",
+ "isle_mast": {
+  "key": "isle_mast",
   "fw": 160,
   "fh": 500,
   "frames": 1,
@@ -674,8 +674,8 @@
   "oy": 0.99,
   "disp": 0.5
  },
- "i2_raft": {
-  "key": "i2_raft",
+ "isle_raft": {
+  "key": "isle_raft",
   "fw": 220,
   "fh": 220,
   "frames": 2,
@@ -737,8 +737,8 @@
   "oy": 0.9428571428571428,
   "disp": 0.64
  },
- "c3_wall": {
-  "key": "c3_wall",
+ "cave_wall": {
+  "key": "cave_wall",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -746,8 +746,8 @@
   "oy": 0,
   "disp": 1
  },
- "c3_mid": {
-  "key": "c3_mid",
+ "cave_mid": {
+  "key": "cave_mid",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -755,8 +755,8 @@
   "oy": 0,
   "disp": 1
  },
- "c3_stonetop": {
-  "key": "c3_stonetop",
+ "cave_stonetop": {
+  "key": "cave_stonetop",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -764,8 +764,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "c3_stone": {
-  "key": "c3_stone",
+ "cave_stone": {
+  "key": "cave_stone",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -773,8 +773,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "c3_ceil": {
-  "key": "c3_ceil",
+ "cave_ceil": {
+  "key": "cave_ceil",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -782,8 +782,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "c3_scaffold": {
-  "key": "c3_scaffold",
+ "cave_scaffold": {
+  "key": "cave_scaffold",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -791,8 +791,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "c3_ore": {
-  "key": "c3_ore",
+ "cave_ore": {
+  "key": "cave_ore",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -800,8 +800,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "c3_water": {
-  "key": "c3_water",
+ "cave_water": {
+  "key": "cave_water",
   "fw": 96,
   "fh": 96,
   "frames": 4,
@@ -809,8 +809,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "c3_bat": {
-  "key": "c3_bat",
+ "cave_bat": {
+  "key": "cave_bat",
   "fw": 260,
   "fh": 180,
   "frames": 4,
@@ -818,8 +818,8 @@
   "oy": 0.5555555555555556,
   "disp": 0.64
  },
- "c3_slime": {
-  "key": "c3_slime",
+ "cave_slime": {
+  "key": "cave_slime",
   "fw": 210,
   "fh": 170,
   "frames": 2,
@@ -827,8 +827,8 @@
   "oy": 0.9411764705882353,
   "disp": 0.64
  },
- "c3_golem": {
-  "key": "c3_golem",
+ "cave_golem": {
+  "key": "cave_golem",
   "fw": 210,
   "fh": 220,
   "frames": 4,
@@ -836,8 +836,8 @@
   "oy": 0.9545454545454546,
   "disp": 0.64
  },
- "c3_hspider": {
-  "key": "c3_hspider",
+ "cave_hspider": {
+  "key": "cave_hspider",
   "fw": 320,
   "fh": 210,
   "frames": 1,
@@ -845,8 +845,8 @@
   "oy": 0.047619047619047616,
   "disp": 0.5
  },
- "c3_queen_walk": {
-  "key": "c3_queen_walk",
+ "cave_queen_walk": {
+  "key": "cave_queen_walk",
   "fw": 600,
   "fh": 380,
   "frames": 4,
@@ -854,8 +854,8 @@
   "oy": 0.9605263157894737,
   "disp": 0.64
  },
- "c3_queen_dazed": {
-  "key": "c3_queen_dazed",
+ "cave_queen_dazed": {
+  "key": "cave_queen_dazed",
   "fw": 600,
   "fh": 380,
   "frames": 1,
@@ -863,8 +863,8 @@
   "oy": 0.9605263157894737,
   "disp": 0.64
  },
- "c3_queen_hang": {
-  "key": "c3_queen_hang",
+ "cave_queen_hang": {
+  "key": "cave_queen_hang",
   "fw": 600,
   "fh": 380,
   "frames": 2,
@@ -872,8 +872,8 @@
   "oy": 0.039473684210526314,
   "disp": 0.64
  },
- "c3_web": {
-  "key": "c3_web",
+ "cave_web": {
+  "key": "cave_web",
   "fw": 60,
   "fh": 60,
   "frames": 1,
@@ -881,8 +881,8 @@
   "oy": 0.5,
   "disp": 0.5
  },
- "c3_exit": {
-  "key": "c3_exit",
+ "cave_exit": {
+  "key": "cave_exit",
   "fw": 280,
   "fh": 320,
   "frames": 2,
@@ -890,8 +890,8 @@
   "oy": 0.984375,
   "disp": 0.5
  },
- "n4_sky": {
-  "key": "n4_sky",
+ "lava_sky": {
+  "key": "lava_sky",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -899,8 +899,8 @@
   "oy": 0,
   "disp": 1
  },
- "n4_far": {
-  "key": "n4_far",
+ "lava_far": {
+  "key": "lava_far",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -908,8 +908,8 @@
   "oy": 0,
   "disp": 1
  },
- "n4_mid": {
-  "key": "n4_mid",
+ "lava_mid": {
+  "key": "lava_mid",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -917,8 +917,8 @@
   "oy": 0,
   "disp": 1
  },
- "n4_racktop": {
-  "key": "n4_racktop",
+ "lava_racktop": {
+  "key": "lava_racktop",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -926,8 +926,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "n4_rack": {
-  "key": "n4_rack",
+ "lava_rack": {
+  "key": "lava_rack",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -935,8 +935,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "n4_basalt": {
-  "key": "n4_basalt",
+ "lava_basalt": {
+  "key": "lava_basalt",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -944,8 +944,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "n4_brick": {
-  "key": "n4_brick",
+ "lava_brick": {
+  "key": "lava_brick",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -953,8 +953,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "n4_lava": {
-  "key": "n4_lava",
+ "lava_lava": {
+  "key": "lava_lava",
   "fw": 96,
   "fh": 96,
   "frames": 4,
@@ -962,8 +962,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "n4_pigw_walk": {
-  "key": "n4_pigw_walk",
+ "lava_pigw_walk": {
+  "key": "lava_pigw_walk",
   "fw": 340,
   "fh": 410,
   "frames": 4,
@@ -971,8 +971,8 @@
   "oy": 0.9634146341463414,
   "disp": 0.64
  },
- "n4_pigw_swing": {
-  "key": "n4_pigw_swing",
+ "lava_pigw_swing": {
+  "key": "lava_pigw_swing",
   "fw": 340,
   "fh": 410,
   "frames": 2,
@@ -980,8 +980,8 @@
   "oy": 0.9634146341463414,
   "disp": 0.64
  },
- "n4_brute_walk": {
-  "key": "n4_brute_walk",
+ "lava_brute_walk": {
+  "key": "lava_brute_walk",
   "fw": 450,
   "fh": 500,
   "frames": 4,
@@ -989,8 +989,8 @@
   "oy": 0.97,
   "disp": 0.64
  },
- "n4_brute_slam": {
-  "key": "n4_brute_slam",
+ "lava_brute_slam": {
+  "key": "lava_brute_slam",
   "fw": 450,
   "fh": 500,
   "frames": 2,
@@ -998,8 +998,8 @@
   "oy": 0.97,
   "disp": 0.64
  },
- "n4_ifrit": {
-  "key": "n4_ifrit",
+ "lava_ifrit": {
+  "key": "lava_ifrit",
   "fw": 300,
   "fh": 310,
   "frames": 4,
@@ -1007,8 +1007,8 @@
   "oy": 0.8387096774193549,
   "disp": 0.64
  },
- "n4_ifrit_tell": {
-  "key": "n4_ifrit_tell",
+ "lava_ifrit_tell": {
+  "key": "lava_ifrit_tell",
   "fw": 300,
   "fh": 310,
   "frames": 2,
@@ -1016,8 +1016,8 @@
   "oy": 0.8387096774193549,
   "disp": 0.64
  },
- "n4_fireball": {
-  "key": "n4_fireball",
+ "lava_fireball": {
+  "key": "lava_fireball",
   "fw": 140,
   "fh": 140,
   "frames": 2,
@@ -1025,8 +1025,8 @@
   "oy": 0.5,
   "disp": 0.5
  },
- "n4_sfire": {
-  "key": "n4_sfire",
+ "lava_sfire": {
+  "key": "lava_sfire",
   "fw": 80,
   "fh": 40,
   "frames": 1,
@@ -1034,8 +1034,8 @@
   "oy": 0.5,
   "disp": 0.5
  },
- "n4_bubble": {
-  "key": "n4_bubble",
+ "lava_bubble": {
+  "key": "lava_bubble",
   "fw": 80,
   "fh": 55,
   "frames": 2,
@@ -1043,8 +1043,8 @@
   "oy": 0.8181818181818182,
   "disp": 0.5
  },
- "n4_portal": {
-  "key": "n4_portal",
+ "lava_portal": {
+  "key": "lava_portal",
   "fw": 260,
   "fh": 380,
   "frames": 2,
@@ -1052,8 +1052,8 @@
   "oy": 0.9736842105263158,
   "disp": 0.5
  },
- "n4_golem_walk": {
-  "key": "n4_golem_walk",
+ "lava_golem_walk": {
+  "key": "lava_golem_walk",
   "fw": 630,
   "fh": 660,
   "frames": 4,
@@ -1061,8 +1061,8 @@
   "oy": 0.9696969696969697,
   "disp": 0.64
  },
- "n4_golem_angry": {
-  "key": "n4_golem_angry",
+ "lava_golem_angry": {
+  "key": "lava_golem_angry",
   "fw": 630,
   "fh": 660,
   "frames": 4,
@@ -1070,8 +1070,8 @@
   "oy": 0.9696969696969697,
   "disp": 0.64
  },
- "n4_golem_throw": {
-  "key": "n4_golem_throw",
+ "lava_golem_throw": {
+  "key": "lava_golem_throw",
   "fw": 630,
   "fh": 660,
   "frames": 2,
@@ -1079,8 +1079,8 @@
   "oy": 0.9696969696969697,
   "disp": 0.64
  },
- "n4_golem_slam": {
-  "key": "n4_golem_slam",
+ "lava_golem_slam": {
+  "key": "lava_golem_slam",
   "fw": 630,
   "fh": 660,
   "frames": 2,
@@ -1088,8 +1088,8 @@
   "oy": 0.9696969696969697,
   "disp": 0.64
  },
- "n4_golem_crack": {
-  "key": "n4_golem_crack",
+ "lava_golem_crack": {
+  "key": "lava_golem_crack",
   "fw": 630,
   "fh": 660,
   "frames": 1,
@@ -1097,8 +1097,8 @@
   "oy": 0.9696969696969697,
   "disp": 0.64
  },
- "n4_rock": {
-  "key": "n4_rock",
+ "lava_rock": {
+  "key": "lava_rock",
   "fw": 100,
   "fh": 100,
   "frames": 1,
@@ -1106,8 +1106,8 @@
   "oy": 0.5,
   "disp": 0.5
  },
- "k5_sky": {
-  "key": "k5_sky",
+ "castle_sky": {
+  "key": "castle_sky",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -1115,8 +1115,8 @@
   "oy": 0,
   "disp": 1
  },
- "k5_hall": {
-  "key": "k5_hall",
+ "castle_hall": {
+  "key": "castle_hall",
   "fw": 960,
   "fh": 540,
   "frames": 1,
@@ -1124,8 +1124,8 @@
   "oy": 0,
   "disp": 1
  },
- "k5_stonetop": {
-  "key": "k5_stonetop",
+ "castle_stonetop": {
+  "key": "castle_stonetop",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -1133,8 +1133,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "k5_stone": {
-  "key": "k5_stone",
+ "castle_stone": {
+  "key": "castle_stone",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -1142,8 +1142,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "k5_balcony": {
-  "key": "k5_balcony",
+ "castle_balcony": {
+  "key": "castle_balcony",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -1151,8 +1151,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "k5_spikes": {
-  "key": "k5_spikes",
+ "castle_spikes": {
+  "key": "castle_spikes",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -1160,8 +1160,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "k5_carpet": {
-  "key": "k5_carpet",
+ "castle_carpet": {
+  "key": "castle_carpet",
   "fw": 96,
   "fh": 96,
   "frames": 1,
@@ -1169,8 +1169,8 @@
   "oy": 0,
   "disp": 0.25
  },
- "k5_guard_walk": {
-  "key": "k5_guard_walk",
+ "castle_guard_walk": {
+  "key": "castle_guard_walk",
   "fw": 500,
   "fh": 400,
   "frames": 4,
@@ -1178,8 +1178,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_guard_thrust": {
-  "key": "k5_guard_thrust",
+ "castle_guard_thrust": {
+  "key": "castle_guard_thrust",
   "fw": 500,
   "fh": 400,
   "frames": 2,
@@ -1187,8 +1187,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_sknight_walk": {
-  "key": "k5_sknight_walk",
+ "castle_sknight_walk": {
+  "key": "castle_sknight_walk",
   "fw": 400,
   "fh": 380,
   "frames": 6,
@@ -1196,8 +1196,8 @@
   "oy": 0.9605263157894737,
   "disp": 0.64
  },
- "k5_sknight_swing": {
-  "key": "k5_sknight_swing",
+ "castle_sknight_swing": {
+  "key": "castle_sknight_swing",
   "fw": 400,
   "fh": 380,
   "frames": 2,
@@ -1205,8 +1205,8 @@
   "oy": 0.9605263157894737,
   "disp": 0.64
  },
- "k5_ghost": {
-  "key": "k5_ghost",
+ "castle_ghost": {
+  "key": "castle_ghost",
   "fw": 450,
   "fh": 410,
   "frames": 2,
@@ -1214,8 +1214,8 @@
   "oy": 0.926829268292683,
   "disp": 0.64
  },
- "k5_ghost_tell": {
-  "key": "k5_ghost_tell",
+ "castle_ghost_tell": {
+  "key": "castle_ghost_tell",
   "fw": 450,
   "fh": 410,
   "frames": 2,
@@ -1223,8 +1223,8 @@
   "oy": 0.926829268292683,
   "disp": 0.64
  },
- "k5_armor_stand": {
-  "key": "k5_armor_stand",
+ "castle_armor_stand": {
+  "key": "castle_armor_stand",
   "fw": 450,
   "fh": 400,
   "frames": 2,
@@ -1232,8 +1232,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_armor_wake": {
-  "key": "k5_armor_wake",
+ "castle_armor_wake": {
+  "key": "castle_armor_wake",
   "fw": 450,
   "fh": 400,
   "frames": 1,
@@ -1241,8 +1241,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_armor_walk": {
-  "key": "k5_armor_walk",
+ "castle_armor_walk": {
+  "key": "castle_armor_walk",
   "fw": 450,
   "fh": 400,
   "frames": 4,
@@ -1250,8 +1250,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_armor_swing": {
-  "key": "k5_armor_swing",
+ "castle_armor_swing": {
+  "key": "castle_armor_swing",
   "fw": 450,
   "fh": 400,
   "frames": 2,
@@ -1259,8 +1259,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_dk_walk": {
-  "key": "k5_dk_walk",
+ "castle_dk_walk": {
+  "key": "castle_dk_walk",
   "fw": 600,
   "fh": 500,
   "frames": 6,
@@ -1268,8 +1268,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_dk_swing": {
-  "key": "k5_dk_swing",
+ "castle_dk_swing": {
+  "key": "castle_dk_swing",
   "fw": 600,
   "fh": 500,
   "frames": 2,
@@ -1277,8 +1277,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_dk_aura": {
-  "key": "k5_dk_aura",
+ "castle_dk_aura": {
+  "key": "castle_dk_aura",
   "fw": 600,
   "fh": 500,
   "frames": 2,
@@ -1286,8 +1286,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_dk_jump": {
-  "key": "k5_dk_jump",
+ "castle_dk_jump": {
+  "key": "castle_dk_jump",
   "fw": 600,
   "fh": 500,
   "frames": 1,
@@ -1295,8 +1295,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_dk_kneel": {
-  "key": "k5_dk_kneel",
+ "castle_dk_kneel": {
+  "key": "castle_dk_kneel",
   "fw": 600,
   "fh": 500,
   "frames": 1,
@@ -1304,8 +1304,8 @@
   "oy": 0.95,
   "disp": 0.64
  },
- "k5_wave": {
-  "key": "k5_wave",
+ "castle_wave": {
+  "key": "castle_wave",
   "fw": 280,
   "fh": 150,
   "frames": 2,

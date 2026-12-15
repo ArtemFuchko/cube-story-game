@@ -169,7 +169,7 @@ export class Game extends Phaser.Scene {
     this.webs = this.physics.add.group({ allowGravity: false }) as Game['webs'];
     this.physics.add.overlap(p, this.webs, (pl, w: Body) => { if (!w.active) return; this.splatWeb(w); this.slowHero(); });
     this.physics.add.collider(this.webs, this.solids, (w: Body) => this.splatWeb(w));
-    p.slowT = 0; this.webOverlay = this.add.image(0, 0, 'c3_web').setScale(1.4).setAlpha(0.8).setDepth(11).setVisible(false);
+    p.slowT = 0; this.webOverlay = this.add.image(0, 0, 'cave_web').setScale(1.4).setAlpha(0.8).setDepth(11).setVisible(false);
     this.arrows = this.physics.add.group({ allowGravity: false }) as Game['arrows'];
     this.physics.add.overlap(p, this.arrows, (pl, a: GameArrow) => { if (!a.active) return; const d = a.body.velocity.x > 0 ? 1 : -1; a.destroy(); this.hurt(d); });
     this.physics.add.collider(this.arrows, this.solids, (a: GameArrow) => this.breakArrow(a), (a: GameArrow) => !a.fire);   // lava fireballs fly through blocks

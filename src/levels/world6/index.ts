@@ -19,7 +19,7 @@ const W6 = ['w6_street', 'w6_bridge', 'w6_sewerbg', 'w6_flood', 'w6_site', 'w6_t
   'w6_hydrant', 'w6_car', 'w6_carlit', 'w6_skate', 'w6_hook', 'w6_barrier', 'w6_cone', 'w6_manhole', 'w6_manhole_open', 'w6_exit', 'w6_airpipe',
   'w6_can', 'w6_bag', 'w6_lid', 'w6_ratking'];
 
-const CITY = { '#': ['w6_kerb', 'w6_asphalt'], '=': 'w6_concrete', S: 'w6_brick', D: 'w6_asphalt', H: 'w6_sewer', C: 'w6_sewer', K: 'k5_spikes' };
+const CITY = { '#': ['w6_kerb', 'w6_asphalt'], '=': 'w6_concrete', S: 'w6_brick', D: 'w6_asphalt', H: 'w6_sewer', C: 'w6_sewer', K: 'castle_spikes' };
 const CITY_BG: LvLevel['bg'] = [['w6_street', 0, 0.25]];
 const CITY_LOOK = { tint: [0xffffff, 0xe8ecf0], haze: [0x9aaabc, 0.08], lip: [0xe8e8e0, 0.9] };
 
