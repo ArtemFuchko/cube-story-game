@@ -4,6 +4,7 @@ import { EXT_ENTS } from '../shared/types';
 import { Game } from '../../engine/game';
 import type { GameBall, GameMob, GameShock } from '../../engine/game';
 import '../shared/golem';
+import { bossBase } from '../shared/combat';
 declare module '../../engine/game' {
 interface Game {
   spawnKing(x: number, y: number): void;
@@ -44,11 +45,11 @@ EXT_ENTS.dknight = (sc, x, y) => sc.spawnDK(x, y);
 mixin(Game, class {
   // ---------- boss: Зомбі-король ----------
   spawnKing(this: Game, x: number, y: number) {
-    const k = this.king = this.mobs.create(x, y - 4, 'zking_walk').setScale(CS).setDepth(8);
+    const k = this.mobs.create(x, y - 4, 'zking_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('zking_walk').get(0).height, B = [180, 90, 105, 368];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.kind = 'king'; k.bossName = tr('ЗОМБІ-КОРОЛЬ'); k.walkAnim = 'zking_walk'; k.type = 'king'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 24; k.stun = 0; k.state = 'sleep'; k.t = 0; k.slams = 0; k.dir = -1;
-    k.play('zking_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x; k.introName = tr('Зомбі-король!');
+    bossBase(this, k, { kind: 'king', name: tr('ЗОМБІ-КОРОЛЬ'), intro: tr('Зомбі-король!'), hp: 24, noPillars: false, anim: 'zking_walk' }); k.slams = 0;
+    k.play('zking_walk'); k.anims.pause(); k.setFlipX(true);
     k.bossUpdate = (dt: number, time: number) => this.updateKing(k, dt, time); k.bossKill = () => this.killKing(k); k.bossReset = () => { if (k.alive) this.resetBossHome(k); };
     this.shocks = []; this.summoned = [];
   }
@@ -114,9 +115,9 @@ mixin(Game, class {
     k.hangMode = false; k.setTexture('c3_queen_walk', 0); k.setOrigin(0.5, 365 / 380); k.body.setSize(200, 165).setOffset(220, 200); k.body.setAllowGravity(true); k.y = 9 * TILE - 2; k.play('queen_walk');
   }
   spawnQueen(this: Game, x: number) {
-    const k = this.king = this.mobs.create(x, 0, 'c3_queen_hang').setScale(0.95).setDepth(8);
-    k.kind = 'queen'; k.bossName = tr('ПАВУЧИХА'); k.walkAnim = 'queen_hang'; k.type = 'queen'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 28; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.volleys = 0; k.dir = -1; k.homeX = x;
-    k.ceilY = this.ceilBelow(x); k.hangY = k.ceilY + 80; this.queenHang(k, k.hangY); k.thread = this.add.graphics().setDepth(7); k.introName = tr('Павучиха!');
+    const k = this.mobs.create(x, 0, 'c3_queen_hang').setScale(0.95).setDepth(8);
+    bossBase(this, k, { kind: 'queen', name: tr('ПАВУЧИХА'), intro: tr('Павучиха!'), hp: 28, noPillars: false, anim: 'queen_hang' }); k.cycles = 0; k.volleys = 0;
+    k.ceilY = this.ceilBelow(x); k.hangY = k.ceilY + 80; this.queenHang(k, k.hangY); k.thread = this.add.graphics().setDepth(7);
     k.bossUpdate = (dt: number, time: number) => this.updateQueen(k, dt, time); k.bossKill = () => this.killQueen(k); k.bossReset = () => { if (k.alive) this.resetQueen(k); };
     this.shocks = []; this.summoned = []; this.qFx = [];
   }
@@ -201,11 +202,11 @@ mixin(Game, class {
   }
   // ---------- boss: Капітан-скелет ----------
   spawnCaptain(this: Game, x: number, y: number) {
-    const k = this.king = this.mobs.create(x, y - 4, 'i2_cap_walk').setScale(CS).setDepth(8);
+    const k = this.mobs.create(x, y - 4, 'i2_cap_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('i2_cap_walk').get(0).height, B = [205, 150, 110, 330];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.kind = 'captain'; k.bossName = tr('КАПІТАН-СКЕЛЕТ'); k.walkAnim = 'cap_walk'; k.type = 'captain'; k.isBoss = true; k.alive = true; k.maxHp = k.hp = 26; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.dir = -1;
-    k.play('cap_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x; k.introName = tr('Капітан-скелет!');
+    bossBase(this, k, { kind: 'captain', name: tr('КАПІТАН-СКЕЛЕТ'), intro: tr('Капітан-скелет!'), hp: 26, noPillars: false, anim: 'cap_walk' }); k.cycles = 0;
+    k.play('cap_walk'); k.anims.pause(); k.setFlipX(true);
     k.bossUpdate = (dt: number, time: number) => this.updateCaptain(k, dt, time); k.bossKill = () => this.killCaptain(k); k.bossReset = () => { this.clearCaptainFx(); if (k.alive) this.resetBossHome(k); };
     const A = this.L.arena!;
     this.cannon = this.add.sprite((A.x1 - 1.3) * TILE, 9 * TILE, 'i2_cannon', 0).setOrigin(0.5, 236 / 260).setScale(0.8).setFlipX(true).setDepth(6);
@@ -309,12 +310,11 @@ mixin(Game, class {
   // ---------- boss: Темний лицар ----------
   // he spawns under a hanging platform and stood stuck in it: he walks through anything above his feet, the arena walls hold him
   spawnDK(this: Game, x: number, y: number) {
-    const k = this.king = this.mobs.create(x, y - 4, 'k5_dk_walk').setScale(CS).setDepth(8);
+    const k = this.mobs.create(x, y - 4, 'k5_dk_walk').setScale(CS).setDepth(8);
     const fh = this.textures.get('k5_dk_walk').get(0).height, B = [255, 160, 95, 315];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.kind = 'dknight'; k.bossName = tr('ТЕМНИЙ ЛИЦАР'); k.introName = tr('Темний лицар!'); k.walkAnim = 'dk_walk'; k.type = 'dknight'; k.isBoss = true; k.alive = true;
-    k.maxHp = k.hp = 34; k.passPlats = true; k.stun = 0; k.state = 'sleep'; k.t = 0; k.dir = -1; k.combo = 0;
-    k.play('dk_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x; k.barCol = [0x9a3aff, 0xd05aff];
+    bossBase(this, k, { kind: 'dknight', name: tr('ТЕМНИЙ ЛИЦАР'), intro: tr('Темний лицар!'), hp: 34, noPillars: false, anim: 'dk_walk' }); k.passPlats = true; k.combo = 0;
+    k.play('dk_walk'); k.anims.pause(); k.setFlipX(true); k.barCol = [0x9a3aff, 0xd05aff];
     k.bossUpdate = (dt: number, time: number) => this.updateDK(k, dt, time); k.bossKill = () => this.killDK(k);
     k.bossReset = () => { this.tweens.killTweensOf(k); k.setAngle(0); k.combo = 0; k.ph2 = k.hp <= k.maxHp / 2; if (k.alive) this.resetBossHome(k); };
     this.shocks = []; this.summoned = [];

@@ -1,6 +1,7 @@
 // Lava golem boss: level 4 of world 1, and world 3 turns him into the ice golem.
 import { CS, GRAV, SFX, TILE, mixin } from '../../engine/core';
 import { isSolid } from './tiles';
+import { bossBase } from './combat';
 import { Game } from '../../engine/game';
 import type { GameMob, GameRock, GameShock } from '../../engine/game';
 declare module '../../engine/game' {
@@ -24,12 +25,11 @@ interface Game {
 mixin(Game, class {
   // ---------- boss: Лавовий голем ----------
   spawnGolem(this: Game, x: number, y: number) {
-    const k = this.king = this.mobs.create(x, y - 4, 'n4_golem_walk').setScale(CS * 1.3).setDepth(8);
+    const k = this.mobs.create(x, y - 4, 'n4_golem_walk').setScale(CS * 1.3).setDepth(8);
     const fh = this.textures.get('n4_golem_walk').get(0).height, B = [235, 260, 130, 380];
     k.setOrigin(0.5, (B[1] + B[3]) / fh); k.body.setSize(B[2], B[3]).setOffset(B[0], B[1]);
-    k.kind = 'lavagolem'; k.bossName = tr('ЛАВОВИЙ ГОЛЕМ'); k.introName = tr('Лавовий голем!'); k.walkAnim = 'lgolem_walk'; k.type = 'lavagolem'; k.isBoss = true; k.alive = true;
-    k.maxHp = k.hp = 30; k.stun = 0; k.state = 'sleep'; k.t = 0; k.cycles = 0; k.dir = -1;
-    k.play('lgolem_walk'); k.anims.pause(); k.setFlipX(true); k.homeX = x;
+    bossBase(this, k, { kind: 'lavagolem', name: tr('ЛАВОВИЙ ГОЛЕМ'), intro: tr('Лавовий голем!'), hp: 30, noPillars: false, anim: 'lgolem_walk' }); k.cycles = 0;
+    k.play('lgolem_walk'); k.anims.pause(); k.setFlipX(true);
     k.bossUpdate = (dt: number, time: number) => this.updateGolem(k, dt, time); k.bossKill = () => this.killGolem(k);
     // a golem caught mid-jump flies through blocks: without noCollide = false he falls under the map
     k.bossReset = () => { this.clearGolemFx(); if (k.alive) { k.noCollide = false; k.setScale(CS * 1.3); this.resetBossHome(k); } };
