@@ -147,7 +147,7 @@ export class Game extends Phaser.Scene {
         const f = this.add.sprite(x, y, 'flag', 0).setOrigin(80 / 150, 250 / 260).setScale(0.42).setDepth(2); this.checks.push({ x, y, f, on: false }); }
       else if (e.type === 'end') {
         this.endX = x;
-        this.goal = (LV.makeGoal || GOALS[LV.goal!] || GOALS.chicken)(this, x, y);
+        this.goal = (GOALS[LV.goal!] || LV.makeGoal || GOALS.chicken)(this, x, y);
       }
       else if (e.type === 'chest') { const c = this.chests.create(x, y - 30, 'chest0').setScale(0.75).setDepth(4); c.refreshBody(); c.opened = false; c.eid = ei; }
       else if (EXT_ENTS[e.type]) EXT_ENTS[e.type](this, x, y, e, ei);

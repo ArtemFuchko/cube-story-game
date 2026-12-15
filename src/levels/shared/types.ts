@@ -10,7 +10,8 @@ export type LvMode = { create?(sc: LvScene): void; update?(sc: LvScene, dt: numb
   pin?(sc: LvScene): void; tryLasso?(sc: LvScene): boolean };
 export type LvGoal = (sc: LvScene, x: number, y: number) => Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
 export const EXT_ENTS: { [k: string]: LvEnt } = {}, MODES: { [k: string]: LvMode } = {};
-// level end markers by LvLevel.goal (an unknown or missing goal gets the chicken); a level with its own makeGoal skips this table
+// level end markers by LvLevel.goal; they win over a makeGoal that a level gets from its world factory (boss levels set goal: 'portal').
+// A level with no known goal uses its makeGoal, else the chicken
 export const GOALS: { [k: string]: LvGoal } = {};
 
 // level registry: background layers [texture, y offset, parallax], tiles per grid char, music, goal
