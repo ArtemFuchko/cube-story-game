@@ -1,7 +1,6 @@
-// Game scene: the generic mob update (walk, rise, hang), webs, arrows and lava fire. The mobs that worlds share are in levels/shared/mobs.ts.
+// Game scene: the generic mob update (walk, rise, hang), webs and arrows. The mobs that worlds share are in levels/shared/mobs.ts.
 import { MOBS, ROWS, SFX, TILE, WORLD_H, mixin } from './core';
 import { isSolid } from '../levels/shared/tiles';
-import { txt } from '../ui/ui';
 import { Game } from './game';
 import type { GameArrow, GameMob } from './game';
 declare module './game' {
@@ -14,9 +13,6 @@ interface Game {
   slowHero(): void;
   updateRiser(m: GameMob): void;
   breakArrow(a: GameArrow): void;
-  updateFire(dt: number, time: number): void;
-  guardBlock(m: GameMob, side: number): void;
-  wakeArmor(m: GameMob): void;
 }
 }
 
@@ -45,7 +41,7 @@ mixin(Game, class {
     if ((m.body.blocked.left && m.dir < 0) || (m.body.blocked.right && m.dir > 0) || (m.body.blocked.down && !solidBelow)) m.dir *= -1;
     // chase a bit when hero is near
     const dx = this.player.x - m.x, near = Math.abs(dx) < 260 && Math.abs(this.player.y - m.y) < 120 && solidBelow; if (near) m.dir = Math.sign(dx) || m.dir;
-    m.setVelocityX(m.dir * (near && m.type === 'stray' ? 100 : m.speed)); m.setFlipX(m.dir < 0);
+    const chase = MOBS[m.type] && MOBS[m.type].chaseSpeed; m.setVelocityX(m.dir * (near && chase ? chase : m.speed)); m.setFlipX(m.dir < 0);
   }
   ceilBelow(this: Game, x: number) { const tx = Math.floor(x / TILE); let r = 0; while (r < ROWS && this.L.grid[r][tx] === 'C') r++; return r * TILE; }
   updateHanger(this: Game, m: GameMob) {
@@ -65,57 +61,17 @@ mixin(Game, class {
   }
   updateRiser(this: Game, m: GameMob) {
     const p = this.player; if (Math.abs(p.x - m.x) > 260 || Math.abs(p.y - m.y) > 140) return;
-    m.hidden = false; m.rising = true; m.setVisible(true); m.setFlipX(p.x < m.x); m.dir = p.x < m.x ? -1 : 1; m.play(MOBS[m.type].riseAnim!); const wet = m.type === 'drowned';
+    m.hidden = false; m.rising = true; m.setVisible(true); m.setFlipX(p.x < m.x); m.dir = p.x < m.x ? -1 : 1; m.play(MOBS[m.type].riseAnim!); const wet = MOBS[m.type].wet;
     if (m.mound) { this.tweens.add({ targets: m.mound, alpha: 0, duration: 500, onComplete: () => m.mound.destroy() }); }
     SFX.play('fall');
     for (let i = 0; i < 12; i++) { const c = wet ? this.add.circle(m.x + Phaser.Math.Between(-30, 30), m.y - 8, Phaser.Math.Between(4, 8), i % 2 ? 0xc8f0ff : 0x5ac0f0).setDepth(9) : this.add.rectangle(m.x + Phaser.Math.Between(-30, 30), m.y - 8, Phaser.Math.Between(8, 14), Phaser.Math.Between(8, 14), i % 2 ? 0x8a522c : 0xa5683c).setStrokeStyle(2, 0x2a1e2a).setDepth(9);
       this.tweens.add({ targets: c, x: c.x + Phaser.Math.Between(-90, 90), y: c.y - Phaser.Math.Between(40, 120), angle: Phaser.Math.Between(-200, 200), duration: 380, ease: 'Quad.out',
         onComplete: () => this.tweens.add({ targets: c, y: m.y + 10, alpha: 0, duration: 300, ease: 'Quad.in', onComplete: () => c.destroy() }) }); }
     this.time.delayedCall(330, () => { if (!m.active) return; m.alive = true; m.body.enable = true; m.body.setVelocity(0, 0); });
-    m.once('animationcomplete', () => { if (!m.active || !m.alive) return; m.rising = false; if (m.type === 'zriser') m.speed = 80; m.play(m.type + '_walk'); });
+    m.once('animationcomplete', () => { if (!m.active || !m.alive) return; m.rising = false; if (MOBS[m.type].riseSpeed) m.speed = MOBS[m.type].riseSpeed!; m.play(m.type + '_walk'); });
   }
   breakArrow(this: Game, a: GameArrow) { if (!a.active) return; this.tweens.killTweensOf(a); a.body.enable = false; this.tweens.add({ targets: a, alpha: 0, angle: a.angle + 160, y: a.y + 30, duration: 300, onComplete: () => a.destroy() }); }
 
-  updateFire(this: Game, dt: number, time: number) {
-    const p = this.player;
-    for (const w of (this.miniShocks || [])) {
-      if (!w.active) continue;
-      const step = w.vx * dt / 1000; w.x += step; w.left -= Math.abs(step);
-      if (time - (w.lastPuff || 0) > 90) { w.lastPuff = time; const c = this.add.image(w.x, w.y - 10, 'pebble', 1).setScale(0.45).setDepth(18); this.tweens.add({ targets: c, y: c.y - 36, alpha: 0, duration: 380, onComplete: () => c.destroy() }); }
-      if (Math.abs(p.x - w.x) < 30 && p.body.bottom > w.y - 34 && !p.low) this.hurt(w.vx > 0 ? 1 : -1);
-      const row = this.L.grid[Math.floor((w.y + 6) / TILE)];
-      if (w.left <= 0 || !row || !isSolid(row[Math.floor(w.x / TILE)])) { w.active = false; this.tweens.add({ targets: w, alpha: 0, duration: 150, onComplete: () => w.destroy() }); }
-    }
-    if (this.miniShocks) this.miniShocks = this.miniShocks.filter(w => w.active);
-    for (const a of this.arrows.getChildren()) if (a.fire && a.active && a.body.velocity.y > 0 && a.y > a.lavaY!) { this.tweens.killTweensOf(a); a.destroy(); }
-    for (const sp of (this.fireSpawners || [])) {
-      if (Math.abs(p.x - sp.x) > 560) { if (sp.bubble) { sp.bubble.destroy(); sp.bubble = null; } sp.state = 'idle'; continue; }
-      sp.t -= dt;
-      if (sp.state === 'idle' && sp.t <= 0) { sp.state = 'tell'; sp.t = 800; sp.bubble = this.add.sprite(sp.x, sp.y - 2, 'n4_bubble').setOrigin(0.5, 90 / 110).setScale(0.9).setDepth(6).play('bubble'); this.tweens.add({ targets: sp.bubble, scale: 1.2, yoyo: true, repeat: 3, duration: 100 }); }
-      else if (sp.state === 'tell' && sp.t <= 0) {
-        sp.bubble && sp.bubble.destroy(); sp.bubble = null; sp.state = 'idle'; sp.t = 2300 + Math.random() * 900;
-        const a = this.arrows.create(sp.x, sp.y - 16, 'n4_fireball').setScale(0.5).setDepth(12).play('fireb'); a.body.setAllowGravity(true); a.body.setSize(70, 70);
-        a.fire = true; a.lavaY = sp.y + 10; a.setVelocity(0, -820); SFX.play('swing');
-        for (let i = 0; i < 6; i++) { const c = this.add.circle(sp.x + Phaser.Math.Between(-20, 20), sp.y - 6, Phaser.Math.Between(4, 7), i % 2 ? 0xffd23f : 0xff7a1a).setDepth(9); this.tweens.add({ targets: c, y: c.y - Phaser.Math.Between(30, 70), x: c.x + Phaser.Math.Between(-30, 30), alpha: 0, duration: 400, onComplete: () => c.destroy() }); }
-      }
-    }
-  }
-
-  // ---------- level 5 foes ----------
-  guardBlock(this: Game, m: GameMob, side: number) {
-    const p = this.player; SFX.tone(1400, 900, 0.09, 'square', 0.08); SFX.noise(0.06, 0.15, 6000);
-    const sx = m.x + side * 34, sy = m.body.y + m.body.height * 0.45;
-    for (let i = 0; i < 7; i++) { const c = this.add.star(sx, sy, 4, 2, 7, 0xffffff).setDepth(20); const a = (side > 0 ? 0 : Math.PI) + Phaser.Math.FloatBetween(-0.9, 0.9); this.tweens.add({ targets: c, x: sx + Math.cos(a) * 46, y: sy + Math.sin(a) * 46, alpha: 0, duration: 260, onComplete: () => c.destroy() }); }
-    p.setVelocityX(side * 240); p.attacking = 0;
-    if (!m.blockTxt || !m.blockTxt.active) { m.blockTxt = txt(this, m.x, m.body.y - 18, tr('Бий ззаду!'), 16, '#bfe8ff', 5).setDepth(20); this.tweens.add({ targets: m.blockTxt, y: m.blockTxt.y - 26, alpha: 0, delay: 500, duration: 500, onComplete: () => m.blockTxt && m.blockTxt.destroy() }); }
-  }
-  wakeArmor(this: Game, m: GameMob) {
-    if (!m.asleep) return; m.asleep = false; m.dir = Math.sign(this.player.x - m.x) || 1; m.setFlipX(m.dir < 0);
-    m.setTexture('k5_armor_wake', 0); SFX.play('ready'); m.stun = 600;
-    const ex = txt(this, m.x, m.body.y - 30, '!', 40, '#ff3a3a', 7).setDepth(20);
-    this.tweens.add({ targets: ex, scale: 1.4, yoyo: true, duration: 150, repeat: 1, onComplete: () => this.tweens.add({ targets: ex, alpha: 0, duration: 200, onComplete: () => ex.destroy() }) });
-    this.time.delayedCall(600, () => { if (!m.active || !m.alive) return; m.harmless = false; m.play('larmor_walk'); m.atkT = 300; });
-  }
 });
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)

@@ -36,10 +36,14 @@ export const HEROES = [
   { id: 'kira', name: tr('Кіра'), col: '#ff6ac0', superName: tr('Сальто'), tall: 36 },
 ];
 // texture-space bodies: [x, y, w, h] inside one frame. upd runs each frame instead of the walk; it returns false when the mob walks after it too
+// hit hooks, in the order they run. A melee hit (hitMob): block (true = the hit does not land), onStruck, then damage. damage: immune
+// (true = no damage), onStruck, onHit, knock (replaces the default knockback), afterHit. wet: a riser comes out of water, not earth; riseSpeed: its speed after it rises; sureDrop: always drops a diamond;
+// chaseSpeed: walk speed while it chases a near hero
 // the Phaser game: scenes/main.ts creates it; undefined before that
 export let game!: Phaser.Game;
 export function setGame(g: Phaser.Game) { game = g; }
-export type MobSpec = { tex: string; body: number[]; hp: number; speed?: number; rise?: string; riseAnim?: string; rate?: number; split?: string; init?(sc: LvScene, m: GameMob): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; onHit?(sc: LvScene, m: GameMob, dir: number): void };
+export type MobSpec = { tex: string; body: number[]; hp: number; speed?: number; rise?: string; riseAnim?: string; wet?: boolean; riseSpeed?: number; chaseSpeed?: number; rate?: number; split?: string; init?(sc: LvScene, m: GameMob, x: number, y: number): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; onHit?(sc: LvScene, m: GameMob, dir: number): void; knock?(sc: LvScene, m: GameMob, dir: number): void; afterHit?(m: GameMob): void;
+  block?(sc: LvScene, m: GameMob, via?: string): boolean; immune?(m: GameMob): boolean; onStruck?(sc: LvScene, m: GameMob): void; sureDrop?: boolean };
 export const MOBS: { [k: string]: MobSpec } = {};
 export const store = {
   get(k: string) { try { return localStorage.getItem('csg_' + k); } catch (e) { return null; } },

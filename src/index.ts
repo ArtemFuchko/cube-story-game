@@ -17,6 +17,7 @@ import './engine/game-mobs';
 import './engine/game-hero';
 import './engine/game-arena';
 import './levels/shared/mobs';
+import './levels/shared/lava';
 import './levels/world1/maps';
 import './levels/world1/ambient';
 import './levels/world1/index';

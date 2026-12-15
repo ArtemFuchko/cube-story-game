@@ -47,13 +47,9 @@ mixin(Game, class {
     }
   }
   hitMob(this: Game, m: GameMob, dir: number, via?: string) {
-    const p = this.player;
-    if (m.type === 'ghost' && m.faded) { SFX.tone(300, 600, 0.12, 'sine', 0.06); return; }
-    if (m.type === 'guard' && via !== 'slide' && !m.recover) {
-      const side = Math.sign(p.x - m.x) || 1, fromAbove = p.body.bottom < m.body.y + 26;
-      if (side === (m.dir || 1) && !fromAbove) { this.guardBlock(m, side); return; }
-    }
-    if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
+    const M = MOBS[m.type];
+    if (M && M.block && M.block(this, m, via)) return;
+    if (M && M.onStruck) M.onStruck(this, m);
     this.damage(m, 1, dir); this.charge = Math.min(SUPER_MAX, this.charge + 1); this.hud();
     if (this.charge === SUPER_MAX) { SFX.play('ready'); this.tweens.add({ targets: this.btn.super, scale: 1.25, yoyo: true, duration: 160, repeat: 2 }); }
   }
@@ -109,15 +105,16 @@ mixin(Game, class {
   }
   damage(this: Game, m: GameMob, n: number, dir: number) {
     if (m.tpping) return;   // Enderman mid-teleport can't be hit
-    if (m.type === 'ghost' && m.faded) return;
+    const M = MOBS[m.type];
+    if (M && M.immune && M.immune(m)) return;
     if (this.graced(m)) return;
-    if (m.type === 'larmor' && m.asleep) this.wakeArmor(m);
+    if (M && M.onStruck) M.onStruck(this, m);
     SFX.play('hit');
     if (m.isBoss) { if (!m.alive || !this.bossOn) return; m.hp -= n; if (this.coop && !this.remoteHit) COOP.send({ k: 'bd', n }); this.bossBar(); m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); }); const s = this.add.image(this.player.x + this.player.facing * 50, this.player.y - 70, 'burst').setScale(0.3).setDepth(20); if (n > 1) s.setPosition(m.x, m.body.y + 80); this.tweens.add({ targets: s, scale: 0.6, alpha: 0, duration: 220, onComplete: () => s.destroy() }); if (m.state === 'walk') m.x += dir * 6; if (m.hp <= 0) this.killBoss(m); return; }
-    m.hp -= n; m.stun = 260; if (MOBS[m.type] && MOBS[m.type].onHit) MOBS[m.type].onHit!(this, m, dir); if (m.type === 'gull' || m.type === 'ifrit') { m.setVelocity(0, 0); m.x += dir * 16; if (m.type === 'ifrit') m.homeX += dir * 16; } else if (m.type === 'archer') { m.setVelocity(0, -120); m.drawing = false; m.shootT = Math.max(m.shootT, 900); } else if (m.type === 'bat') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.bstate = 'fly'; m.homeY = Math.min(m.homeY, m.y); m.bT = 1500; m.clearTint(); } else if (m.type === 'golem' || m.type === 'guard') m.setVelocity(dir * 60, -80); else if (m.type === 'mutant') { m.setVelocityX(0); m.stun = 60; } else if (m.type === 'ghost') { this.tweens.killTweensOf(m); m.setVelocity(0, 0); m.x += dir * 20; m.gstate = 'back'; m.gT = 600; } else m.setVelocity(dir * 180, -220);
+    m.hp -= n; m.stun = 260; if (M && M.onHit) M.onHit(this, m, dir); if (M && M.knock) M.knock(this, m, dir); else m.setVelocity(dir * 180, -220);
     if (m.jstate) { m.jstate = 'rest'; m.jT = 700; m.setScale(CS); m.setAngle(0); } m.setTintFill(0xffffff); this.time.delayedCall(110, () => { if (!m.active) return; m.clearTint(); if (m.baseTint) m.setTint(m.baseTint); });
     const bx = m.x, by = m.body.y + m.body.height * 0.4; const s = this.add.image(bx, by, 'burst').setScale(0.25).setDepth(20); this.tweens.add({ targets: s, scale: 0.5, alpha: 0, duration: 220, onComplete: () => s.destroy() });
-    if (m.type === 'brute' && m.raising) m.stun = 0;
+    if (M && M.afterHit) M.afterHit(m);
     if (m.hp <= 0) this.kill(m, dir);
   }
   kill(this: Game, m: GameMob, dir: number) {
@@ -126,10 +123,10 @@ mixin(Game, class {
     if (m.cid != null && m.alive && MOBS[m.type] && MOBS[m.type].hp < 999) this.mobKills++;   // level foes only: no split slimes, no obstacles
     m.alive = false; m.body.enable = false; m.anims.stop();
     this.tweens.add({ targets: m, angle: 90 * dir, alpha: 0, y: m.y - 30, duration: 450, onComplete: () => m.destroy() });
-    const split = m.type === 'slime' ? 'slimeS' : MOBS[m.type] && MOBS[m.type].split;   // big slimes break into two small ones
+    const split = MOBS[m.type] && MOBS[m.type].split;
     if (split) for (const d of [-1, 1]) { const s2 = this.spawnMob(split, m.x + d * 20, m.body ? m.body.bottom + 4 : m.y); s2.setVelocity(d * 160, -340); s2.dir = d; s2.stun = 300; this.graceMob(s2, 600); }
     if (m.thread) { m.thread.destroy(); m.thread = null; }
-    if (Math.random() < 0.5 || m.type === 'mutant') { const d = this.dias.create(m.x, m.y - 40, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
+    if (Math.random() < 0.5 || (MOBS[m.type] && MOBS[m.type].sureDrop)) { const d = this.dias.create(m.x, m.y - 40, 'diamond').setScale(0.42); d.body.setCircle(26, 14, 14); }
   }
   // short spawn grace (split slimes): untouchable and harmless, blinking while it lasts
   graceMob(this: Game, m: GameMob, ms: number) { m.graceUntil = this.time.now + ms; m.setAlpha(0.45); this.tweens.add({ targets: m, alpha: 1, duration: 100, yoyo: true, repeat: Math.floor(ms / 200) - 1, onComplete: () => m.active && m.setAlpha(1) }); }
