@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"strings"
 	"sync"
 	"time"
 
@@ -199,7 +200,7 @@ func (r *Room) handle(ev roomEv, now time.Time) {
 			if !validHero(hero) {
 				hero = "sava"
 			}
-			r.p[1] = &arPlayer{id: u.ID, name: displayName(u), hero: hero, pre: validSkin(hero, ev.m.Pre)}
+			r.p[1] = &arPlayer{id: u.ID, name: displayName(u), hero: hero, pre: r.hub.skin(u.ID, hero, ev.m.Pre)}
 			if r.hub.store != nil {
 				r.hub.store.Link(r.p[0].id, u.ID) // played together via an invite: friends on the leaderboard
 			}
@@ -285,7 +286,7 @@ func (r *Room) onMsg(s int, m inMsg, now time.Time) {
 		p.bg = false
 	case "hero":
 		if r.state == "lobby" && !p.ready && validHero(m.Hero) {
-			p.hero, p.pre = m.Hero, validSkin(m.Hero, m.Pre)
+			p.hero, p.pre = m.Hero, r.hub.skin(p.id, m.Hero, m.Pre)
 			r.info(now)
 		}
 	case "ready":
@@ -538,10 +539,20 @@ type Hub struct {
 	store *Store
 	now   func() time.Time
 	games map[string]miniCtor
+	owns  func(user int64, pre string) bool
 }
 
-func NewHub(st *Store, now func() time.Time) *Hub {
-	return &Hub{rooms: map[string]*Room{}, store: st, now: now, games: miniGames}
+func NewHub(st *Store, now func() time.Time, owns func(user int64, pre string) bool) *Hub {
+	return &Hub{rooms: map[string]*Room{}, store: st, now: now, games: miniGames, owns: owns}
+}
+
+// skin is what the other player sees: the skin when it belongs to the hero and the user owns it, else the plain hero.
+// The wardrobe locks skins only in the game, so a changed client can send any skin name.
+func (h *Hub) skin(user int64, hero, pre string) string {
+	if strings.HasPrefix(pre, hero+"_") && h.owns(user, pre) {
+		return pre
+	}
+	return hero
 }
 
 func (h *Hub) remove(r *Room) {
@@ -574,7 +585,7 @@ func (h *Hub) CreateRoom(u TgUser, arena int, hero, pre, mode string) *Room {
 		return nil
 	}
 	r.mode, r.coop = mode, mode == "coop"
-	r.p[0] = &arPlayer{id: u.ID, name: displayName(u), hero: hero, pre: validSkin(hero, pre)}
+	r.p[0] = &arPlayer{id: u.ID, name: displayName(u), hero: hero, pre: h.skin(u.ID, hero, pre)}
 	r.owner = u.ID
 	go r.run()
 	return r

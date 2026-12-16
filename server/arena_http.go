@@ -110,7 +110,7 @@ func (s *Server) handleArenaWS(w http.ResponseWriter, r *http.Request) {
 		if !validArena(arena, first.Mode == "coop") {
 			arena = 1
 		}
-		c.quick.arena, c.quick.hero, c.quick.pre, c.quick.mode = arena, hero, validSkin(hero, first.Pre), first.Mode
+		c.quick.arena, c.quick.hero, c.quick.pre, c.quick.mode = arena, hero, s.hub.skin(c.user.ID, hero, first.Pre), first.Mode
 		s.hub.Enqueue(c)
 		defer s.hub.Dequeue(c)
 	} else {
