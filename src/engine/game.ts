@@ -1,9 +1,10 @@
 // The level scene: create, update loop, UI, death and win. Its other methods are in game-*.ts (mixin).
-import { API, CS, GRAV, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
+import { API, CS, GRAV, PC, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
 import { EXT_ENTS, GOALS, LVL, MODES, resetModeState } from '../levels/shared/types';
 import type { LvEntSpec, LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
-import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
+import { bgLayers, btnKey, button, camUp, keycap, stickRead, stickSetup, topInset, txt } from '../ui/ui';
+const COYOTE_MS = 80, JUMP_BUF_MS = 80;
 import { COOP } from '../online/coop';
 import type { UiObj } from '../ui/ui';
 // _crop is Phaser's own crop rect (set by setCrop), not in its public types
@@ -98,6 +99,7 @@ export class Game extends Phaser.Scene {
   declare floorTiles: Phaser.GameObjects.Image[]; declare tickers: ((sc: Game, dt: number, time: number) => void)[]; declare shocks: GameShock[]; declare summoned: GameMob[]; declare balls: GameBall[]; declare rocks: GameRock[]; declare capFx: (Phaser.GameObjects.Ellipse | Phaser.GameObjects.Image)[]; declare golemFx: (Phaser.GameObjects.Sprite & { splash?: boolean })[]; declare qFx: Phaser.GameObjects.Arc[]; declare lavaSprites: Phaser.GameObjects.Sprite[]; declare tileAt: { [k: string]: Phaser.Types.Physics.Arcade.ImageWithStaticBody };
   declare respawning: boolean; declare endX: number; declare maxX: number; declare bannerN: number; declare spawn: { x: number; y: number }; declare spawnEnt: LvEntSpec | null; declare hearts: number; declare gems: number; declare totalGems: number; declare charge: number; declare elapsed: number; declare clockSec: number; declare deaths: number; declare lost: number; declare won: boolean; declare lavaOn: boolean; declare mobTotal: number; declare mobKills: number; declare lastDust: number;
   declare keys: { [k: string]: Phaser.Input.Keyboard.Key } | null; declare q: { [k: string]: boolean }; declare btn: { [k: string]: GameBtn }; declare attackHeld: boolean; declare jumpHeld: boolean; declare downHeld: boolean; declare superHeld: boolean;
+  declare pauseKey: Phaser.GameObjects.Container | null; declare coyote: number; declare jumpBuf: number; declare jumpPrev: boolean;
   declare ui: Phaser.GameObjects.Container; declare heartImgs: Phaser.GameObjects.Image[]; declare gemIcon: Phaser.GameObjects.Image; declare gemTxt: Phaser.GameObjects.Text; declare clockTxt: Phaser.GameObjects.Text; declare pauseBtn: Phaser.GameObjects.Text; declare pauseZone: Phaser.GameObjects.Zone; declare shieldRing: Phaser.GameObjects.Arc; declare superRing: Phaser.GameObjects.Graphics; declare webOverlay: Phaser.GameObjects.Image;
   declare remoteHit: boolean; declare vehicle: Phaser.GameObjects.Sprite; declare riding: boolean; declare rideV: number; declare flying: boolean; declare mount: Phaser.GameObjects.Sprite;
   constructor() { super('game'); }
@@ -176,16 +178,18 @@ export class Game extends Phaser.Scene {
     // camera
     const cam = this.cameras.main; cam.setBounds(0, -camUp(), L.W * TILE, WORLD_H + camUp()); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
+    this.coyote = 0; this.jumpBuf = 0; this.jumpPrev = false;
     this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0; this.mobKills = 0; this.elapsed = 0; this.deaths = 0; this.maxX = 0; STATS.levelStart(this);
     this.buildUI();
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X,C,Z') as Game['keys'] : null;
     this.q = {};
-    if (this.input.keyboard) for (const [k, a] of [['J', 'attack'], ['X', 'attack'], ['Z', 'attack'], ['K', 'super'], ['C', 'super'], ['SPACE', 'jump'], ['UP', 'jump'], ['W', 'jump'], ['S', 'down'], ['DOWN', 'down'], ['L', 'down']]) this.input.keyboard.on('keydown-' + k, () => this.q[a] = true);
+    if (this.input.keyboard) for (const [k, a] of [['J', 'attack'], ['X', 'attack'], ['Z', 'attack'], ['K', 'super'], ['C', 'super'], ['SPACE', 'attack'], ['UP', 'jump'], ['W', 'jump'], ['S', 'down'], ['DOWN', 'down'], ['L', 'down']]) this.input.keyboard.on('keydown-' + k, () => this.q[a] = true);
     this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => this.scale.off('resize', this.layoutUI, this));
     this.cameras.main.fadeIn(300);
     this.banner(L.name!);
     SFX.playMusic(this, LV.music);
-    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pauseGame());
+    // P: Esc also leaves full screen on CrazyGames (a restricted key there), so P pauses too
+    if (this.input.keyboard) { this.input.keyboard.on('keydown-ESC', () => this.pauseGame()); this.input.keyboard.on('keydown-P', () => this.pauseGame()); }
     this.game.events.on('hidden', this.autoPause, this); this.events.once('shutdown', () => this.game.events.off('hidden', this.autoPause, this));
     this.mode = (LV.mode && MODES[LV.mode]) || null; if (this.mode && this.mode.create) this.mode.create(this);
     if (this.coop && typeof COOP !== 'undefined') COOP.setup(this);
@@ -218,12 +222,15 @@ export class Game extends Phaser.Scene {
     this.btn = {};
     const mk = (id: string, label: string, r: number, col = 0x1c1420) => {
       const c = this.add.container(0, 0) as GameBtn; const g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7);
-      const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; c.label = t; this.ui.add(c); this.btn[id] = c; return c;
+      const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; c.label = t; this.ui.add(c); this.btn[id] = c;
+      btnKey(this, c, id, r);
+      return c;
     };
     mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼\uFE0E', 40);
     stickSetup(this, this.ui, this.btn);
     this.superRing = this.add.graphics(); this.ui.add(this.superRing);
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6); this.ui.add(this.pauseBtn);
+    this.pauseKey = PC ? keycap(this, 0, 28, 'P', 15) : null; if (this.pauseKey) this.ui.add(this.pauseKey);
     // input hit-testing uses the object's own scrollFactor (not the container's), so the hit zone must be scrollFactor 0
     // a generous ~100x100 invisible hit area centred on the icon (small fingers, iPhone corners)
     this.pauseZone = this.add.zone(0, 28, 104, 100).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
@@ -238,7 +245,7 @@ export class Game extends Phaser.Scene {
     b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 200, H - 172); b.super.setPosition(w - 92, H - 196); b.down.setPosition(w - 190, H - 60);   // ▲ on top (bigger, used most), ▼ below it
     this.gemIcon.setPosition(26 + HEARTS * 34 + 14, 28 + top); this.gemTxt.setPosition(26 + HEARTS * 34 + 32, 28 + top);
     this.clockTxt.setPosition(26 + HEARTS * 34 + 80, 28 + top);
-    this.pauseBtn.setPosition(w - 42, 28 + top); this.pauseZone.setPosition(w - 42, 30 + top);
+    this.pauseBtn.setPosition(w - 42, 28 + top); this.pauseZone.setPosition(w - 42, 30 + top); if (this.pauseKey) this.pauseKey.setPosition(w - 84, 30 + top);
     if (this.bossOn && this.bossUI) this.bossBar(true);
     this.hud();
   }
@@ -273,12 +280,15 @@ export class Game extends Phaser.Scene {
     const kd = (k: string) => (K && K[k] && K[k].isDown) as boolean;
     const left = T.left || kd('LEFT') || kd('A'), right = T.right || kd('RIGHT') || kd('D');
     const q = this.q; this.q = {};
-    const jumpHeldKey = kd('UP') || kd('W') || kd('SPACE');
+    const jumpHeldKey = kd('UP') || kd('W');
     const jump = T.jump || jumpHeldKey || q.jump, attack = T.attack || q.attack, sup = T.super || q.super;
     if (q.jump) this.jumpHeld = false; if (q.attack) this.attackHeld = false; if (q.super) this.superHeld = false;
     const down = T.down || q.down; if (q.down) this.downHeld = false;
     p.slideCd = Math.max(0, p.slideCd - dt);
     const onGround = p.body.blocked.down || p.body.touching.down;
+    // coyote time: a jump still works a moment after running off an edge; jump buffer: a press a moment before landing jumps on landing
+    const jumpPress = jump && !this.jumpPrev; this.jumpPrev = jump;
+    this.coyote = onGround ? COYOTE_MS : Math.max(0, this.coyote - dt); this.jumpBuf = jumpPress ? JUMP_BUF_MS : Math.max(0, this.jumpBuf - dt);
     p.inv = Math.max(0, p.inv - dt); p.setAlpha(p.dash ? 0 : p.inv > 0 && Math.floor(time / 80) % 2 ? 0.45 : 1);
     if (this.won) { p.setVelocityX(0); return; }
     const modeMoved = this.mode && this.mode.move && p.hurtT <= 0 && p.superT <= 0 && this.mode.move(this, { left, right, jump, attack, sup, down }, dt, time, onGround);
@@ -293,7 +303,7 @@ export class Game extends Phaser.Scene {
       if (!p.low) p.setVelocityX(vx * RUN * (p.speedT > 0 ? 1.5 : 1) * (p.slowT > 0 ? 0.45 : 1) * (p.attacking > 0 && onGround ? 0.35 : 1));
       if (p.speedT > 0 && vx && onGround && time - (this.lastDust || 0) > 110) { this.lastDust = time; const c = this.add.circle(p.x - vx * 20, p.y - 6, 7, 0xe8d8b0, 0.8).setDepth(9); this.tweens.add({ targets: c, x: c.x - vx * 30, alpha: 0, scale: 1.8, duration: 380, onComplete: () => c.destroy() }); }
       if (vx && !p.low) { p.facing = vx; p.setFlipX(vx < 0); }
-      if (!p.low && jump && onGround && !this.jumpHeld) { p.setVelocityY(-JUMP); this.jumpHeld = true; SFX.play('jump'); this.puff(p.x, p.y); }
+      if (!p.low && this.jumpBuf > 0 && this.coyote > 0) { p.setVelocityY(-JUMP); this.jumpHeld = true; this.jumpBuf = this.coyote = 0; SFX.play('jump'); this.puff(p.x, p.y); }
       if (!jump) { this.jumpHeld = false; if (p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85); }
       if (!p.low && attack && !this.attackHeld && p.attacking <= 0) this.swing();
       this.attackHeld = attack;
@@ -404,7 +414,8 @@ export class Game extends Phaser.Scene {
     this.won = true; const w = this.scale.width, p = this.player; SFX.stopMusic(); SFX.play('win');
     p.play(this.ak + '_idle');
     const lid = this.levelId, bk = 'best' + lid, best = +(store.get(bk) || 0); if (this.gems > best) store.set(bk, this.gems);
-    const stars = (this.mobKills >= Math.ceil(this.mobTotal * 0.9) ? 1 : 0) + (this.gems >= Math.ceil(this.totalGems * 0.7) ? 1 : 0) + (this.lost <= 2 ? 1 : 0);
+    // a star for each: 90% of the mobs, 70% of the diamonds, at most 2 hearts lost; the win screen shows which one is missing
+    const got = [this.mobKills >= Math.ceil(this.mobTotal * 0.9), this.gems >= Math.ceil(this.totalGems * 0.7), this.lost <= 2], stars = got.filter(Boolean).length;
     const tms = Math.round(this.elapsed), prevBest = PROG.times[lid] || 0, newRec = !prevBest || tms < prevBest;
     if (newRec) PROG.times[lid] = tms;
     const medal = medalTier(tms, this.LV.medalTimes || MEDAL_TIMES); if (medal > (PROG.medals[lid] || 0)) PROG.medals[lid] = medal;
@@ -431,20 +442,24 @@ export class Game extends Phaser.Scene {
     } else md.setVisible(false);
     this.ui.setVisible(false); this.shieldRing.setVisible(false); this.bossUI && this.bossUI.setVisible(false);
     for (let k = 0; k < 3; k++) {
-      const st = this.add.star(w / 2 + (k - 1) * 90, 160, 5, 18, 40, k < stars ? 0xffd23f : 0x3a3048).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(122).setScale(0);
-      this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => k < stars && SFX.play('gem') });
+      const sx = w / 2 + (k - 1) * 90, st = this.add.star(sx, 160, 5, 18, 40, got[k] ? 0xffd23f : 0x3a3048).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(122).setScale(0);
+      this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => got[k] && SFX.play('gem') });
+      // what the star is for: mobs, diamonds, hearts; grey when it is not earned
+      const ic = k === 0 ? txt(this, sx, 207, '⚔\uFE0E', 20, '#ffffff', 5) : this.add.image(sx, 207, k === 1 ? 'diamond' : 'heart', 0).setScale(k === 1 ? 0.26 : 0.4);
+      ic.setScrollFactor(0).setDepth(123).setAlpha(0); if (!got[k]) ic.setTint(0x6a6280);
+      this.tweens.add({ targets: ic, alpha: 1, delay: 300 + k * 280 + 200, duration: 250 });
     }
     const bw = Math.min(230, (w - 60) / 3);
     const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('🏠\uFE0E Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('home'); }, bw)
-        : button(this, w / 2 - bw - 12, 395, tr('↻ Ще раз'), () => this.scene.restart({ hero: this.heroId, level: this.levelId }), bw),
-      b2 = (!this.coop && bossWorld) ? button(this, w / 2, 395, tr('🎁\uFE0E Нагорода'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId, world: bossWorld, gift: this.gift && this.gift.pre }); }, bw)
-        : button(this, w / 2, 395, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
+        : button(this, w / 2 - bw - 12, 395, tr('↻ Ще раз'), () => this.scene.restart({ hero: this.heroId, level: this.levelId }), bw, ['R']),
+      b2 = (!this.coop && bossWorld) ? button(this, w / 2, 395, tr('🎁\uFE0E Нагорода'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId, world: bossWorld, gift: this.gift && this.gift.pre }); }, bw, ['M'])
+        : button(this, w / 2, 395, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw, ['M']),
       // together: only the room's host (slot 0) presses «Далі», and both go on to the next level in the same room
       coopNext = this.coop && !this.coop.gone && typeof COOP !== 'undefined',
       b3 = coopNext ? (this.coop!.slot === 0
           ? button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі разом'), () => COOP.next(this), bw)
           : (this.nextWait = button(this, w / 2 + bw + 12, 395, tr('⏳\uFE0E Далі'), () => { if (this.coop!.gone) COOP.next(this, true); else this.banner(tr('«Далі» натискає {0}', this.coop!.partner.name || tr('друг')), 20); }, bw).setAlpha(0.55)))
-        : button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); const nx = LEVELS[LEVELS.findIndex(L => L.id === lid) + 1]; if (nx && nx.ready && nx.id <= PROG.unlocked) { store.set('mapSel', nx.id); this.scene.start('game', { hero: this.heroId, level: nx.id }); } else this.scene.start('map', { hero: this.heroId }); }, bw);
+        : button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); const nx = LEVELS[LEVELS.findIndex(L => L.id === lid) + 1]; if (nx && nx.ready && nx.id <= PROG.unlocked) { store.set('mapSel', nx.id); this.scene.start('game', { hero: this.heroId, level: nx.id }); } else this.scene.start('map', { hero: this.heroId }); }, bw, ['ENTER']);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
     if (API.on()) button(this, w / 2, 470, tr('🏆\uFE0E Рекорди друзів'), () => { SFX.stopMusic(); this.scene.start('records', { level: lid, hero: this.heroId, from: 'game' }); }, 300).setScrollFactor(0).setDepth(121);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}

@@ -1,11 +1,14 @@
 // Smoke test in a real browser: opens every scene and plays every level for a moment, then fights every boss
 // (start, reset, start again, win). It fails on any page error, console error or a scene that did not stay up. It guards big moves (the TS port): the game must
 // behave the same before and after. Run: npm run smoke (needs `npx playwright install chromium` once).
+// CSG_PLATFORM=crazygames npm run smoke: the same as the CrazyGames build. It also fails on any request to the game server
+// or Telegram and on any text on screen that names Telegram.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { chromium } from 'playwright';
-/* global game, LEVELS, HEROES -- the game's globals, used only inside page.evaluate */
+/* global window, game, LEVELS, HEROES -- the game's globals, used only inside page.evaluate */
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+// SMOKE_ROOT=_cg: test a built site (deploy/build-site.mjs) instead of the source tree
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', process.env.SMOKE_ROOT || '');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml', '.css': 'text/css' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -21,10 +24,12 @@ let errors = [];
 page.on('pageerror', e => errors.push(String(e.stack || e).split('\n').slice(0, 3).join(' | ')));
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_/.test(m.text())) errors.push(m.text()); });
 // no online server in the test: the game must cope with it being away, as it does without Telegram
-await page.route(/sslip\.io|telegram\.org/, r => r.abort());
+const CG = process.env.CSG_PLATFORM === 'crazygames';
+if (CG) await page.addInitScript(() => { window.CSG_PLATFORM = 'crazygames'; });
+await page.route(/sslip\.io|telegram\.org/, r => { if (CG) errors.push('request on CrazyGames: ' + r.request().url()); r.abort(); });
 await page.goto(BASE);
 // before scenes/main.ts runs, game is not set yet
-await page.waitForFunction(() => typeof game !== 'undefined' && game.scene && (game.scene.isActive('home') || game.scene.isActive('menu')), null, { timeout: 60_000 });
+await page.waitForFunction(() => typeof game !== 'undefined' && game.scene && ['home', 'menu', 'game'].some(k => game.scene.isActive(k)), null, { timeout: 60_000 });
 
 const { levels, heroes } = await page.evaluate(() => ({ levels: LEVELS.map(l => l.id), heroes: HEROES.map(h => h.id) }));
 const me = h => ({ name: 'Test', hero: h, pre: h, id: 1 });
@@ -55,6 +60,7 @@ for (const [key, data] of cases) {
   await page.keyboard.up('ArrowRight');
   const active = await page.evaluate(() => game.scene.getScenes(true).map(s => s.scene.key));
   if (!active.length) errors.push('no active scene (blue screen)');
+  if (CG) for (const t of await page.evaluate(() => { const all = l => l.flatMap(o => o.list ? all(o.list) : [o]); return game.scene.getScenes(true).flatMap(s => all(s.children.list).filter(o => o.type === 'Text' && o.visible && /telegram/i.test(o.text)).map(o => o.text)); })) errors.push('Telegram text on CrazyGames: ' + t);
   if (key === 'game' && data.hero === 'sava' && !bossLevels.includes(data.level) && await page.evaluate(() => !!game.scene.getScene('game').king)) bossLevels.push(data.level);
   console.log(`${errors.length ? 'FAIL' : 'ok  '} ${name}${errors.length ? '\n     ' + errors.join('\n     ') : ''}`);
   if (errors.length) failed.push(name);

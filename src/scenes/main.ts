@@ -1,5 +1,5 @@
 // Start: device rotation, the Phaser game, pointer release.
-import { H, game, setGame, tg } from '../engine/core';
+import { CG, CGSDK, H, game, setGame, tg } from '../engine/core';
 import { Boot, ROT, freePointer, releasePointers } from '../ui/ui';
 import { ARINV } from '../online/coop';
 import { Home, Menu, WorldMap } from './menu';
@@ -15,7 +15,7 @@ function deviceLandscape() {
 }
 function applyRot() {
   const w = window.innerWidth, h = window.innerHeight, touch = (navigator.maxTouchPoints || 0) > 0;
-  ROT.on = touch && h > w && !deviceLandscape();
+  ROT.on = !CG && touch && h > w && !deviceLandscape();   // CrazyGames turns the phone with its own screen
   let T = 0; try { T = ROT.on ? ((tg!.safeAreaInset && tg!.safeAreaInset.top) || 0) + ((tg!.contentSafeAreaInset && tg!.contentSafeAreaInset.top) || 0) : 0; } catch (e) {}
   ROT.T = T;
   const el = document.getElementById('game'); if (!el) return;
@@ -67,3 +67,9 @@ window.addEventListener('touchstart', e => {
   try { for (const p of game.input.pointers) if (p.id && p.active && !held.has(p.identifier)) freePointer(p); } catch (err) {}
 }, true);
 try { if (tg && tg.onEvent) { tg.onEvent('deactivated', releasePointers); tg.onEvent('activated', releasePointers); } } catch (e) {}
+
+// CrazyGames: «gameplay» while a level or a match runs, not on a menu, the pause screen or the win screen
+if (CG) setInterval(() => {
+  const lvl = game.scene.isActive('game') && !(game.scene.getScene('game') as Game).won;
+  CGSDK.gameplay(lvl || ['arenaMatch', 'footMatch', 'tennisMatch'].some(k => game.scene.isActive(k)) && !game.scene.isActive('arenaPause'));
+}, 500);

@@ -29,8 +29,13 @@ jobs:
         working-directory: server
 
   # every scene and level in headless Chromium (tests/smoke.mjs); a separate job, so the fast checks above do not wait for it
+  # the platform matrix: the Telegram site and the CrazyGames build (no game server, no Telegram)
   smoke:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [telegram, crazygames]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,3 +45,5 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run smoke
+        env:
+          CSG_PLATFORM: ${{ matrix.platform }}

@@ -2,6 +2,11 @@
 import type { LvScene } from '../levels/shared/types';
 import type { GameMob } from './game';
 export const tg = window.Telegram && window.Telegram.WebApp;
+// the CrazyGames build (deploy/build-site.mjs --crazygames) sets it: no game server there, so online, records and Stars stay hidden
+export const CG = window.CSG_PLATFORM === 'crazygames';
+// CrazyGames on a computer with a mouse: buttons show their keyboard keys and the level starts with buttons, not the joystick
+// (Telegram keeps its look: no keys shown)
+export const PC = CG && (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; } })();
 try { tg!.ready(); tg!.expand(); if (tg!.disableVerticalSwipes) tg!.disableVerticalSwipes(); if (tg!.isVersionAtLeast && tg!.isVersionAtLeast('8.0') && tg!.requestFullscreen && (tg!.platform === 'ios' || tg!.platform === 'android' || /Android|iPhone|iPad/i.test(navigator.userAgent))) tg!.requestFullscreen(); } catch (e) {}
 
 const VER = (document.currentScript && (document.currentScript as HTMLScriptElement).src.split('v=')[1]) || Date.now();
@@ -41,7 +46,7 @@ export const HEROES = [
 // chaseSpeed: walk speed while it chases a near hero
 // the Phaser game: scenes/main.ts creates it; undefined before that
 export let game!: Phaser.Game;
-export function setGame(g: Phaser.Game) { game = g; }
+export function setGame(g: Phaser.Game) { game = g; if (SFX.hold) g.sound.mute = true; }
 export type MobSpec = { tex: string; body: number[]; hp: number; speed?: number; rise?: string; riseAnim?: string; wet?: boolean; riseSpeed?: number; chaseSpeed?: number; rate?: number; split?: string; init?(sc: LvScene, m: GameMob, x: number, y: number): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; onHit?(sc: LvScene, m: GameMob, dir: number): void; knock?(sc: LvScene, m: GameMob, dir: number): void; afterHit?(m: GameMob): void;
   block?(sc: LvScene, m: GameMob, via?: string): boolean; immune?(m: GameMob): boolean; onStruck?(sc: LvScene, m: GameMob): void; sureDrop?: boolean };
 export const MOBS: { [k: string]: MobSpec } = {};
@@ -180,6 +185,31 @@ export function makeHeroAnims(scene: Phaser.Scene, pre: string) {
   A(pre + '_super', pre + '_super', 5, 0);
   A(pre + '_slide', pre + '_slide', 10, 0); A(pre + '_crawl', pre + '_crawl', 7);
 }
+type SheetMeta = { fw: number; fh: number; frames?: number; pk?: string; py?: number };
+// a sheet from assets/manifest.json; cb runs once its texture exists. The site build (deploy/build-site.mjs) packs the 8 sheets
+// of a skin into one file (pk, the sheet at row py): that file loads once and each sheet is cut out of it under its old key.
+export function loadSheet(scene: Phaser.Scene, k: string, m: SheetMeta, cb?: () => void) {
+  const cfg = { frameWidth: m.fw, frameHeight: m.fh, endFrame: m.frames ? m.frames - 1 : -1 }, ld = scene.load;
+  if (!m.pk) { ld.spritesheet(k, assetUrl(`assets/${k}.png`), cfg); if (cb) ld.once('filecomplete-spritesheet-' + k, cb); return; }
+  const pk = m.pk, cut = () => {
+    const t = scene.textures.get(pk);
+    if (!t.has(k)) t.add(k, 0, 0, m.py || 0, m.fw * (m.frames || 1), m.fh);
+    if (!scene.textures.exists(k)) scene.textures.addSpriteSheetFromAtlas(k, { atlas: pk, frame: k, ...cfg });
+    if (cb) cb();
+  };
+  if (scene.textures.exists(pk)) { cut(); return; }
+  ld.once('filecomplete-image-' + pk, cut);
+  ld.image(pk, assetUrl(`assets/${pk}.png`));   // the loader skips a key that is already queued
+}
+// a still of a skin (idle frame 0 at half size) from the skin_prev sheet the site build makes (deploy/build-site.mjs), so the
+// wardrobe and the map badges do not load whole skins; false where there is no such sheet (the source tree)
+export function skinStill(scene: Phaser.Scene, pre: string, cb: (key: string, frame: number) => void) {
+  const m = (scene.cache.json.get('man') || {}).skin_prev; if (!m || m.idx[pre] == null) return false;
+  const go = () => cb('skin_prev', m.idx[pre]);
+  // the texture event, not the loader's: a scene restart (the map pages) drops the loader's listeners
+  if (scene.textures.exists('skin_prev')) go(); else { scene.textures.once('addtexture-skin_prev', go); loadSheet(scene, 'skin_prev', m); if (!scene.load.isLoading()) scene.load.start(); }
+  return true;
+}
 export const skinReady = (scene: Phaser.Scene, pre: string) => HERO_ANIMS.every(a => scene.textures.exists(pre + '_' + a));
 // lazily stream a skin's sheets after start (first load stays small); cb runs once the textures + anims exist
 const SKIN_WAIT: { [pre: string]: ((pre: string) => void)[] & { loading?: boolean } } = {};
@@ -189,11 +219,11 @@ export function ensureSkin(scene: Phaser.Scene, pre: string, cb?: (pre: string) 
   if (SKIN_WAIT[pre].loading) return false;
   SKIN_WAIT[pre].loading = true;
   const man = scene.cache.json.get('man') || {}, ld = scene.load;
-  for (const a of HERO_ANIMS) { const k = pre + '_' + a, m = man[k]; if (m && !scene.textures.exists(k)) ld.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: m.fw, frameHeight: m.fh }); }
   const done = () => { if (!skinReady(scene, pre)) return; ld.off('filecomplete', onFile); makeHeroAnims(scene, pre); const cbs = SKIN_WAIT[pre] || []; delete SKIN_WAIT[pre]; cbs.forEach((f: (pre: string) => void) => { try { f(pre); } catch (e) {} }); };
   const onFile = () => done();
   ld.on('filecomplete', onFile);
   ld.once('complete', () => { if (SKIN_WAIT[pre]) { SKIN_WAIT[pre].loading = false; done(); } });
+  for (const a of HERO_ANIMS) { const k = pre + '_' + a, m = man[k]; if (m && !scene.textures.exists(k)) loadSheet(scene, k, m, done); }
   if (!ld.isLoading()) ld.start();
   return false;
 }
@@ -229,10 +259,11 @@ export function makeLockTexture(scene: Phaser.Scene) {
   g.fillStyle(0x1c1420, 1); g.fillRect(4, 22, 40, 30); g.fillStyle(0xffd23f, 1); g.fillRect(8, 26, 32, 22); g.fillStyle(0x1c1420, 1); g.fillRect(21, 31, 6, 11);
   g.generateTexture('lock', 48, 54); g.destroy();
 }
-export function loadProg(cb: () => void) {
+// cb(sure): sure = false when the Telegram cloud copy did not answer in time (it may still bring progress)
+export function loadProg(cb: (sure: boolean) => void) {
   try { mergeProg(JSON.parse(store.get('progress') || 'null')); } catch (e) {}
-  let done = false; const fin = () => { if (!done) { done = true; cb(); } };
-  setTimeout(fin, 1500);
+  let done = false; const fin = (sure = true) => { if (!done) { done = true; cb(sure); } };
+  setTimeout(() => fin(false), 1500);
   try {
     if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
       tg.CloudStorage.getItem('progress', (err: unknown, val: string) => { try { if (!err && val) mergeProg(JSON.parse(val)); } catch (e) {} API.hello(!err); fin(); });
@@ -242,7 +273,7 @@ export function loadProg(cb: () => void) {
 // ---------------- leaderboard server (see server/README.md) ----------------
 // Empty = no server yet: the leaderboard stays hidden and the map shows «Таблиця рекордів скоро».
 const API_SERVER = 'https://176-103-48-121.sslip.io';   // ← адреса сервера рекордів, напр. 'https://api.твій-домен.com'
-export const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
+export const API_URL = CG ? '' : (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
 export const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
 // the real player's first name from Telegram, shown over the heroes in the menu («Гравець» in a plain browser)
 export const API = {
@@ -340,14 +371,16 @@ setInterval(() => { if (STATS.visible && STATS.cur) STATS.snap(false); }, 60000)
 // ---------------- sound: synthesized chiptune sfx + optional music ----------------
 export const SFX = {
   ctx: null as AudioContext | null, on: store.get('sound') !== '0', music: null as Phaser.Sound.BaseSound | null,
-  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  hold: false,   // the platform asked for silence (CrazyGames mute setting): unlock() must not wake the sound
+  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended' && !this.hold) this.ctx.resume(); } catch (e) {} },
+  setHold(on: boolean) { this.hold = on; try { if (this.ctx) on ? this.ctx.suspend() : this.ctx.resume(); } catch (e) {} if (game) game.sound.mute = on; },
   tone(f0: number, f1: number, dur: number, type: OscillatorType = 'square', vol = 0.12, delay = 0) {
-    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    if (!this.on || this.hold || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
   },
   noise(dur: number, vol = 0.2, f = 1200, delay = 0) {
-    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    if (!this.on || this.hold || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; fl.type = 'lowpass'; fl.frequency.value = f; g.gain.value = vol;
     s.connect(fl).connect(g).connect(c.destination); s.start(t);
@@ -380,13 +413,16 @@ export const SFX = {
     }
   },
   // music is streamed lazily after the game has started, so it never slows down the first load
-  failed: {} as { [k: string]: boolean }, loading: {} as { [k: string]: Phaser.Scene | null }, wanted: null as string | null, cur: null as string | null,
+  failed: {} as { [k: string]: boolean }, loading: {} as { [k: string]: Phaser.Scene | null }, wanted: null as string | null, cur: null as string | null, last: null as string | null,
   playMusic(scene: Phaser.Scene, key: string) {
     this.wanted = key; if (!this.on) return;
     if (this.cur === key && this.music && this.music.isPlaying) return;
     const start = () => {
       if (this.wanted !== key || !this.on) return;
       try { if (this.music) { this.music.stop(); this.music.destroy(); } } catch (e) {}
+      // a decoded track takes ~50 MB of memory: drop the old one, it loads again if a level needs it
+      if (this.last && this.last !== key) try { scene.cache.audio.remove(this.last); } catch (e) {}
+      this.last = key;
       try { this.music = scene.sound.add(key, { loop: true, volume: 0.32 }); this.music!.play(); this.cur = key; } catch (e) {}
     };
     if (scene.cache.audio.exists(key)) return start();
@@ -400,10 +436,24 @@ export const SFX = {
     ld.once('loaderror', (f: Phaser.Loader.File) => { if (f && f.key === key) { this.failed[key] = true; this.loading[key] = null; } });
     if (!ld.isLoading()) ld.start();
   },
-  stopMusic() { try { this.music && this.music.stop(); } catch (e) {} this.music = null; this.cur = null; },
+  stopMusic() { try { if (this.music) { this.music.stop(); this.music.destroy(); } } catch (e) {} this.music = null; this.cur = null; },
   toggle() { this.on = !this.on; store.set('sound', this.on ? '1' : '0'); if (!this.on) this.stopMusic(); },
 };
 ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => SFX.unlock(), { passive: true }));
+
+// ---------------- CrazyGames SDK: loading, gameplay start / stop, the platform mute ----------------
+// calls made before the SDK answers are kept and sent once it does; outside CrazyGames (and on a failed init) nothing is sent
+let cgSdk: CgSdk | null = null, cgLoading = false, cgPlaying = false;
+export const CGSDK = {
+  loading(on: boolean) { cgLoading = on; try { if (cgSdk) on ? cgSdk.game.loadingStart() : cgSdk.game.loadingStop(); } catch (e) {} },
+  gameplay(on: boolean) { if (on === cgPlaying) return; cgPlaying = on; try { if (cgSdk) on ? cgSdk.game.gameplayStart() : cgSdk.game.gameplayStop(); } catch (e) {} },
+};
+if (CG && window.CG_SDK) window.CG_SDK.then(sdk => {
+  if (!sdk || (sdk.environment !== 'crazygames' && sdk.environment !== 'local')) return;
+  cgSdk = sdk;
+  if (cgLoading) CGSDK.loading(true); if (cgPlaying) { cgPlaying = false; CGSDK.gameplay(true); }
+  try { SFX.setHold(!!sdk.game.settings.muteAudio); sdk.game.addSettingsChangeListener(st => SFX.setHold(!!st.muteAudio)); } catch (e) {}
+});
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module './game' {

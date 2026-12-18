@@ -4,7 +4,7 @@ import { API, CS, GRAV, H, HEROES, JUMP, LEVELS, LOW_H, ME, PROG, ROWS, RUN, SFX
 import { LVL } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
 import { loadWorldArt } from '../levels/shared/art';
-import { bgLayers, levelBackdrop, stickRead, stickSetup, topInset, txt } from '../ui/ui';
+import { bgLayers, btnKey, levelBackdrop, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import type { LevelBackdrop } from '../ui/ui';
 import { ANIM_CODES, AR, ARENAS, AR_CARD, AR_GOLD, AR_INK, AR_PANEL, AR_ROLL, HOT_HZ, MINI, arAvatar, arBtn, arGround, arPanel, arStar, arToast, arenaGeo, arenaOf, botReward, fitText, heroHead, heroOf, loadArenaThumbs, makeTrophy, myName, swordsIcon, thumbImg, winnerCrown } from './kit';
 import type { ArenaGeo } from './kit';
@@ -366,7 +366,7 @@ export class ArenaMatch extends Phaser.Scene {
     this.pingG.setVisible(this.mode === 'net'); this.pingT.setVisible(this.mode === 'net');
     // touch controls, same layout as the campaign
     this.input.addPointer(3); this.btn = {};
-    const mk = (id: string, label: string, r: number, col = AR_INK) => { const c = this.add.container(0, 0) as ArenaTouchBtn, g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7); const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; ui.add(c); this.btn[id] = c; return c; };
+    const mk = (id: string, label: string, r: number, col = AR_INK) => { const c = this.add.container(0, 0) as ArenaTouchBtn, g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7); const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; btnKey(this, c, id, r); ui.add(c); this.btn[id] = c; return c; };
     mk('left', '◀︎', 46); mk('right', '▶︎', 46); mk('jump', '▲', 50); mk('attack', '⚔︎', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼︎', 40);
     stickSetup(this, ui, this.btn);
     this.superRing = this.add.graphics(); ui.add(this.superRing);
@@ -445,8 +445,8 @@ export class ArenaMatch extends Phaser.Scene {
     }
     for (const id in this.btn) this.btn[id].setScale(st[id as keyof typeof st] ? 0.9 : 1);
     const K = this.keys, kd = (k: string) => (K && K[k] && K[k].isDown) as boolean;
-    return { left: st.left || kd('LEFT') || kd('A'), right: st.right || kd('RIGHT') || kd('D'), jump: st.jump || kd('UP') || kd('W') || kd('SPACE'),
-      attack: st.attack || kd('J') || kd('X') || kd('Z'), super: st.super || kd('K') || kd('C'), down: st.down || kd('DOWN') || kd('S') || kd('L') };
+    return { left: st.left || kd('LEFT') || kd('A'), right: st.right || kd('RIGHT') || kd('D'), jump: st.jump || kd('UP') || kd('W'),
+      attack: st.attack || kd('SPACE') || kd('J') || kd('X') || kd('Z'), super: st.super || kd('K') || kd('C'), down: st.down || kd('DOWN') || kd('S') || kd('L') };
   }
   // ---------- loop ----------
   update(time: number, delta: number) {

@@ -1,5 +1,5 @@
 // Boot scene (loads the art) and UI helpers shared by all scenes: text, buttons, joystick, backdrops.
-import { FONT, H, HEROES, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, makeHeroAnims, store, tg } from '../engine/core';
+import { CGSDK, FONT, PC, H, HEROES, LEVELS, PROG, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, loadSheet, makeHeroAnims, store, tg } from '../engine/core';
 import { LVL } from '../levels/shared/types';
 import { EDGE_INK, LOOK } from '../levels/shared/tiles';
 
@@ -7,6 +7,7 @@ import { EDGE_INK, LOOK } from '../levels/shared/tiles';
 export class Boot extends Phaser.Scene {
   constructor() { super('boot'); }
   preload() {
+    CGSDK.loading(true);
     const w = this.scale.width;
     const bar = this.add.rectangle(w / 2 - 150, H / 2, 0, 16, 0xffd23f).setOrigin(0, 0.5);
     this.add.rectangle(w / 2, H / 2, 304, 20).setStrokeStyle(3, 0xffd23f);
@@ -18,14 +19,15 @@ export class Boot extends Phaser.Scene {
       const man = this.cache.json.get('man');
       for (const k in man) {
         const m = man[k];
-        if (SKIN_PRE_RE.test(k)) continue;   // secret skins are streamed lazily (ensureSkin)
+        if (SKIN_PRE_RE.test(k) || k === 'skin_prev') continue;   // skins and their stills are streamed lazily (ensureSkin, skinStill)
         if (/^(w\d+|tn)_/.test(k)) continue;    // worlds 2+ and Tennis art is loaded by the scene that needs it
-        if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: m.fw, frameHeight: m.fh });
+        if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) loadSheet(this, k, m);
         else this.load.image(k, assetUrl(`assets/${k}.png`));
       }
     });
   }
   create() {
+    CGSDK.loading(false);
     const A = (key: string, tex: string, rate: number, rep = -1, frames?: number[]) => this.anims.create({ key, frames: this.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep });
     for (const h of HEROES) makeHeroAnims(this, h.id);
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' || k === 'hspider' ? 12 : k === 'bat' ? 12 : 8);
@@ -40,8 +42,11 @@ export class Boot extends Phaser.Scene {
     A('mutant_angry', 'mutant_angry', 10);
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
-    let n = 2; const go = () => { if (--n === 0) this.scene.start(store.get('hero') ? 'home' : 'menu'); };
-    loadProg(go);
+    // a new player (no hero, nothing played; the cloud progress is in by now) goes straight into level 1 as Sava, one click from start.
+    // The hero is not saved here: a cloud copy that came late must not lose its own hero to this guess.
+    const first = () => this.scene.start('game', { hero: HEROES[0].id, level: LEVELS[0].id });
+    let n = 2, sure = true; const go = () => { if (--n) return; if (store.get('hero')) this.scene.start('home'); else if (sure && PROG.unlocked <= 1 && !Object.keys(PROG.stars).length) first(); else this.scene.start('menu'); };
+    loadProg(s => { sure = s; go(); });
     if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('900 20px Rubik'), new Promise(r => setTimeout(r, 1500))]).then(go, go); else go();
   }
 }
@@ -76,10 +81,11 @@ export function topInset() {
 }
 // the camera may rise this far above the world: a hero on a top tier (row 2) stays below the HUD and the Telegram bar
 export function camUp() { return 120 + topInset(); }
-// ---------- touch joystick (default; «🕹 Керування» in the pause switches to the old buttons) ----------
+// ---------- touch joystick (default on a touch screen; «🕹 Керування» in the pause switches to the old buttons) ----------
 // The left part of the screen is the stick: where the finger lands the ring appears, drag to move.
 // Sideways = walk, up = jump / swim up / fly up, down = slide / dive.
-export const CTL = { stick: () => store.get('ctl') !== 'buttons' };
+// a computer starts with the buttons: each one shows its keyboard key
+export const CTL = { stick: () => { const c = store.get('ctl'); return c ? c !== 'buttons' : !PC; } };
 declare module '../engine/game' {
 interface Game { stickG: Phaser.GameObjects.Graphics | null; stickPtr: Phaser.Input.Pointer | null }
 }
@@ -106,15 +112,38 @@ export function stickRead(scene: StickScene, st: { left?: boolean; right?: boole
   g.fillStyle(0xffffff, sp ? 0.8 : 0.5); g.fillCircle(kx, ky, 28); g.lineStyle(3, 0x1c1420, 0.5); g.strokeCircle(kx, ky, 28);
   return sp;
 }
-export function button(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, w = 240) {
+// keys: keyboard keys that press the button too (Phaser names: 'ENTER', 'P'); on a computer the first one shows as a keycap
+export function button(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, w = 240, keys: string[] = []) {
   const c = scene.add.container(x, y), g = scene.add.graphics();
   g.fillStyle(0x1c1420, 1); g.fillRoundedRect(-w / 2 + 4, -28 + 6, w, 60, 18); g.fillStyle(0xffd23f, 1); g.fillRoundedRect(-w / 2, -30, w, 60, 18); g.lineStyle(5, 0x1c1420, 1); g.strokeRoundedRect(-w / 2, -30, w, 60, 18);
   const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: 28, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5);
   const z = scene.add.zone(0, 0, w, 64).setInteractive({ useHandCursor: true }); c.add([g, t, z]);
-  z.on('pointerdown', () => { c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
+  const press = () => { c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); };
+  z.on('pointerdown', press);
+  if (keys.length && PC) c.add(keycap(scene, w / 2 - 8, -30, keyName(keys[0])));
+  const kb = scene.input.keyboard;
+  if (keys.length && kb) {
+    const onKey = (ev?: KeyboardEvent) => { if (!(ev && ev.repeat) && c.visible && z.input && z.input.enabled) press(); };   // a held key (jump into the goal) must not press the next screen's button
+    for (const k of keys) kb.on('keydown-' + k, onKey);
+    c.once('destroy', () => { for (const k of keys) kb.off('keydown-' + k, onKey); });
+  }
   // input hit-testing uses each child's own scrollFactor, so keep the zone in sync with the container
   const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (x: number, y?: number) => { sf(x, y); z.setScrollFactor(x, y); g.setScrollFactor(x, y); t.setScrollFactor(x, y); return c; };
   return c;
+}
+const KEY_NAMES: { [k: string]: string } = { ENTER: 'Enter', SPACE: 'Space', ESC: 'Esc', LEFT: '←', RIGHT: '→', UP: '↑', DOWN: '↓' };
+export const keyName = (k: string) => KEY_NAMES[k] || k;
+// the keyboard key shown under each touch button on a computer (the level, the arena, Football and Tennis use the same keys)
+export const BTN_KEYS: { [id: string]: string } = { left: '←', right: '→', jump: '↑', attack: 'Space', kick: 'Space', hit: 'Space', super: 'C', down: '↓', build: '↓' };
+// on a computer: put the key under a round touch button of radius r
+export function btnKey(scene: Phaser.Scene, c: Phaser.GameObjects.Container, id: string, r: number) { if (PC && BTN_KEYS[id]) c.add(keycap(scene, 0, r + 6, BTN_KEYS[id], 15)); }
+// a small dark keyboard key with its name, e.g. on a button corner or in the controls hint
+export function keycap(scene: Phaser.Scene, x: number, y: number, label: string, size = 16) {
+  const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: size, fontStyle: '900', color: '#ffffff' }).setOrigin(0.5);
+  const kw = Math.max(size * 1.7, t.width + size * 0.9), kh = size * 1.75, g = scene.add.graphics();
+  g.fillStyle(0x000000, 0.35); g.fillRoundedRect(-kw / 2, -kh / 2 + 3, kw, kh, 6);
+  g.fillStyle(0x3a3048, 1); g.fillRoundedRect(-kw / 2, -kh / 2, kw, kh, 6); g.lineStyle(2, 0xffffff, 0.9); g.strokeRoundedRect(-kw / 2, -kh / 2, kw, kh, 6);
+  return scene.add.container(x, y, [g, t]);
 }
 // any display object kept in an overlay or a HUD list: they all get depth, scroll factor, visibility and destroy
 export type UiObj = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Depth & Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Visible & Phaser.GameObjects.Components.AlphaSingle & Phaser.GameObjects.Components.Transform;
