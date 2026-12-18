@@ -29,7 +29,7 @@ if (CG) await page.addInitScript(() => { window.CSG_PLATFORM = 'crazygames'; });
 await page.route(/sslip\.io|telegram\.org/, r => { if (CG) errors.push('request on CrazyGames: ' + r.request().url()); r.abort(); });
 await page.goto(BASE);
 // before scenes/main.ts runs, game is not set yet
-await page.waitForFunction(() => typeof game !== 'undefined' && game.scene && (game.scene.isActive('home') || game.scene.isActive('menu')), null, { timeout: 60_000 });
+await page.waitForFunction(() => typeof game !== 'undefined' && game.scene && ['home', 'menu', 'game'].some(k => game.scene.isActive(k)), null, { timeout: 60_000 });
 
 const { levels, heroes } = await page.evaluate(() => ({ levels: LEVELS.map(l => l.id), heroes: HEROES.map(h => h.id) }));
 const me = h => ({ name: 'Test', hero: h, pre: h, id: 1 });

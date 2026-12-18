@@ -1,5 +1,5 @@
 // Boot scene (loads the art) and UI helpers shared by all scenes: text, buttons, joystick, backdrops.
-import { CGSDK, FONT, PC, H, HEROES, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, loadSheet, makeHeroAnims, store, tg } from '../engine/core';
+import { CGSDK, FONT, PC, H, HEROES, LEVELS, PROG, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, loadSheet, makeHeroAnims, store, tg } from '../engine/core';
 import { LVL } from '../levels/shared/types';
 import { EDGE_INK, LOOK } from '../levels/shared/tiles';
 
@@ -42,7 +42,10 @@ export class Boot extends Phaser.Scene {
     A('mutant_angry', 'mutant_angry', 10);
     A('zking_walk', 'zking_walk', 7); A('zking_raise', 'zking_raise', 6); A('zking_slam', 'zking_slam', 10, 0); A('shockwave', 'shockwave', 12);
     makeChestTextures(this);
-    let n = 2; const go = () => { if (--n === 0) this.scene.start(store.get('hero') ? 'home' : 'menu'); };
+    // a new player (no hero, nothing played; the cloud progress is in by now) goes straight into level 1 as Sava, one click from start.
+    // The hero is not saved here: a cloud copy that came late must not lose its own hero to this guess.
+    const first = () => this.scene.start('game', { hero: HEROES[0].id, level: LEVELS[0].id });
+    let n = 2; const go = () => { if (--n) return; if (store.get('hero')) this.scene.start('home'); else if (PROG.unlocked <= 1 && !Object.keys(PROG.stars).length) first(); else this.scene.start('menu'); };
     loadProg(go);
     if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('900 20px Rubik'), new Promise(r => setTimeout(r, 1500))]).then(go, go); else go();
   }
