@@ -9,7 +9,9 @@
 // - packs the 8 sheets of every skin into one file (fewer files and requests: CrazyGames allows 1500 files) and lays out
 //   a sheet wider than 4096 px (some GPUs cannot hold it) as a grid; assets/manifest.json tells the game (loadSheet in core.ts).
 // Encoded files are kept in WEBP_CACHE (default .webp-cache) by source hash, so a deploy encodes only new or changed files.
-// --crazygames: the CrazyGames build (default out dir _cg): no Telegram script, window.CSG_PLATFORM = 'crazygames'.
+// --crazygames: the CrazyGames build (default out dir _cg): no Telegram script, window.CSG_PLATFORM = 'crazygames', the
+// CrazyGames SDK, an English title, the Rubik font from our own files, no service worker, and only the .webp / .m4a copies
+// (smaller download and fewer files: CrazyGames counts both).
 // Usage: node deploy/build-site.mjs [out dir] [--crazygames]
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import os from 'node:os';
 import { execFile, execFileSync } from 'node:child_process'; import { promisify } from 'node:util';
@@ -97,6 +99,15 @@ if (aac) {
   console.log(`music: m4a ${(saved / 1e6).toFixed(1)} MB smaller`);
 } else console.log('music: no ffmpeg or afconvert, MP3 only');
 
+if (CG) {
+  let gone = 0;
+  for (const f of Object.keys(V)) if (V[f].includes(':')) { fs.rmSync(path.join(OUT, f)); gone++; }
+  for (const f of ['sw.js', 'kurka.png', 'promo']) fs.rmSync(path.join(OUT, f), { recursive: true, force: true });
+  fs.mkdirSync(path.join(OUT, 'fonts'));
+  for (const w of ['700', '900']) for (const sub of ['latin', 'cyrillic']) fs.copyFileSync(path.join(ROOT, `node_modules/@fontsource/rubik/files/rubik-${sub}-${w}-normal.woff2`), path.join(OUT, `fonts/rubik-${sub}-${w}.woff2`));
+  console.log(`crazygames: ${gone} originals with a smaller copy removed`);
+}
+
 const idx = path.join(OUT, 'index.html');
 // the service worker keeps every ?v= file forever, and lang.js passes its v on to dist/game.js and lang/*.json:
 // a hand-written v that a change forgets to raise would leave players on old code, so the build puts content hashes there
@@ -113,10 +124,17 @@ const tag = '<script src="lang.js';
 // a 1x1 lossless WebP: when it decodes before the art starts loading, assetUrl() serves .webp files
 const webpTest = "(function(){var i=new Image();i.onload=function(){window.WEBP_OK=i.width===1};i.src='data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='})();";
 if (CG) {
-  const tgScript = '<script src="https://telegram.org/js/telegram-web-app.js"></script>\n';
-  if (!html.includes(tgScript)) throw new Error('index.html has no Telegram script tag');
-  html = html.replace(tgScript, '');
+  const cut = (from, to) => { if (!html.includes(from)) throw new Error(`index.html has no ${from.trim().slice(0, 60)}`); html = html.replace(from, to); };
+  const unicode = { latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD', cyrillic: 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116' };
+  const faces = ['700', '900'].flatMap(w => Object.entries(unicode).map(([sub, u]) => `@font-face{font-family:Rubik;font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/rubik-${sub}-${w}.woff2) format('woff2');unicode-range:${u}}`)).join('');
+  cut('<script src="https://telegram.org/js/telegram-web-app.js"></script>\n', '<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>\n');
+  cut('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '');
+  cut('<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;900&display=swap" rel="stylesheet">\n', '');
+  cut('<style>\n', `<style>\n  ${faces}\n`);
+  cut('<html lang="uk">', '<html lang="en">');
+  cut('<title>Кубічні історії: гра</title>', '<title>Cube Stories</title>');
 }
-const platform = CG ? "window.CSG_PLATFORM='crazygames';" : '';
-fs.writeFileSync(idx, html.replace(tag, `<script>${platform}${webpTest}window.ASSET_V=${JSON.stringify(V)};</script>\n${tag}`));
+// on CrazyGames every original with a smaller copy is gone, so the .webp is the only choice
+const head = CG ? "window.CSG_PLATFORM='crazygames';window.WEBP_OK=true;" : webpTest;
+fs.writeFileSync(idx, html.replace(tag, `<script>${head}window.ASSET_V=${JSON.stringify(V)};</script>\n${tag}`));
 console.log(`site: ${OUT}, hashed files: ${Object.keys(V).length}`);
