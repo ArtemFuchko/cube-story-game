@@ -411,13 +411,16 @@ export const SFX = {
     }
   },
   // music is streamed lazily after the game has started, so it never slows down the first load
-  failed: {} as { [k: string]: boolean }, loading: {} as { [k: string]: Phaser.Scene | null }, wanted: null as string | null, cur: null as string | null,
+  failed: {} as { [k: string]: boolean }, loading: {} as { [k: string]: Phaser.Scene | null }, wanted: null as string | null, cur: null as string | null, last: null as string | null,
   playMusic(scene: Phaser.Scene, key: string) {
     this.wanted = key; if (!this.on) return;
     if (this.cur === key && this.music && this.music.isPlaying) return;
     const start = () => {
       if (this.wanted !== key || !this.on) return;
       try { if (this.music) { this.music.stop(); this.music.destroy(); } } catch (e) {}
+      // a decoded track takes ~50 MB of memory: drop the old one, it loads again if a level needs it
+      if (this.last && this.last !== key) try { scene.cache.audio.remove(this.last); } catch (e) {}
+      this.last = key;
       try { this.music = scene.sound.add(key, { loop: true, volume: 0.32 }); this.music!.play(); this.cur = key; } catch (e) {}
     };
     if (scene.cache.audio.exists(key)) return start();
@@ -431,7 +434,7 @@ export const SFX = {
     ld.once('loaderror', (f: Phaser.Loader.File) => { if (f && f.key === key) { this.failed[key] = true; this.loading[key] = null; } });
     if (!ld.isLoading()) ld.start();
   },
-  stopMusic() { try { this.music && this.music.stop(); } catch (e) {} this.music = null; this.cur = null; },
+  stopMusic() { try { if (this.music) { this.music.stop(); this.music.destroy(); } } catch (e) {} this.music = null; this.cur = null; },
   toggle() { this.on = !this.on; store.set('sound', this.on ? '1' : '0'); if (!this.on) this.stopMusic(); },
 };
 ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => SFX.unlock(), { passive: true }));
