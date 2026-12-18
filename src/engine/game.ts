@@ -3,10 +3,8 @@ import { API, CS, GRAV, PC, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDA
 import { EXT_ENTS, GOALS, LVL, MODES, resetModeState } from '../levels/shared/types';
 import type { LvEntSpec, LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
-import { bgLayers, button, camUp, keycap, stickRead, stickSetup, topInset, txt } from '../ui/ui';
-// the keyboard key shown under each touch button on a computer (the keys themselves: create() below)
+import { bgLayers, btnKey, button, camUp, keycap, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 const COYOTE_MS = 80, JUMP_BUF_MS = 80;
-const BTN_KEYS: { [id: string]: string } = { left: '←', right: '→', jump: 'Space', attack: 'J', super: 'K', down: '↓' };
 import { COOP } from '../online/coop';
 import type { UiObj } from '../ui/ui';
 // _crop is Phaser's own crop rect (set by setCrop), not in its public types
@@ -225,7 +223,7 @@ export class Game extends Phaser.Scene {
     const mk = (id: string, label: string, r: number, col = 0x1c1420) => {
       const c = this.add.container(0, 0) as GameBtn; const g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7);
       const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; c.label = t; this.ui.add(c); this.btn[id] = c;
-      if (PC) c.add(keycap(this, 0, r + 6, BTN_KEYS[id], 15));   // a computer: the key that does the same
+      btnKey(this, c, id, r);
       return c;
     };
     mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼\uFE0E', 40);

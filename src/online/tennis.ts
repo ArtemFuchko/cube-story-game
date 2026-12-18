@@ -4,7 +4,7 @@
 // Online: server/tennis.go runs the same ball physics and judges points; vs the bot a local judge (TnJudge) does it.
 import { CS, H, ME, PROG, SFX, game, saveProg, skinPre } from '../engine/core';
 import { loadArt } from '../levels/shared/art';
-import { stickRead, stickSetup, topInset, txt } from '../ui/ui';
+import { btnKey, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { AR_GOLD, AR_INK, AR_PANEL, MINI, arAvatar, arBtn, botReward, fitText, makeTrophy, myName } from './kit';
 import { NET } from './net';
 import { botHero } from './arena';
@@ -136,7 +136,7 @@ class TennisMatch extends Phaser.Scene {
     // touch buttons: octagons with icons (no words)
     this.input.addPointer(3); this.btn = {};
     const oct = (gr: Phaser.GameObjects.Graphics, r: number, fill: number, a: number) => { const k = 0.41, pts = [[-r * k, -r], [r * k, -r], [r, -r * k], [r, r * k], [r * k, r], [-r * k, r], [-r, r * k], [-r, -r * k]].map(([x, y]) => new Phaser.Geom.Point(x, y)); gr.fillStyle(fill, a); gr.fillPoints(pts, true); gr.lineStyle(4, 0xffffff, 0.7); gr.strokePoints(pts, true); };
-    const mk = (id: string, r: number, icon: (c: TnBtn, r: number) => void) => { const c = this.add.container(0, 0) as TnBtn, gr = this.add.graphics(); oct(gr, r, AR_INK, 0.42); c.add(gr); icon(c, r); c.r = r; ui.add(c); this.btn[id] = c; return c; };
+    const mk = (id: string, r: number, icon: (c: TnBtn, r: number) => void) => { const c = this.add.container(0, 0) as TnBtn, gr = this.add.graphics(); oct(gr, r, AR_INK, 0.42); c.add(gr); icon(c, r); c.r = r; btnKey(this, c, id, r); ui.add(c); this.btn[id] = c; return c; };
     const arrow = (c: TnBtn, r: number, a: number) => { const gr = this.add.graphics(); gr.fillStyle(0xf4f4ee, 1); gr.lineStyle(3, AR_INK, 1); const p = [[0.55, 0], [-0.1, -0.55], [-0.1, -0.22], [-0.55, -0.22], [-0.55, 0.22], [-0.1, 0.22], [-0.1, 0.55]].map(([x, y]) => new Phaser.Geom.Point(r * (x * Math.cos(a) - y * Math.sin(a)), r * (x * Math.sin(a) + y * Math.cos(a)))); gr.fillPoints(p, true); gr.strokePoints(p, true); c.add(gr); };
     mk('left', 44, (c, r) => arrow(c, r, Math.PI)); mk('right', 44, (c, r) => arrow(c, r, 0)); mk('jump', 46, (c, r) => arrow(c, r, -Math.PI / 2));
     mk('hit', 52, (c, r) => { const gr = this.add.graphics(), col = TN_COL[this.me.hero]; gr.lineStyle(7, 0x3a3a44, 1); gr.lineBetween(-r * 0.4, r * 0.45, -r * 0.05, r * 0.05); gr.fillStyle(col, 1); gr.fillEllipse(r * 0.15, -r * 0.2, r * 0.6, r * 0.75); gr.lineStyle(3, AR_INK, 1); gr.strokeEllipse(r * 0.15, -r * 0.2, r * 0.6, r * 0.75); gr.fillStyle(0xf4f4ee, 0.55); gr.fillEllipse(r * 0.15, -r * 0.2, r * 0.4, r * 0.55); c.add(gr); c.add(this.add.image(r * 0.42, -r * 0.5, 'tn_ball', 0).setDisplaySize(18, 18)); });

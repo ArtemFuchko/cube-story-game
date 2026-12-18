@@ -133,6 +133,10 @@ export function button(scene: Phaser.Scene, x: number, y: number, label: string,
 }
 const KEY_NAMES: { [k: string]: string } = { ENTER: 'Enter', SPACE: 'Space', ESC: 'Esc', LEFT: '←', RIGHT: '→', UP: '↑', DOWN: '↓' };
 export const keyName = (k: string) => KEY_NAMES[k] || k;
+// the keyboard key shown under each touch button on a computer (the level, the arena, Football and Tennis use the same keys)
+export const BTN_KEYS: { [id: string]: string } = { left: '←', right: '→', jump: 'Space', attack: 'J', kick: 'J', hit: 'J', super: 'K', down: '↓', build: '↓' };
+// on a computer: put the key under a round touch button of radius r
+export function btnKey(scene: Phaser.Scene, c: Phaser.GameObjects.Container, id: string, r: number) { if (PC && BTN_KEYS[id]) c.add(keycap(scene, 0, r + 6, BTN_KEYS[id], 15)); }
 // a small dark keyboard key with its name, e.g. on a button corner or in the controls hint
 export function keycap(scene: Phaser.Scene, x: number, y: number, label: string, size = 16) {
   const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: size, fontStyle: '900', color: '#ffffff' }).setOrigin(0.5);

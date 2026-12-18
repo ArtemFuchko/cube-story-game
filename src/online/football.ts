@@ -3,7 +3,7 @@
 import { CS, GRAV, H, JUMP, ME, PROG, ROWS, SFX, SUPER_MAX, TILE, WORLD_H, game, saveProg, skinPre } from '../engine/core';
 import { LVL } from '../levels/shared/types';
 import { loadArt, loadWorldArt } from '../levels/shared/art';
-import { bgLayers, stickRead, stickSetup, topInset, txt } from '../ui/ui';
+import { bgLayers, btnKey, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 import { AR, AR_GOLD, AR_INK, AR_PANEL, MINI, arAvatar, arBtn, arGround, arPanel, arToast, ballIcon, botReward, fitText, myName, winnerCrown } from './kit';
 import { NET } from './net';
 import { ArenaMatch, Fighter, RemoteFighter, botHero } from './arena';
@@ -315,7 +315,7 @@ class FootMatch extends Phaser.Scene {
       const c = this.add.container(0, 0) as FbBtn, g = this.add.circle(0, 0, r, AR_INK, 0.38).setStrokeStyle(4, 0xffffff, 0.7); c.add(g);
       if (frame != null) c.add(this.add.image(0, 0, 'fb_btn', frame).setScale(r / 50));
       else c.add(txt(this, 0, 0, { left: '◀︎', right: '▶︎', jump: '▲', super: '★' }[id], r * 0.62, id === 'super' ? '#ffd23f' : '#ffffff', 5));
-      c.r = r; c.bg = g; ui.add(c); this.btn[id] = c; return c;
+      c.r = r; c.bg = g; btnKey(this, c, id, r); ui.add(c); this.btn[id] = c; return c;
     };
     mk('left', 46); mk('right', 46); mk('jump', 50); mk('kick', 50, 0); mk('super', 44); mk('build', 40, 1);
     stickSetup(this, ui, this.btn);
