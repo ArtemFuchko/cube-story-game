@@ -1,5 +1,5 @@
 // The game: every module in the order it must run (a module imports only from the ones above it).
-import { game, LEVELS, HEROES } from './engine/core';
+import { game, LEVELS, HEROES, PROG, SKINS, skinPre } from './engine/core';
 import './engine/core';
 import './levels/shared/types';
 import './levels/shared/goals';
@@ -47,5 +47,5 @@ import './online/arena';
 import './scenes/minigames';
 import './online/football';
 import './online/tennis';
-// the smoke test (tests/smoke.mjs) reads these from the page
-Object.assign(window, { game, LEVELS, HEROES });
+// the smoke test (tests/smoke.mjs) and the shorts recorder (2d-video rec.mjs) read these from the page
+Object.assign(window, { game, LEVELS, HEROES, PROG, SKINS, skinPre });
