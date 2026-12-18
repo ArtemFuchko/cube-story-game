@@ -1,5 +1,5 @@
 // The level scene: create, update loop, UI, death and win. Its other methods are in game-*.ts (mixin).
-import { API, CS, GRAV, PC, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
+import { API, CG, CS, GRAV, PC, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
 import { EXT_ENTS, GOALS, LVL, MODES, resetModeState } from '../levels/shared/types';
 import type { LvEntSpec, LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
@@ -183,7 +183,7 @@ export class Game extends Phaser.Scene {
     this.buildUI();
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X,C,Z') as Game['keys'] : null;
     this.q = {};
-    if (this.input.keyboard) for (const [k, a] of [['J', 'attack'], ['X', 'attack'], ['Z', 'attack'], ['K', 'super'], ['C', 'super'], ['SPACE', 'jump'], ['UP', 'jump'], ['W', 'jump'], ['S', 'down'], ['DOWN', 'down'], ['L', 'down']]) this.input.keyboard.on('keydown-' + k, () => this.q[a] = true);
+    if (this.input.keyboard) for (const [k, a] of [['J', 'attack'], ['X', 'attack'], ['Z', 'attack'], ['K', 'super'], ['C', 'super'], ['SPACE', 'attack'], ['UP', 'jump'], ['W', 'jump'], ['S', 'down'], ['DOWN', 'down'], ['L', 'down']]) this.input.keyboard.on('keydown-' + k, () => this.q[a] = true);
     this.scale.on('resize', this.layoutUI, this); this.events.once('shutdown', () => this.scale.off('resize', this.layoutUI, this));
     this.cameras.main.fadeIn(300);
     this.banner(L.name!);
@@ -230,7 +230,7 @@ export class Game extends Phaser.Scene {
     stickSetup(this, this.ui, this.btn);
     this.superRing = this.add.graphics(); this.ui.add(this.superRing);
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6); this.ui.add(this.pauseBtn);
-    this.pauseKey = PC ? keycap(this, 0, 28, 'P', 15) : null; if (this.pauseKey) this.ui.add(this.pauseKey);
+    this.pauseKey = PC ? keycap(this, 0, 28, CG ? 'P' : 'Esc', 15) : null; if (this.pauseKey) this.ui.add(this.pauseKey);
     // input hit-testing uses the object's own scrollFactor (not the container's), so the hit zone must be scrollFactor 0
     // a generous ~100x100 invisible hit area centred on the icon (small fingers, iPhone corners)
     this.pauseZone = this.add.zone(0, 28, 104, 100).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
@@ -280,7 +280,7 @@ export class Game extends Phaser.Scene {
     const kd = (k: string) => (K && K[k] && K[k].isDown) as boolean;
     const left = T.left || kd('LEFT') || kd('A'), right = T.right || kd('RIGHT') || kd('D');
     const q = this.q; this.q = {};
-    const jumpHeldKey = kd('UP') || kd('W') || kd('SPACE');
+    const jumpHeldKey = kd('UP') || kd('W');
     const jump = T.jump || jumpHeldKey || q.jump, attack = T.attack || q.attack, sup = T.super || q.super;
     if (q.jump) this.jumpHeld = false; if (q.attack) this.attackHeld = false; if (q.super) this.superHeld = false;
     const down = T.down || q.down; if (q.down) this.downHeld = false;
@@ -459,7 +459,7 @@ export class Game extends Phaser.Scene {
       b3 = coopNext ? (this.coop!.slot === 0
           ? button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі разом'), () => COOP.next(this), bw)
           : (this.nextWait = button(this, w / 2 + bw + 12, 395, tr('⏳\uFE0E Далі'), () => { if (this.coop!.gone) COOP.next(this, true); else this.banner(tr('«Далі» натискає {0}', this.coop!.partner.name || tr('друг')), 20); }, bw).setAlpha(0.55)))
-        : button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); const nx = LEVELS[LEVELS.findIndex(L => L.id === lid) + 1]; if (nx && nx.ready && nx.id <= PROG.unlocked) { store.set('mapSel', nx.id); this.scene.start('game', { hero: this.heroId, level: nx.id }); } else this.scene.start('map', { hero: this.heroId }); }, bw, ['ENTER', 'SPACE']);
+        : button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); const nx = LEVELS[LEVELS.findIndex(L => L.id === lid) + 1]; if (nx && nx.ready && nx.id <= PROG.unlocked) { store.set('mapSel', nx.id); this.scene.start('game', { hero: this.heroId, level: nx.id }); } else this.scene.start('map', { hero: this.heroId }); }, bw, ['ENTER']);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
     if (API.on()) button(this, w / 2, 470, tr('🏆\uFE0E Рекорди друзів'), () => { SFX.stopMusic(); this.scene.start('records', { level: lid, hero: this.heroId, from: 'game' }); }, 300).setScrollFactor(0).setDepth(121);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}

@@ -373,8 +373,8 @@ class FootMatch extends Phaser.Scene {
     }
     for (const id in this.btn) this.btn[id].setScale(st[id as keyof typeof st] ? 0.9 : 1);
     const K = this.keys, kd = (k: string) => K && K[k] && K[k].isDown;
-    return { left: st.left || kd('LEFT') || kd('A'), right: st.right || kd('RIGHT') || kd('D'), jump: st.jump || kd('UP') || kd('W') || kd('SPACE'),
-      attack: st.kick || kd('J') || kd('X') || kd('Z'), super: st.super || kd('K') || kd('C'), build: st.build || kd('DOWN') || kd('S') || kd('L') || kd('B') };
+    return { left: st.left || kd('LEFT') || kd('A'), right: st.right || kd('RIGHT') || kd('D'), jump: st.jump || kd('UP') || kd('W'),
+      attack: st.kick || kd('SPACE') || kd('J') || kd('X') || kd('Z'), super: st.super || kd('K') || kd('C'), build: st.build || kd('DOWN') || kd('S') || kd('L') || kd('B') };
   }
   // ---------- loop ----------
   update(time: number, delta: number) {

@@ -1,5 +1,5 @@
 // Leaderboard (Records), finale, pause.
-import { API, CS, H, HEROES, LEVELS, MEDALS, MEDAL_TIMES, PROG, SECRET_PRE, SFX, SKINS, STATS, TILE, WORLDS, fitW, fmtTime, heroSprite, makeMedalTexture, medalTier, skinPre, store, tg } from '../engine/core';
+import { API, CG, CS, H, HEROES, LEVELS, MEDALS, MEDAL_TIMES, PROG, SECRET_PRE, SFX, SKINS, STATS, TILE, WORLDS, fitW, fmtTime, heroSprite, makeMedalTexture, medalTier, skinPre, store, tg } from '../engine/core';
 import { LVL } from '../levels/shared/types';
 import { loadWorldArt } from '../levels/shared/art';
 import { CTL, bgLayers, button, drawLevelBackdrop, sideInset, stickSetup, topInset, txt } from './ui';
@@ -177,7 +177,7 @@ export class Pause extends Phaser.Scene {
     const gs0 = this.scene.get('game') as Game, canCall = typeof FRIENDS !== 'undefined' && API.on() && gs0 && !gs0.coop;
     // pause: Продовжити, Покликати друга, Налаштування, Меню; the settings page holds sound, clock and controls
     let y = canCall ? 200 : 220; const step = 72;
-    const main = [title, button(this, w / 2, y, tr('▶\uFE0E Продовжити'), resume, 340, ['P'])];
+    const main = [title, button(this, w / 2, y, tr('▶\uFE0E Продовжити'), resume, 340, CG ? ['P'] : ['ESC', 'P'])];
     if (canCall) main.push(button(this, w / 2, y += step, tr('🤝\uFE0E Покликати друга'), () => { SFX.play('click'); FRIENDS.open(gs0); }, 340));
     main.push(button(this, w / 2, y += step, tr('⚙\uFE0E Налаштування'), () => page('set'), 340), button(this, w / 2, y += step, tr('🏠\uFE0E Меню'), () => page('conf'), 340));
     // settings
@@ -201,6 +201,6 @@ export class Pause extends Phaser.Scene {
     const vis = (o: Phaser.GameObjects.Components.Visible & { list?: Phaser.GameObjects.GameObject[] }, on: boolean) => { o.setVisible(on); if (o.list && o.list[2] && o.list[2].input) o.list[2].input.enabled = on; };
     const page = (n: string, quiet?: boolean) => { if (!quiet) SFX.play('click'); this.pg = n; main.forEach(o => vis(o, n === 'main')); set.forEach(o => vis(o, n === 'set')); conf.forEach(o => vis(o, n === 'conf')); this.confirm = n === 'conf'; };
     page('main', true);
-    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pg !== 'main' ? page('main') : resume());
+    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => { if (this.pg !== 'main') page('main'); else if (CG) resume(); });   // outside CrazyGames the «Продовжити» button takes Esc itself
   }
 }

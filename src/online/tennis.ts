@@ -111,7 +111,7 @@ class TennisMatch extends Phaser.Scene {
     this.buildHUD();
     if (this.mode === 'net') { NET.handler = m => this.onMsg(m as TennisNetMsg); NET.flushPending(); }
     else { this.judge = new TnJudge(m => this.onMsg(m)); this.bot = { lvl: 0.7, tx: TN.W - 120, react: 0 }; this.judge.start(); }
-    this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X') as Record<string, Phaser.Input.Keyboard.Key> : null;
+    this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X,C') as Record<string, Phaser.Input.Keyboard.Key> : null;
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart(this.d));
     this.scale.on('resize', onResize); this.events.once('shutdown', () => { this.scale.off('resize', onResize); if (this.mode === 'net' && NET.handler) NET.handler = null; });
   }
@@ -204,7 +204,7 @@ class TennisMatch extends Phaser.Scene {
   // ---------- input ----------
   readInput(): TnInput {
     const k = this.keys, st: TnInput = { left: false, right: false, jump: false, hit: false, sup: false };
-    if (k) { st.left = k.LEFT.isDown || k.A.isDown; st.right = k.RIGHT.isDown || k.D.isDown; st.jump = k.UP.isDown || k.W.isDown || k.SPACE.isDown; st.hit = Phaser.Input.Keyboard.JustDown(k.J) || Phaser.Input.Keyboard.JustDown(k.X); st.sup = Phaser.Input.Keyboard.JustDown(k.K); }
+    if (k) { st.left = k.LEFT.isDown || k.A.isDown; st.right = k.RIGHT.isDown || k.D.isDown; st.jump = k.UP.isDown || k.W.isDown; st.hit = Phaser.Input.Keyboard.JustDown(k.SPACE) || Phaser.Input.Keyboard.JustDown(k.J) || Phaser.Input.Keyboard.JustDown(k.X); st.sup = Phaser.Input.Keyboard.JustDown(k.C) || Phaser.Input.Keyboard.JustDown(k.K); }
     stickRead(this, st);
     const down: Phaser.Input.Pointer[] = []; for (const ptr of this.input.manager.pointers) if (ptr.isDown && ptr !== this.stickPtr) down.push(ptr);
     for (const [id, b] of Object.entries(this.btn)) {

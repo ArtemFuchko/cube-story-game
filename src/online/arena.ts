@@ -445,8 +445,8 @@ export class ArenaMatch extends Phaser.Scene {
     }
     for (const id in this.btn) this.btn[id].setScale(st[id as keyof typeof st] ? 0.9 : 1);
     const K = this.keys, kd = (k: string) => (K && K[k] && K[k].isDown) as boolean;
-    return { left: st.left || kd('LEFT') || kd('A'), right: st.right || kd('RIGHT') || kd('D'), jump: st.jump || kd('UP') || kd('W') || kd('SPACE'),
-      attack: st.attack || kd('J') || kd('X') || kd('Z'), super: st.super || kd('K') || kd('C'), down: st.down || kd('DOWN') || kd('S') || kd('L') };
+    return { left: st.left || kd('LEFT') || kd('A'), right: st.right || kd('RIGHT') || kd('D'), jump: st.jump || kd('UP') || kd('W'),
+      attack: st.attack || kd('SPACE') || kd('J') || kd('X') || kd('Z'), super: st.super || kd('K') || kd('C'), down: st.down || kd('DOWN') || kd('S') || kd('L') };
   }
   // ---------- loop ----------
   update(time: number, delta: number) {
