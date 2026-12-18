@@ -36,8 +36,15 @@ const ANIMS = ['idle', 'run', 'jump', 'attack', 'hurt', 'super', 'slide', 'crawl
 const manFile = path.join(OUT, 'assets/manifest.json'), man = JSON.parse(fs.readFileSync(manFile, 'utf8'));
 const heroes = new Set(Object.keys(man).filter(k => k.endsWith('_idle') && !k.slice(0, -5).includes('_')).map(k => k.slice(0, -5)));
 const skins = new Set(Object.keys(man).map(k => k.match(/^([a-z]+_[a-z]+)_([a-z]+)$/)).filter(m => m && heroes.has(m[1].split('_')[0]) && ANIMS.includes(m[2])).map(m => m[1]));
+// skin_prev: frame 0 of every skin's idle sheet at half size in one grid (the wardrobe and the map badges: skinStill in core.ts)
+const PW = 205, PH = 175, PCOLS = 16, still = [], stillIdx = {};
 for (const pre of skins) {
   const keys = ANIMS.map(a => `${pre}_${a}`).filter(k => man[k] && fs.existsSync(path.join(OUT, `assets/${k}.png`)));
+  const idle = man[`${pre}_idle`];
+  if (idle && keys.includes(`${pre}_idle`)) {
+    const n = still.length; stillIdx[pre] = n;
+    still.push({ input: await sharp(path.join(OUT, `assets/${pre}_idle.png`)).extract({ left: 0, top: 0, width: idle.fw, height: idle.fh }).resize(PW, PH).toBuffer(), left: (n % PCOLS) * PW, top: Math.floor(n / PCOLS) * PH });
+  }
   let y = 0; const parts = [];
   for (const k of keys) { const m = man[k]; parts.push({ input: path.join(OUT, `assets/${k}.png`), left: 0, top: y }); m.pk = `${pre}_pack`; m.py = y; y += m.fh; }
   const w = Math.max(...keys.map(k => man[k].fw * man[k].frames));
@@ -53,8 +60,12 @@ for (const [k, m] of Object.entries(man)) {
   const buf = await sharp({ create: { width: cols * m.fw, height: rows * m.fh, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(parts).png({ compressionLevel: 9 }).toBuffer();
   fs.writeFileSync(f, buf);
 }
+if (still.length) {
+  await sharp({ create: { width: PCOLS * PW, height: Math.ceil(still.length / PCOLS) * PH, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(still).png({ compressionLevel: 9 }).toFile(path.join(OUT, 'assets/skin_prev.png'));
+  man.skin_prev = { key: 'skin_prev', fw: PW, fh: PH, frames: still.length, idx: stillIdx };
+}
 fs.writeFileSync(manFile, JSON.stringify(man));
-console.log(`skins: ${skins.size} packed`);
+console.log(`skins: ${skins.size} packed, ${still.length} stills`);
 
 const hash = f => crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
 const V = {};

@@ -1,5 +1,5 @@
 // Main screen (Home), hero choice (Menu), world map (WorldMap).
-import { API, CG, CS, FONT, H, HEROES, LEVELS, MEDALS, PROG, SECRET_PRE, SFX, SHOP, SKINS, TILE, WORLDS, ensureSkin, fitW, fmtTime, heroSprite, loadSheet, makeHangerTexture, makeLockTexture, makeMedalTexture, saveProg, setSkin, skinOpen, skinPre, skinReady, store } from '../engine/core';
+import { API, CG, CS, FONT, H, HEROES, LEVELS, MEDALS, PROG, SECRET_PRE, SFX, SHOP, SKINS, TILE, WORLDS, ensureSkin, fitW, fmtTime, heroSprite, loadSheet, makeHangerTexture, makeLockTexture, makeMedalTexture, saveProg, setSkin, skinOpen, skinPre, skinReady, skinStill, store } from '../engine/core';
 import { loadWorldArt } from '../levels/shared/art';
 import { bgLayers, button, cornerButtons, drawLevelBackdrop, levelBackdrop, sideInset, topInset, txt } from '../ui/ui';
 import type { LevelBackdrop } from '../ui/ui';
@@ -221,8 +221,11 @@ export class Menu extends Phaser.Scene {
       objs.push(g);
       const sy = py + lift + (buy || gc ? 62 : 72);
       // locked skins stay in full colour (you see what you buy); a lock badge sits in the card corner
-      const spr = this.add.sprite(cx, sy, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(CS * 1.05 * Math.max(0.72, k)).setDepth(203).play(h.id + '_idle');
-      if (sk.pre !== h.id) { spr.setVisible(skinReady(this, sk.pre)); ensureSkin(this, sk.pre, () => { if (spr.active) { spr.setTexture(sk.pre + '_idle'); spr.play(sk.pre + '_idle'); spr.setVisible(true); } }); }
+      const s0 = CS * 1.05 * Math.max(0.72, k), spr = this.add.sprite(cx, sy, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(s0).setDepth(203).play(h.id + '_idle');
+      // the worn skin moves; the others are stills (a whole skin for every card would take hundreds of MB of video memory)
+      const still = sk.pre !== h.id && !sel && !skinReady(this, sk.pre) && skinStill(this, sk.pre, (key, f) => { if (spr.active) { spr.anims.stop(); spr.setTexture(key, f).setScale(s0 * 2).setVisible(true); } });
+      if (still) spr.setVisible(false);
+      else if (sk.pre !== h.id) { spr.setVisible(skinReady(this, sk.pre)); ensureSkin(this, sk.pre, () => { if (spr.active) { spr.setTexture(sk.pre + '_idle'); spr.play(sk.pre + '_idle'); spr.setVisible(true); } }); }
       const fit = (t: Phaser.GameObjects.Text, max: number) => { if (t.width > max) t.setScale(max / t.width); return t; };
       objs.push(spr, fit(txt(this, cx, py + lift + (buy || gc ? 90 : 100), sk.name, 22, open ? '#ffffff' : '#e6def2', 6).setDepth(203), cw - 10));
       const lock = () => this.add.image(cx + cw / 2 - 24 * Math.max(0.8, k), py - ch / 2 + 74, 'lock').setScale(0.72 * Math.max(0.8, k)).setDepth(204);
@@ -491,22 +494,29 @@ export class WorldMap extends Phaser.Scene {
     const onResize = () => this.time.delayedCall(50, () => this.scene.restart());
     this.scale.on('resize', onResize); this.events.once('shutdown', () => this.scale.off('resize', onResize));
   }
+  // a round badge with a skin's head; open = false: greyed with a lock. Returns the background circle (it can take taps).
+  headBadge(x: number, y: number, pre: string, open: boolean) {
+    const bg = this.add.circle(x, y, 23, open ? 0xffd23f : 0x3a3048).setStrokeStyle(4, 0x1c1420), k = pre + '_idle';
+    const put = (key: string, f: number) => {
+      if (!bg.active || !this.textures.exists(key)) return;   // bg: gone when the scene restarted before the still came
+      const fr = this.textures.getFrame(key, f), hx = fr.width * 0.505, hy = fr.height * 0.43, hs = fr.height * 0.36;   // the head sits here in every idle frame
+      const img = this.add.image(x, y, key, f).setOrigin(hx / fr.width, hy / fr.height).setCrop(hx - hs / 2, hy - hs / 2, hs, hs).setScale(46 / hs);
+      const mk = this.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options); mk.fillStyle(0xffffff); mk.fillCircle(x, y, 21); img.setMask(mk.createGeometryMask());
+      if (!open) img.setTint(0x6a6280);
+      this.add.circle(x, y, 23).setStrokeStyle(4, 0x1c1420);
+      if (!open) txt(this, x + 16, y + 16, '🔒\uFE0E', 14, '#ffffff', 4);
+    };
+    const man = this.cache.json.get('man') || {};
+    if (this.textures.exists(k)) put(k, 0);
+    else if (!skinStill(this, pre, put) && man[k]) { loadSheet(this, k, man[k], () => put(k, 0)); if (!this.load.isLoading()) this.load.start(); }
+    return bg;
+  }
   // over the Castle: the secret skins this level unlocks (a lock until it is beaten); after the win a tap replays the finale
   skinBadges(cp: { x: number; y: number }) {
-    const won = !!PROG.stars[5], man = this.cache.json.get('man') || {}, pres = Object.values(SECRET_PRE), y = cp.y - 122;
+    const won = !!PROG.stars[5], pres = Object.values(SECRET_PRE), y = cp.y - 122;
     pres.forEach((pre, q) => {
-      const x = cp.x + (q - (pres.length - 1) / 2) * 52, k = pre + '_idle';
-      const bg = this.add.circle(x, y, 23, won ? 0xffd23f : 0x3a3048).setStrokeStyle(4, 0x1c1420);
-      const put = () => {
-        if (!this.sys || !this.sys.isActive() || !this.textures.exists(k)) return;
-        const fr = this.textures.getFrame(k, 0), hx = fr.width * 0.505, hy = fr.height * 0.43, hs = fr.height * 0.36;   // the head sits here in every 410x350 idle frame
-        const img = this.add.image(x, y, k, 0).setOrigin(hx / fr.width, hy / fr.height).setCrop(hx - hs / 2, hy - hs / 2, hs, hs).setScale(46 / hs);
-        const mk = this.make.graphics({ add: false } as Phaser.Types.GameObjects.Graphics.Options); mk.fillStyle(0xffffff); mk.fillCircle(x, y, 21); img.setMask(mk.createGeometryMask());
-        if (!won) img.setTint(0x6a6280);
-        this.add.circle(x, y, 23).setStrokeStyle(4, 0x1c1420);
-        if (!won) txt(this, x + 16, y + 16, '🔒\uFE0E', 14, '#ffffff', 4);
-      };
-      if (this.textures.exists(k)) put(); else if (man[k]) { loadSheet(this, k, man[k], put); if (!this.load.isLoading()) this.load.start(); }
+      const x = cp.x + (q - (pres.length - 1) / 2) * 52;
+      const bg = this.headBadge(x, y, pre, won);
       if (won) { bg.setInteractive({ useHandCursor: true }); bg.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId, world: 1 }); }); }
     });
   }

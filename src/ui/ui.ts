@@ -19,7 +19,7 @@ export class Boot extends Phaser.Scene {
       const man = this.cache.json.get('man');
       for (const k in man) {
         const m = man[k];
-        if (SKIN_PRE_RE.test(k)) continue;   // secret skins are streamed lazily (ensureSkin)
+        if (SKIN_PRE_RE.test(k) || k === 'skin_prev') continue;   // skins and their stills are streamed lazily (ensureSkin, skinStill)
         if (/^(w\d+|tn)_/.test(k)) continue;    // worlds 2+ and Tennis art is loaded by the scene that needs it
         if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) loadSheet(this, k, m);
         else this.load.image(k, assetUrl(`assets/${k}.png`));

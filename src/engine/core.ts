@@ -200,6 +200,15 @@ export function loadSheet(scene: Phaser.Scene, k: string, m: SheetMeta, cb?: () 
   ld.once('filecomplete-image-' + pk, cut);
   ld.image(pk, assetUrl(`assets/${pk}.png`));   // the loader skips a key that is already queued
 }
+// a still of a skin (idle frame 0 at half size) from the skin_prev sheet the site build makes (deploy/build-site.mjs), so the
+// wardrobe and the map badges do not load whole skins; false where there is no such sheet (the source tree)
+export function skinStill(scene: Phaser.Scene, pre: string, cb: (key: string, frame: number) => void) {
+  const m = (scene.cache.json.get('man') || {}).skin_prev; if (!m || m.idx[pre] == null) return false;
+  const go = () => cb('skin_prev', m.idx[pre]);
+  // the texture event, not the loader's: a scene restart (the map pages) drops the loader's listeners
+  if (scene.textures.exists('skin_prev')) go(); else { scene.textures.once('addtexture-skin_prev', go); loadSheet(scene, 'skin_prev', m); if (!scene.load.isLoading()) scene.load.start(); }
+  return true;
+}
 export const skinReady = (scene: Phaser.Scene, pre: string) => HERO_ANIMS.every(a => scene.textures.exists(pre + '_' + a));
 // lazily stream a skin's sheets after start (first load stays small); cb runs once the textures + anims exist
 const SKIN_WAIT: { [pre: string]: ((pre: string) => void)[] & { loading?: boolean } } = {};
