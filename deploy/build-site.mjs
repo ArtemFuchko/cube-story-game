@@ -6,11 +6,14 @@
 //   holds "pngHash:webpHash" and assetUrl() picks the .webp on devices that can show it.
 // - adds an AAC .m4a (64 kbps, ~40% smaller) next to every music .mp3, with ffmpeg (CI) or afconvert (macOS);
 //   ASSET_V holds "mp3Hash:m4aHash" and the game offers both files, the browser takes the first it can play.
+// - packs the 8 sheets of every skin into one file (fewer files and requests: CrazyGames allows 1500 files) and lays out
+//   a sheet wider than 4096 px (some GPUs cannot hold it) as a grid; assets/manifest.json tells the game (loadSheet in core.ts).
 // Encoded files are kept in WEBP_CACHE (default .webp-cache) by source hash, so a deploy encodes only new or changed files.
 // --crazygames: the CrazyGames build (default out dir _cg): no Telegram script, window.CSG_PLATFORM = 'crazygames'.
 // Usage: node deploy/build-site.mjs [out dir] [--crazygames]
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import os from 'node:os';
 import { execFile, execFileSync } from 'node:child_process'; import { promisify } from 'node:util';
+import sharp from 'sharp';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const args = process.argv.slice(2), CG = args.includes('--crazygames'), outArg = args.find(a => !a.startsWith('--'));
@@ -24,6 +27,32 @@ const run = promisify(execFile);
 execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit' });
 fs.rmSync(OUT, { recursive: true, force: true });
 for (const e of fs.readdirSync(ROOT)) if (!SKIP.has(e) && !e.startsWith('.')) fs.cpSync(path.join(ROOT, e), path.join(OUT, e), { recursive: true, filter: f => !f.endsWith('.ts') });
+
+// skins: every <pre>_<anim> sheet of a paid or secret skin (a pre with a _ that is not a world or Tennis prefix) goes into
+// <pre>_pack.png, one sheet under another; the manifest gets pk (the pack) and py (the row) for each sheet
+const ANIMS = ['idle', 'run', 'jump', 'attack', 'hurt', 'super', 'slide', 'crawl'], MAX_W = 4096;
+const manFile = path.join(OUT, 'assets/manifest.json'), man = JSON.parse(fs.readFileSync(manFile, 'utf8'));
+const heroes = new Set(Object.keys(man).filter(k => k.endsWith('_idle') && !k.slice(0, -5).includes('_')).map(k => k.slice(0, -5)));
+const skins = new Set(Object.keys(man).map(k => k.match(/^([a-z]+_[a-z]+)_([a-z]+)$/)).filter(m => m && heroes.has(m[1].split('_')[0]) && ANIMS.includes(m[2])).map(m => m[1]));
+for (const pre of skins) {
+  const keys = ANIMS.map(a => `${pre}_${a}`).filter(k => man[k] && fs.existsSync(path.join(OUT, `assets/${k}.png`)));
+  let y = 0; const parts = [];
+  for (const k of keys) { const m = man[k]; parts.push({ input: path.join(OUT, `assets/${k}.png`), left: 0, top: y }); m.pk = `${pre}_pack`; m.py = y; y += m.fh; }
+  const w = Math.max(...keys.map(k => man[k].fw * man[k].frames));
+  await sharp({ create: { width: w, height: y, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(parts).png({ compressionLevel: 9 }).toFile(path.join(OUT, `assets/${pre}_pack.png`));
+  for (const k of keys) fs.rmSync(path.join(OUT, `assets/${k}.png`));
+}
+// a strip wider than MAX_W: rows of frames; the loader reads the grid row by row and endFrame drops the empty cells
+for (const [k, m] of Object.entries(man)) {
+  const f = path.join(OUT, `assets/${k}.png`);
+  if (m.pk || !(m.frames > 1) || m.fw * m.frames <= MAX_W || !fs.existsSync(f)) continue;
+  const rows = Math.ceil(m.fw * m.frames / MAX_W), cols = Math.ceil(m.frames / rows), parts = [];
+  for (let i = 0; i < m.frames; i++) parts.push({ input: await sharp(f).extract({ left: i * m.fw, top: 0, width: m.fw, height: m.fh }).toBuffer(), left: (i % cols) * m.fw, top: Math.floor(i / cols) * m.fh });
+  const buf = await sharp({ create: { width: cols * m.fw, height: rows * m.fh, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(parts).png({ compressionLevel: 9 }).toBuffer();
+  fs.writeFileSync(f, buf);
+}
+fs.writeFileSync(manFile, JSON.stringify(man));
+console.log(`skins: ${skins.size} packed`);
 
 const hash = f => crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
 const V = {};

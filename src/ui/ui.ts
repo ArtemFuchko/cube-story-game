@@ -1,5 +1,5 @@
 // Boot scene (loads the art) and UI helpers shared by all scenes: text, buttons, joystick, backdrops.
-import { FONT, H, HEROES, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, makeHeroAnims, store, tg } from '../engine/core';
+import { FONT, H, HEROES, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, loadSheet, makeHeroAnims, store, tg } from '../engine/core';
 import { LVL } from '../levels/shared/types';
 import { EDGE_INK, LOOK } from '../levels/shared/tiles';
 
@@ -20,7 +20,7 @@ export class Boot extends Phaser.Scene {
         const m = man[k];
         if (SKIN_PRE_RE.test(k)) continue;   // secret skins are streamed lazily (ensureSkin)
         if (/^(w\d+|tn)_/.test(k)) continue;    // worlds 2+ and Tennis art is loaded by the scene that needs it
-        if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) this.load.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: m.fw, frameHeight: m.fh });
+        if (m.frames > 1 || /_(idle|run|jump|attack|hurt|super|walk)$/.test(k)) loadSheet(this, k, m);
         else this.load.image(k, assetUrl(`assets/${k}.png`));
       }
     });

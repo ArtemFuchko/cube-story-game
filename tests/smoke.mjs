@@ -7,7 +7,8 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { chromium } from 'playwright';
 /* global window, game, LEVELS, HEROES -- the game's globals, used only inside page.evaluate */
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+// SMOKE_ROOT=_cg: test a built site (deploy/build-site.mjs) instead of the source tree
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', process.env.SMOKE_ROOT || '');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml', '.css': 'text/css' };
 const server = http.createServer((req, res) => {
   const p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));

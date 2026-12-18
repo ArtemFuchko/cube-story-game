@@ -182,6 +182,22 @@ export function makeHeroAnims(scene: Phaser.Scene, pre: string) {
   A(pre + '_super', pre + '_super', 5, 0);
   A(pre + '_slide', pre + '_slide', 10, 0); A(pre + '_crawl', pre + '_crawl', 7);
 }
+type SheetMeta = { fw: number; fh: number; frames?: number; pk?: string; py?: number };
+// a sheet from assets/manifest.json; cb runs once its texture exists. The site build (deploy/build-site.mjs) packs the 8 sheets
+// of a skin into one file (pk, the sheet at row py): that file loads once and each sheet is cut out of it under its old key.
+export function loadSheet(scene: Phaser.Scene, k: string, m: SheetMeta, cb?: () => void) {
+  const cfg = { frameWidth: m.fw, frameHeight: m.fh, endFrame: m.frames ? m.frames - 1 : -1 }, ld = scene.load;
+  if (!m.pk) { ld.spritesheet(k, assetUrl(`assets/${k}.png`), cfg); if (cb) ld.once('filecomplete-spritesheet-' + k, cb); return; }
+  const pk = m.pk, cut = () => {
+    const t = scene.textures.get(pk);
+    if (!t.has(k)) t.add(k, 0, 0, m.py || 0, m.fw * (m.frames || 1), m.fh);
+    if (!scene.textures.exists(k)) scene.textures.addSpriteSheetFromAtlas(k, { atlas: pk, frame: k, ...cfg });
+    if (cb) cb();
+  };
+  if (scene.textures.exists(pk)) { cut(); return; }
+  ld.once('filecomplete-image-' + pk, cut);
+  ld.image(pk, assetUrl(`assets/${pk}.png`));   // the loader skips a key that is already queued
+}
 export const skinReady = (scene: Phaser.Scene, pre: string) => HERO_ANIMS.every(a => scene.textures.exists(pre + '_' + a));
 // lazily stream a skin's sheets after start (first load stays small); cb runs once the textures + anims exist
 const SKIN_WAIT: { [pre: string]: ((pre: string) => void)[] & { loading?: boolean } } = {};
@@ -191,11 +207,11 @@ export function ensureSkin(scene: Phaser.Scene, pre: string, cb?: (pre: string) 
   if (SKIN_WAIT[pre].loading) return false;
   SKIN_WAIT[pre].loading = true;
   const man = scene.cache.json.get('man') || {}, ld = scene.load;
-  for (const a of HERO_ANIMS) { const k = pre + '_' + a, m = man[k]; if (m && !scene.textures.exists(k)) ld.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: m.fw, frameHeight: m.fh }); }
   const done = () => { if (!skinReady(scene, pre)) return; ld.off('filecomplete', onFile); makeHeroAnims(scene, pre); const cbs = SKIN_WAIT[pre] || []; delete SKIN_WAIT[pre]; cbs.forEach((f: (pre: string) => void) => { try { f(pre); } catch (e) {} }); };
   const onFile = () => done();
   ld.on('filecomplete', onFile);
   ld.once('complete', () => { if (SKIN_WAIT[pre]) { SKIN_WAIT[pre].loading = false; done(); } });
+  for (const a of HERO_ANIMS) { const k = pre + '_' + a, m = man[k]; if (m && !scene.textures.exists(k)) loadSheet(scene, k, m, done); }
   if (!ld.isLoading()) ld.start();
   return false;
 }

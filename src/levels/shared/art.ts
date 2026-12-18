@@ -1,5 +1,5 @@
 // Art that is streamed per level instead of at boot.
-import { MOBS, assetUrl } from '../../engine/core';
+import { MOBS, assetUrl, loadSheet } from '../../engine/core';
 import { LVL } from './types';
 
 // ---------------- lazy art ----------------
@@ -8,7 +8,7 @@ export function loadArt(scene: Phaser.Scene, keys: string[], done?: () => void) 
   for (const k of keys) {
     if (scene.textures.exists(k) || !man[k]) continue;
     const m = man[k]; n++;
-    if (m.frames > 1) scene.load.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: m.fw, frameHeight: m.fh });
+    if (m.frames > 1) loadSheet(scene, k, m);
     else scene.load.image(k, assetUrl(`assets/${k}.png`));
   }
   if (done) { if (!n) done(); else { scene.load.once('complete', done); if (!scene.load.isLoading()) scene.load.start(); } }

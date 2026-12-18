@@ -5,7 +5,7 @@
 // - fonts (no version in the URL, and their stylesheet comes back opaque, so an error cannot be told from a good copy):
 //   the cached copy at once, a fresh one fetched behind it for the next visit.
 // Other sites (Telegram, the records server) are not touched.
-const CACHE = 'cube-v1';
+const CACHE = 'cube-v2';   // v2: skins come packed, one file each (deploy/build-site.mjs): the old sheets leave the cache
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {

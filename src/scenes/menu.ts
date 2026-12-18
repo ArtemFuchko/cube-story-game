@@ -1,5 +1,5 @@
 // Main screen (Home), hero choice (Menu), world map (WorldMap).
-import { API, CG, CS, FONT, H, HEROES, LEVELS, MEDALS, PROG, SECRET_PRE, SFX, SHOP, SKINS, TILE, WORLDS, assetUrl, ensureSkin, fitW, fmtTime, heroSprite, makeHangerTexture, makeLockTexture, makeMedalTexture, saveProg, setSkin, skinOpen, skinPre, skinReady, store } from '../engine/core';
+import { API, CG, CS, FONT, H, HEROES, LEVELS, MEDALS, PROG, SECRET_PRE, SFX, SHOP, SKINS, TILE, WORLDS, ensureSkin, fitW, fmtTime, heroSprite, loadSheet, makeHangerTexture, makeLockTexture, makeMedalTexture, saveProg, setSkin, skinOpen, skinPre, skinReady, store } from '../engine/core';
 import { loadWorldArt } from '../levels/shared/art';
 import { bgLayers, button, cornerButtons, drawLevelBackdrop, levelBackdrop, sideInset, topInset, txt } from '../ui/ui';
 import type { LevelBackdrop } from '../ui/ui';
@@ -508,7 +508,7 @@ export class WorldMap extends Phaser.Scene {
         this.add.circle(x, y, 23).setStrokeStyle(4, 0x1c1420);
         if (!won) txt(this, x + 16, y + 16, '🔒\uFE0E', 14, '#ffffff', 4);
       };
-      if (this.textures.exists(k)) put(); else if (man[k]) { this.load.spritesheet(k, assetUrl(`assets/${k}.png`), { frameWidth: man[k].fw, frameHeight: man[k].fh }); this.load.once('filecomplete-spritesheet-' + k, put); if (!this.load.isLoading()) this.load.start(); }
+      if (this.textures.exists(k)) put(); else if (man[k]) { loadSheet(this, k, man[k], put); if (!this.load.isLoading()) this.load.start(); }
       if (won) { bg.setInteractive({ useHandCursor: true }); bg.on('pointerdown', () => { SFX.play('click'); this.scene.start('finale', { hero: this.heroId, world: 1 }); }); }
     });
   }
