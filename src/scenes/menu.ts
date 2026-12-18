@@ -1,5 +1,5 @@
 // Main screen (Home), hero choice (Menu), world map (WorldMap).
-import { API, CS, FONT, H, HEROES, LEVELS, MEDALS, PROG, SECRET_PRE, SFX, SHOP, SKINS, TILE, WORLDS, assetUrl, ensureSkin, fitW, fmtTime, heroSprite, makeHangerTexture, makeLockTexture, makeMedalTexture, saveProg, setSkin, skinOpen, skinPre, skinReady, store } from '../engine/core';
+import { API, CG, CS, FONT, H, HEROES, LEVELS, MEDALS, PROG, SECRET_PRE, SFX, SHOP, SKINS, TILE, WORLDS, assetUrl, ensureSkin, fitW, fmtTime, heroSprite, makeHangerTexture, makeLockTexture, makeMedalTexture, saveProg, setSkin, skinOpen, skinPre, skinReady, store } from '../engine/core';
 import { loadWorldArt } from '../levels/shared/art';
 import { bgLayers, button, cornerButtons, drawLevelBackdrop, levelBackdrop, sideInset, topInset, txt } from '../ui/ui';
 import type { LevelBackdrop } from '../ui/ui';
@@ -231,10 +231,10 @@ export class Menu extends Phaser.Scene {
         const bw = Math.min(164, cw - 16);
         objs.push(lock(), ...(SHOP.price(sk.pre) ? this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)) : []));
         if (buy) objs.push(...this.buyButton(cx, py + 112, h, sk, spr, bw));
-        else objs.push(fit(txt(this, cx, py + 112, sk.paid ? tr('Купити можна в Telegram') : tr('Переможи Темного лицаря'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
+        else objs.push(fit(txt(this, cx, py + 112, sk.paid ? (CG ? '' : tr('Купити можна в Telegram')) : tr('Переможи Темного лицаря'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
         objs.push(...this.gemButton(cx, py + 158, h, sk, bw));
       } else if (buy) objs.push(lock(), ...this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)), ...this.buyButton(cx, py + 132, h, sk, spr, Math.min(164, cw - 16)));
-      else if (!open && sk.paid) objs.push(lock(), ...(SHOP.price(sk.pre) ? this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)) : []), fit(txt(this, cx, py + 128, tr('Купити можна в Telegram'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
+      else if (!open && sk.paid) objs.push(lock(), ...(SHOP.price(sk.pre) ? this.priceTag(cx, py - ch / 2 + 26, SHOP.price(sk.pre)) : []), fit(txt(this, cx, py + 128, CG ? '' : tr('Купити можна в Telegram'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
       else if (!open) objs.push(lock(), fit(txt(this, cx, py + 128, tr('Переможи Темного лицаря'), 15, '#ffd23f', 4).setDepth(203), cw - 12));
       else if (sel) objs.push(txt(this, cx, py + 128, tr('✓ Обрано'), 18, '#ffd23f', 5).setDepth(203));
       const z = this.add.zone(cx, py, cw, ch).setInteractive({ useHandCursor: open }).setDepth(205);

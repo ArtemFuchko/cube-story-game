@@ -7,14 +7,16 @@
 // - adds an AAC .m4a (64 kbps, ~40% smaller) next to every music .mp3, with ffmpeg (CI) or afconvert (macOS);
 //   ASSET_V holds "mp3Hash:m4aHash" and the game offers both files, the browser takes the first it can play.
 // Encoded files are kept in WEBP_CACHE (default .webp-cache) by source hash, so a deploy encodes only new or changed files.
-// Usage: node deploy/build-site.mjs [out dir]
+// --crazygames: the CrazyGames build (default out dir _cg): no Telegram script, window.CSG_PLATFORM = 'crazygames'.
+// Usage: node deploy/build-site.mjs [out dir] [--crazygames]
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import os from 'node:os';
 import { execFile, execFileSync } from 'node:child_process'; import { promisify } from 'node:util';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const OUT = path.resolve(process.argv[2] || path.join(ROOT, '_site'));
+const args = process.argv.slice(2), CG = args.includes('--crazygames'), outArg = args.find(a => !a.startsWith('--'));
+const OUT = path.resolve(outArg || path.join(ROOT, CG ? '_cg' : '_site'));
 const CACHE = path.resolve(process.env.WEBP_CACHE || path.join(ROOT, '.webp-cache'));
-const SKIP = new Set(['src', '.git', '.github', '.gitignore', '.webp-cache', 'server', 'tools', 'deploy', 'node_modules', '_site', 'README.md', 'tsconfig.json']);
+const SKIP = new Set(['src', '.git', '.github', '.gitignore', '.webp-cache', 'server', 'tools', 'deploy', 'node_modules', '_site', '_cg', 'README.md', 'tsconfig.json']);
 const HASHED = ['assets', 'music'];
 const run = promisify(execFile);
 
@@ -81,5 +83,11 @@ for (const [file, v] of Object.entries(scriptV)) {
 const tag = '<script src="lang.js';
 // a 1x1 lossless WebP: when it decodes before the art starts loading, assetUrl() serves .webp files
 const webpTest = "(function(){var i=new Image();i.onload=function(){window.WEBP_OK=i.width===1};i.src='data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='})();";
-fs.writeFileSync(idx, html.replace(tag, `<script>${webpTest}window.ASSET_V=${JSON.stringify(V)};</script>\n${tag}`));
+if (CG) {
+  const tgScript = '<script src="https://telegram.org/js/telegram-web-app.js"></script>\n';
+  if (!html.includes(tgScript)) throw new Error('index.html has no Telegram script tag');
+  html = html.replace(tgScript, '');
+}
+const platform = CG ? "window.CSG_PLATFORM='crazygames';" : '';
+fs.writeFileSync(idx, html.replace(tag, `<script>${platform}${webpTest}window.ASSET_V=${JSON.stringify(V)};</script>\n${tag}`));
 console.log(`site: ${OUT}, hashed files: ${Object.keys(V).length}`);

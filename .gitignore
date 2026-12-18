@@ -1,6 +1,7 @@
 server/server
 .DS_Store
 _site/
+_cg/
 .webp-cache/
 deploy/phaser/node_modules/
 node_modules/

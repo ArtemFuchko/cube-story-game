@@ -2,6 +2,8 @@
 import type { LvScene } from '../levels/shared/types';
 import type { GameMob } from './game';
 export const tg = window.Telegram && window.Telegram.WebApp;
+// the CrazyGames build (deploy/build-site.mjs --crazygames) sets it: no game server there, so online, records and Stars stay hidden
+export const CG = window.CSG_PLATFORM === 'crazygames';
 try { tg!.ready(); tg!.expand(); if (tg!.disableVerticalSwipes) tg!.disableVerticalSwipes(); if (tg!.isVersionAtLeast && tg!.isVersionAtLeast('8.0') && tg!.requestFullscreen && (tg!.platform === 'ios' || tg!.platform === 'android' || /Android|iPhone|iPad/i.test(navigator.userAgent))) tg!.requestFullscreen(); } catch (e) {}
 
 const VER = (document.currentScript && (document.currentScript as HTMLScriptElement).src.split('v=')[1]) || Date.now();
@@ -242,7 +244,7 @@ export function loadProg(cb: () => void) {
 // ---------------- leaderboard server (see server/README.md) ----------------
 // Empty = no server yet: the leaderboard stays hidden and the map shows «Таблиця рекордів скоро».
 const API_SERVER = 'https://176-103-48-121.sslip.io';   // ← адреса сервера рекордів, напр. 'https://api.твій-домен.com'
-export const API_URL = (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
+export const API_URL = CG ? '' : (window.CSG_API_URL || API_SERVER).replace(/\/$/, '');
 export const ME = (() => { try { return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null; } catch (e) { return null; } })();
 // the real player's first name from Telegram, shown over the heroes in the menu («Гравець» in a plain browser)
 export const API = {
