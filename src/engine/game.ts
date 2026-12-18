@@ -416,7 +416,8 @@ export class Game extends Phaser.Scene {
     this.won = true; const w = this.scale.width, p = this.player; SFX.stopMusic(); SFX.play('win');
     p.play(this.ak + '_idle');
     const lid = this.levelId, bk = 'best' + lid, best = +(store.get(bk) || 0); if (this.gems > best) store.set(bk, this.gems);
-    const stars = (this.mobKills >= Math.ceil(this.mobTotal * 0.9) ? 1 : 0) + (this.gems >= Math.ceil(this.totalGems * 0.7) ? 1 : 0) + (this.lost <= 2 ? 1 : 0);
+    // a star for each: 90% of the mobs, 70% of the diamonds, at most 2 hearts lost; the win screen shows which one is missing
+    const got = [this.mobKills >= Math.ceil(this.mobTotal * 0.9), this.gems >= Math.ceil(this.totalGems * 0.7), this.lost <= 2], stars = got.filter(Boolean).length;
     const tms = Math.round(this.elapsed), prevBest = PROG.times[lid] || 0, newRec = !prevBest || tms < prevBest;
     if (newRec) PROG.times[lid] = tms;
     const medal = medalTier(tms, this.LV.medalTimes || MEDAL_TIMES); if (medal > (PROG.medals[lid] || 0)) PROG.medals[lid] = medal;
@@ -443,8 +444,12 @@ export class Game extends Phaser.Scene {
     } else md.setVisible(false);
     this.ui.setVisible(false); this.shieldRing.setVisible(false); this.bossUI && this.bossUI.setVisible(false);
     for (let k = 0; k < 3; k++) {
-      const st = this.add.star(w / 2 + (k - 1) * 90, 160, 5, 18, 40, k < stars ? 0xffd23f : 0x3a3048).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(122).setScale(0);
-      this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => k < stars && SFX.play('gem') });
+      const sx = w / 2 + (k - 1) * 90, st = this.add.star(sx, 160, 5, 18, 40, got[k] ? 0xffd23f : 0x3a3048).setStrokeStyle(5, 0x1c1420).setScrollFactor(0).setDepth(122).setScale(0);
+      this.tweens.add({ targets: st, scale: k === 1 ? 1.2 : 1, angle: 360, delay: 300 + k * 280, duration: 380, ease: 'Back.out', onStart: () => got[k] && SFX.play('gem') });
+      // what the star is for: mobs, diamonds, hearts; grey when it is not earned
+      const ic = k === 0 ? txt(this, sx, 207, '⚔\uFE0E', 20, '#ffffff', 5) : this.add.image(sx, 207, k === 1 ? 'diamond' : 'heart', 0).setScale(k === 1 ? 0.26 : 0.4);
+      ic.setScrollFactor(0).setDepth(123).setAlpha(0); if (!got[k]) ic.setTint(0x6a6280);
+      this.tweens.add({ targets: ic, alpha: 1, delay: 300 + k * 280 + 200, duration: 250 });
     }
     const bw = Math.min(230, (w - 60) / 3);
     const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('🏠\uFE0E Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('home'); }, bw)
