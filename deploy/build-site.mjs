@@ -21,7 +21,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const args = process.argv.slice(2), CG = args.includes('--crazygames'), outArg = args.find(a => !a.startsWith('--'));
 const OUT = path.resolve(outArg || path.join(ROOT, CG ? '_cg' : '_site'));
 const CACHE = path.resolve(process.env.WEBP_CACHE || path.join(ROOT, '.webp-cache'));
-const SKIP = new Set(['src', '.git', '.github', '.gitignore', '.webp-cache', 'server', 'tools', 'deploy', 'node_modules', '_site', '_cg', 'README.md', 'tsconfig.json']);
+const SKIP = new Set(['src', '.git', '.github', '.gitignore', '.webp-cache', 'server', 'tools', 'deploy', 'node_modules', '_site', '_cg', 'README.md', 'tsconfig.json', 'tests', 'eslint.config.mjs', 'package.json', 'package-lock.json']);   // dev files: not part of the site
 const HASHED = ['assets', 'music'];
 const run = promisify(execFile);
 
