@@ -459,6 +459,9 @@ export class WorldMap extends Phaser.Scene {
       txt(this, p.x, p.y, open ? String(L.id) : '🔒\uFE0E', open ? 40 : 30, open ? '#1c1420' : '#ffffff', open ? 0 : 5);
       fitW(txt(this, p.x, p.y + 70, L.name, 20, open ? '#ffffff' : '#d0c8e0', 6), 190);
       if (boss && page > 0) txt(this, p.x + 40, p.y - 40, '👑\uFE0E', 26, '#ffd23f', 0);
+      // the boss gives the next world's skin: its head over the boss level, so the player sees what to fight for
+      const gift = boss && page > 0 && L.ready ? (SKINS[this.heroId] || []).find(sk => sk.world === page + 2) : null;
+      if (gift) { this.headBadge(p.x, p.y - 122, gift.pre, skinOpen(gift)); txt(this, p.x - 20, p.y - 142, '🎁\uFE0E', 18, '#ffffff', 4); }
       if (!L.ready) txt(this, p.x, p.y + 98, tr('Скоро'), 17, '#ffd23f', 5);
       else {
         for (let q = 0; q < 3; q++) this.add.star(p.x - 30 + q * 30, p.y - 64, 5, 7, 15, q < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
