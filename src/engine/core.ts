@@ -4,8 +4,9 @@ import type { GameMob } from './game';
 export const tg = window.Telegram && window.Telegram.WebApp;
 // the CrazyGames build (deploy/build-site.mjs --crazygames) sets it: no game server there, so online, records and Stars stay hidden
 export const CG = window.CSG_PLATFORM === 'crazygames';
-// a computer with a mouse: buttons show their keyboard key, and the touch controls hint gives way to the key hint
-export const PC = (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; } })();
+// CrazyGames on a computer with a mouse: buttons show their keyboard keys and the level starts with buttons, not the joystick
+// (Telegram keeps its look: no keys shown)
+export const PC = CG && (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; } })();
 try { tg!.ready(); tg!.expand(); if (tg!.disableVerticalSwipes) tg!.disableVerticalSwipes(); if (tg!.isVersionAtLeast && tg!.isVersionAtLeast('8.0') && tg!.requestFullscreen && (tg!.platform === 'ios' || tg!.platform === 'android' || /Android|iPhone|iPad/i.test(navigator.userAgent))) tg!.requestFullscreen(); } catch (e) {}
 
 const VER = (document.currentScript && (document.currentScript as HTMLScriptElement).src.split('v=')[1]) || Date.now();

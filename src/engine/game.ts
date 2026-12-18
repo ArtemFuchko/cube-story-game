@@ -1,5 +1,5 @@
 // The level scene: create, update loop, UI, death and win. Its other methods are in game-*.ts (mixin).
-import { API, CG, CS, GRAV, PC, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
+import { API, CS, GRAV, PC, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
 import { EXT_ENTS, GOALS, LVL, MODES, resetModeState } from '../levels/shared/types';
 import type { LvEntSpec, LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
@@ -230,7 +230,7 @@ export class Game extends Phaser.Scene {
     stickSetup(this, this.ui, this.btn);
     this.superRing = this.add.graphics(); this.ui.add(this.superRing);
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6); this.ui.add(this.pauseBtn);
-    this.pauseKey = PC ? keycap(this, 0, 28, CG ? 'P' : 'Esc', 15) : null; if (this.pauseKey) this.ui.add(this.pauseKey);
+    this.pauseKey = PC ? keycap(this, 0, 28, 'P', 15) : null; if (this.pauseKey) this.ui.add(this.pauseKey);
     // input hit-testing uses the object's own scrollFactor (not the container's), so the hit zone must be scrollFactor 0
     // a generous ~100x100 invisible hit area centred on the icon (small fingers, iPhone corners)
     this.pauseZone = this.add.zone(0, 28, 104, 100).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
