@@ -1,5 +1,5 @@
 // Boot scene (loads the art) and UI helpers shared by all scenes: text, buttons, joystick, backdrops.
-import { CGSDK, FONT, H, HEROES, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, loadSheet, makeHeroAnims, store, tg } from '../engine/core';
+import { CGSDK, FONT, PC, H, HEROES, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, loadSheet, makeHeroAnims, store, tg } from '../engine/core';
 import { LVL } from '../levels/shared/types';
 import { EDGE_INK, LOOK } from '../levels/shared/tiles';
 
@@ -78,10 +78,11 @@ export function topInset() {
 }
 // the camera may rise this far above the world: a hero on a top tier (row 2) stays below the HUD and the Telegram bar
 export function camUp() { return 120 + topInset(); }
-// ---------- touch joystick (default; «🕹 Керування» in the pause switches to the old buttons) ----------
+// ---------- touch joystick (default on a touch screen; «🕹 Керування» in the pause switches to the old buttons) ----------
 // The left part of the screen is the stick: where the finger lands the ring appears, drag to move.
 // Sideways = walk, up = jump / swim up / fly up, down = slide / dive.
-export const CTL = { stick: () => store.get('ctl') !== 'buttons' };
+// a computer starts with the buttons: each one shows its keyboard key
+export const CTL = { stick: () => { const c = store.get('ctl'); return c ? c !== 'buttons' : !PC; } };
 declare module '../engine/game' {
 interface Game { stickG: Phaser.GameObjects.Graphics | null; stickPtr: Phaser.Input.Pointer | null }
 }
@@ -108,15 +109,34 @@ export function stickRead(scene: StickScene, st: { left?: boolean; right?: boole
   g.fillStyle(0xffffff, sp ? 0.8 : 0.5); g.fillCircle(kx, ky, 28); g.lineStyle(3, 0x1c1420, 0.5); g.strokeCircle(kx, ky, 28);
   return sp;
 }
-export function button(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, w = 240) {
+// keys: keyboard keys that press the button too (Phaser names: 'ENTER', 'P'); on a computer the first one shows as a keycap
+export function button(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, w = 240, keys: string[] = []) {
   const c = scene.add.container(x, y), g = scene.add.graphics();
   g.fillStyle(0x1c1420, 1); g.fillRoundedRect(-w / 2 + 4, -28 + 6, w, 60, 18); g.fillStyle(0xffd23f, 1); g.fillRoundedRect(-w / 2, -30, w, 60, 18); g.lineStyle(5, 0x1c1420, 1); g.strokeRoundedRect(-w / 2, -30, w, 60, 18);
   const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: 28, fontStyle: '900', color: '#1c1420' }).setOrigin(0.5);
   const z = scene.add.zone(0, 0, w, 64).setInteractive({ useHandCursor: true }); c.add([g, t, z]);
-  z.on('pointerdown', () => { c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); });
+  const press = () => { c.setScale(0.94); scene.time.delayedCall(90, () => { c.setScale(1); cb(); }); };
+  z.on('pointerdown', press);
+  if (keys.length && PC) c.add(keycap(scene, w / 2 - 8, -30, keyName(keys[0])));
+  const kb = scene.input.keyboard;
+  if (keys.length && kb) {
+    const onKey = () => { if (c.visible && z.input && z.input.enabled) press(); };
+    for (const k of keys) kb.on('keydown-' + k, onKey);
+    c.once('destroy', () => { for (const k of keys) kb.off('keydown-' + k, onKey); });
+  }
   // input hit-testing uses each child's own scrollFactor, so keep the zone in sync with the container
   const sf = c.setScrollFactor.bind(c); c.setScrollFactor = (x: number, y?: number) => { sf(x, y); z.setScrollFactor(x, y); g.setScrollFactor(x, y); t.setScrollFactor(x, y); return c; };
   return c;
+}
+const KEY_NAMES: { [k: string]: string } = { ENTER: 'Enter', SPACE: 'Space', ESC: 'Esc', LEFT: '←', RIGHT: '→', UP: '↑', DOWN: '↓' };
+export const keyName = (k: string) => KEY_NAMES[k] || k;
+// a small dark keyboard key with its name, e.g. on a button corner or in the controls hint
+export function keycap(scene: Phaser.Scene, x: number, y: number, label: string, size = 16) {
+  const t = scene.add.text(0, 0, label, { fontFamily: FONT, fontSize: size, fontStyle: '900', color: '#ffffff' }).setOrigin(0.5);
+  const kw = Math.max(size * 1.7, t.width + size * 0.9), kh = size * 1.75, g = scene.add.graphics();
+  g.fillStyle(0x000000, 0.35); g.fillRoundedRect(-kw / 2, -kh / 2 + 3, kw, kh, 6);
+  g.fillStyle(0x3a3048, 1); g.fillRoundedRect(-kw / 2, -kh / 2, kw, kh, 6); g.lineStyle(2, 0xffffff, 0.9); g.strokeRoundedRect(-kw / 2, -kh / 2, kw, kh, 6);
+  return scene.add.container(x, y, [g, t]);
 }
 // any display object kept in an overlay or a HUD list: they all get depth, scroll factor, visibility and destroy
 export type UiObj = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Depth & Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Visible & Phaser.GameObjects.Components.AlphaSingle & Phaser.GameObjects.Components.Transform;

@@ -51,13 +51,12 @@ export class Home extends Phaser.Scene {
     const st = PROG.stars[L.id] || 0;
     for (let q = 0; q < 3; q++) this.add.star(cx - 30 + q * 30, cy - 16, 5, 7, 15, q < st ? 0xffd23f : 0x3a3048).setStrokeStyle(3, 0x1c1420);
     const play = () => { if (this.going) return; this.going = true; SFX.unlock(); SFX.stopMusic(); store.set('mapSel', L.id); this.cameras.main.fadeOut(250); this.time.delayedCall(260, () => this.scene.start('game', { hero: h.id, level: L.id })); };
-    const pb = button(this, cx, cy + 34, tr('▶\uFE0E Продовжити'), play, 300);
+    const pb = button(this, cx, cy + 34, tr('▶\uFE0E Продовжити'), play, 300, ['ENTER']);
     this.tweens.add({ targets: pb, scale: 1.05, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.inOut' });
-    button(this, cx, cy + 120, tr('🗺\uFE0E Карта'), () => { if (this.going) return; SFX.play('click'); this.scene.start('map', { hero: h.id }); }, 200);
+    button(this, cx, cy + 120, tr('🗺\uFE0E Карта'), () => { if (this.going) return; SFX.play('click'); this.scene.start('map', { hero: h.id }); }, 200, ['M']);
     if (typeof FRIENDS !== 'undefined' && API.on() && typeof arBtn === 'function') arBtn(this, 112 + si, H - 46, tr('Друзі'), () => { SFX.play('click'); FRIENDS.open(null); }, { w: 190, h: 56, size: 26, fill: 0x7fd0ff, icon: (sc, x, y) => friendsIcon(sc, x - 2, y + 2, 0.9) });
     if (typeof arBtn === 'function') arBtn(this, w - 112 - si, H - 46, tr('Арена'), () => { if (this.going) return; this.going = true; this.scene.start('arenaMenu'); }, { w: 190, h: 56, size: 26, icon: (sc, x, y) => swordsIcon(sc, x - 4, y, 0.42) });
     if (typeof MINI !== 'undefined' && miniOrder().length) arBtn(this, w - 112 - si, H - 116, tr('Міні-ігри'), () => { if (this.going) return; this.going = true; this.scene.start('miniMenu'); }, { w: 190, h: 56, size: 24, fill: 0x7fd0ff, icon: (sc, x, y) => padIcon(sc, x - 4, y, 0.6, 0xffffff) });
-    if (this.input.keyboard) this.input.keyboard.on('keydown-ENTER', play);
   }
   update(t: number) { this.bd.update(t); }
 }
@@ -478,14 +477,13 @@ export class WorldMap extends Phaser.Scene {
     this.locked = locked;
     if (API.on()) button(this, w - 130, H - 52, tr('🏆\uFE0E Рекорди'), () => { SFX.play('click'); this.scene.start('records', { level: LEVELS[this.selI].id, hero: this.heroId, from: 'map' }); }, 220);
     else txt(this, w - 20, H - 40, tr('Таблиця рекордів скоро'), 18, '#ffe9a0', 5).setOrigin(1, 0.5);
-    this.playB = button(this, Math.min(w / 2, w - 390), H - 52, tr('Грати ▶\uFE0E'), () => { SFX.play('click'); this.play(); }, 200);
+    this.playB = button(this, Math.min(w / 2, w - 390), H - 52, tr('Грати ▶\uFE0E'), () => { SFX.play('click'); this.play(); }, 200, ['ENTER']);
     if (API.on() && typeof COOP !== 'undefined') { const cb = button(this, 130, H - 52, tr('🤝\uFE0E Разом'), () => { if (this.locked) return; SFX.play('click'); COOP.menu(this, LEVELS[this.selI].id, this.heroId); }, 200); if (this.locked) cb.setAlpha(0.4); }
     const cur = pts[this.selI];
     this.hero = heroSprite(this, cur.x + 70, cur.y + 46, this.heroId, skinPre(this.heroId), CS * 0.8).setVisible(!locked);
     if (locked) this.playB.setAlpha(0.4);
     this.select(this.selI, true);
     if (this.input.keyboard) {
-      this.input.keyboard.on('keydown-ENTER', () => this.play());
       const step = (dir: number) => { for (let j = this.selI + dir; j >= p0 && j < p0 + n; j += dir) if (isOpen(LEVELS[j])) return this.select(j); };
       this.input.keyboard.on('keydown-LEFT', () => step(-1)); this.input.keyboard.on('keydown-RIGHT', () => step(1));
     }

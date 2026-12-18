@@ -177,7 +177,7 @@ export class Pause extends Phaser.Scene {
     const gs0 = this.scene.get('game') as Game, canCall = typeof FRIENDS !== 'undefined' && API.on() && gs0 && !gs0.coop;
     // pause: Продовжити, Покликати друга, Налаштування, Меню; the settings page holds sound, clock and controls
     let y = canCall ? 200 : 220; const step = 72;
-    const main = [title, button(this, w / 2, y, tr('▶\uFE0E Продовжити'), resume, 340)];
+    const main = [title, button(this, w / 2, y, tr('▶\uFE0E Продовжити'), resume, 340, ['P'])];
     if (canCall) main.push(button(this, w / 2, y += step, tr('🤝\uFE0E Покликати друга'), () => { SFX.play('click'); FRIENDS.open(gs0); }, 340));
     main.push(button(this, w / 2, y += step, tr('⚙\uFE0E Налаштування'), () => page('set'), 340), button(this, w / 2, y += step, tr('🏠\uFE0E Меню'), () => page('conf'), 340));
     // settings

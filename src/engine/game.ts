@@ -1,9 +1,11 @@
 // The level scene: create, update loop, UI, death and win. Its other methods are in game-*.ts (mixin).
-import { API, CS, GRAV, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
+import { API, CS, GRAV, PC, H, HEARTS, HEROES, JUMP, LEVELS, LOW_H, MEDALS, MEDAL_TIMES, MOBS, PROG, ROWS, RUN, SECRET_PRE, SFX, SKINS, STATS, SUPER_MAX, TILE, WORLD_H, ensureSkin, fmtTime, heroSprite, makeMedalTexture, medalTier, saveProg, setSkin, skinPre, skinReady, store, tg, worldGift } from './core';
 import { EXT_ENTS, GOALS, LVL, MODES, resetModeState } from '../levels/shared/types';
 import type { LvEntSpec, LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
-import { bgLayers, button, camUp, stickRead, stickSetup, topInset, txt } from '../ui/ui';
+import { bgLayers, button, camUp, keycap, stickRead, stickSetup, topInset, txt } from '../ui/ui';
+// the keyboard key shown under each touch button on a computer (the keys themselves: create() below)
+const BTN_KEYS: { [id: string]: string } = { left: '←', right: '→', jump: 'Space', attack: 'J', super: 'K', down: '↓' };
 import { COOP } from '../online/coop';
 import type { UiObj } from '../ui/ui';
 // _crop is Phaser's own crop rect (set by setCrop), not in its public types
@@ -98,6 +100,7 @@ export class Game extends Phaser.Scene {
   declare floorTiles: Phaser.GameObjects.Image[]; declare tickers: ((sc: Game, dt: number, time: number) => void)[]; declare shocks: GameShock[]; declare summoned: GameMob[]; declare balls: GameBall[]; declare rocks: GameRock[]; declare capFx: (Phaser.GameObjects.Ellipse | Phaser.GameObjects.Image)[]; declare golemFx: (Phaser.GameObjects.Sprite & { splash?: boolean })[]; declare qFx: Phaser.GameObjects.Arc[]; declare lavaSprites: Phaser.GameObjects.Sprite[]; declare tileAt: { [k: string]: Phaser.Types.Physics.Arcade.ImageWithStaticBody };
   declare respawning: boolean; declare endX: number; declare maxX: number; declare bannerN: number; declare spawn: { x: number; y: number }; declare spawnEnt: LvEntSpec | null; declare hearts: number; declare gems: number; declare totalGems: number; declare charge: number; declare elapsed: number; declare clockSec: number; declare deaths: number; declare lost: number; declare won: boolean; declare lavaOn: boolean; declare mobTotal: number; declare mobKills: number; declare lastDust: number;
   declare keys: { [k: string]: Phaser.Input.Keyboard.Key } | null; declare q: { [k: string]: boolean }; declare btn: { [k: string]: GameBtn }; declare attackHeld: boolean; declare jumpHeld: boolean; declare downHeld: boolean; declare superHeld: boolean;
+  declare pauseKey: Phaser.GameObjects.Container | null;
   declare ui: Phaser.GameObjects.Container; declare heartImgs: Phaser.GameObjects.Image[]; declare gemIcon: Phaser.GameObjects.Image; declare gemTxt: Phaser.GameObjects.Text; declare clockTxt: Phaser.GameObjects.Text; declare pauseBtn: Phaser.GameObjects.Text; declare pauseZone: Phaser.GameObjects.Zone; declare shieldRing: Phaser.GameObjects.Arc; declare superRing: Phaser.GameObjects.Graphics; declare webOverlay: Phaser.GameObjects.Image;
   declare remoteHit: boolean; declare vehicle: Phaser.GameObjects.Sprite; declare riding: boolean; declare rideV: number; declare flying: boolean; declare mount: Phaser.GameObjects.Sprite;
   constructor() { super('game'); }
@@ -185,7 +188,8 @@ export class Game extends Phaser.Scene {
     this.cameras.main.fadeIn(300);
     this.banner(L.name!);
     SFX.playMusic(this, LV.music);
-    if (this.input.keyboard) this.input.keyboard.on('keydown-ESC', () => this.pauseGame());
+    // P: Esc also leaves full screen on CrazyGames (a restricted key there), so P pauses too
+    if (this.input.keyboard) { this.input.keyboard.on('keydown-ESC', () => this.pauseGame()); this.input.keyboard.on('keydown-P', () => this.pauseGame()); }
     this.game.events.on('hidden', this.autoPause, this); this.events.once('shutdown', () => this.game.events.off('hidden', this.autoPause, this));
     this.mode = (LV.mode && MODES[LV.mode]) || null; if (this.mode && this.mode.create) this.mode.create(this);
     if (this.coop && typeof COOP !== 'undefined') COOP.setup(this);
@@ -218,12 +222,15 @@ export class Game extends Phaser.Scene {
     this.btn = {};
     const mk = (id: string, label: string, r: number, col = 0x1c1420) => {
       const c = this.add.container(0, 0) as GameBtn; const g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7);
-      const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; c.label = t; this.ui.add(c); this.btn[id] = c; return c;
+      const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; c.label = t; this.ui.add(c); this.btn[id] = c;
+      if (PC) c.add(keycap(this, 0, r + 6, BTN_KEYS[id], 15));   // a computer: the key that does the same
+      return c;
     };
     mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼\uFE0E', 40);
     stickSetup(this, this.ui, this.btn);
     this.superRing = this.add.graphics(); this.ui.add(this.superRing);
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6); this.ui.add(this.pauseBtn);
+    this.pauseKey = PC ? keycap(this, 0, 28, 'P', 15) : null; if (this.pauseKey) this.ui.add(this.pauseKey);
     // input hit-testing uses the object's own scrollFactor (not the container's), so the hit zone must be scrollFactor 0
     // a generous ~100x100 invisible hit area centred on the icon (small fingers, iPhone corners)
     this.pauseZone = this.add.zone(0, 28, 104, 100).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
@@ -238,7 +245,7 @@ export class Game extends Phaser.Scene {
     b.attack.setPosition(w - 75, H - 75); b.jump.setPosition(w - 200, H - 172); b.super.setPosition(w - 92, H - 196); b.down.setPosition(w - 190, H - 60);   // ▲ on top (bigger, used most), ▼ below it
     this.gemIcon.setPosition(26 + HEARTS * 34 + 14, 28 + top); this.gemTxt.setPosition(26 + HEARTS * 34 + 32, 28 + top);
     this.clockTxt.setPosition(26 + HEARTS * 34 + 80, 28 + top);
-    this.pauseBtn.setPosition(w - 42, 28 + top); this.pauseZone.setPosition(w - 42, 30 + top);
+    this.pauseBtn.setPosition(w - 42, 28 + top); this.pauseZone.setPosition(w - 42, 30 + top); if (this.pauseKey) this.pauseKey.setPosition(w - 84, 30 + top);
     if (this.bossOn && this.bossUI) this.bossBar(true);
     this.hud();
   }
@@ -436,15 +443,15 @@ export class Game extends Phaser.Scene {
     }
     const bw = Math.min(230, (w - 60) / 3);
     const b1 = this.coop ? button(this, w / 2 - bw - 12, 395, tr('🏠\uFE0E Меню'), () => { SFX.stopMusic(); COOP.leave(this); this.scene.start('home'); }, bw)
-        : button(this, w / 2 - bw - 12, 395, tr('↻ Ще раз'), () => this.scene.restart({ hero: this.heroId, level: this.levelId }), bw),
-      b2 = (!this.coop && bossWorld) ? button(this, w / 2, 395, tr('🎁\uFE0E Нагорода'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId, world: bossWorld, gift: this.gift && this.gift.pre }); }, bw)
-        : button(this, w / 2, 395, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw),
+        : button(this, w / 2 - bw - 12, 395, tr('↻ Ще раз'), () => this.scene.restart({ hero: this.heroId, level: this.levelId }), bw, ['R']),
+      b2 = (!this.coop && bossWorld) ? button(this, w / 2, 395, tr('🎁\uFE0E Нагорода'), () => { SFX.stopMusic(); this.scene.start('finale', { hero: this.heroId, world: bossWorld, gift: this.gift && this.gift.pre }); }, bw, ['M'])
+        : button(this, w / 2, 395, tr('🗺\uFE0E Карта'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); this.scene.start('map', { hero: this.heroId }); }, bw, ['M']),
       // together: only the room's host (slot 0) presses «Далі», and both go on to the next level in the same room
       coopNext = this.coop && !this.coop.gone && typeof COOP !== 'undefined',
       b3 = coopNext ? (this.coop!.slot === 0
           ? button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі разом'), () => COOP.next(this), bw)
           : (this.nextWait = button(this, w / 2 + bw + 12, 395, tr('⏳\uFE0E Далі'), () => { if (this.coop!.gone) COOP.next(this, true); else this.banner(tr('«Далі» натискає {0}', this.coop!.partner.name || tr('друг')), 20); }, bw).setAlpha(0.55)))
-        : button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); const nx = LEVELS[LEVELS.findIndex(L => L.id === lid) + 1]; if (nx && nx.ready && nx.id <= PROG.unlocked) { store.set('mapSel', nx.id); this.scene.start('game', { hero: this.heroId, level: nx.id }); } else this.scene.start('map', { hero: this.heroId }); }, bw);
+        : button(this, w / 2 + bw + 12, 395, tr('▶\uFE0E Далі'), () => { SFX.stopMusic(); if (this.coop) COOP.leave(this); const nx = LEVELS[LEVELS.findIndex(L => L.id === lid) + 1]; if (nx && nx.ready && nx.id <= PROG.unlocked) { store.set('mapSel', nx.id); this.scene.start('game', { hero: this.heroId, level: nx.id }); } else this.scene.start('map', { hero: this.heroId }); }, bw, ['ENTER', 'SPACE']);
     [ov, ...g, b1, b2, b3].forEach(o => o.setScrollFactor(0).setDepth(121));
     if (API.on()) button(this, w / 2, 470, tr('🏆\uFE0E Рекорди друзів'), () => { SFX.stopMusic(); this.scene.start('records', { level: lid, hero: this.heroId, from: 'game' }); }, 300).setScrollFactor(0).setDepth(121);
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
