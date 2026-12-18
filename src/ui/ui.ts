@@ -1,5 +1,5 @@
 // Boot scene (loads the art) and UI helpers shared by all scenes: text, buttons, joystick, backdrops.
-import { FONT, H, HEROES, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, loadSheet, makeHeroAnims, store, tg } from '../engine/core';
+import { CGSDK, FONT, H, HEROES, MOBS, SFX, SKIN_PRE_RE, TILE, assetUrl, game, loadProg, loadSheet, makeHeroAnims, store, tg } from '../engine/core';
 import { LVL } from '../levels/shared/types';
 import { EDGE_INK, LOOK } from '../levels/shared/tiles';
 
@@ -7,6 +7,7 @@ import { EDGE_INK, LOOK } from '../levels/shared/tiles';
 export class Boot extends Phaser.Scene {
   constructor() { super('boot'); }
   preload() {
+    CGSDK.loading(true);
     const w = this.scale.width;
     const bar = this.add.rectangle(w / 2 - 150, H / 2, 0, 16, 0xffd23f).setOrigin(0, 0.5);
     this.add.rectangle(w / 2, H / 2, 304, 20).setStrokeStyle(3, 0xffd23f);
@@ -26,6 +27,7 @@ export class Boot extends Phaser.Scene {
     });
   }
   create() {
+    CGSDK.loading(false);
     const A = (key: string, tex: string, rate: number, rep = -1, frames?: number[]) => this.anims.create({ key, frames: this.anims.generateFrameNumbers(tex, frames ? { frames } : {}), frameRate: rate, repeat: rep });
     for (const h of HEROES) makeHeroAnims(this, h.id);
     for (const k in MOBS) A(k + '_walk', MOBS[k].tex, k === 'spider' || k === 'hspider' ? 12 : k === 'bat' ? 12 : 8);

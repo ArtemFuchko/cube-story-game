@@ -1,7 +1,12 @@
 // Globals from lang.js, which loads before the game (dist/game.js).
 declare function tr(s: string, ...args: unknown[]): string;
 declare const LANG: { code: string; label: string; next(): void };
-interface Window { CSG_API_URL?: string; CSG_PLATFORM?: string; ASSET_V?: Record<string, string>; Telegram?: { WebApp?: TgWebApp }; WEBP_OK?: boolean; LANG?: typeof LANG; webkitAudioContext?: typeof AudioContext }
+// the part of the CrazyGames SDK v3 the game calls (docs.crazygames.com/sdk); lang.js starts it and leaves the promise here
+interface CgSdk {
+  environment: string;
+  game: { gameplayStart(): void; gameplayStop(): void; loadingStart(): void; loadingStop(): void; settings: { muteAudio: boolean }; addSettingsChangeListener(f: (s: { muteAudio: boolean }) => void): void };
+}
+interface Window { CSG_API_URL?: string; CSG_PLATFORM?: string; CG_SDK?: Promise<CgSdk | null>; ASSET_V?: Record<string, string>; Telegram?: { WebApp?: TgWebApp }; WEBP_OK?: boolean; LANG?: typeof LANG; webkitAudioContext?: typeof AudioContext }
 // Arcade callbacks: the level code names the types of the two objects on the callback params (Phaser types them as any body or tile)
 declare namespace Phaser.Physics.Arcade {
   interface Factory {

@@ -1,5 +1,5 @@
 // Start: device rotation, the Phaser game, pointer release.
-import { CG, H, game, setGame, tg } from '../engine/core';
+import { CG, CGSDK, H, game, setGame, tg } from '../engine/core';
 import { Boot, ROT, freePointer, releasePointers } from '../ui/ui';
 import { ARINV } from '../online/coop';
 import { Home, Menu, WorldMap } from './menu';
@@ -67,3 +67,9 @@ window.addEventListener('touchstart', e => {
   try { for (const p of game.input.pointers) if (p.id && p.active && !held.has(p.identifier)) freePointer(p); } catch (err) {}
 }, true);
 try { if (tg && tg.onEvent) { tg.onEvent('deactivated', releasePointers); tg.onEvent('activated', releasePointers); } } catch (e) {}
+
+// CrazyGames: «gameplay» while a level or a match runs, not on a menu, the pause screen or the win screen
+if (CG) setInterval(() => {
+  const lvl = game.scene.isActive('game') && !(game.scene.getScene('game') as Game).won;
+  CGSDK.gameplay(lvl || ['arenaMatch', 'footMatch', 'tennisMatch'].some(k => game.scene.isActive(k)) && !game.scene.isActive('arenaPause'));
+}, 500);

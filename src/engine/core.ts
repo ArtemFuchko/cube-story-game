@@ -43,7 +43,7 @@ export const HEROES = [
 // chaseSpeed: walk speed while it chases a near hero
 // the Phaser game: scenes/main.ts creates it; undefined before that
 export let game!: Phaser.Game;
-export function setGame(g: Phaser.Game) { game = g; }
+export function setGame(g: Phaser.Game) { game = g; if (SFX.hold) g.sound.mute = true; }
 export type MobSpec = { tex: string; body: number[]; hp: number; speed?: number; rise?: string; riseAnim?: string; wet?: boolean; riseSpeed?: number; chaseSpeed?: number; rate?: number; split?: string; init?(sc: LvScene, m: GameMob, x: number, y: number): void; upd?(sc: LvScene, m: GameMob, dt: number): boolean | void; onHit?(sc: LvScene, m: GameMob, dir: number): void; knock?(sc: LvScene, m: GameMob, dir: number): void; afterHit?(m: GameMob): void;
   block?(sc: LvScene, m: GameMob, via?: string): boolean; immune?(m: GameMob): boolean; onStruck?(sc: LvScene, m: GameMob): void; sureDrop?: boolean };
 export const MOBS: { [k: string]: MobSpec } = {};
@@ -358,7 +358,9 @@ setInterval(() => { if (STATS.visible && STATS.cur) STATS.snap(false); }, 60000)
 // ---------------- sound: synthesized chiptune sfx + optional music ----------------
 export const SFX = {
   ctx: null as AudioContext | null, on: store.get('sound') !== '0', music: null as Phaser.Sound.BaseSound | null,
-  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  hold: false,   // the platform asked for silence (CrazyGames mute setting): unlock() must not wake the sound
+  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended' && !this.hold) this.ctx.resume(); } catch (e) {} },
+  setHold(on: boolean) { this.hold = on; try { if (this.ctx) on ? this.ctx.suspend() : this.ctx.resume(); } catch (e) {} if (game) game.sound.mute = on; },
   tone(f0: number, f1: number, dur: number, type: OscillatorType = 'square', vol = 0.12, delay = 0) {
     if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
@@ -422,6 +424,20 @@ export const SFX = {
   toggle() { this.on = !this.on; store.set('sound', this.on ? '1' : '0'); if (!this.on) this.stopMusic(); },
 };
 ['pointerdown', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, () => SFX.unlock(), { passive: true }));
+
+// ---------------- CrazyGames SDK: loading, gameplay start / stop, the platform mute ----------------
+// calls made before the SDK answers are kept and sent once it does; outside CrazyGames (and on a failed init) nothing is sent
+let cgSdk: CgSdk | null = null, cgLoading = false, cgPlaying = false;
+export const CGSDK = {
+  loading(on: boolean) { cgLoading = on; try { if (cgSdk) on ? cgSdk.game.loadingStart() : cgSdk.game.loadingStop(); } catch (e) {} },
+  gameplay(on: boolean) { if (on === cgPlaying) return; cgPlaying = on; try { if (cgSdk) on ? cgSdk.game.gameplayStart() : cgSdk.game.gameplayStop(); } catch (e) {} },
+};
+if (CG && window.CG_SDK) window.CG_SDK.then(sdk => {
+  if (!sdk || (sdk.environment !== 'crazygames' && sdk.environment !== 'local')) return;
+  cgSdk = sdk;
+  if (cgLoading) CGSDK.loading(true); if (cgPlaying) { cgPlaying = false; CGSDK.gameplay(true); }
+  try { SFX.setHold(!!sdk.game.settings.muteAudio); sdk.game.addSettingsChangeListener(st => SFX.setHold(!!st.muteAudio)); } catch (e) {}
+});
 
 // fields this file keeps on the level scene (Game) and on mobs (GameMob)
 declare module './game' {
