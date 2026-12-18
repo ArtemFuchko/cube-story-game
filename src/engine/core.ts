@@ -30,12 +30,12 @@ export const GRAV = 1500, JUMP = 820, RUN = 270;
 export const LOW_H = 105, SLIDE_MS = 450, SLIDE_V = 520, SLIDE_V2 = 260, CRAWL_V = 110;
 export const SUPER_MAX = 6, HEARTS = 5;
 export const HEROES = [
-  { id: 'marik', name: tr('Марік'), col: '#ff9a3a', superName: tr('Гол!') },
   { id: 'sava', name: tr('Сава'), col: '#7fd0ff', superName: tr('Удар по землі') },
   { id: 'ilya', name: tr('Ілюша'), col: '#9fd8ff', superName: tr('Блискавки') },
   { id: 'alisa', name: tr('Аліса'), col: '#ff7fd0', superName: tr('Звукова хвиля') },
   { id: 'matvii', name: tr('Матвій'), col: '#ff8a2a', superName: tr('Турбо-ривок'), tall: 38 },
   { id: 'sasha', name: tr('Саша'), col: '#ff6a5a', superName: tr('Знак Зоро'), tall: 44 },
+  { id: 'marik', name: tr('Марік'), col: '#ff9a3a', superName: tr('Гол!') },
   { id: 'sonya', name: tr('Соня'), col: '#3fe0cf', superName: tr('Денс-батл'), tall: 36 },
   { id: 'ira', name: tr('Іра'), col: '#ff7f9e', superName: tr('Тисяча сердець'), tall: 46 },
   { id: 'kira', name: tr('Кіра'), col: '#ff6ac0', superName: tr('Сальто'), tall: 36 },
