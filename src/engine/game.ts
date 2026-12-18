@@ -5,6 +5,7 @@ import type { LvEntSpec, LvLevel, LvMap, LvMode } from '../levels/shared/types';
 import { isSolid, solidEdges } from '../levels/shared/tiles';
 import { bgLayers, button, camUp, keycap, stickRead, stickSetup, topInset, txt } from '../ui/ui';
 // the keyboard key shown under each touch button on a computer (the keys themselves: create() below)
+const COYOTE_MS = 80, JUMP_BUF_MS = 80;
 const BTN_KEYS: { [id: string]: string } = { left: '←', right: '→', jump: 'Space', attack: 'J', super: 'K', down: '↓' };
 import { COOP } from '../online/coop';
 import type { UiObj } from '../ui/ui';
@@ -100,7 +101,7 @@ export class Game extends Phaser.Scene {
   declare floorTiles: Phaser.GameObjects.Image[]; declare tickers: ((sc: Game, dt: number, time: number) => void)[]; declare shocks: GameShock[]; declare summoned: GameMob[]; declare balls: GameBall[]; declare rocks: GameRock[]; declare capFx: (Phaser.GameObjects.Ellipse | Phaser.GameObjects.Image)[]; declare golemFx: (Phaser.GameObjects.Sprite & { splash?: boolean })[]; declare qFx: Phaser.GameObjects.Arc[]; declare lavaSprites: Phaser.GameObjects.Sprite[]; declare tileAt: { [k: string]: Phaser.Types.Physics.Arcade.ImageWithStaticBody };
   declare respawning: boolean; declare endX: number; declare maxX: number; declare bannerN: number; declare spawn: { x: number; y: number }; declare spawnEnt: LvEntSpec | null; declare hearts: number; declare gems: number; declare totalGems: number; declare charge: number; declare elapsed: number; declare clockSec: number; declare deaths: number; declare lost: number; declare won: boolean; declare lavaOn: boolean; declare mobTotal: number; declare mobKills: number; declare lastDust: number;
   declare keys: { [k: string]: Phaser.Input.Keyboard.Key } | null; declare q: { [k: string]: boolean }; declare btn: { [k: string]: GameBtn }; declare attackHeld: boolean; declare jumpHeld: boolean; declare downHeld: boolean; declare superHeld: boolean;
-  declare pauseKey: Phaser.GameObjects.Container | null;
+  declare pauseKey: Phaser.GameObjects.Container | null; declare coyote: number; declare jumpBuf: number; declare jumpPrev: boolean;
   declare ui: Phaser.GameObjects.Container; declare heartImgs: Phaser.GameObjects.Image[]; declare gemIcon: Phaser.GameObjects.Image; declare gemTxt: Phaser.GameObjects.Text; declare clockTxt: Phaser.GameObjects.Text; declare pauseBtn: Phaser.GameObjects.Text; declare pauseZone: Phaser.GameObjects.Zone; declare shieldRing: Phaser.GameObjects.Arc; declare superRing: Phaser.GameObjects.Graphics; declare webOverlay: Phaser.GameObjects.Image;
   declare remoteHit: boolean; declare vehicle: Phaser.GameObjects.Sprite; declare riding: boolean; declare rideV: number; declare flying: boolean; declare mount: Phaser.GameObjects.Sprite;
   constructor() { super('game'); }
@@ -179,6 +180,7 @@ export class Game extends Phaser.Scene {
     // camera
     const cam = this.cameras.main; cam.setBounds(0, -camUp(), L.W * TILE, WORLD_H + camUp()); cam.startFollow(p, true, 0.12, 0.1, 0, 60); cam.setDeadzone(80, 120);
     // state
+    this.coyote = 0; this.jumpBuf = 0; this.jumpPrev = false;
     this.hearts = HEARTS; this.gems = 0; this.charge = 0; this.won = false; this.lost = 0; this.mobKills = 0; this.elapsed = 0; this.deaths = 0; this.maxX = 0; STATS.levelStart(this);
     this.buildUI();
     this.keys = this.input.keyboard ? this.input.keyboard.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W,J,K,X,C,Z') as Game['keys'] : null;
@@ -286,6 +288,9 @@ export class Game extends Phaser.Scene {
     const down = T.down || q.down; if (q.down) this.downHeld = false;
     p.slideCd = Math.max(0, p.slideCd - dt);
     const onGround = p.body.blocked.down || p.body.touching.down;
+    // coyote time: a jump still works a moment after running off an edge; jump buffer: a press a moment before landing jumps on landing
+    const jumpPress = jump && !this.jumpPrev; this.jumpPrev = jump;
+    this.coyote = onGround ? COYOTE_MS : Math.max(0, this.coyote - dt); this.jumpBuf = jumpPress ? JUMP_BUF_MS : Math.max(0, this.jumpBuf - dt);
     p.inv = Math.max(0, p.inv - dt); p.setAlpha(p.dash ? 0 : p.inv > 0 && Math.floor(time / 80) % 2 ? 0.45 : 1);
     if (this.won) { p.setVelocityX(0); return; }
     const modeMoved = this.mode && this.mode.move && p.hurtT <= 0 && p.superT <= 0 && this.mode.move(this, { left, right, jump, attack, sup, down }, dt, time, onGround);
@@ -300,7 +305,7 @@ export class Game extends Phaser.Scene {
       if (!p.low) p.setVelocityX(vx * RUN * (p.speedT > 0 ? 1.5 : 1) * (p.slowT > 0 ? 0.45 : 1) * (p.attacking > 0 && onGround ? 0.35 : 1));
       if (p.speedT > 0 && vx && onGround && time - (this.lastDust || 0) > 110) { this.lastDust = time; const c = this.add.circle(p.x - vx * 20, p.y - 6, 7, 0xe8d8b0, 0.8).setDepth(9); this.tweens.add({ targets: c, x: c.x - vx * 30, alpha: 0, scale: 1.8, duration: 380, onComplete: () => c.destroy() }); }
       if (vx && !p.low) { p.facing = vx; p.setFlipX(vx < 0); }
-      if (!p.low && jump && onGround && !this.jumpHeld) { p.setVelocityY(-JUMP); this.jumpHeld = true; SFX.play('jump'); this.puff(p.x, p.y); }
+      if (!p.low && this.jumpBuf > 0 && this.coyote > 0) { p.setVelocityY(-JUMP); this.jumpHeld = true; this.jumpBuf = this.coyote = 0; SFX.play('jump'); this.puff(p.x, p.y); }
       if (!jump) { this.jumpHeld = false; if (p.body.velocity.y < -200) p.setVelocityY(p.body.velocity.y * 0.85); }
       if (!p.low && attack && !this.attackHeld && p.attacking <= 0) this.swing();
       this.attackHeld = attack;
