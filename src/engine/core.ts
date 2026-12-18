@@ -258,10 +258,11 @@ export function makeLockTexture(scene: Phaser.Scene) {
   g.fillStyle(0x1c1420, 1); g.fillRect(4, 22, 40, 30); g.fillStyle(0xffd23f, 1); g.fillRect(8, 26, 32, 22); g.fillStyle(0x1c1420, 1); g.fillRect(21, 31, 6, 11);
   g.generateTexture('lock', 48, 54); g.destroy();
 }
-export function loadProg(cb: () => void) {
+// cb(sure): sure = false when the Telegram cloud copy did not answer in time (it may still bring progress)
+export function loadProg(cb: (sure: boolean) => void) {
   try { mergeProg(JSON.parse(store.get('progress') || 'null')); } catch (e) {}
-  let done = false; const fin = () => { if (!done) { done = true; cb(); } };
-  setTimeout(fin, 1500);
+  let done = false; const fin = (sure = true) => { if (!done) { done = true; cb(sure); } };
+  setTimeout(() => fin(false), 1500);
   try {
     if (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
       tg.CloudStorage.getItem('progress', (err: unknown, val: string) => { try { if (!err && val) mergeProg(JSON.parse(val)); } catch (e) {} API.hello(!err); fin(); });
@@ -373,12 +374,12 @@ export const SFX = {
   unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended' && !this.hold) this.ctx.resume(); } catch (e) {} },
   setHold(on: boolean) { this.hold = on; try { if (this.ctx) on ? this.ctx.suspend() : this.ctx.resume(); } catch (e) {} if (game) game.sound.mute = on; },
   tone(f0: number, f1: number, dur: number, type: OscillatorType = 'square', vol = 0.12, delay = 0) {
-    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    if (!this.on || this.hold || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
   },
   noise(dur: number, vol = 0.2, f = 1200, delay = 0) {
-    if (!this.on || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    if (!this.on || this.hold || !this.ctx) return; const c = this.ctx, t = c.currentTime + delay, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; fl.type = 'lowpass'; fl.frequency.value = f; g.gain.value = vol;
     s.connect(fl).connect(g).connect(c.destination); s.start(t);

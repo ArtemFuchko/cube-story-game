@@ -45,8 +45,8 @@ export class Boot extends Phaser.Scene {
     // a new player (no hero, nothing played; the cloud progress is in by now) goes straight into level 1 as Sava, one click from start.
     // The hero is not saved here: a cloud copy that came late must not lose its own hero to this guess.
     const first = () => this.scene.start('game', { hero: HEROES[0].id, level: LEVELS[0].id });
-    let n = 2; const go = () => { if (--n) return; if (store.get('hero')) this.scene.start('home'); else if (PROG.unlocked <= 1 && !Object.keys(PROG.stars).length) first(); else this.scene.start('menu'); };
-    loadProg(go);
+    let n = 2, sure = true; const go = () => { if (--n) return; if (store.get('hero')) this.scene.start('home'); else if (sure && PROG.unlocked <= 1 && !Object.keys(PROG.stars).length) first(); else this.scene.start('menu'); };
+    loadProg(s => { sure = s; go(); });
     if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('900 20px Rubik'), new Promise(r => setTimeout(r, 1500))]).then(go, go); else go();
   }
 }
@@ -123,7 +123,7 @@ export function button(scene: Phaser.Scene, x: number, y: number, label: string,
   if (keys.length && PC) c.add(keycap(scene, w / 2 - 8, -30, keyName(keys[0])));
   const kb = scene.input.keyboard;
   if (keys.length && kb) {
-    const onKey = () => { if (c.visible && z.input && z.input.enabled) press(); };
+    const onKey = (ev?: KeyboardEvent) => { if (!(ev && ev.repeat) && c.visible && z.input && z.input.enabled) press(); };   // a held key (jump into the goal) must not press the next screen's button
     for (const k of keys) kb.on('keydown-' + k, onKey);
     c.once('destroy', () => { for (const k of keys) kb.off('keydown-' + k, onKey); });
   }

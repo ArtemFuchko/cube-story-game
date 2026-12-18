@@ -223,9 +223,8 @@ export class Menu extends Phaser.Scene {
       // locked skins stay in full colour (you see what you buy); a lock badge sits in the card corner
       const s0 = CS * 1.05 * Math.max(0.72, k), spr = this.add.sprite(cx, sy, h.id + '_idle').setOrigin(0.5, 335 / 350).setScale(s0).setDepth(203).play(h.id + '_idle');
       // the worn skin moves; the others are stills (a whole skin for every card would take hundreds of MB of video memory)
-      const still = sk.pre !== h.id && !sel && !skinReady(this, sk.pre) && skinStill(this, sk.pre, (key, f) => { if (spr.active) { spr.anims.stop(); spr.setTexture(key, f).setScale(s0 * 2).setVisible(true); } });
-      if (still) spr.setVisible(false);
-      else if (sk.pre !== h.id) { spr.setVisible(skinReady(this, sk.pre)); ensureSkin(this, sk.pre, () => { if (spr.active) { spr.setTexture(sk.pre + '_idle'); spr.play(sk.pre + '_idle'); spr.setVisible(true); } }); }
+      const still = sk.pre !== h.id && !sel && !skinReady(this, sk.pre) && (spr.setVisible(false), skinStill(this, sk.pre, (key, f) => { if (spr.active) { spr.anims.stop(); spr.setTexture(key, f).setScale(s0 * 2).setVisible(true); } }));
+      if (!still && sk.pre !== h.id) { spr.setVisible(skinReady(this, sk.pre)); ensureSkin(this, sk.pre, () => { if (spr.active) { spr.setTexture(sk.pre + '_idle'); spr.play(sk.pre + '_idle'); spr.setVisible(true); } }); }
       const fit = (t: Phaser.GameObjects.Text, max: number) => { if (t.width > max) t.setScale(max / t.width); return t; };
       objs.push(spr, fit(txt(this, cx, py + lift + (buy || gc ? 90 : 100), sk.name, 22, open ? '#ffffff' : '#e6def2', 6).setDepth(203), cw - 10));
       const lock = () => this.add.image(cx + cw / 2 - 24 * Math.max(0.8, k), py - ch / 2 + 74, 'lock').setScale(0.72 * Math.max(0.8, k)).setDepth(204);

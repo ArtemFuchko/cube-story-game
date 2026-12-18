@@ -60,7 +60,7 @@ for (const [key, data] of cases) {
   await page.keyboard.up('ArrowRight');
   const active = await page.evaluate(() => game.scene.getScenes(true).map(s => s.scene.key));
   if (!active.length) errors.push('no active scene (blue screen)');
-  if (CG) for (const t of await page.evaluate(() => game.scene.getScenes(true).flatMap(s => s.children.list.filter(o => o.type === 'Text' && o.visible && /telegram/i.test(o.text)).map(o => o.text)))) errors.push('Telegram text on CrazyGames: ' + t);
+  if (CG) for (const t of await page.evaluate(() => { const all = l => l.flatMap(o => o.list ? all(o.list) : [o]); return game.scene.getScenes(true).flatMap(s => all(s.children.list).filter(o => o.type === 'Text' && o.visible && /telegram/i.test(o.text)).map(o => o.text)); })) errors.push('Telegram text on CrazyGames: ' + t);
   if (key === 'game' && data.hero === 'sava' && !bossLevels.includes(data.level) && await page.evaluate(() => !!game.scene.getScene('game').king)) bossLevels.push(data.level);
   console.log(`${errors.length ? 'FAIL' : 'ok  '} ${name}${errors.length ? '\n     ' + errors.join('\n     ') : ''}`);
   if (errors.length) failed.push(name);
