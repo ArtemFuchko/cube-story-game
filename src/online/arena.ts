@@ -369,7 +369,7 @@ export class ArenaMatch extends Phaser.Scene {
     const mk = (id: string, label: string, r: number, col = AR_INK) => { const c = this.add.container(0, 0) as ArenaTouchBtn, g = this.add.circle(0, 0, r, col, 0.38).setStrokeStyle(4, 0xffffff, 0.7); const t = txt(this, 0, 0, label, r * 0.62, '#ffffff', 5); c.add([g, t]); c.r = r; c.bg = g; btnKey(this, c, id, r); ui.add(c); this.btn[id] = c; return c; };
     mk('left', '◀︎', 46); mk('right', '▶︎', 46); mk('jump', '▲', 50); mk('attack', '⚔︎', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼︎', 40);
     stickSetup(this, ui, this.btn);
-    this.superRing = this.add.graphics(); ui.add(this.superRing);
+    this.superRing = this.add.graphics(); ui.add(this.superRing); ui.moveBelow(this.superRing as Phaser.GameObjects.GameObject, this.btn.super);   // the ring goes under the button's key label
     this.menuB = this.add.container(0, 0); const mc = this.add.circle(0, 0, 22, AR_INK, 0.45).setStrokeStyle(3, 0xffffff, 0.6); this.menuB.add([mc, txt(this, 0, 1, '☰', 22, '#ffffff', 4)]); ui.add(this.menuB);
     this.menuZ = this.add.zone(0, 0, 110, 96).setScrollFactor(0).setDepth(101).setInteractive({ useHandCursor: true });
     this.menuZ.on('pointerdown', (p: Phaser.Input.Pointer, lx: number, ly: number, ev: Phaser.Types.Input.EventData) => { ev && ev.stopPropagation(); this.openMenu(); });

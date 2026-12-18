@@ -228,7 +228,7 @@ export class Game extends Phaser.Scene {
     };
     mk('left', '◀\uFE0E', 46); mk('right', '▶\uFE0E', 46); mk('jump', '▲', 50); mk('attack', '⚔\uFE0E', 50); mk('super', '★', 44, 0x3a2a50); mk('down', '▼\uFE0E', 40);
     stickSetup(this, this.ui, this.btn);
-    this.superRing = this.add.graphics(); this.ui.add(this.superRing);
+    this.superRing = this.add.graphics(); this.ui.add(this.superRing); this.ui.moveBelow(this.superRing as Phaser.GameObjects.GameObject, this.btn.super);   // the ring goes under the button's key label
     this.pauseBtn = txt(this, 0, 28, '☰', 30, '#ffffff', 6); this.ui.add(this.pauseBtn);
     this.pauseKey = PC ? keycap(this, 0, 28, 'P', 15) : null; if (this.pauseKey) this.ui.add(this.pauseKey);
     // input hit-testing uses the object's own scrollFactor (not the container's), so the hit zone must be scrollFactor 0
