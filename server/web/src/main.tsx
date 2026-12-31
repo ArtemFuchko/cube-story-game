@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { ConfigProvider, App as AntApp, theme } from 'antd';
 import ukUA from 'antd/locale/uk_UA';
 import App from './App';
+import Games from './Games';
 import './styles.css';
 
 const accent = '#ffd23f';
@@ -31,6 +32,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       }}
     >
       <AntApp>
+        <Games />
         <App />
       </AntApp>
     </ConfigProvider>
