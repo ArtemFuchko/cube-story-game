@@ -3,6 +3,13 @@
 	reverse_proxy leaderboard:8080
 }
 
+# Stats of the other game on this server, TINY HAVOC. Its container is set up by its own repo (stats/deploy) and shares
+# only the compose network; while it is not there this name just answers 502.
+stats.{$DOMAIN} {
+	encode gzip
+	reverse_proxy tiny-havoc-stats:8090
+}
+
 # PR previews (.github/workflows/preview.yml): static files only, on their own origin so they cannot use the API's cookies
 pr.{$DOMAIN} {
 	encode gzip

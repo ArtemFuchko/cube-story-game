@@ -20,6 +20,7 @@ services:
       - "443:443"
     environment:
       DOMAIN: ${DOMAIN:-api.example.com}
+      CADDYFILE_VERSION: "2"   # count up after a change to the Caddyfile: then the deploy starts Caddy anew and it reads the file
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ${HOME}/pr:/srv/pr:ro   # PR previews, uploaded by the restricted PR_PREVIEW_KEY
